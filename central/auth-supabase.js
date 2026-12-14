@@ -49,6 +49,7 @@
       lastRequest = reqs?.[0] || null;
 
       window.mvApplyLinkedUsername?.(currentProfile?.foundry_username || "");
+      await refreshLiveWallet();
     } else {
       window.mvApplyLinkedUsername?.("");
     }
@@ -212,6 +213,25 @@
       });
     }
   }
+
+
+  async function refreshLiveWallet() {
+    if (!currentUser) { window.mvApplyLiveWallet?.(null); return; }
+    try {
+      const [{ data: prof }, { data: pend }] = await Promise.all([
+        sb.from("profiles").select("coins, storage_items").eq("id", currentUser.id).maybeSingle(),
+        sb.from("web_transactions").select("id, item_id, item_name, item_img, item_tag, item_rarity, nx_amount").eq("user_id", currentUser.id).eq("tx_type", "item_buy")
+      ]);
+      window.mvApplyLiveWallet?.({
+        coins: prof?.coins ?? null,
+        storageItems: Array.isArray(prof?.storage_items) ? prof.storage_items : null,
+        pendingBuys: Array.isArray(pend) ? pend : []
+      });
+    } catch (_) {}
+  }
+  window.mvRefreshLiveWallet = refreshLiveWallet;
+  setInterval(() => { if (!document.hidden && currentUser) refreshLiveWallet(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && currentUser) refreshLiveWallet(); });
 
   sb.auth.onAuthStateChange(() => { loadUserState(); });
   setTimeout(loadUserState, 180);

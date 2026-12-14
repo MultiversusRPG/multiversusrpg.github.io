@@ -48,7 +48,39 @@
       .replace(/\*(.+?)\*/g, "<em>$1</em>");
   };
 
-  const getLinkedPlayer = () => (SYNC?.players && linkedKey ? SYNC.players[linkedKey] || null : null);
+  let LIVE_WALLET = null;
+  const getLinkedPlayer = () => {
+    const base = (SYNC?.players && linkedKey) ? SYNC.players[linkedKey] : null;
+    if (!base && !LIVE_WALLET) return null;
+    const merged = { ...(base || { name: linkedKey, coins: 0, passTier: "cobre", storageItems: [], exclusiveStore: { items: [] } }) };
+    if (LIVE_WALLET) {
+      if (LIVE_WALLET.coins !== null && LIVE_WALLET.coins !== undefined) merged.coins = Number(LIVE_WALLET.coins);
+      if (Array.isArray(LIVE_WALLET.storageItems)) merged.storageItems = [...LIVE_WALLET.storageItems];
+      const pending = Array.isArray(LIVE_WALLET.pendingBuys) ? LIVE_WALLET.pendingBuys : [];
+      if (pending.length) {
+        const spent = pending.reduce((acc, t) => acc + (Number(t.nx_amount) || 0), 0);
+        merged.coins = Math.max(0, (Number(merged.coins) || 0) - spent);
+        merged.storageItems = [
+          ...(Array.isArray(merged.storageItems) ? merged.storageItems : []),
+          ...pending.map((t) => ({
+            id: t.item_id || t.id,
+            name: t.item_name,
+            img: t.item_img || "",
+            systemTag: t.item_tag || "Item",
+            rarity: t.item_rarity || "Comum",
+            pendingSync: true
+          }))
+        ];
+      }
+    }
+    return merged;
+  };
+  window.mvApplyLiveWallet = (wallet) => {
+    LIVE_WALLET = wallet || null;
+    syncAccountUI();
+    renderMarket();
+    renderBattlePass();
+  };
 
   // Abas principais
   document.querySelectorAll(".tab-btn").forEach((btn) => {

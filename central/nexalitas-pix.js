@@ -304,7 +304,7 @@
         }]
       });
 
-      window.mvApplyOptimisticBuy?.(item);
+      await window.mvRefreshLiveWallet?.();
       feedbackEl.style.color = "#22c55e";
       feedbackEl.textContent = `✔ Compra registrada! Em instantes "${item.name}" entrará no seu LOCAL_STORAGE e seu saldo será atualizado.`;
     } catch (err) {
