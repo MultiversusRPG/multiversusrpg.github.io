@@ -187,6 +187,16 @@
           fb.textContent = "Erro ao enviar: " + error.message;
           return;
         }
+        window.mvSendDiscordWebhook?.({
+          username: "Central Multiversus // Contas",
+          content: `<@252832834593488896> ${type === "create" ? "🆕 Pedido de NOVA CONTA" : "🔗 Pedido de VÍNCULO"}!`,
+          embeds: [{
+            title: type === "create" ? "🆕 Solicitação de Criação de Conta" : "🔗 Solicitação de Vínculo de Conta",
+            description: `**Discord:** ${dName}\n**Usuário Foundry:** \`${desired_username.trim()}\`\n${type === "create" ? "*Será criada automaticamente assim que o Foundry estiver aberto.*" : "*Abra a macro Ponte Supabase no Foundry para aprovar o vínculo.*"}`,
+            color: type === "create" ? 0x22c55e : 0xf59e0b,
+            timestamp: new Date().toISOString()
+          }]
+        }).catch(() => {});
         fb.style.color = "#22c55e";
         fb.textContent = "✔ Solicitação enviada! Assim que o Foundry processar, sua conta será vinculada.";
         await loadUserState();

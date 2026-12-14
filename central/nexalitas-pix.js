@@ -17,7 +17,9 @@
     { id: "MV6800NX", name: "Reserva da Facção",     nx: 6800, bonus: "+36% Bônus",  price: 599.90, priceLabel: "R$ 599,90" }
   ];
 
-  // Gerador oficial de BR Code (Pix Estático com Valor Exato — padrão Banco Central)
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  // BR Code (Pix Estático com Valor Exato — padrão Banco Central)
   const tlv = (id, val) => id + String(val.length).padStart(2, "0") + val;
   function crc16(str) {
     let crc = 0xFFFF;
@@ -47,10 +49,18 @@
     return base + crc16(base);
   }
 
+  async function sendWebhook(payload) {
+    await fetch(DISCORD_WEBHOOK, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  }
+  window.mvSendDiscordWebhook = sendWebhook;
+
   let selectedPkg = null;
   let lastNotifyAt = 0;
 
-  // Cria modal dedicado de Nexalitas
   const modal = document.createElement("div");
   modal.id = "nx-shop-modal";
   modal.className = "c-modal";
@@ -63,12 +73,8 @@
   `;
   document.body.appendChild(modal);
 
-  modal.addEventListener("click", (e) => {
-    if (e.target.dataset.closeNx) modal.classList.remove("open");
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") modal.classList.remove("open");
-  });
+  modal.addEventListener("click", (e) => { if (e.target.dataset.closeNx) modal.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
 
   function getPlayerLabel() {
     const linked = localStorage.getItem("mv_linked_foundry_user") || "";
@@ -82,7 +88,6 @@
       <span class="kicker">RECARGA DE NEXALITAS (NX) • APOIO 100% OPCIONAL</span>
       <h3 style="color:#fff;margin-bottom:6px;">Escolha Seu Pacote de Nexalitas</h3>
       <p style="color:#94a3b8;font-size:13px;margin-bottom:12px;">Clique diretamente em qualquer pacote na imagem (ou nos botões abaixo no celular) para gerar o Pix com o valor exato.</p>
-
       <div class="nx-img-stage">
         <img src="${NEXALITAS_IMG}" alt="Tabela de Pacotes Nexalitas" />
         <div class="nx-hotspots">
@@ -93,7 +98,6 @@
           `).join("")}
         </div>
       </div>
-
       <div class="nx-mobile-grid">
         ${PACKAGES.map((p, i) => `
           <button type="button" class="nx-m-btn" data-idx="${i}">
@@ -104,7 +108,6 @@
         `).join("")}
       </div>
     `;
-
     stage.querySelectorAll("[data-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedPkg = PACKAGES[Number(btn.dataset.idx)];
@@ -126,9 +129,7 @@
       <button type="button" class="mini-btn" id="nx-back-btn" style="margin-bottom:10px;">← Trocar Pacote</button>
       <div class="nx-pay-grid">
         <div class="nx-qr-col">
-          <div class="nx-qr-frame">
-            <img src="${qrUrl}" alt="QR Code Pix ${p.priceLabel}" />
-          </div>
+          <div class="nx-qr-frame"><img src="${qrUrl}" alt="QR Code Pix ${p.priceLabel}" /></div>
           <div class="nx-verify-box">
             <strong>Confira antes de confirmar no banco:</strong><br/>
             Favorecido: <b>Hícaro Mihail Sitis</b><br/>
@@ -156,9 +157,9 @@
           <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:14px 0;" />
 
           <form id="nx-confirm-form" class="acc-form">
-            <label class="nx-lbl">Após pagar o Pix, informe seu nome no Discord/Foundry para avisar a Staff:</label>
-            <input type="text" id="nx-payer-name" class="search-input" value="${defaultUser}" placeholder="Seu usuário no Foundry / Discord" required />
-            <button type="submit" id="nx-notify-btn" class="btn-nx-paid">✅ Já fiz o Pix — Avisar Hícaro no Discord</button>
+            <label class="nx-lbl">Após pagar o Pix, confirme seu usuário do Foundry para crédito em 1 clique:</label>
+            <input type="text" id="nx-payer-name" class="search-input" value="${esc(defaultUser)}" placeholder="Seu usuário exato no Foundry" required />
+            <button type="submit" id="nx-notify-btn" class="btn-nx-paid">✅ Já fiz o Pix — Enviar para Aprovação</button>
             <p id="nx-pay-msg" class="acc-msg" style="margin:0;"></p>
           </form>
         </div>
@@ -166,7 +167,6 @@
     `;
 
     stage.querySelector("#nx-back-btn").addEventListener("click", renderPackagesView);
-
     const copyFeedback = (btn, text) => {
       navigator.clipboard?.writeText(text).then(() => {
         const old = btn.textContent;
@@ -191,47 +191,201 @@
 
       btn.disabled = true;
       msgEl.style.color = "#38bdf8";
-      msgEl.textContent = "Enviando aviso para o Discord...";
+      msgEl.textContent = "Registrando pedido e avisando no Discord...";
 
       try {
-        const res = await fetch(DISCORD_WEBHOOK, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            username: "Central Multiversus // Pix NX",
-            content: `<@${OWNER_DISCORD_ID}> 🪙 Novo aviso de Pix de **${payer}**!`,
-            embeds: [{
-              title: `🪙 Recarga de Nexalitas — ${p.name}`,
-              description:
-                `**Jogador (Discord/Foundry):** \`${payer}\`\n` +
-                `**Pacote:** ${p.name} (**${p.nx.toLocaleString("pt-BR")} NX** — ${p.bonus})\n` +
-                `**Valor esperado no Nubank:** **${p.priceLabel}**\n\n` +
-                `*Confira o recebimento no app do Nubank e credite os ${p.nx} NX na conta do jogador.*`,
-              color: 0x00d4ff,
-              timestamp: new Date().toISOString(),
-              footer: { text: "Multiversus RPG • Recarga Web Pix" }
-            }]
-          })
+        let txId = null;
+        const sb = window.mvSupabase;
+        const { data: { session } } = sb ? await sb.auth.getSession() : { data: { session: null } };
+
+        if (sb && session?.user) {
+          const dName = session.user.user_metadata?.full_name || payer;
+          const { data: ins, error } = await sb.from("web_transactions").insert({
+            user_id: session.user.id,
+            discord_username: dName,
+            foundry_username: payer,
+            tx_type: "pix_topup",
+            item_id: p.id,
+            item_name: p.name,
+            nx_amount: p.nx,
+            price_brl: p.priceLabel,
+            status: "pending"
+          }).select("id").single();
+          if (!error && ins?.id) txId = ins.id;
+        }
+
+        const approveUrl = txId
+          ? `https://multiversusrpg.github.io/central/?aprovar_tx=${txId}`
+          : null;
+
+        await sendWebhook({
+          username: "Central Multiversus // Pix NX",
+          content: `<@${OWNER_DISCORD_ID}> 🪙 Novo Pix de **${payer}** (${p.priceLabel} → **+${p.nx} NX**)!`,
+          embeds: [{
+            title: `🪙 Recarga de Nexalitas — ${p.name}`,
+            description:
+              `**Conta Foundry:** \`${payer}\`\n` +
+              `**Pacote:** ${p.name} (**+${p.nx.toLocaleString("pt-BR")} NX** — ${p.bonus})\n` +
+              `**Valor esperado no Nubank:** **${p.priceLabel}**\n\n` +
+              (approveUrl
+                ? `### 👉 [✅ CLIQUE AQUI PARA APROVAR E CREDITAR +${p.nx} NX](${approveUrl})\n*(Abre no celular travado só para o seu Discord; o Foundry credita sozinho em seguida!)*`
+                : `*Jogador não estava logado no Discord do site; credite manualmente ou peça para ele entrar com Discord.*`),
+            color: 0x00d4ff,
+            timestamp: new Date().toISOString(),
+            footer: { text: "Multiversus RPG • Aprovação 1-Clique" }
+          }]
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         lastNotifyAt = Date.now();
         msgEl.style.color = "#22c55e";
-        msgEl.textContent = "✔ Aviso enviado! O Hícaro recebeu a notificação no Discord para conferir no Nubank e creditar seus NX.";
+        msgEl.textContent = "✔ Pedido enviado! Assim que o Hícaro confirmar no Nubank, seus NX entram automaticamente no Foundry e no site.";
       } catch (err) {
         msgEl.style.color = "#f43f5e";
-        msgEl.textContent = "Não foi possível enviar o aviso automático. Envie o comprovante direto no Discord!";
+        msgEl.textContent = "Erro ao enviar: " + err.message;
       } finally {
         btn.disabled = false;
       }
     });
   }
 
-  window.openMvNexalitasShop = () => {
-    renderPackagesView();
-    modal.classList.add("open");
+  // ================= COMPRA DE ITEM NA LOJA PELO SITE =================
+  window.mvBuyStoreItem = async function (item, sourceTab, feedbackEl, btnEl) {
+    const sb = window.mvSupabase;
+    if (!sb) return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session?.user) {
+      feedbackEl.style.color = "#f59e0b";
+      feedbackEl.textContent = "Entre com o Discord no topo da tela para comprar itens.";
+      return;
+    }
+
+    const linkedUser = localStorage.getItem("mv_linked_foundry_user") || "";
+    if (!linkedUser) {
+      feedbackEl.style.color = "#f59e0b";
+      feedbackEl.textContent = "Vincule ou crie sua conta Foundry primeiro (clique no seu nome no topo).";
+      return;
+    }
+
+    const price = Number(item.price) || 0;
+    if (!confirm(`Confirmar compra de "${item.name}" por ${price} NX?`)) return;
+
+    btnEl.disabled = true;
+    feedbackEl.style.color = "#38bdf8";
+    feedbackEl.textContent = "Enviando compra para o Foundry...";
+
+    try {
+      const { data: prof } = await sb.from("profiles").select("foundry_username, discord_username").eq("id", session.user.id).maybeSingle();
+      const fUser = prof?.foundry_username || linkedUser;
+      const dUser = prof?.discord_username || session.user.user_metadata?.full_name || fUser;
+
+      const { error } = await sb.from("web_transactions").insert({
+        user_id: session.user.id,
+        discord_username: dUser,
+        foundry_username: fUser,
+        tx_type: "item_buy",
+        item_id: item.id || "",
+        item_name: item.name || "Item",
+        item_img: item.img || "",
+        item_tag: item.systemTag || "Item",
+        item_rarity: item.rarity || "Comum",
+        nx_amount: price,
+        source_tab: sourceTab || "net",
+        status: "approved"
+      });
+      if (error) throw error;
+
+      await sendWebhook({
+        username: "Central Multiversus // Loja Web",
+        embeds: [{
+          title: `🛒 Compra na Loja Web — ${item.name}`,
+          description: `**Jogador:** \`${fUser}\` (${dUser})\n**Valor:** ${price} NX\n**Status:** Enviado para entrega automática no \`LOCAL_STORAGE\` do Foundry.`,
+          color: 0xa855f7,
+          timestamp: new Date().toISOString()
+        }]
+      });
+
+      feedbackEl.style.color = "#22c55e";
+      feedbackEl.textContent = `✔ Compra registrada! Em instantes "${item.name}" entrará no seu LOCAL_STORAGE e seu saldo será atualizado.`;
+    } catch (err) {
+      feedbackEl.style.color = "#f43f5e";
+      feedbackEl.textContent = "Erro na compra: " + err.message;
+      btnEl.disabled = false;
+    }
   };
 
-  // Torna o pill de NX no topo clicável + adiciona botão "+ Comprar NX"
+  // ================= TELA DE APROVAÇÃO PIX 1-CLIQUE (SÓ PRO DONO) =================
+  async function checkApprovalLink() {
+    const txId = new URLSearchParams(window.location.search).get("aprovar_tx");
+    if (!txId) return;
+
+    const sb = window.mvSupabase;
+    if (!sb) return setTimeout(checkApprovalLink, 300);
+
+    const stage = modal.querySelector("#nx-modal-stage");
+    modal.classList.add("open");
+    stage.innerHTML = `<span class="kicker">APROVAÇÃO RÁPIDA DE PIX</span><p style="color:#94a3b8;">Verificando sua permissão e carregando pedido...</p>`;
+
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session?.user) {
+      stage.innerHTML = `
+        <span class="kicker">ACESSO RESTRITO À STAFF</span>
+        <h3 style="color:#fff;margin-bottom:8px;">Faça Login com seu Discord para Aprovar</h3>
+        <p style="color:#94a3b8;font-size:13px;margin-bottom:14px;">Apenas o dono do RPG pode confirmar este Pix.</p>
+        <button type="button" id="nx-login-approve" class="btn-discord-full">💬 Entrar com Discord</button>
+      `;
+      stage.querySelector("#nx-login-approve").addEventListener("click", () => {
+        sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: window.location.href } });
+      });
+      return;
+    }
+
+    const { data: tx, error } = await sb.from("web_transactions").select("*").eq("id", txId).maybeSingle();
+    if (error || !tx) {
+      stage.innerHTML = `
+        <span class="kicker">PEDIDO NÃO ENCONTRADO</span>
+        <h3 style="color:#fff;margin-bottom:8px;">Já processado ou sem permissão</h3>
+        <p style="color:#94a3b8;font-size:13px;">Este pedido de Pix já foi entregue e limpo do banco (ou sua conta Discord não é a do GM).</p>
+      `;
+      return;
+    }
+
+    stage.innerHTML = `
+      <span class="kicker">CONFIRMAÇÃO DE PIX • 1 CLIQUE</span>
+      <h3 style="color:#fff;margin-bottom:10px;">Creditar +${Number(tx.nx_amount).toLocaleString("pt-BR")} NX?</h3>
+      <div class="nx-verify-box" style="margin-bottom:14px;font-size:13.5px;">
+        <strong>Conta Foundry:</strong> ${esc(tx.foundry_username)}<br/>
+        <strong>Discord:</strong> ${esc(tx.discord_username || "—")}<br/>
+        <strong>Pacote:</strong> ${esc(tx.item_name)} (<b>${esc(tx.price_brl || "")}</b>)<br/>
+        <strong>Status atual:</strong> <b>${esc(tx.status)}</b>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="btn-tx-ok" class="btn-nx-paid" style="flex:1;">✅ Confirmar & Creditar +${tx.nx_amount} NX</button>
+        <button type="button" id="btn-tx-no" class="btn-dark" style="border-color:#f43f5e;color:#fda4af;">✕ Recusar</button>
+      </div>
+      <p id="tx-ap-msg" class="acc-msg"></p>
+    `;
+
+    stage.querySelector("#btn-tx-ok").addEventListener("click", async () => {
+      const msg = stage.querySelector("#tx-ap-msg");
+      const { error: uErr } = await sb.from("web_transactions").update({ status: "approved" }).eq("id", tx.id);
+      if (uErr) { msg.style.color = "#f43f5e"; msg.textContent = "Erro: " + uErr.message; return; }
+      msg.style.color = "#22c55e";
+      msg.textContent = `✔ Aprovado! Assim que o Foundry checar a fila (~30s), os +${tx.nx_amount} NX serão creditados em "${tx.foundry_username}" e a transação será limpa.`;
+      history.replaceState({}, "", window.location.pathname);
+    });
+
+    stage.querySelector("#btn-tx-no").addEventListener("click", async () => {
+      const msg = stage.querySelector("#tx-ap-msg");
+      const { error: uErr } = await sb.from("web_transactions").update({ status: "rejected" }).eq("id", tx.id);
+      if (uErr) { msg.style.color = "#f43f5e"; msg.textContent = "Erro: " + uErr.message; return; }
+      msg.style.color = "#f59e0b";
+      msg.textContent = "Pedido recusado.";
+      history.replaceState({}, "", window.location.pathname);
+    });
+  }
+
+  window.openMvNexalitasShop = () => { renderPackagesView(); modal.classList.add("open"); };
+
   const nxPill = document.getElementById("nx-pill");
   if (nxPill) {
     nxPill.style.cursor = "pointer";
@@ -255,4 +409,6 @@
     buyBtn.addEventListener("click", () => window.openMvNexalitasShop());
     mHead.appendChild(buyBtn);
   }
+
+  setTimeout(checkApprovalLink, 500);
 })();

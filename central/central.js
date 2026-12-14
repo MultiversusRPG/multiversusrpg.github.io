@@ -419,11 +419,33 @@
           <h2 style="color:#fff;margin-bottom:8px;">${esc(it.name)}</h2>
           <div class="modal-meta">
             ${currentMarketTab !== "storage" ? `<span>🪙 ${Number(it.price || 0)} NX</span>` : `<span>📦 Salvo na sua conta</span>`}
-            ${it.stock !== null && it.stock !== undefined ? `<span>Estoque: ${it.stock}</span>` : ""}
+            ${it.stock !== null && it.stock !== undefined ? `<span>Estoque: ${Number(it.stock) < 0 ? "Ilimitado" : it.stock}</span>` : ""}
           </div>
           <div class="modal-rich">${renderRichContent(it.description || it.system?.description || "Item disponível dentro do Foundry Multiversus RPG.")}</div>
-          <p style="margin-top:14px;font-size:12px;color:#94a3b8;">💡 Para concluir a compra com NX ou Pix, acesse o Foundry ou abra um ticket no Discord oficial.</p>
+          ${currentMarketTab !== "storage" ? `
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <button type="button" id="btn-buy-item-nx" class="btn-nx-paid" style="flex:1;min-width:210px;">
+                🛒 Comprar por ${Number(it.price || 0)} NX
+              </button>
+              <button type="button" id="btn-open-pix-from-item" class="btn-buy-nx">💎 Recarregar NX</button>
+            </div>
+            <p id="item-buy-msg" class="acc-msg" style="margin-top:8px;"></p>
+          ` : ""}
         `);
+        const bBuy = document.getElementById("btn-buy-item-nx");
+        const bPix = document.getElementById("btn-open-pix-from-item");
+        const bMsg = document.getElementById("item-buy-msg");
+        if (bPix) bPix.addEventListener("click", () => { modal.classList.remove("open"); window.openMvNexalitasShop?.(); });
+        if (bBuy) {
+          const pNow = getLinkedPlayer();
+          const price = Number(it.price || 0);
+          if (pNow && pNow.coins < price) {
+            bBuy.disabled = true;
+            bBuy.style.opacity = "0.6";
+            bBuy.textContent = `Saldo insuficiente (você tem ${pNow.coins} NX)`;
+          }
+          bBuy.addEventListener("click", () => window.mvBuyStoreItem?.(it, currentMarketTab, bMsg, bBuy));
+        }
       });
       grid.appendChild(card);
     });
