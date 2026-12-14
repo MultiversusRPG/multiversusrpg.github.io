@@ -505,4 +505,65 @@
     });
   };
   renderBattlePass();
+
+  // ======================== 5. AUTO-REFRESH SILENCIOSO (SEM F5) ========================
+  let lastSyncHash = SYNC?.meta?.hash || SYNC?.meta?.exportedAt || "";
+
+  window.mvApplyOptimisticBuy = (item) => {
+    const p = getLinkedPlayer();
+    if (!p) return;
+    const price = Number(item?.price) || 0;
+    p.coins = Math.max(0, (Number(p.coins) || 0) - price);
+    if (!Array.isArray(p.storageItems)) p.storageItems = [];
+    p.storageItems.push({
+      id: item?.id || "tmp_" + Date.now(),
+      name: item?.name || "Item",
+      img: item?.img || "",
+      systemTag: item?.systemTag || "Item",
+      rarity: item?.rarity || "Comum",
+      pendingSync: true
+    });
+    syncAccountUI();
+    renderMarket();
+  };
+
+  window.mvRefreshSyncData = async () => {
+    try {
+      const res = await fetch("../data/live-sync.json?v=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const fresh = await res.json();
+      const newHash = fresh?.meta?.hash || fresh?.meta?.exportedAt || "";
+      if (!newHash || newHash === lastSyncHash) return;
+
+      lastSyncHash = newHash;
+      SYNC = fresh;
+
+      const fc = SYNC.meta?.counts || {};
+      const strip = document.getElementById("sync-strip");
+      if (strip) {
+        strip.innerHTML =
+          `<span>✔ Sincronizado com o Foundry em <strong>${esc(SYNC.meta?.exportedLabel || "")}</strong></span>` +
+          `<span>${fc.locations || 0} Locais • ${fc.factions || 0} Facções • ${fc.npcs || 0} NPCs Públicos • ${fc.storeItems || 0} Itens</span>`;
+      }
+
+      syncAccountUI();
+      renderMarket();
+      renderBattlePass();
+
+      // Destaque discreto no saldo NX quando atualizar sozinho
+      const pill = document.getElementById("nx-pill");
+      if (pill) {
+        pill.style.boxShadow = "0 0 18px #22c55e";
+        setTimeout(() => { pill.style.boxShadow = ""; }, 2200);
+      }
+    } catch (_) {}
+  };
+
+  setInterval(() => {
+    if (!document.hidden) window.mvRefreshSyncData();
+  }, 20000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) window.mvRefreshSyncData();
+  });
 })();
