@@ -334,15 +334,39 @@ window.MVLife.Combat = (() => {
 
     const aiChoice = aiChoiceOverride || state._lockedAiIntent || pickAiAction(e, p);
     state._lockedAiIntent = null;
+    if (aiChoice?.freeAction) {
+      const aName = e.archetype?.name || "Rival";
+      if (aiChoice.freeAction === "debuff_player") {
+        pArrow -= 1;
+        log.push(`🪄 [${aName}] ${e.name} usou Quebra de Guarda (▼ em você nesta rodada)!`);
+      } else if (aiChoice.freeAction === "buff_self") {
+        eArrow += 1;
+        log.push(`🪄 [${aName}] ${e.name} ativou Foco Tático (▲ para o rival nesta rodada)!`);
+      }
+    }
+    if (aiChoice?.action === "fuga" && !state.isFeastFight) {
+      if (Math.random() < 0.55) {
+        state.ended = true;
+        state.winner = "fuga";
+        log.push(`💨 [${e.archetype?.name || "Rival"}] ${e.name} recuou taticamente e escapou do confronto!`);
+        return { log, aiChoice };
+      } else {
+        log.push(`⚠️ ${e.name} tentou fugir, mas você bloqueou a saída!`);
+        aiChoice.action = "defesa";
+      }
+    }
     if (aiChoice?.spMode && e.systemPoints > 0) {
       if (aiChoice.spMode === "cura_hp") {
         e.systemPoints -= 1;
         e.hp = Math.min(e.hpMax, e.hp + Math.round(e.hpMax * 0.40));
+        log.push(`💚 [Selo Rival] ${e.name} gastou 1 Selo e recuperou +40% HP!`);
       } else if (aiChoice.spMode === "cura_nx") {
         e.systemPoints -= 1;
         e.nexus = Math.min(e.nexusMax, e.nexus + Math.round(e.nexusMax * 0.40));
+        log.push(`🔷 [Selo Rival] ${e.name} gastou 1 Selo e recuperou +40% Nexus!`);
       } else if (aiChoice.spMode === "vencer") {
         e.systemPoints -= 1;
+        log.push(`⚡ [Selo Rival] ${e.name} ativou VENCER (+3 Atributos)!`);
       }
     }
 
@@ -374,7 +398,7 @@ window.MVLife.Combat = (() => {
     if (playerChoice.action === "conversar") {
       const bonus = p.cls.id === "diplomata" ? 4 : 0;
       const roll = p.attrs.charme + bonus + Math.random() * 10;
-      const diff = 14 + Math.max(0, -e.affinity * 3);
+      const diff = 14 + Math.max(0, -e.affinity * 3) - (e.archetype?.talkMod || 0);
       if (roll >= diff) {
         e.affinity = clamp(e.affinity + 1, -5, 5);
         log.push(`💬 ${p.name} acalmou os ânimos! Afinidade com ${e.name}: ${e.affinity > 0 ? "+" : ""}${e.affinity}/4.`);
@@ -444,6 +468,9 @@ window.MVLife.Combat = (() => {
   }
 
   function pickAiAction(ai, opp, preferredSkillId = '') {
+    if (ai?.archetype && window.MVLife?.AI?.decideAiCombatTurn) {
+      return window.MVLife.AI.decideAiCombatTurn(ai, opp, preferredSkillId);
+    }
     const r = Math.random();
     if (ai.nexus >= 10 && r < 0.34 && ai.actives?.length) {
       let skill = (preferredSkillId && ai.actives.find((x) => x.id === preferredSkillId)) || ai.actives[Math.floor(Math.random() * ai.actives.length)];

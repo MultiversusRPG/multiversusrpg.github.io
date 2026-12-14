@@ -36,6 +36,7 @@
   const rules = await (await fetch("./data/rules.json?v=" + Date.now())).json();
   const eventsData = await (await fetch("./data/events.json?v=" + Date.now())).json();
   const namesData = await (await fetch("./data/names.json?v=" + Date.now())).json();
+  const areasData = await (await fetch("./data/adventure-areas.json?v=" + Date.now())).json();
   let mapImg = "https://i.imgur.com/QJdMd6b.png";
   let LIVE_SYNC = null;
   try {
@@ -528,7 +529,7 @@
           <thead><tr><th>Técnica</th><th>Marca</th><th>Estatística</th><th>Efeito</th></tr></thead>
           <tbody>${eventsData.techniques.map((t) => `<tr><td><b>${t.name}</b></td><td>${t.originTag}</td><td>${t.stat}</td><td>${t.desc}</td></tr>`).join("")}</tbody>
         </table>
-        <h4 style="color:#fff;margin-bottom:8px;">Bancos Culturais de Nomes &amp; Sobrenomes (${Object.keys(namesData).length} Regiões)</h4>
+        ${buildGmAreasTable(areasData)}<h4 style="color:#fff;margin-bottom:8px;">Bancos Culturais de Nomes &amp; Sobrenomes (${Object.keys(namesData).length} Regiões)</h4>
         <table class="gm-table">
           <thead><tr><th>Região</th><th>Combinações</th><th>Amostra</th></tr></thead>
           <tbody>${Object.entries(namesData).map(([k, v]) => `<tr><td><b>${v.label}</b></td><td>${v.first.length * v.last.length} nomes únicos</td><td>${v.first[0]} ${v.last[0]}, ${v.first[1]} ${v.last[1]}, ${v.first[2]} ${v.last[2]}</td></tr>`).join("")}</tbody>
@@ -673,6 +674,45 @@
   function attrToRank(val) {
     const pct = Math.max(0, Math.min(220, (val - 3) * 14));
     return window.MVLife.Stats.getRankFromPct(pct, rules).code;
+  }
+
+
+  function buildAdvMapHtml(run) {
+    if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night")) return "";
+    if (!run.mapAreas || !run.mapAreas.length || !window.MVLife || !window.MVLife.Map) return "";
+    const MapMod = window.MVLife.Map;
+    const adj = MapMod.getAdjacentAreas(run.mapAreas, run.currentAreaId);
+    const curA = MapMod.getAreaById(run.mapAreas, run.currentAreaId);
+    const nodesHtml = run.mapAreas.map((a, i) => {
+      const isCur = a.id === run.currentAreaId;
+      const isAdj = !a.collapsed && ((adj.prev && adj.prev.id === a.id) || (adj.next && adj.next.id === a.id));
+      const rivalsHere = (run.rivals || []).filter((r) => r.alive && r.areaId === a.id);
+      const rBadge = rivalsHere.length ? ("👥 " + rivalsHere.length) : "—";
+      const cls = "adv-node" + (isCur ? " current" : "") + (isAdj ? " adjacent" : "") + (a.collapsed ? " collapsed" : "");
+      const tag = a.collapsed ? "❌ Colapsada" : (isCur ? "📍 VOCÊ" : (isAdj ? "⇄ Adjacente" : rBadge));
+      return '<div class="' + cls + '" title="' + (a.desc || "").replace(/"/g, "&quot;") + '">' +
+        '<span class="adv-node-uni">' + (i + 1) + ' • ' + a.universe + '</span>' +
+        '<span class="adv-node-name">' + a.name + '</span>' +
+        '<span class="adv-node-tag">' + tag + '</span>' +
+        '</div>';
+    }).join("");
+    const prevBtn = adj.prev ? '<button type="button" class="btn" data-move-area="' + adj.prev.id + '">← Mover para ' + adj.prev.name + ' (Gasta Ação)</button>' : "";
+    const nextBtn = adj.next ? '<button type="button" class="btn" data-move-area="' + adj.next.id + '">→ Mover para ' + adj.next.name + ' (Gasta Ação)</button>' : "";
+    return '<div class="adv-map-box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;">' +
+        '<strong style="color:var(--cyan);">🗺️ MAPA DO LOBBY (LINHA DE 9 ÁREAS • ' + MapMod.getOpenAreas(run.mapAreas).length + ' abertas)</strong>' +
+        '<span style="color:#fde68a;">' + (curA ? (curA.name + ' — ' + curA.ruleLabel) : '') + '</span>' +
+      '</div>' +
+      '<div class="adv-map-line">' + nodesHtml + '</div>' +
+      '<div class="action-grid" style="margin-top:8px;">' + prevBtn + nextBtn + '</div>' +
+    '</div>';
+  }
+
+  function buildGmAreasTable(data) {
+    const list = (data && data.areas) ? data.areas : [];
+    const rows = list.map((a) => '<tr><td><b>' + a.name + '</b></td><td>' + a.universe + '</td><td>' + a.tag + '</td><td>' + a.ruleLabel + '</td></tr>').join("");
+    return '<h4 style="color:#fff;margin-bottom:8px;">Mapa da Aventura — ' + list.length + ' Áreas Icônicas (' + (list.length * 3) + ' Eventos)</h4>' +
+      '<table class="gm-table" style="margin-bottom:18px;"><thead><tr><th>Área</th><th>Universo</th><th>Tema</th><th>Regra Especial</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function renderRunStage() {
@@ -865,7 +905,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       `;
     } else if (RUN.phase === "adventure_night") {
       const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
-      const known = alive.filter((r) => r.hideoutFound);
+      const adjAlive = RUN.mapAreas?.length && window.MVLife?.Map ? alive.filter((r) => window.MVLife.Map.areAdjacent(RUN.mapAreas, RUN.currentAreaId, r.areaId)) : alive;
+      const known = adjAlive.filter((r) => r.hideoutFound);
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--purple);">
           <h4>🌙 NOITE ${RUN.day}/${RUN.totalDays} — AÇÃO NOTURNA <span>${known.length} esconderijo(s) encontrado(s)</span></h4>
@@ -1115,6 +1156,7 @@ ${RUN.classId ? `<div class="skill-list-item">
             <small>${latest.meta}</small>
             <p>${latest.text}</p>
           </div>
+          ${buildAdvMapHtml(RUN)}
           ${mainActionHtml}
           <div class="chronicle-box">
             <div class="chronicle-title">◆ Registro da Vida • Mais recentes primeiro</div>
@@ -1223,9 +1265,13 @@ ${RUN.classId ? `<div class="skill-list-item">
     // Bindings da Aventura & Combate
     runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => openRivalDossier(RUN.rivals[Number(b.dataset.dos)])));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
-      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, null);
+      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, null, areasData);
       renderRunStage();
     });
+    runStage.querySelectorAll("[data-move-area]").forEach((b) => b.addEventListener("click", () => {
+      RUN = window.MVLife.Run.moveArea(RUN, b.dataset.moveArea);
+      renderRunStage();
+    }));
     runStage.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {
       RUN = window.MVLife.Run.doDayAction(RUN, b.dataset.day, eventsData);
       renderRunStage();
@@ -1301,12 +1347,12 @@ ${RUN.classId ? `<div class="skill-list-item">
   // Botão Simular Run Completa
   document.getElementById("btn-sim-war")?.addEventListener("click", () => {
     const outBox = document.getElementById("sim-report");
-    outBox.value = window.MVLife.Run.simulateWar({ rules, eventsData, namesData, liveSync: LIVE_SYNC });
+    outBox.value = window.MVLife.Run.simulateWar({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData });
   });
 
   document.getElementById("btn-sim-run")?.addEventListener("click", () => {
     const outBox = document.getElementById("sim-report");
-    outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC });
+    outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData });
   });
 
   // ======================== MODO TESTE REAL (VISÃO DO JOGADOR) ========================

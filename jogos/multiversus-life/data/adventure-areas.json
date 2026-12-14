@@ -1,0 +1,308 @@
+{
+  "areas": [
+    {
+      "id": "eltoriel_city", "name": "Eltoriel", "universe": "Lobby Original", "tag": "Humanidade & Tecnologia",
+      "specialRule": "tech_boost", "ruleLabel": "+Info e Unidades em eventos",
+      "desc": "Cidadela humana de alta tecnologia, drones de vigilância e protocolos militares avançados.",
+      "events": [
+        { "text": "Um satélite de Eltoriel projeta o radar tático de {ZONA} por alguns segundos.", "choices": [
+          { "label": "Baixar dados do radar (+25% Info em rival próximo)", "infoGain": 25, "log": "Você captou assinaturas de calor e posição (+25% Info)." },
+          { "label": "Vender acesso no mercado paralelo (+20 Unidades)", "unidades": 20, "log": "Os dados renderam boas Unidades (+20 Unidades)." }
+        ]},
+        { "text": "Um laboratório automatizado de Eltoriel oferece calibração de equipamento.", "choices": [
+          { "label": "Calibrar armamento (+15% HP, +15% Nexus)", "healHpPct": 15, "healNxPct": 15, "log": "Sistemas estabilizados com tecnologia humana (+15% HP/NX)." },
+          { "label": "Extrair célula de reserva (+1 Selo se Exp ≥ 45)", "spCheck": 45, "log": "Você converteu o núcleo em energia do sistema!" }
+        ]},
+        { "text": "Patrulhas mecânicas de Eltoriel cercam {RIVAL} perto da praça central.", "choices": [
+          { "label": "Ajudar {RIVAL} a desligar os drones (+2 Afinidade)", "affinity": 2, "log": "{RIVAL} agradeceu o apoio contra os drones (+2 Afinidade)." },
+          { "label": "Observar como {RIVAL} luta (+28% Info)", "infoGain": 28, "log": "Você mapeou os golpes de {RIVAL} sem se expor (+28% Info)." }
+        ]}
+      ]
+    },
+    {
+      "id": "cidade_progresso_adv", "name": "Cidade do Progresso", "universe": "Lobby Original", "tag": "Tecnologia & Magia",
+      "specialRule": "hextech", "ruleLabel": "Equilíbrio de Nexus e Recursos",
+      "desc": "Metrópole onde engenharia de ponta e circuitos arcanos se fundem em torres iluminadas.",
+      "events": [
+        { "text": "Uma oficina hex-tech da Cidade do Progresso abriu uma bancada de recarga rápida.", "choices": [
+          { "label": "Recarregar circuitos (+30% Nexus)", "healNxPct": 30, "log": "Os capacitores encheram sua reserva de Energia Nexus (+30% NX)." },
+          { "label": "Trocar peças raras (+22 Unidades)", "unidades": 22, "log": "Negócio lucrativo na oficina (+22 Unidades)." }
+        ]},
+        { "text": "Telões da Cidade do Progresso transmitem o rastro de {RIVAL} nos telhados.", "choices": [
+          { "label": "Rastrear sinal (+22% Info e descobre esconderijo)", "infoGain": 22, "findHideout": true, "log": "Você triangulou o esconderijo de {RIVAL}!" },
+          { "label": "Hackear para ocultar seu próprio rastro (+12 Saúde)", "saude": 12, "log": "Você sumiu das câmeras e respirou aliviado (+12 Saúde)." }
+        ]},
+        { "text": "Um experimento magitec explode perto da ponte central.", "choices": [
+          { "label": "Absorver o núcleo arcano (+20% Nexus, +10% HP)", "healNxPct": 20, "healHpPct": 10, "log": "Você canalizou a sobra da explosão com maestria." },
+          { "label": "Socorrer feridos com {RIVAL} (+1 Afinidade, +10 Saúde)", "affinity": 1, "saude": 10, "log": "Uma trégua improvável no meio do caos (+1 Afinidade)." }
+        ]}
+      ]
+    },
+    {
+      "id": "ilha_dos_magos", "name": "Ilha dos Magos", "universe": "Lobby Original", "tag": "Full Magia",
+      "specialRule": "mana_rich", "ruleLabel": "Alta recarga de Energia Nexus",
+      "desc": "Santuário saturado de mana pura, bibliotecas flutuantes e círculos de conjuração antigos.",
+      "events": [
+        { "text": "Uma fonte de mana pura pulsa no centro da Ilha dos Magos.", "choices": [
+          { "label": "Meditar na fonte (+45% Nexus)", "healNxPct": 45, "log": "Seus circuitos transbordaram de Energia Nexus (+45% NX)." },
+          { "label": "Coletar cristais líquidos (+18 Unidades, +15% Nexus)", "unidades": 18, "healNxPct": 15, "log": "Cristais puros garantidos (+18 Unidades, +15% NX)." }
+        ]},
+        { "text": "Um grimório vivo oferece revelar segredos sobre {RIVAL}.", "choices": [
+          { "label": "Ler o capítulo sobre {RIVAL} (+30% Info)", "infoGain": 30, "log": "O livro sussurrou fraquezas e padrões de {RIVAL} (+30% Info)." },
+          { "label": "Reforçar suas barreiras (+20% HP)", "healHpPct": 20, "log": "Runas protetoras envolveram seu corpo (+20% HP)." }
+        ]},
+        { "text": "Uma tempestade arcana varre as torres da Ilha dos Magos.", "choices": [
+          { "label": "Canalizar o raio mágico (+1 Selo se Exp ≥ 50)", "spCheck": 50, "log": "Você condensou o excesso de mana em poder do sistema!" },
+          { "label": "Abrigar-se na biblioteca (+15% HP, +20% Nexus)", "healHpPct": 15, "healNxPct": 20, "log": "Descanso mágico perfeito (+15% HP, +20% NX)." }
+        ]}
+      ]
+    },
+    {
+      "id": "terras_sem_rosto", "name": "Terras Sem Rosto", "universe": "Lobby Original", "tag": "Monstros Sem Rosto",
+      "specialRule": "high_risk", "ruleLabel": "Alto risco e recompensas brutais",
+      "desc": "Planície sombria infestada por criaturas sem feições que imitam vozes e passos de viajantes.",
+      "events": [
+        { "text": "Uma criatura sem rosto imita perfeitamente a voz de {RIVAL} na névoa.", "choices": [
+          { "label": "Analisar a imitação para ler {RIVAL} (+26% Info)", "infoGain": 26, "log": "A cópia revelou trejeitos reais de {RIVAL} (+26% Info)." },
+          { "label": "Abater a criatura e tomar sua essência (+20% Nexus, -5 Saúde)", "healNxPct": 20, "saude": -5, "log": "Essência sombria absorvida (+20% NX, -5 Saúde)." }
+        ]},
+        { "text": "Um bando de monstros sem rosto cerca seu caminho.", "choices": [
+          { "label": "Abrir caminho na força (+25 Unidades, -6 Saúde)", "unidades": 25, "saude": -6, "log": "Você saqueou relíquias dos corpos caídos (+25 Unidades)." },
+          { "label": "Atravessar em silêncio absoluto (+15% HP)", "healHpPct": 15, "log": "Você passou despercebido e manteve o fôlego (+15% HP)." }
+        ]},
+        { "text": "Um altar de máscaras vazias sussurra em troca de poder.", "choices": [
+          { "label": "Aceitar a marca (+1 Selo se Exp ≥ 40, -8 Saúde)", "spCheck": 40, "saude": -8, "log": "O altar cobrou sangue, mas fortaleceu seu controle." },
+          { "label": "Quebrar a máscara (+12 Saúde)", "saude": 12, "log": "Sua mente permaneceu limpa e firme (+12 Saúde)." }
+        ]}
+      ]
+    },
+    {
+      "id": "winterfell", "name": "Winterfell", "universe": "Lobby Original", "tag": "Gelo & Night Walker",
+      "specialRule": "frozen", "ruleLabel": "Frio extremo e presença do Night Walker",
+      "desc": "Fortaleza congelada sob nevasca perpétua, assombrada pela marcha silenciosa do Night Walker.",
+      "events": [
+        { "text": "O frio sobe de repente: o Night Walker observa a muralha de Winterfell ao longe.", "choices": [
+          { "label": "Manter posição sem recuar (+20% Nexus, -5 Saúde)", "healNxPct": 20, "saude": -5, "log": "Sua determinação resistiu à aura gélida (+20% NX)." },
+          { "label": "Acender fogueira na cripta (+22% HP, +8 Saúde)", "healHpPct": 22, "saude": 8, "log": "O calor da cripta recuperou suas forças (+22% HP)." }
+        ]},
+        { "text": "Pegadas na neve fresca entregam a rota de {RIVAL}.", "choices": [
+          { "label": "Seguir as pegadas (+24% Info e acha esconderijo)", "infoGain": 24, "findHideout": true, "log": "Na neve ninguém apaga rastros: esconderijo localizado!" },
+          { "label": "Montar vigília nas muralhas (+15% HP, +15% Nexus)", "healHpPct": 15, "healNxPct": 15, "log": "Posição defensiva garantida em Winterfell." }
+        ]},
+        { "text": "Uma lâmina de vidro de dragão repousa presa no gelo.", "choices": [
+          { "label": "Extrair o fragmento (+20 Unidades, +15% Nexus)", "unidades": 20, "healNxPct": 15, "log": "Material raro garantido (+20 Unidades, +15% NX)." },
+          { "label": "Dividir abrigo com {RIVAL} na nevasca (+2 Afinidade)", "affinity": 2, "log": "O frio extremo aproximou vocês (+2 Afinidade)." }
+        ]}
+      ]
+    },
+    {
+      "id": "lavender_town", "name": "Lavender Town", "universe": "Lobby Original", "tag": "Pokémon & Hypno",
+      "specialRule": "pokemon_center", "ruleLabel": "Centro Pokémon (Cura Alta) + Risco Hypno",
+      "desc": "Vila melancólica com a torre espectral, um Centro Pokémon funcional e o pêndulo hipnótico de Hypno.",
+      "events": [
+        { "text": "As portas do Centro Pokémon de Lavender Town se abrem com a música clássica de cura!", "choices": [
+          { "label": "Usar a máquina de cura (+45% HP, +30% Nexus, +15 Saúde)", "healHpPct": 45, "healNxPct": 30, "saude": 15, "log": "Tã-tã-tã-tã-tã! Você saiu renovado do Centro Pokémon!" },
+          { "label": "Conversar com viajantes no balcão (+20% Info)", "infoGain": 20, "log": "Boatos úteis sobre {RIVAL} circulavam no balcão (+20% Info)." }
+        ]},
+        { "text": "Hypno surge na névoa balançando seu pêndulo em frente à Torre Pokémon.", "choices": [
+          { "label": "Resistir à hipnose e estudar a aura (+28% Info, -5 Saúde)", "infoGain": 28, "saude": -5, "log": "Você quebrou o transe e leu visões sobre {RIVAL} (+28% Info)." },
+          { "label": "Recuar antes do transe (+15% Nexus)", "healNxPct": 15, "log": "Você desviou o olhar a tempo (+15% NX)." }
+        ]},
+        { "text": "Um eco fantasmagórico sussurra a localização de {RIVAL} no topo da torre.", "choices": [
+          { "label": "Escutar o sussurro (+20% Info e descobre esconderijo)", "infoGain": 20, "findHideout": true, "log": "Os espíritos apontaram onde {RIVAL} se esconde!" },
+          { "label": "Deixar uma oferenda (-10 Unidades, +15 Saúde)", "saude": 15, "log": "A névoa se acalmou ao seu redor (+15 Saúde)." }
+        ]}
+      ]
+    },
+    {
+      "id": "shamium", "name": "Shamium", "universe": "Lobby Original", "tag": "Inferno (Imortal)",
+      "specialRule": "no_death", "ruleLabel": "Imortalidade Infernal: ninguém morre em combate aqui!",
+      "desc": "Domínio infernal regido pelo próprio Diabo: a morte é desligada aqui apenas para prolongar o espetáculo.",
+      "events": [
+        { "text": "Um demônio de terno oferece um contrato rindo: em Shamium ninguém morre, então o show nunca para.", "choices": [
+          { "label": "Aceitar um desafio demoníaco (+30% Nexus, +20 Unidades)", "healNxPct": 30, "unidades": 20, "log": "Os demônios aplaudiram sua audácia (+30% NX, +20 Unidades)." },
+          { "label": "Apostar informação sobre {RIVAL} (+30% Info)", "infoGain": 30, "log": "O Diabo entregou a ficha de {RIVAL} só pelo caos (+30% Info)." }
+        ]},
+        { "text": "Uma arena de fogo convida você e {RIVAL} para uma troca sem risco de morte definitiva.", "choices": [
+          { "label": "Rir junto com {RIVAL} do absurdo (+2 Afinidade)", "affinity": 2, "log": "Sobreviver ao humor infernal criou vínculo (+2 Afinidade)." },
+          { "label": "Roubar fichas da plateia demoníaca (+28 Unidades)", "unidades": 28, "log": "Você saiu com os bolsos cheios (+28 Unidades)." }
+        ]},
+        { "text": "As chamas de Shamium regeneram qualquer ferimento para a próxima rodada do espetáculo.", "choices": [
+          { "label": "Banhar-se na chama negra (+35% HP, -4 Saúde)", "healHpPct": 35, "saude": -4, "log": "Seu corpo se reconstruiu instantaneamente (+35% HP)." },
+          { "label": "Recusar o pacto e manter postura (+15% Nexus)", "healNxPct": 15, "log": "Você manteve sua alma intacta (+15% NX)." }
+        ]}
+      ]
+    },
+    {
+      "id": "parque_eufrazino", "name": "Parque do Eufrazino", "universe": "Lobby Original", "tag": "Afinidade & Diversão",
+      "specialRule": "affinity_boost", "ruleLabel": "Fácil de ganhar Afinidade e Tréguas",
+      "desc": "Parque de diversões iluminado e bizarro onde até inimigos mortais acabam disputando algodão-doce e montanha-russa.",
+      "events": [
+        { "text": "Você esbarra com {RIVAL} na fila da montanha-russa do Parque do Eufrazino.", "choices": [
+          { "label": "Ir no brinquedo junto com {RIVAL} (+2 Afinidade, +15% Info)", "affinity": 2, "infoGain": 15, "log": "Impossível manter hostilidade gritando na descida (+2 Afinidade)!" },
+          { "label": "Pagar algodão-doce e conversar (+1 Afinidade, +15 Saúde)", "affinity": 1, "saude": 15, "log": "Um respiro raro no meio da guerra (+1 Afinidade, +15 Saúde)." }
+        ]},
+        { "text": "Barraca de tiro ao alvo do Eufrazino valendo prêmios duvidosos!", "choices": [
+          { "label": "Jogar para ganhar prêmios (+25 Unidades, +15% Nexus)", "unidades": 25, "healNxPct": 15, "log": "Você levou o prêmio máximo da barraca (+25 Unidades)!" },
+          { "label": "Dar o bichinho de pelúcia para {RIVAL} (+2 Afinidade)", "affinity": 2, "log": "{RIVAL} ficou sem reação e aceitou (+2 Afinidade)." }
+        ]},
+        { "text": "A roda-gigante dá visão panorâmica de todo o Lobby.", "choices": [
+          { "label": "Mapear esconderijo de {RIVAL} lá de cima (+22% Info + Esconderijo)", "infoGain": 22, "findHideout": true, "log": "Do topo da roda-gigante você viu onde {RIVAL} se esconde!" },
+          { "label": "Aproveitar a vista para descansar (+25% HP, +10 Saúde)", "healHpPct": 25, "saude": 10, "log": "Mente limpa e corpo descansado (+25% HP)." }
+        ]}
+      ]
+    },
+    {
+      "id": "sala_do_tempo", "name": "Sala do Tempo", "universe": "Dragon Ball", "tag": "Treino Extremo",
+      "specialRule": "dbz_train", "ruleLabel": "Evolução rápida com gravidade pesada",
+      "desc": "Dimensão branca infinita onde 1 dia equivale a 1 ano de treino sob gravidade 10x.",
+      "events": [
+        { "text": "Você entra na Sala do Tempo para um treino relâmpago antes da noite cair.", "choices": [
+          { "label": "Treinar até o limite (+30% HP, +25% Nexus, -6 Saúde)", "healHpPct": 30, "healNxPct": 25, "saude": -6, "log": "Seu Ki/Nexus atingiu outro patamar na Sala do Tempo!" },
+          { "label": "Treinar controle de respiração (+20% Nexus, +10 Saúde)", "healNxPct": 20, "saude": 10, "log": "Domínio calmo sob gravidade 10x (+20% NX, +10 Saúde)." }
+        ]},
+        { "text": "Você encontra cápsulas de suprimentos da Corporação Cápsula no saguão.", "choices": [
+          { "label": "Comer uma Semente dos Deuses parcial (+40% HP, +15 Saúde)", "healHpPct": 40, "saude": 15, "log": "Ferimentos fechados num instante (+40% HP, +15 Saúde)!" },
+          { "label": "Guardar cápsulas sobressalentes (+25 Unidades)", "unidades": 25, "log": "Suprimentos de ponta garantidos (+25 Unidades)." }
+        ]},
+        { "text": "Um eco de treino permite simular um duelo mental contra {RIVAL}.", "choices": [
+          { "label": "Simular padrões de {RIVAL} (+28% Info)", "infoGain": 28, "log": "Você já sabe como {RIVAL} reage sob pressão (+28% Info)." },
+          { "label": "Convidar {RIVAL} para um sparring (+2 Afinidade)", "affinity": 2, "log": "Respeito mútuo conquistado no tatame (+2 Afinidade)." }
+        ]}
+      ]
+    },
+    {
+      "id": "namekusei", "name": "Planeta Namekusei", "universe": "Dragon Ball", "tag": "Esferas do Dragão",
+      "specialRule": "dbz_ki", "ruleLabel": "Alta energia e relíquias",
+      "desc": "Planeta de céus verdes e três sóis onde o ar vibra com o poder das Esferas do Dragão.",
+      "events": [
+        { "text": "Um radar acusa uma Esfera do Dragão brilhando perto de uma vila Namekuseijin.", "choices": [
+          { "label": "Tocar a esfera e absorver seu eco (+35% Nexus)", "healNxPct": 35, "log": "Uma onda dourada restaurou sua Energia Nexus (+35% NX)." },
+          { "label": "Pedir ao Patriarca para despertar seu foco (+1 Selo se Exp ≥ 45)", "spCheck": 45, "log": "O Patriarca desbloqueou um Selo latente em você!" }
+        ]},
+        { "text": "Um rastreador (Scouter) abandonado capta o poder de luta de {RIVAL}!", "choices": [
+          { "label": "Ler o Scouter (+30% Info e descobre esconderijo)", "infoGain": 30, "findHideout": true, "log": "Mais de 8000! Você localizou o esconderijo de {RIVAL}!" },
+          { "label": "Desmontar o visor por peças (+20 Unidades)", "unidades": 20, "log": "Tecnologia alienígena vendável (+20 Unidades)." }
+        ]},
+        { "text": "Um curandeiro Namekuseijin oferece restaurar suas feridas.", "choices": [
+          { "label": "Aceitar cura Namekuseijin (+35% HP, +12 Saúde)", "healHpPct": 35, "saude": 12, "log": "Luz verde envolveu seu corpo (+35% HP, +12 Saúde)." },
+          { "label": "Agradecer e pedir abrigo junto a {RIVAL} (+2 Afinidade)", "affinity": 2, "log": "Paz sob os três sóis (+2 Afinidade)." }
+        ]}
+      ]
+    },
+    {
+      "id": "konoha", "name": "Aldeia da Folha (Konoha)", "universe": "Naruto", "tag": "Inteligência Ninja",
+      "specialRule": "naruto_intel", "ruleLabel": "Excelente para Info e Esconderijos",
+      "desc": "Vila oculta sob o Monumento dos Hokages, cheia de espiões ANBU, pergaminhos e ramen quente.",
+      "events": [
+        { "text": "No Ichiraku Ramen, você encontra {RIVAL} comendo a terceira tigela seguida.", "choices": [
+          { "label": "Pagar um ramen e puxar papo (+2 Afinidade, +15% HP)", "affinity": 2, "healHpPct": 15, "log": "Ninguém recusa ramen grátis (+2 Afinidade, +15% HP)!" },
+          { "label": "Escutar a conversa da mesa ao lado (+25% Info)", "infoGain": 25, "log": "Informações valiosas vazaram entre uma tigela e outra (+25% Info)." }
+        ]},
+        { "text": "Um pergaminho de reconhecimento da ANBU caiu perto do campo de treino.", "choices": [
+          { "label": "Decifrar o mapa de {RIVAL} (+26% Info + Esconderijo)", "infoGain": 26, "findHideout": true, "log": "Esconderijo de {RIVAL} marcado no mapa ninja!" },
+          { "label": "Treinar controle de chakra/Nexus (+30% Nexus)", "healNxPct": 30, "log": "Fluxo interno perfeitamente alinhado (+30% NX)." }
+        ]},
+        { "text": "Missão rápida de Rank B no mural da vila.", "choices": [
+          { "label": "Cumprir a missão (+28 Unidades)", "unidades": 28, "log": "Recompensa paga em dia pelo escritório (+28 Unidades)." },
+          { "label": "Passar no hospital de Konoha (+30% HP, +12 Saúde)", "healHpPct": 30, "saude": 12, "log": "Ninjutsu médico restaurou sua vitalidade (+30% HP)." }
+        ]}
+      ]
+    },
+    {
+      "id": "vale_do_fim", "name": "Vale do Fim", "universe": "Naruto", "tag": "Duelo de Rivais",
+      "specialRule": "naruto_duel", "ruleLabel": "Tensão alta e leitura de rivais",
+      "desc": "Cachoeira colossal ladeada por duas estátuas antigas, palco histórico de confrontos decisivos.",
+      "events": [
+        { "text": "No topo das estátuas do Vale do Fim, você observa {RIVAL} meditando sobre a água.", "choices": [
+          { "label": "Estudar a postura de combate (+30% Info)", "infoGain": 30, "log": "Você decifrou o ritmo de ataque de {RIVAL} (+30% Info)." },
+          { "label": "Trocar palavras sobre seus desejos (+2 Afinidade)", "affinity": 2, "log": "Mesmo rivais podem se entender no Vale do Fim (+2 Afinidade)." }
+        ]},
+        { "text": "A força da cachoeira amplifica o treino de concentração.", "choices": [
+          { "label": "Meditar sob a queda d'água (+35% Nexus)", "healNxPct": 35, "log": "Sua energia se tornou calma e densa (+35% NX)." },
+          { "label": "Descansar na margem rochosa (+25% HP, +10 Saúde)", "healHpPct": 25, "saude": 10, "log": "Você recuperou o fôlego antes da noite (+25% HP)." }
+        ]},
+        { "text": "Uma bandana rasgada presa na rocha guarda um selo antigo.", "choices": [
+          { "label": "Desvendar o selo (+1 Selo se Exp ≥ 45)", "spCheck": 45, "log": "O selo ninja reforçou sua reserva do sistema!" },
+          { "label": "Vender a relíquia (+22 Unidades)", "unidades": 22, "log": "Colecionadores pagaram bem (+22 Unidades)." }
+        ]}
+      ]
+    },
+    {
+      "id": "sabaody", "name": "Arquipélago Sabaody", "universe": "One Piece", "tag": "Mercado & Tesouros",
+      "specialRule": "op_market", "ruleLabel": "Rico em Unidades e trocas",
+      "desc": "Ilhas de mangues gigantes e bolhas de resina onde piratas, caçadores e mercadores negociam de tudo.",
+      "events": [
+        { "text": "Nos Groves de Sabaody, um mercador misterioso anuncia mapas e suprimentos.", "choices": [
+          { "label": "Comprar mapa do esconderijo de {RIVAL} (+25% Info + Esconderijo)", "infoGain": 25, "findHideout": true, "log": "O informante entregou a rota exata de {RIVAL}!" },
+          { "label": "Fazer negócios nas docas (+32 Unidades)", "unidades": 32, "log": "Lucro alto no comércio de bolhas (+32 Unidades)." }
+        ]},
+        { "text": "O bar de Shakky está calmo, com rumores sobre todos os participantes da guerra.", "choices": [
+          { "label": "Pagar uma bebida e ouvir fofocas (+28% Info)", "infoGain": 28, "log": "Você descobriu detalhes preciosos sobre {RIVAL} (+28% Info)." },
+          { "label": "Brindar com {RIVAL} no balcão (+2 Afinidade, +15% HP)", "affinity": 2, "healHpPct": 15, "log": "Trégua no bar de Sabaody (+2 Afinidade)." }
+        ]},
+        { "text": "Uma bolha gigante de resina protege um refúgio escondido.", "choices": [
+          { "label": "Descansar dentro da bolha (+30% HP, +20% Nexus)", "healHpPct": 30, "healNxPct": 20, "log": "Refúgio perfeito entre as raízes (+30% HP, +20% NX)." },
+          { "label": "Coletar resina rara (+24 Unidades)", "unidades": 24, "log": "Resina valiosa garantida (+24 Unidades)." }
+        ]}
+      ]
+    },
+    {
+      "id": "marineford", "name": "Marineford", "universe": "One Piece", "tag": "Campo de Guerra",
+      "specialRule": "op_war", "ruleLabel": "Clima de batalha e Selos",
+      "desc": "Fortaleza em meia-lua marcada por terremotos e canhões, onde apenas os mais determinados ficam de pé.",
+      "events": [
+        { "text": "No pátio destruído de Marineford, uma caixa de suprimentos da Marinha ficou intacta.", "choices": [
+          { "label": "Pegar kits médicos militares (+35% HP, +12 Saúde)", "healHpPct": 35, "saude": 12, "log": "Tratamento de campo eficaz (+35% HP, +12 Saúde)." },
+          { "label": "Saque de munição e equipamentos (+28 Unidades)", "unidades": 28, "log": "Arsenal reforçado (+28 Unidades)." }
+        ]},
+        { "text": "Cartazes de recompensa voam pelo vento revelando o perfil de {RIVAL}!", "choices": [
+          { "label": "Ler o cartaz 'PROCURADO' (+30% Info)", "infoGain": 30, "log": "O cartaz listava habilidades e hábitos de {RIVAL} (+30% Info)." },
+          { "label": "Usar a pressão de guerra para despertar Haki/Nexus (+30% Nexus)", "healNxPct": 30, "log": "Sua presença dominou a praça (+30% NX)." }
+        ]},
+        { "text": "No cadafalso central, uma aura de determinação extrema ecoa.", "choices": [
+          { "label": "Sustentar a pressão (+1 Selo se Exp ≥ 45)", "spCheck": 45, "log": "Sua vontade se impôs sobre Marineford!" },
+          { "label": "Recuar para as muralhas (+20% HP)", "healHpPct": 20, "log": "Posição segura garantida (+20% HP)." }
+        ]}
+      ]
+    },
+    {
+      "id": "seireitei", "name": "Soul Society (Seireitei)", "universe": "Bleach", "tag": "Pressão Espiritual",
+      "specialRule": "bleach_reiatsu", "ruleLabel": "Recarga espiritual e honra",
+      "desc": "Cidade murada de pedra branca onde a densidade de partículas espirituais amplifica qualquer técnica.",
+      "events": [
+        { "text": "As partículas espirituais da Seireitei vibram em sintonia com sua Energia Nexus.", "choices": [
+          { "label": "Absorver Reishi do ambiente (+40% Nexus)", "healNxPct": 40, "log": "Sua barra espiritual encheu rapidamente (+40% NX)." },
+          { "label": "Treinar passos rápidos no quartel (+20% HP, +15% Nexus)", "healHpPct": 20, "healNxPct": 15, "log": "Shunpo afiado e corpo leve (+20% HP, +15% NX)." }
+        ]},
+        { "text": "A 4ª Divisão montou um posto de cura temporário nos corredores.", "choices": [
+          { "label": "Receber Kaidou de cura (+35% HP, +15 Saúde)", "healHpPct": 35, "saude": 15, "log": "Ferimentos selados com precisão (+35% HP, +15 Saúde)." },
+          { "label": "Trocar registros com a 12ª Divisão (+28% Info)", "infoGain": 28, "log": "Sensores espirituais mapearam {RIVAL} (+28% Info)." }
+        ]},
+        { "text": "Você encontra {RIVAL} observando o pôr do sol sobre a Colina Sōkyoku.", "choices": [
+          { "label": "Propor um pacto de honra (+2 Afinidade)", "affinity": 2, "log": "Respeito selado sob o céu da Seireitei (+2 Afinidade)." },
+          { "label": "Medir a pressão espiritual dele (+24% Info + Esconderijo)", "infoGain": 24, "findHideout": true, "log": "Você gravou a assinatura espiritual e o esconderijo de {RIVAL}!" }
+        ]}
+      ]
+    },
+    {
+      "id": "hueco_mundo", "name": "Hueco Mundo", "universe": "Bleach", "tag": "Deserto de Hollows",
+      "specialRule": "bleach_hollow", "ruleLabel": "Sobrevivência predatória",
+      "desc": "Deserto infinito de areia branca sob uma lua crescente eterna, dominado pela lei do mais forte.",
+      "events": [
+        { "text": "Sob a lua eterna do Hueco Mundo, a areia vibra com energia espiritual densa.", "choices": [
+          { "label": "Devorar o excesso espiritual (+35% Nexus, -4 Saúde)", "healNxPct": 35, "saude": -4, "log": "Energia selvagem preencheu seus circuitos (+35% NX)." },
+          { "label": "Esconder-se nas dunas de Las Noches (+25% HP)", "healHpPct": 25, "log": "Abrigo silencioso no palácio branco (+25% HP)." }
+        ]},
+        { "text": "Uma rachadura Garganta se abre por instantes mostrando {RIVAL} em outra sala.", "choices": [
+          { "label": "Espionar pela fenda (+28% Info + Esconderijo)", "infoGain": 28, "findHideout": true, "log": "Você viu o esconderijo exato de {RIVAL} pela Garganta!" },
+          { "label": "Recolher fragmentos cristalizados (+25 Unidades)", "unidades": 25, "log": "Cristais do Hueco Mundo coletados (+25 Unidades)." }
+        ]},
+        { "text": "Um Hollow solitário testa sua sobrevivência no deserto.", "choices": [
+          { "label": "Superar a caçada (+1 Selo se Exp ≥ 45, -5 Saúde)", "spCheck": 45, "saude": -5, "log": "Você saiu da caçada mais letal do que entrou!" },
+          { "label": "Recuar sem chamar atenção (+15 Saúde)", "saude": 15, "log": "Você conservou suas forças para os rivais reais (+15 Saúde)." }
+        ]}
+      ]
+    }
+  ]
+}

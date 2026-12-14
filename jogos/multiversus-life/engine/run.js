@@ -324,7 +324,16 @@ window.MVLife.Run = (() => {
     return rules.classes.find((c) => c.id === scores[0].id) || rules.classes[0];
   }
 
-  function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null) {
+  function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {
+    const MapMod = window.MVLife?.Map;
+    if (areasData && MapMod) {
+      state.mapAreas = MapMod.drawNineAreas(areasData);
+      const startArea = pick(state.mapAreas);
+      state.currentAreaId = startArea.id;
+      state.currentZone = startArea.name;
+      state.zones = state.mapAreas.map((a) => a.name);
+      state.spawnAreaName = startArea.name;
+    }
     state.classId = chosenClassId || determineClassFromStats(state.stats, rules).id;
     const clsObj = rules.classes.find((c) => c.id === state.classId) || rules.classes[0];
     // Garante pelo menos 1 habilidade ativa básica ao entrar na aventura se não achou nenhuma
@@ -364,10 +373,13 @@ window.MVLife.Run = (() => {
       f.originLocation = rLoc.name;
       f.alive = true;
       f.surrendered = false;
-      f.zone = pick(state.zones);
+      const rArea = state.mapAreas?.length ? pick(state.mapAreas) : null;
+      f.areaId = rArea ? rArea.id : "";
+      f.zone = rArea ? rArea.name : pick(state.zones);
       f.wish = pick(eventsData.wishes);
       f.infoKnown = 15;
       f.hideoutFound = false;
+      window.MVLife?.AI?.assignArchetype?.(f);
       rivals.push(f);
     }
 
@@ -398,6 +410,29 @@ window.MVLife.Run = (() => {
     }
   }
 
+
+  function moveArea(state, targetAreaId) {
+    const MapMod = window.MVLife?.Map;
+    if (!state.mapAreas?.length || !MapMod) return state;
+    if (!MapMod.areAdjacent(state.mapAreas, state.currentAreaId, targetAreaId)) return state;
+    const dest = MapMod.getAreaById(state.mapAreas, targetAreaId);
+    if (!dest || dest.collapsed) return state;
+
+    const wasDay = state.phase === "adventure_day";
+    state.currentAreaId = dest.id;
+    state.currentZone = dest.name;
+    pushChron(state, `🧭 [${wasDay ? "Dia" : "Noite"} ${state.day}] Você avançou no mapa para ${dest.name} (${dest.universe} — ${dest.tag}).`, [`Área: ${dest.name}`]);
+
+    if (wasDay) {
+      maybeDuskEvent(state);
+      state.phase = "adventure_night";
+    } else {
+      endNightAndRest(state);
+    }
+    saveRun(state);
+    return state;
+  }
+
   function doDayAction(state, action, eventsData) {
     if (state.phase !== "adventure_day") return state;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
@@ -425,11 +460,15 @@ window.MVLife.Run = (() => {
       state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * 0.25));
       pushChron(state, `⛺ Reforçou seu esconderijo em ${state.currentZone}.`, ["HP +22%", "Nexus +25%"]);
     } else if (action === "explorar") {
-      const tpl = pick(eventsData.dayEvents);
+      const curArea = window.MVLife?.Map?.getAreaById?.(state.mapAreas, state.currentAreaId);
+      const areaPool = curArea?.events?.length ? curArea.events : eventsData.dayEvents;
+      const tpl = pick(areaPool);
+      const rName = localRival ? ((localRival.infoKnown || 0) >= 25 ? localRival.name : "um Ser próximo") : "um viajante";
       state.pendingEvent = {
         ...tpl,
+        areaName: curArea?.name || state.currentZone,
         rivalRef: localRival?.name || "Desconhecido",
-        renderedText: tpl.text.replace(/\{ZONA\}/g, state.currentZone).replace(/\{RIVAL\}/g, localRival?.name || "um Ser")
+        renderedText: tpl.text.replace(/\{ZONA\}/g, state.currentZone).replace(/\{RIVAL\}/g, rName)
       };
       saveRun(state);
       return state;
@@ -457,7 +496,7 @@ window.MVLife.Run = (() => {
     if (ch.spCheck && state.stats.experiencia >= ch.spCheck) state.fighter.systemPoints += 1;
     if (ch.saude) state.stats.saude = Math.min(100, state.stats.saude + ch.saude);
 
-    if (rival && rival.infoKnown >= 40) rival.hideoutFound = true;
+    if (rival && (rival.infoKnown >= 40 || ch.findHideout)) rival.hideoutFound = true;
     pushChron(state, ch.log.replace(/\{RIVAL\}/g, ev.rivalRef), ["Evento Diurno"], ev.renderedText || "", ch.label || "");
     state.pendingEvent = null;
     maybeDuskEvent(state);
@@ -468,8 +507,10 @@ window.MVLife.Run = (() => {
 
   function doNightAction(state, action, targetIdx) {
     if (state.phase !== "adventure_night") return state;
+    const MapMod = window.MVLife?.Map;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
-    const knownTargets = alive.filter((r) => r.hideoutFound);
+    const adjAlive = state.mapAreas?.length && MapMod ? alive.filter((r) => MapMod.areAdjacent(state.mapAreas, state.currentAreaId, r.areaId)) : alive;
+    const knownTargets = adjAlive.filter((r) => r.hideoutFound);
 
     if (action === "cacar" && knownTargets.length) {
       const target = knownTargets[targetIdx] || knownTargets[0];
@@ -485,15 +526,16 @@ window.MVLife.Run = (() => {
     }
 
     if (action === "recon" && alive.length) {
-      const target = alive.find((r) => !r.hideoutFound) || pick(alive);
+      const reconPool = adjAlive.length ? adjAlive : alive;
+      const target = reconPool.find((r) => !r.hideoutFound) || pick(reconPool);
       target.infoKnown = Math.min(100, (target.infoKnown || 15) + 30);
       target.hideoutFound = true;
       state.infoHistory.push(`Noite ${state.day}: Reconhecimento revelou esconderijo de ${target.name} (Info ${target.infoKnown}%)`);
       pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", "Info +30%"]);
 
       // Risco real: sair para reconhecer à noite permite que outro participante te ataque!
-      if (Math.random() < 0.48) {
-        const ambusher = pick(alive);
+      if (adjAlive.length && Math.random() < 0.48) {
+        const ambusher = pick(adjAlive);
         state.fighter.infoKnown = ambusher.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] Durante o reconhecimento, ${ambusher.infoKnown >= 25 ? ambusher.name : "um rival"} te interceptou na escuridão!`, ["Emboscado"]);
         state.activeCombat = {
@@ -505,8 +547,8 @@ window.MVLife.Run = (() => {
         return state;
       }
     } else if (action === "patrulhar" && alive.length) {
-      if (Math.random() < 0.55) {
-        const prey = pick(alive);
+      if (adjAlive.length && Math.random() < 0.55) {
+        const prey = pick(adjAlive);
         prey.infoKnown = Math.min(100, (prey.infoKnown || 15) + 15);
         prey.hideoutFound = true;
         state.fighter.infoKnown = prey.infoKnown;
@@ -521,8 +563,8 @@ window.MVLife.Run = (() => {
       }
       pushChron(state, `🦇 [Noite ${state.day}] Patrulhou ${state.currentZone}, mas nenhum rival cruzou seu caminho.`, ["Patrulha"]);
     } else if (action === "ocultar") {
-      if (Math.random() < 0.15 && alive.length) {
-        const hunter = pick(alive);
+      if (Math.random() < 0.15 && adjAlive.length) {
+        const hunter = pick(adjAlive);
         state.fighter.infoKnown = hunter.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] ${hunter.infoKnown >= 25 ? hunter.name : "Um rival"} descobriu e atacou seu esconderijo!`, ["Base Atacada"]);
         state.activeCombat = {
@@ -546,17 +588,28 @@ window.MVLife.Run = (() => {
     if (!c) return state;
     state.combatHistory.push(`Dia ${state.day}: vs ${c.enemy.name} (Pot ${c.enemy.potential.code}) → ${c.winner.toUpperCase()} em ${c.turn}t`);
 
-    if (c.winner === "player") {
+    const curArea = window.MVLife?.Map?.getAreaById?.(state.mapAreas, state.currentAreaId);
+    const inShamium = curArea?.specialRule === "no_death" && !c.isFeastFight;
+    if (inShamium && (c.winner === "player" || c.winner === "enemy")) {
+      state.fighter.hp = Math.max(Math.round(state.fighter.hpMax * 0.25), state.fighter.hp);
+      c.enemy.hp = Math.max(Math.round(c.enemy.hpMax * 0.25), c.enemy.hp);
+      if (c.winner === "player") {
+        state.fighter.systemPoints += 1;
+        pushChron(state, `😈 [Shamium — Sem Morte!] Você esmagou ${c.enemy.name} e tomou +1 Selo, mas o Diabo não deixou ninguém morrer!`, ["Shamium", "+1 Selo"]);
+      } else {
+        state.stats.saude = Math.max(15, state.stats.saude - 12);
+        pushChron(state, `😈 [Shamium — Salvo pelo Inferno!] Seu HP zerou contra ${c.enemy.name}, mas em Shamium não se morre! Os demônios gargalharam e te jogaram de volta vivo.`, ["Shamium", "Sobreviveu"]);
+      }
+    } else if (c.winner === "player") {
       c.enemy.alive = false;
       state.fighter.systemPoints += 1;
       pushChron(state, `🏆 [Combate Encerrado] Você derrotou ${c.enemy.name} em ${c.turn} rodadas e reivindicou +1 Selo!`, ["Vitória", "+1 Selo"]);
     } else if (c.winner === "enemy") {
       state.stats.saude = 0;
       state.phase = "ended";
-      state.epilogue = {
-        title: "💀 DERROTA FATAL NA ARENA",
-        text: `Seu HP chegou a 0% no Dia ${state.day} contra ${c.enemy.name}. Na Aventura do Lobby, cair em combate encerra sua run definitivamente.`
-      };
+      state.epilogue = window.MVLife?.AI?.buildFullEpilogue
+        ? window.MVLife.AI.buildFullEpilogue(state, "dead")
+        : { title: "💀 DERROTA FATAL NA ARENA", text: `Você caiu no Dia ${state.day} contra ${c.enemy.name}.` };
       pushChron(state, `💀 Você caiu em combate contra ${c.enemy.name} no Dia ${state.day}. Fim da Run.`, ["HP 0%", "Fim da Run"]);
       state.activeCombat = null;
       saveRun(state);
@@ -584,10 +637,27 @@ window.MVLife.Run = (() => {
       r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.30));
     });
 
-    if (state.zones.length > 1) {
-      const closed = state.zones.pop();
-      if (state.currentZone === closed) state.currentZone = state.zones[0];
-      state.rivals.forEach((r) => { if (r.zone === closed) r.zone = state.zones[0]; });
+    const worldEvents = window.MVLife?.AI?.simulateNpcWorldTurn?.(state) || [];
+    worldEvents.forEach((we) => pushChron(state, we.text, we.chips));
+
+    const MapMod = window.MVLife?.Map;
+    if (state.mapAreas?.length && MapMod) {
+      const { collapsedArea, fallbackArea } = MapMod.collapseStep(state.mapAreas, state.day, state.totalDays);
+      if (collapsedArea && fallbackArea) {
+        let extra = "";
+        if (state.currentAreaId === collapsedArea.id) {
+          state.currentAreaId = fallbackArea.id;
+          state.currentZone = fallbackArea.name;
+          extra = ` Você estava lá e foi forçado a recuar para ${fallbackArea.name}!`;
+        }
+        state.rivals.forEach((r) => {
+          if (r.areaId === collapsedArea.id) {
+            r.areaId = fallbackArea.id;
+            r.zone = fallbackArea.name;
+          }
+        });
+        pushChron(state, `🌪️ [Mapa Colapsando] "${collapsedArea.name}" desapareceu do Lobby!${extra}`, ["Área Perdida"]);
+      }
     }
 
     state.day += 1;
@@ -640,7 +710,9 @@ window.MVLife.Run = (() => {
       text = `Você desistiu do Desejo no Feast para sobreviver e voltar à Dimensão X.`;
     }
     state.phase = "ended";
-    state.epilogue = { title, text, topTemp: topTemp[0] };
+    state.epilogue = window.MVLife?.AI?.buildFullEpilogue
+      ? window.MVLife.AI.buildFullEpilogue(state, mode)
+      : { title, text, topTemp: topTemp[0] };
     saveRun(state);
     return state;
   }
@@ -657,6 +729,7 @@ window.MVLife.Run = (() => {
       state.fighter ? `Atributos Combate: Corpo ${state.fighter.attrs.corpo} | Coord ${state.fighter.attrs.coordenacao} | Sent ${state.fighter.attrs.sentidos} | Mente ${state.fighter.attrs.mente} | Charme ${state.fighter.attrs.charme} | Cmd ${state.fighter.attrs.comando} | Poder ${state.fighter.attrs.poder} (HP ${state.fighter.hpMax} / NX ${state.fighter.nexusMax})` : "Atributos Combate: (Pré-Aventura)",
       `Temperamento: ${Object.entries(state.temperament).map(([k, v]) => `${k}:${v}`).join(", ")}`,
       `System Points: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`,
+      state.mapAreas?.length ? `\n[MAPA DA AVENTURA (9 ÁREAS) — Spawn: ${state.spawnAreaName || state.currentZone} | Atual: ${state.currentZone}]\n` + state.mapAreas.map((a, i) => `${i + 1}. ${a.name} (${a.universe}) [${a.collapsed ? "COLAPSADA" : "ABERTA"}]`).join(" | ") : "",
       `\n[RIVAIS SORTEADOS (6 SERES)]`,
       ...(rivalsTxt.length ? rivalsTxt : ["(Ainda na fase de Ciclos)"]),
       `\n[HISTÓRICO DE COMBATES (${state.combatHistory?.length || 0})]`,
@@ -667,7 +740,7 @@ window.MVLife.Run = (() => {
   }
 
   // Simulador automático de Run Completa (sem sobrescrever o save do jogador)
-  function simulateFullRun({ rules, eventsData, namesData, liveSync }) {
+  function simulateFullRun({ rules, eventsData, namesData, liveSync, areasData }) {
     const ori = pick(rules.origins);
     const cls = pick(rules.classes);
     const pot = pick(["C", "B", "A", "A", "S", "SS"]);
@@ -686,7 +759,7 @@ window.MVLife.Run = (() => {
       else st = stepCycle(st, pick(focuses), rules, eventsData, namesData, liveSync);
     }
 
-    if (st.phase === "lobby_transition") st = enterAdventure(st, rules, eventsData, namesData, liveSync);
+    if (st.phase === "lobby_transition") st = enterAdventure(st, rules, eventsData, namesData, liveSync, null, areasData);
 
     let dayGuard = 0;
     while (["adventure_day", "adventure_night", "combat"].includes(st.phase) && dayGuard++ < 60) {
@@ -737,11 +810,13 @@ window.MVLife.Run = (() => {
   }
 
 
-  function simulateWar({ rules, eventsData, namesData, liveSync }) {
+  function simulateWar({ rules, eventsData, namesData, liveSync, areasData }) {
+    const MapMod = window.MVLife?.Map;
     const totalDays = rnd(7, 14);
     const used = [];
     const canonPool = (liveSync?.atlas?.npcs || []).slice();
-    const zones = ["Setor Central", "Ruínas do Norte", "Distrito Industrial", "Cais Nebuloso", "Torre de Vigia", "Subsolo Nexus"];
+    const mapAreas = areasData && MapMod ? MapMod.drawNineAreas(areasData) : [];
+    const zones = mapAreas.length ? mapAreas.map((a) => a.name) : ["Setor Central", "Ruínas do Norte", "Distrito Industrial"];
     const fighters = [];
 
     for (let i = 0; i < 7; i++) {
@@ -758,35 +833,45 @@ window.MVLife.Run = (() => {
       const cls = pick(rules.classes).id;
       const ori = pick(rules.origins).id;
       const f = window.MVLife.Stats.makePresetByPotential(name, pot, cls, ori, rules);
-      f.alive = true; f.isCanon = isCanon; f.kills = 0; f.knownHideouts = new Set(); f.zone = pick(zones);
+      const spArea = mapAreas.length ? pick(mapAreas) : null;
+      f.alive = true; f.isCanon = isCanon; f.kills = 0; f.knownHideouts = new Set();
+      f.areaId = spArea ? spArea.id : ""; f.zone = spArea ? spArea.name : pick(zones);
+      window.MVLife?.AI?.assignArchetype?.(f);
       fighters.push(f);
     }
 
     const log = [`=== SIMULAÇÃO DE GUERRA (7 SERES • ${totalDays} DIAS ATÉ O FEAST) ===`];
-    log.push("\n[PARTICIPANTES]");
-    fighters.forEach((f, i) => log.push(`${i + 1}. ${f.name} (${f.isCanon ? "Canônico" : "Procedural"} | ${f.origin.name}/${f.cls.name} | Pot ${f.potential.code} | HP ${f.hpMax} | NX ${f.nexusMax})`));
+    if (mapAreas.length) {
+      log.push("\n[MAPA SORTEADO — LINHA DE 9 ÁREAS]");
+      log.push(mapAreas.map((a, i) => `[${i + 1}] ${a.name} (${a.universe})`).join(" — "));
+    }
+    log.push("\n[PARTICIPANTES & SPAWN]");
+    fighters.forEach((f, i) => log.push(`${i + 1}. ${f.name} (${f.origin.name}/${f.cls.name} | Pot ${f.potential.code} | Spawn: ${f.zone})`));
     log.push("\n[CRÔNICA DA GUERRA]");
 
     for (let day = 1; day <= totalDays; day++) {
       const alive = fighters.filter((f) => f.alive);
       if (alive.length <= 1) break;
 
-      // Dia: cada NPC vivo investiga ou descobre esconderijo
+      // Dia: NPCs se movem na linha de 9 áreas ou descobrem esconderijos adjacentes
       alive.forEach((f) => {
-        const others = alive.filter((o) => o !== f);
-        if (!others.length) return;
-        const target = pick(others);
-        if (Math.random() < 0.55) f.knownHideouts.add(target.name);
+        if (mapAreas.length && MapMod && Math.random() < 0.50) {
+          const adj = MapMod.getAdjacentAreas(mapAreas, f.areaId);
+          if (adj.all.length) { const d = pick(adj.all); f.areaId = d.id; f.zone = d.name; }
+        }
+        const adjOthers = alive.filter((o) => o !== f && (!mapAreas.length || !MapMod || MapMod.areAdjacent(mapAreas, f.areaId, o.areaId)));
+        if (adjOthers.length && Math.random() < 0.60) f.knownHideouts.add(pick(adjOthers).name);
       });
 
-      // Noite: 1 a 2 confrontos entre quem descobriu esconderijo ou saiu em reconhecimento
+      // Noite: confrontos APENAS entre participantes ADJACENTES na linha!
       const pairs = Math.min(2, Math.floor(alive.length / 2));
       const busy = new Set();
       for (let k = 0; k < pairs; k++) {
         const pool = fighters.filter((f) => f.alive && !busy.has(f.name));
         if (pool.length < 2) break;
         const att = pick(pool);
-        const target = pool.find((o) => o !== att && att.knownHideouts.has(o.name)) || pool.find((o) => o !== att);
+        const adjPool = pool.filter((o) => o !== att && (!mapAreas.length || !MapMod || MapMod.areAdjacent(mapAreas, att.areaId, o.areaId)));
+        const target = adjPool.find((o) => att.knownHideouts.has(o.name)) || adjPool[0];
         if (!target) break;
         busy.add(att.name); busy.add(target.name);
 
@@ -808,6 +893,14 @@ window.MVLife.Run = (() => {
         }
       }
 
+      // Colapso proporcional de 1 área no fim da noite
+      if (mapAreas.length && MapMod) {
+        const { collapsedArea, fallbackArea } = MapMod.collapseStep(mapAreas, day, totalDays);
+        if (collapsedArea && fallbackArea) {
+          fighters.forEach((f) => { if (f.areaId === collapsedArea.id) { f.areaId = fallbackArea.id; f.zone = fallbackArea.name; } });
+          log.push(`🌪️ Fim do Dia ${day}: "${collapsedArea.name}" colapsou! Sobreviventes recuaram para ${fallbackArea.name}.`);
+        }
+      }
       // Descanso dos sobreviventes
       fighters.filter((f) => f.alive).forEach((f) => {
         f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.35));
@@ -839,7 +932,7 @@ window.MVLife.Run = (() => {
   return {
     MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
-    doDayAction, resolveDayEvent, doNightAction,
+    moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun
   };
 })();
