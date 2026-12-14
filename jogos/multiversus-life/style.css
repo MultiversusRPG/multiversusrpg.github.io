@@ -419,3 +419,70 @@ select, input[type="text"], input[type="number"] {
   white-space: normal; text-align: left; z-index: 950; pointer-events: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
 }
+
+/* ======================== REWORK TELA DE COMBATE (FASE 2) ======================== */
+.cb-top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.cb-card {
+  background: linear-gradient(180deg, #091326, #040814);
+  border: 1px solid rgba(0, 212, 255, 0.3); border-radius: 12px; padding: 12px;
+}
+.cb-card.enemy {
+  background: linear-gradient(180deg, #1b0a14, #08040a);
+  border-color: rgba(244, 63, 94, 0.4);
+}
+.cb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.cb-name { font-family: "Orbitron", sans-serif; font-size: 15px; color: #fff; }
+.cb-sub { font-size: 11px; color: var(--muted); }
+.cb-params { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0; }
+.cb-pbox {
+  background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 7px; padding: 4px 2px; text-align: center;
+}
+.cb-pbox span { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+.cb-pbox strong { font-family: "Orbitron", sans-serif; font-size: 13px; color: #fde68a; }
+.cb-pbox strong.unk { color: #475569; }
+
+.cb-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.arrow-badge {
+  font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+  background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45);
+}
+.arrow-badge.down {
+  background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.45);
+}
+.arrow-badge.gold {
+  background: rgba(245, 158, 11, 0.16); color: #fde68a; border-color: rgba(245, 158, 11, 0.45);
+}
+
+.cb-section {
+  background: #050a18; border: 1px solid var(--border); border-radius: 11px; padding: 11px; margin-bottom: 10px;
+}
+.cb-sec-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--amber);
+  margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+}
+.cb-action-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+.cb-act-btn {
+  text-align: left; padding: 10px 11px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(0, 212, 255, 0.25); background: #0a1428; color: #f8fafc;
+  transition: border-color .15s, background .15s;
+}
+.cb-act-btn:hover:not(:disabled) { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+.cb-act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cb-act-btn.best { border-color: #22c55e; box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35); }
+.cb-act-btn.rec { border-color: var(--amber); background: rgba(245, 158, 11, 0.09); }
+.cb-act-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+.cb-act-top strong { font-size: 12.5px; color: #fff; }
+.cb-act-desc { font-size: 11px; color: var(--muted); line-height: 1.38; display: block; }
+.cb-tag {
+  font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; white-space: nowrap;
+  background: rgba(0, 212, 255, 0.15); color: #7dd3fc;
+}
+.cb-tag.best { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+.cb-tag.rec { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+.cb-tag.cost { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+.cb-tag.sp { background: rgba(244, 63, 94, 0.22); color: #fecdd3; }
+
+@media (max-width: 820px) {
+  .cb-top-grid { grid-template-columns: 1fr; }
+}

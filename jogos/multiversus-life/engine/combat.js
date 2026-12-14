@@ -247,8 +247,14 @@ window.MVLife.Combat = (() => {
       log.push(`⚡ Iniciativa (${pInit} vs ${eInit}): ${state.initWinner === "player" ? p.name : e.name} recebe ▲ nas 2 primeiras rodadas!`);
     }
 
-    let pArrow = (state.turn <= 2 && state.initWinner === "player") ? 1 : 0;
-    let eArrow = (state.turn <= 2 && state.initWinner === "enemy") ? 1 : 0;
+    let pArrow = ((state.turn <= 2 && state.initWinner === "player") ? 1 : 0) + (state.pendingPlayerArrow || 0);
+    let eArrow = ((state.turn <= 2 && state.initWinner === "enemy") ? 1 : 0) + (state.pendingEnemyArrow || 0);
+    if (!playerChoice.spMode && state.pendingSpMode) playerChoice.spMode = state.pendingSpMode;
+    state.pendingPlayerArrow = 0;
+    state.pendingEnemyArrow = 0;
+    state.pendingSpMode = "";
+    state.usedFreeThisTurn = false;
+    state.nextAiIntent = null;
 
     // Ação Livre (proca ANTES de finalizar a rodada — 1 rodada de duração)
     if (playerChoice.freeAction === "debuff_rival") {
@@ -316,7 +322,8 @@ window.MVLife.Combat = (() => {
       playerChoice.action = "defesa";
     }
 
-    const aiChoice = aiChoiceOverride || pickAiAction(e, p);
+    const aiChoice = aiChoiceOverride || state._lockedAiIntent || pickAiAction(e, p);
+    state._lockedAiIntent = null;
     if (aiChoice?.spMode && e.systemPoints > 0) {
       if (aiChoice.spMode === "cura_hp") {
         e.systemPoints -= 1;
@@ -546,5 +553,94 @@ window.MVLife.Combat = (() => {
     return lines.join("\n");
   }
 
-  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows };
+
+  // Garante um intent da IA para a rodada atual (usado para dar indício se Info >= 30%)
+  function ensureEnemyIntent(state) {
+    if (!state._lockedAiIntent) {
+      state._lockedAiIntent = pickAiAction(state.enemy, state.player);
+    }
+    return state._lockedAiIntent;
+  }
+
+  // Retorna recomendação tática baseada na Informação conhecida sobre o rival
+  function getTacticalHint(state) {
+    const info = Number(state.player?.infoKnown) || 0;
+    if (info < 30) return null;
+    const intent = ensureEnemyIntent(state);
+    // Counter do triângulo: ataque > contra > defesa > ataque
+    let rec = "ataque";
+    if (intent.action === "ataque") rec = "defesa";
+    else if (intent.action === "defesa") rec = "contra";
+    else if (intent.action === "contra") rec = "ataque";
+    const acc = Math.min(90, 45 + Math.floor(info * 0.45));
+    return { recommended: rec, accuracy: acc, enemyUsingActive: Boolean(intent.activeSkill) };
+  }
+
+  // Ação Livre (Mestre): executa na hora e aparece no chat SEM passar o turno!
+  function executeFreeAction(state, freeType) {
+    if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
+    if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Livre nesta rodada." };
+    const p = state.player;
+    const e = state.enemy;
+    let msg = "";
+
+    if (freeType === "debuff_rival") {
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
+      msg = `🪄 [Ação Livre] ${p.name} lançou Quebra de Guarda! (${e.name} sofre ▼ -12% nesta rodada).`;
+    } else if (freeType === "buff_self") {
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      msg = `🪄 [Ação Livre] ${p.name} ativou Foco Tático! (Você recebe ▲ +12% nesta rodada).`;
+    } else if (freeType === "scan") {
+      p.infoKnown = clamp((p.infoKnown || 0) + 18, 0, 100);
+      e.infoKnown = p.infoKnown;
+      msg = `🪄 [Ação Livre] ${p.name} analisou os padrões do alvo (+18% Info → ${p.infoKnown}%).`;
+    } else if (freeType === "heal_emerg") {
+      if (state.usedEmergencyHeal) return { ok: false, msg: "Cura de Emergência já foi usada nesta batalha." };
+      state.usedEmergencyHeal = true;
+      const h = Math.round(p.hpMax * 0.16);
+      p.hp = Math.min(p.hpMax, p.hp + h);
+      msg = `🪄 [Ação Livre] ${p.name} aplicou Cura de Emergência (+16% HP / +${h} real).`;
+    } else {
+      return { ok: false, msg: "Ação Livre inválida." };
+    }
+
+    state.usedFreeThisTurn = true;
+    state.history.push(msg);
+    return { ok: true, msg };
+  }
+
+  // Selo de Comando (SP) instantâneo sem passar o turno (exceto Recuar que encerra a luta)
+  function executeInstantSp(state, spType) {
+    if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
+    const p = state.player;
+    if ((p.systemPoints || 0) <= 0) return { ok: false, msg: "Sem Selos (System Points) disponíveis." };
+
+    let msg = "";
+    if (spType === "vencer") {
+      if (state.pendingSpMode === "vencer") return { ok: false, msg: "Selo Vencer já está ativo nesta rodada." };
+      p.systemPoints -= 1;
+      state.pendingSpMode = "vencer";
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      msg = `⚡ [Selo: VENCER] ${p.name} gastou 1 Selo! (+3 em todos os atributos e ▲ no próximo ataque desta rodada).`;
+    } else if (spType === "cura_hp") {
+      p.systemPoints -= 1;
+      const h = Math.round(p.hpMax * 0.40);
+      p.hp = Math.min(p.hpMax, p.hp + h);
+      msg = `💚 [Selo: CURAR HP] ${p.name} gastou 1 Selo e recuperou +40% HP (+${h} real).`;
+    } else if (spType === "cura_nx") {
+      p.systemPoints -= 1;
+      const nx = Math.round(p.nexusMax * 0.40);
+      p.nexus = Math.min(p.nexusMax, p.nexus + nx);
+      msg = `🔷 [Selo: CURAR NEXUS] ${p.name} gastou 1 Selo e recuperou +40% Energia Nexus (+${nx} real).`;
+    } else if (spType === "recuar") {
+      p.systemPoints -= 1;
+      state.ended = true;
+      state.winner = "fuga";
+      msg = `💨 [Selo: VOLTAR] ${p.name} gastou 1 Selo e escapou instantaneamente do confronto!`;
+    }
+    state.history.push(msg);
+    return { ok: true, msg };
+  }
+
+  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
 })();

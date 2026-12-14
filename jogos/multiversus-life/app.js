@@ -836,48 +836,195 @@ ${RUN.classId ? `<div class="skill-list-item">
       `;
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
       const c = RUN.activeCombat;
+      const p = c.player;
+      const e = c.enemy;
       const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
-      const isAssassin = c.player.cls?.id === "sombra";
+      const info = Number(p.infoKnown) || 0;
+      const showName = info >= 25;
+      const showClassPot = info >= 50;
+      const showFull = info >= 75;
+
+      // Calcula setas visuais atuais (Iniciativa nas 2 primeiras rodadas + Ações Livres / SP ativos)
+      const pInitArrow = (c.turn < 2 && c.initiator === "player") ? 1 : 0;
+      const eInitArrow = (c.turn < 2 && c.initiator === "enemy") ? 1 : 0;
+      const pArrows = pInitArrow + (c.pendingPlayerArrow || 0);
+      const eArrows = eInitArrow + (c.pendingEnemyArrow || 0);
+
+      // Descobre qual é o ataque mais forte do jogador (Corpo vs Poder vs Sentidos)
+      const atkScores = [
+        { key: "fisico", val: p.attrs.corpo },
+        { key: "magico", val: p.attrs.poder },
+        { key: "disparos", val: p.attrs.sentidos }
+      ].sort((x, y) => y.val - x.val);
+      const bestAtk = atkScores[0].key;
+
+      // Recomendação tática por Informação (>= 30%)
+      const hint = !c.ended ? window.MVLife.Combat.getTacticalHint?.(c) : null;
+      const isAssassin = p.cls?.id === "sombra";
+      const recBadge = (actKey) => (hint && hint.recommended === actKey) ? `<span class="cb-tag rec">▲ Recomendado (${hint.accuracy}%)</span>` : "";
+      const bestBadge = (mode) => bestAtk === mode ? `<span class="cb-tag best">★ MAIS FORTE</span>` : "";
+
+      const enemySkillsHtml = showFull
+        ? `<div style="margin-top:6px;font-size:11px;color:#fda4af;"><b>Habilidades:</b> ${e.cls.fixedSkill.split("(")[0].trim()}${(e.actives||[]).length ? " • " + e.actives.slice(0,2).map(x => x.name).join(", ") : ""}</div>`
+        : `<div style="margin-top:6px;font-size:11px;color:#64748b;"><b>Habilidades:</b> ??? (Requer 75% Info — atual: ${info}%)</div>`;
+
+      const pBadges = [
+        pInitArrow > 0 ? `<span class="arrow-badge gold">▲ Iniciativa (${2 - c.turn}t)</span>` : "",
+        (c.pendingPlayerArrow || 0) > 0 ? `<span class="arrow-badge">${"▲".repeat(Math.min(3, c.pendingPlayerArrow))} Buff Ativo</span>` : "",
+        c.pendingSpMode === "vencer" ? `<span class="arrow-badge gold">⚡ Selo Vencer (+3 Atrib)</span>` : "",
+        info >= 70 ? `<span class="arrow-badge">🎯 Ponto Fraco Liberado</span>` : ""
+      ].filter(Boolean).join("");
+
+      const eBadges = [
+        eInitArrow > 0 ? `<span class="arrow-badge down">▲ Iniciativa Rival</span>` : "",
+        (c.pendingEnemyArrow || 0) < 0 ? `<span class="arrow-badge down">${"▼".repeat(Math.min(3, Math.abs(c.pendingEnemyArrow)))} Debuffado</span>` : "",
+        `<span class="arrow-badge ${info >= 50 ? "gold" : ""}">Info: ${info}%</span>`
+      ].filter(Boolean).join("");
+
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--rose);">
-          <h4>⚔️ CONFRONTO ATIVO — TURNO ${c.turn} <span>Selos (SP): ${c.player.systemPoints}</span></h4>
-          <div class="arena-bars">
-            <div class="fighter-box"><strong>${c.player.name}</strong> (${c.player.cls.name})<br/>HP: ${pct(c.player.hp, c.player.hpMax)}% | NX: ${pct(c.player.nexus, c.player.nexusMax)}%</div>
-            <div class="fighter-box"><strong style="color:#fda4af;">${c.enemy.name}</strong> (Saúde: ${c.enemy.saude ?? 100}%)<br/>HP: ${pct(c.enemy.hp, c.enemy.hpMax)}% | NX: ${pct(c.enemy.nexus, c.enemy.nexusMax)}%</div>
-          </div>
-          ${c.ended
-            ? `<button type="button" id="btn-run-end-combat" class="btn btn-green" style="width:100%;">✔ Encerrar Combate e Voltar à Aventura</button>`
-            : `
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px;">
-                <label class="fld" style="flex-direction:row;align-items:center;gap:5px;">🪄 Ação Livre (Mestre):
-                  <select id="rc-free">
-                    <option value="">Nenhuma</option>
-                    <option value="debuff_rival">Quebra de Guarda (▼ rival 1t)</option>
-                    <option value="buff_self">Foco Tático (▲ próprio 1t)</option>
-                    <option value="scan">Análise (+15% Info)</option>
-                  </select>
-                </label>
-                <label class="fld" style="flex-direction:row;align-items:center;gap:5px;">⚡ Selo (SP):
-                  <select id="rc-sp">
-                    <option value="">Não gastar</option>
-                    <option value="vencer">Vencer (+3 Atrib + ▲ Ativa)</option>
-                    <option value="cura_hp">Curar +40% HP</option>
-                    <option value="cura_nx">Curar +40% Nexus</option>
-                    <option value="recuar">Recuar (Fuga Insta)</option>
-                  </select>
-                </label>
+          <h4>⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
+
+          <div class="cb-top-grid">
+            <!-- CARD JOGADOR -->
+            <div class="cb-card">
+              <div class="cb-head">
+                <div>
+                  <div class="cb-name">${p.name}</div>
+                  <div class="cb-sub">${p.origin.name} • ${p.cls.name} • Potencial ${p.potential.code}</div>
+                </div>
+                <span class="cb-tag">VOCÊ</span>
               </div>
-              <div class="action-grid">
-                <button type="button" class="btn btn-rose" data-rc="fisico">🥊 Físico (Corpo)</button>
-                <button type="button" class="btn btn-purple" data-rc="magico">🔮 Mágico (Poder)</button>
-                <button type="button" class="btn btn-cyan" data-rc="disparos">🎯 Disparos (Sentidos)</button>
-                <button type="button" class="btn" data-rc="defesa">🛡️ Defesa</button>
-                <button type="button" class="btn btn-green" data-rc="contra">↩️ Contra-Ataque</button>
-                <button type="button" class="btn" data-rc="conversar">💬 Conversar</button>
-                <button type="button" class="btn btn-rose" data-rc="vital" style="border-color:#fde68a;" title="Gasta 1 Selo (SP) — ${isAssassin ? "50%" : "35%"} de chance de dano direto na Saúde / Hit-Kill!">🗡️ Ponto Vital (1 SP • ${isAssassin ? "50%" : "35%"})</button>
-              </div>`
+              <div class="cb-params">
+                <div class="cb-pbox"><span>Corpo</span><strong>${attrToRank(p.attrs.corpo)}</strong></div>
+                <div class="cb-pbox"><span>Coord</span><strong>${attrToRank(p.attrs.coordenacao)}</strong></div>
+                <div class="cb-pbox"><span>Sent</span><strong>${attrToRank(p.attrs.sentidos)}</strong></div>
+                <div class="cb-pbox"><span>Mente</span><strong>${attrToRank(p.attrs.mente)}</strong></div>
+                <div class="cb-pbox"><span>Poder</span><strong>${attrToRank(p.attrs.poder)}</strong></div>
+              </div>
+              <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax}) • Saúde: ${RUN.stats.saude}%</small>
+              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
+              <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})</small>
+              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(p.nexus, p.nexusMax)}%"></div></div>
+              <div class="cb-badges">${pBadges || '<span class="cb-sub">Sem modificadores ativos</span>'}</div>
+            </div>
+
+            <!-- CARD ADVERSÁRIO (REVELADO POR INFO) -->
+            <div class="cb-card enemy">
+              <div class="cb-head">
+                <div>
+                  <div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
+                  <div class="cb-sub">${showName ? e.origin.name : "Origem ???"} • ${showClassPot ? e.cls.name : "Classe ???"} • ${showClassPot ? "Pot " + e.potential.code : "Pot ???"}</div>
+                </div>
+                <span class="cb-tag sp">RIVAL</span>
+              </div>
+              <div class="cb-params">
+                <div class="cb-pbox"><span>Corpo</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.corpo) : "?"}</strong></div>
+                <div class="cb-pbox"><span>Coord</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.coordenacao) : "?"}</strong></div>
+                <div class="cb-pbox"><span>Sent</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.sentidos) : "?"}</strong></div>
+                <div class="cb-pbox"><span>Mente</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.mente) : "?"}</strong></div>
+                <div class="cb-pbox"><span>Poder</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.poder) : "?"}</strong></div>
+              </div>
+              <small>HP: ${pct(e.hp, e.hpMax)}% • Saúde: ${e.saude ?? 100}% • Afinidade: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
+              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(e.hp, e.hpMax)}%"></div></div>
+              <small>Energia Nexus: ${showClassPot ? pct(e.nexus, e.nexusMax) + "%" : "???"}</small>
+              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? pct(e.nexus, e.nexusMax) : 50}%"></div></div>
+              ${enemySkillsHtml}
+              <div class="cb-badges">${eBadges}</div>
+            </div>
+          </div>
+
+          ${c.ended
+            ? `<button type="button" id="btn-run-end-combat" class="btn btn-green" style="width:100%;margin-bottom:10px;">✔ Encerrar Combate e Voltar à Aventura</button>`
+            : `
+              <!-- 1. AÇÃO LIVRE (INSTANTÂNEA — NÃO PASSA O TURNO) -->
+              <div class="cb-section">
+                <div class="cb-sec-title">
+                  <span>🪄 Ação Livre (Instantânea — não passa o turno)</span>
+                  <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "1 disponível"}</span>
+                </div>
+                <div class="cb-action-cards">
+                  <button type="button" class="cb-act-btn" data-free="debuff_rival" ${c.usedFreeThisTurn ? "disabled" : ""}>
+                    <div class="cb-act-top"><strong>Quebra de Guarda</strong><span class="cb-tag sp">▼ Rival</span></div>
+                    <span class="cb-act-desc">Aplica -12% (▼) no poder do adversário nesta rodada antes do choque.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn" data-free="buff_self" ${c.usedFreeThisTurn ? "disabled" : ""}>
+                    <div class="cb-act-top"><strong>Foco Tático</strong><span class="cb-tag best">▲ Você</span></div>
+                    <span class="cb-act-desc">Ganha +12% (▲) no seu próximo golpe desta rodada.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn" data-free="scan" ${c.usedFreeThisTurn ? "disabled" : ""}>
+                    <div class="cb-act-top"><strong>Análise Rápida</strong><span class="cb-tag">+18% Info</span></div>
+                    <span class="cb-act-desc">Revela dados do rival na hora e melhora recomendações táticas.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn" data-free="heal_emerg" ${c.usedFreeThisTurn || c.usedEmergencyHeal ? "disabled" : ""}>
+                    <div class="cb-act-top"><strong>Cura de Emergência</strong><span class="cb-tag best">+16% HP</span></div>
+                    <span class="cb-act-desc">Estabiliza ferimentos na hora (1 uso por batalha).</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. AÇÕES PRINCIPAIS (PASSAM O TURNO) -->
+              <div class="cb-section">
+                <div class="cb-sec-title">
+                  <span>⚔️ Ação da Rodada (Triângulo: Ataque &gt; Contra &gt; Defesa &gt; Ataque)</span>
+                  <span>${hint ? `Leitura: ${hint.enemyUsingActive ? "⚡ Rival prepara Ativa!" : "Indício " + hint.accuracy + "%"}` : "Estude (+30% Info) p/ recomendações"}</span>
+                </div>
+                <div class="cb-action-cards">
+                  <button type="button" class="cb-act-btn ${bestAtk === "fisico" ? "best" : ""} ${hint?.recommended === "ataque" ? "rec" : ""}" data-rc="fisico">
+                    <div class="cb-act-top"><strong>🥊 Ataque Físico</strong>${bestBadge("fisico") || recBadge("ataque")}</div>
+                    <span class="cb-act-desc">Usa <b>Corpo (${p.attrs.corpo})</b> • 3 NX • Vence Contra-Ataque, perde p/ Defesa.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn ${bestAtk === "magico" ? "best" : ""} ${hint?.recommended === "ataque" ? "rec" : ""}" data-rc="magico">
+                    <div class="cb-act-top"><strong>🔮 Ataque Mágico</strong>${bestBadge("magico") || recBadge("ataque")}</div>
+                    <span class="cb-act-desc">Usa <b>Poder (${p.attrs.poder})</b> • 3 NX • Vence Contra-Ataque, perde p/ Defesa.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn ${bestAtk === "disparos" ? "best" : ""} ${hint?.recommended === "ataque" ? "rec" : ""}" data-rc="disparos">
+                    <div class="cb-act-top"><strong>🎯 Disparos</strong>${bestBadge("disparos") || recBadge("ataque")}</div>
+                    <span class="cb-act-desc">Usa <b>Sentidos (${p.attrs.sentidos})</b> • 3 NX • Vence Contra-Ataque, perde p/ Defesa.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn ${hint?.recommended === "defesa" ? "rec" : ""}" data-rc="defesa">
+                    <div class="cb-act-top"><strong>🛡️ Defesa</strong>${recBadge("defesa") || '<span class="cb-tag">3 NX</span>'}</div>
+                    <span class="cb-act-desc">Fecha guarda (+Redução Real) • Vence Ataque, perde p/ Contra-Ataque.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn ${hint?.recommended === "contra" ? "rec" : ""}" data-rc="contra">
+                    <div class="cb-act-top"><strong>↩️ Contra-Ataque</strong>${recBadge("contra") || '<span class="cb-tag">3 NX</span>'}</div>
+                    <span class="cb-act-desc">Usa <b>Coordenação (${p.attrs.coordenacao})</b> • Vence Defesa, perde p/ Ataque.</span>
+                  </button>
+                  <button type="button" class="cb-act-btn" data-rc="vital" ${p.systemPoints <= 0 ? "disabled" : ""}>
+                    <div class="cb-act-top"><strong>🗡️ Ponto Vital</strong><span class="cb-tag sp">1 Selo • ${isAssassin ? "50%" : "35%"}</span></div>
+                    <span class="cb-act-desc">Golpe de assassinato direto na <b>Saúde</b> do alvo (alta chance de Hit-Kill).</span>
+                  </button>
+                  ${(p.actives || []).map((sk) => `
+                    <button type="button" class="cb-act-btn" data-rc-skill="${sk.id}">
+                      <div class="cb-act-top"><strong>⚡ ${sk.name}</strong><span class="cb-tag cost">${sk.nexusCost} NX</span></div>
+                      <span class="cb-act-desc">${sk.desc}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- 3. SELOS DE COMANDO (SP) & PARAR DE LUTAR -->
+              <div class="cb-top-grid">
+                <div class="cb-section" style="margin:0;">
+                  <div class="cb-sec-title"><span>⚡ Selos de Comando (Instantâneo)</span><span>${p.systemPoints} restantes</span></div>
+                  <div class="action-grid" style="margin:0;">
+                    <button type="button" class="btn btn-rose" data-sp-now="vencer" ${p.systemPoints <= 0 ? "disabled" : ""} title="+3 em todos os atributos e ▲ no próximo ataque">⚡ Vencer (1 SP)</button>
+                    <button type="button" class="btn btn-green" data-sp-now="cura_hp" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% HP na hora">💚 +40% HP (1 SP)</button>
+                    <button type="button" class="btn btn-cyan" data-sp-now="cura_nx" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% Nexus na hora">🔷 +40% NX (1 SP)</button>
+                    <button type="button" class="btn" data-sp-now="recuar" ${p.systemPoints <= 0 ? "disabled" : ""} title="Fuga garantida imediata">💨 Voltar (1 SP)</button>
+                  </div>
+                </div>
+                <div class="cb-section" style="margin:0;">
+                  <div class="cb-sec-title"><span>🚪 Parar de Lutar (Sem Selo)</span><span>Passa o turno</span></div>
+                  <div class="action-grid" style="margin:0;">
+                    <button type="button" class="btn btn-cyan" data-rc="conversar" title="Usa Charme para pausar a luta e ganhar Afinidade">💬 Conversar (Charme ${p.attrs.charme})</button>
+                    <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem Selo)</button>
+                  </div>
+                </div>
+              </div>
+            `
           }
-          <div class="battle-log" style="height:175px;">${c.history.join("\n")}</div>
+          <div class="battle-log" id="run-combat-log" style="height:175px;margin-top:10px;">${c.history.join("\n")}</div>
         </div>
       `;
     } else if (RUN.phase === "feast") {
@@ -1023,14 +1170,41 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.doNightAction(RUN, "ocultar", 0);
       renderRunStage();
     });
+    // Auto-scroll no log de combate
+    const rcLog = runStage.querySelector("#run-combat-log");
+    if (rcLog) rcLog.scrollTop = rcLog.scrollHeight;
+
+    // Ação Livre instantânea (NÃO passa o turno)
+    runStage.querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
+      window.MVLife.Combat.executeFreeAction(RUN.activeCombat, b.dataset.free);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+    }));
+
+    // Selo de Comando instantâneo (NÃO passa o turno, exceto Voltar)
+    runStage.querySelectorAll("[data-sp-now]").forEach((b) => b.addEventListener("click", () => {
+      window.MVLife.Combat.executeInstantSp(RUN.activeCombat, b.dataset.spNow);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+    }));
+
+    // Habilidade Ativa do kit
+    runStage.querySelectorAll("[data-rc-skill]").forEach((b) => b.addEventListener("click", () => {
+      const sk = (RUN.activeCombat.player.actives || []).find((x) => x.id === b.dataset.rcSkill);
+      const res = window.MVLife.Combat.resolveTurn(RUN.activeCombat, { action: "ataque", activeSkill: sk, useWeakpoint: (RUN.activeCombat.player.infoKnown || 0) >= 70 });
+      RUN.activeCombat.history.push(`--- Rodada ${RUN.activeCombat.turn} ---`, ...res.log);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+    }));
+
+    // Ações principais (Físico, Mágico, Disparos, Defesa, Contra, Conversar, Fuga sem selo, Ponto Vital)
     runStage.querySelectorAll("[data-rc]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.rc;
-      const freeAction = document.getElementById("rc-free")?.value || "";
-      const spMode = document.getElementById("rc-sp")?.value || "";
-      let choice = { action: k, freeAction, spMode };
-      if (["fisico", "magico", "disparos"].includes(k)) choice = { action: "ataque", attackMode: k, freeAction, spMode };
+      const wp = (RUN.activeCombat.player.infoKnown || 0) >= 70;
+      let choice = { action: k, useWeakpoint: wp };
+      if (["fisico", "magico", "disparos"].includes(k)) choice = { action: "ataque", attackMode: k, useWeakpoint: wp };
       const res = window.MVLife.Combat.resolveTurn(RUN.activeCombat, choice);
-      RUN.activeCombat.history.push(`--- Turno ${RUN.activeCombat.turn} ---`, ...res.log);
+      RUN.activeCombat.history.push(`--- Rodada ${RUN.activeCombat.turn} ---`, ...res.log);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
