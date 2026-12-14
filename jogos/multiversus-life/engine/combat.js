@@ -2,7 +2,42 @@ window.MVLife = window.MVLife || {};
 
 window.MVLife.Combat = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const ARROW_STEP = 0.12; // Cada seta (▲ ou ▼) vale ±12%, até 3 setas (±36%)
+  const ARROW_STEP = 0.12;
+
+  const FLAVOR_TEXTS = {
+    fisico: [
+      "{A} avança em curta distância e desfere um golpe brutal contra {D}",
+      "{A} quebra a distância num piscar de olhos e acerta um impacto direto em {D}",
+      "{A} gira o corpo e aplica uma investida física pesada sobre {D}",
+      "{A} pressiona {D} com uma sequência corpo a corpo implacável"
+    ],
+    magico: [
+      "{A} canaliza Energia Nexus e dispara uma descarga arcana em {D}",
+      "{A} traça um selo no ar e explode uma onda de Poder contra {D}",
+      "{A} sobrecarrega seus circuitos e projeta um feixe concentrado em {D}",
+      "{A} distorce o espaço ao redor de {D} com um pulso mágico"
+    ],
+    disparos: [
+      "{A} lê a trajetória pelos Sentidos e acerta um disparo cirúrgico em {D}",
+      "{A} dispara uma rajada precisa cortando a linha de visão de {D}",
+      "{A} encontra uma brecha à distância e crava um projétil em {D}",
+      "{A} antecipa o passo de {D} e acerta um tiro limpo em movimento"
+    ],
+    contra: [
+      "{A} lê o movimento de {D}, desvia por centímetros e pune no contra-ataque",
+      "{A} apara o ímpeto de {D} e devolve a força num golpe seco",
+      "{A} espera o último instante e crava um contra-ataque preciso em {D}"
+    ],
+    defesa: [
+      "{A} fecha a guarda, absorve o choque e devolve um empurrão tático em {D}",
+      "{A} ergue uma postura defensiva sólida e força {D} a recuar"
+    ]
+  };
+  const pickFlavor = (key, aName, dName) => {
+    const arr = FLAVOR_TEXTS[key] || FLAVOR_TEXTS.fisico;
+    return arr[Math.floor(Math.random() * arr.length)].replace(/{A}/g, aName).replace(/{D}/g, dName);
+  };
+ // Cada seta (▲ ou ▼) vale ±12%, até 3 setas (±36%)
 
   function formatArrows(n) {
     const c = clamp(Math.round(n || 0), -3, 3);
@@ -82,7 +117,7 @@ window.MVLife.Combat = (() => {
   }
 
   // Calcula o dano de um golpe SEM aplicar imediatamente (para permitir troca simultânea justa)
-  function computeStrike({ attacker, defender, action, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod }) {
+  function computeStrike({ attacker, defender, action, attackMode, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod }) {
     const notes = [];
     const nexusCost = activeSkill ? activeSkill.nexusCost : 3;
     let exhausted = false;
@@ -111,9 +146,12 @@ window.MVLife.Combat = (() => {
 
     // Atributo principal balanceado por classe/ação (Corpo não domina mais tudo sozinho)
     const clsId = attacker.cls?.id || "";
-    let attrKey = activeSkill ? activeSkill.attr : (action === "contra" ? "coordenacao" : (attacker.cls?.focus || "corpo"));
-    if (!activeSkill && action === "ataque" && !["arcanista", "estrategista", "diplomata"].includes(clsId)) {
-      attrKey = clsId === "cacador" || clsId === "sombra" ? "coordenacao" : "poder";
+    let attrKey = activeSkill ? activeSkill.attr : (action === "contra" ? "coordenacao" : "corpo");
+    if (!activeSkill && action === "ataque") {
+      if (attackMode === "magico") attrKey = "poder";
+      else if (attackMode === "disparos") attrKey = "sentidos";
+      else if (attackMode === "fisico") attrKey = "corpo";
+      else attrKey = attacker.cls?.focus || "corpo";
     }
     const reactKey = oppAction === "defesa" ? "corpo" : "coordenacao";
 
@@ -179,8 +217,8 @@ window.MVLife.Combat = (() => {
     return {
       dmgReal: danoReal, dmgPct, exhausted, pg: Math.round(pg), d20: luck.d20,
       summary:
-        `⚔️ ${attacker.name} (${activeSkill ? activeSkill.name : action.toUpperCase()}) → ` +
-        `-${dmgPct}% HP (${danoReal}) em ${defender.name} | PG ${Math.round(pg)} • d20:${luck.d20}` +
+        `⚔️ ${activeSkill ? `${attacker.name} libera [${activeSkill.name}] contra ${defender.name}` : pickFlavor(action === "ataque" ? (attackMode || "fisico") : action, attacker.name, defender.name)} → ` +
+        `-${dmgPct}% HP (${danoReal}) | PG ${Math.round(pg)} • d20:${luck.d20}` +
         (notes.length ? ` • [${notes.join(" | ")}]` : "")
     };
   }
@@ -239,6 +277,36 @@ window.MVLife.Combat = (() => {
       }
     }
 
+
+    // Golpe Vital (Assassino / Sombra): exige 1 SP, 50% de chance de acertar direto na Saúde (alto risco de Hit-Kill)
+    if (playerChoice.action === "vital") {
+      if (p.systemPoints <= 0) {
+        log.push(`⚠ ${p.name} precisa de pelo menos 1 System Point (Selo) para tentar um Golpe Vital!`);
+        return { log, aiChoice: null };
+      }
+      p.systemPoints -= 1;
+      const isAssassin = p.cls?.id === "sombra";
+      const chance = isAssassin ? 0.50 : 0.35;
+      const hit = Math.random() < chance;
+      if (hit) {
+        const lethal = Math.random() < (isAssassin ? 0.65 : 0.40);
+        const saudeDmg = lethal ? 100 : 55;
+        e.saude = Math.max(0, (e.saude ?? 100) - saudeDmg);
+        if (e.saude <= 0) {
+          e.hp = 0;
+          state.ended = true;
+          state.winner = "player";
+          log.push(`🗡️ [GOLPE VITAL • HIT-KILL!] ${p.name} gastou 1 Selo, atravessou a guarda de ${e.name} e atingiu um ponto vital letal! (Saúde do alvo → 0%)`);
+          return { log, aiChoice: null };
+        } else {
+          log.push(`🗡️ [GOLPE VITAL] ${p.name} acertou um ponto vital em ${e.name}! (-${saudeDmg} Saúde direta → Saúde do alvo: ${e.saude}%)`);
+        }
+      } else {
+        log.push(`💨 [GOLPE VITAL FALHOU] ${p.name} gastou 1 Selo, mas ${e.name} pressentiu a lâmina no último instante!`);
+      }
+      playerChoice.action = "defesa";
+    }
+
     const aiChoice = aiChoiceOverride || pickAiAction(e, p);
 
     // Fuga normal (sem SP)
@@ -283,7 +351,7 @@ window.MVLife.Combat = (() => {
       ? { dmgReal: 0, summary: `🛡️ ${p.name} recuou para reduzir o dano da habilidade inimiga!` }
       : computeStrike({
           attacker: p, defender: e,
-          action: playerChoice.action, oppAction: aiChoice.action,
+          action: playerChoice.action, attackMode: playerChoice.attackMode, oppAction: aiChoice.action,
           activeSkill: playerChoice.activeSkill || null,
           reactionMode: "frente", scenario: state.scenario,
           useWeakpoint: playerChoice.useWeakpoint,

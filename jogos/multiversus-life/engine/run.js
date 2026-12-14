@@ -26,8 +26,11 @@ window.MVLife.Run = (() => {
     const npcs = liveSync?.atlas?.npcs || [];
     const target = norm(locationName);
     const localPool = npcs.filter((n) => norm(n.locationName || "").includes(target) || target.includes(norm(n.locationName || "___")));
-    if (localPool.length && Math.random() < 0.55) return pick(localPool).name;
-    return generateUniqueRegionalName(locationId, usedNames, namesData);
+    if (localPool.length && Math.random() < 0.65) {
+      const picked = pick(localPool);
+      return { name: picked.name, img: picked.img || picked.iconImg || "" };
+    }
+    return { name: generateUniqueRegionalName(locationId, usedNames, namesData), img: "" };
   }
 
   function calcAge(cycle, ageRate) {
@@ -40,7 +43,8 @@ window.MVLife.Run = (() => {
   function createNewRun({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync }) {
     const ori = rules.origins.find((o) => o.id === originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === locationId) || rules.locations[0];
-    const totalCycles = rnd(12, 24);
+    const rollC = Math.random();
+    const totalCycles = rollC < 0.12 ? rnd(12, 14) : (rollC < 0.80 ? rnd(17, 22) : rnd(25, 30));
     const totalDays = rnd(7, 14);
     const usedNames = [name || "Viajante"];
 
@@ -63,6 +67,8 @@ window.MVLife.Run = (() => {
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
       techniques: [{ id: eventsData.techniques[0].id, name: eventsData.techniques[0].name, mastery: 1, xp: 0 }],
       systemPoints: 2,
+      currentFocus: "experiencia",
+      hadEvent: false,
       potentialRevealed: false,
       chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
       potentialRevealed: false,
@@ -117,13 +123,16 @@ window.MVLife.Run = (() => {
       ...(eventsData.originEvents?.[state.originId] || [])
     ];
 
-    if (Math.random() < 0.85 && pool.length) {
+    const mustTrigger = state.cycle >= 10 && !state.hadEvent;
+    if ((mustTrigger || Math.random() < 0.82) && pool.length) {
+      state.hadEvent = true;
       const tpl = pick(pool);
-      const npcName = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
+      const npcObj = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
       state.pendingEvent = {
         ...tpl,
-        npcName,
-        renderedText: tpl.text.replace(/\{LOCAL\}/g, loc.name).replace(/\{NPC\}/g, npcName)
+        npcName: npcObj.name,
+        npcImg: npcObj.img || "",
+        renderedText: tpl.text.replace(/\{LOCAL\}/g, loc.name).replace(/\{NPC\}/g, npcObj.name)
       };
     } else {
       advanceCycleCounter(state, ori);
@@ -207,9 +216,12 @@ window.MVLife.Run = (() => {
       const rLoc = pick(rules.locations);
       let rName = "";
       let isCanon = false;
+      let rImg = "";
       if (i < 2 && canonPool.length) {
         const idx = Math.floor(Math.random() * canonPool.length);
-        rName = canonPool.splice(idx, 1)[0].name;
+        const cNpc = canonPool.splice(idx, 1)[0];
+        rName = cNpc.name;
+        rImg = cNpc.img || cNpc.iconImg || "";
         isCanon = true;
       } else {
         rName = generateUniqueRegionalName(rLoc.id, state.usedNames || [], namesData);
@@ -219,6 +231,8 @@ window.MVLife.Run = (() => {
       const rOri = pick(rules.origins).id;
       const f = window.MVLife.Stats.makePresetByPotential(rName, rPot, rCls, rOri, rules);
       f.isCanon = isCanon;
+      f.avatarImg = rImg;
+      f.saude = 100;
       f.originLocation = rLoc.name;
       f.alive = true;
       f.surrendered = false;

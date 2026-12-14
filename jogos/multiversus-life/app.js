@@ -622,14 +622,53 @@
     popupBody.querySelector("#btn-close-dos").addEventListener("click", () => popupEl.classList.add("hidden"));
   }
 
+  let tlTimer = null;
+  let tlPlaying = false;
+  let tlSpeed = 1; // 1x = 1400ms, 2x = 750ms, 4x = 380ms
+
+  function stopTimeline() {
+    tlPlaying = false;
+    if (tlTimer) { clearInterval(tlTimer); tlTimer = null; }
+  }
+
+  function startTimeline() {
+    if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) return;
+    stopTimeline();
+    tlPlaying = true;
+    const ms = tlSpeed === 4 ? 380 : (tlSpeed === 2 ? 750 : 1400);
+    tlTimer = setInterval(() => {
+      if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) {
+        stopTimeline();
+        renderRunStage();
+        return;
+      }
+      RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
+      if (RUN.pendingEvent || RUN.phase !== "cycles") stopTimeline();
+      renderRunStage();
+    }, ms);
+    renderRunStage();
+  }
+
+  function attrToRank(val) {
+    const pct = Math.max(0, Math.min(220, (val - 3) * 14));
+    return window.MVLife.Stats.getRankFromPct(pct, rules).code;
+  }
+
   function renderRunStage() {
     if (!runStage) return;
     if (!RUN) {
+      stopTimeline();
       runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
 
     const s = RUN.stats;
+    const previewF = RUN.fighter || window.MVLife.Stats.buildFighter({
+      name: RUN.name, originId: RUN.originId, classId: RUN.classId,
+      potential: RUN.potential, locationId: RUN.locationId,
+      stats: RUN.stats, systemPoints: RUN.systemPoints
+    }, rules);
+
     const chron = Array.isArray(RUN.chronicle) && RUN.chronicle.length
       ? RUN.chronicle
       : RUN.log.slice().reverse().map((t) => ({ meta: "Registro", text: t, chips: [] }));
@@ -645,22 +684,73 @@
 
     const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
     const avHtml = RUN.avatarUrl
-      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:46px;height:46px;margin:0;" onerror="this.style.display='none'" />`
+      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.style.display='none'" />`
       : "";
 
+    // Caixas de Atributos em Rank com indicação de influência (Print 2)
+    const a = previewF.attrs;
+    const paramBoxes = `
+      <div class="param-grid">
+        <div class="param-box" title="Influenciado por Atletismo + Vontade"><span class="p-lbl">Corpo</span><span class="p-rank">${attrToRank(a.corpo)}</span><span class="p-src">Atl/Von (${a.corpo})</span></div>
+        <div class="param-box" title="Influenciado por Saúde + Atletismo"><span class="p-lbl">Coord.</span><span class="p-rank">${attrToRank(a.coordenacao)}</span><span class="p-src">Saú/Atl (${a.coordenacao})</span></div>
+        <div class="param-box" title="Influenciado por Experiência + Saúde"><span class="p-lbl">Sentidos</span><span class="p-rank">${attrToRank(a.sentidos)}</span><span class="p-src">Exp/Saú (${a.sentidos})</span></div>
+        <div class="param-box" title="Influenciado por Experiência + Arcanismo"><span class="p-lbl">Mente</span><span class="p-rank">${attrToRank(a.mente)}</span><span class="p-src">Exp/Arc (${a.mente})</span></div>
+        <div class="param-box" title="Influenciado por Amizade + Experiência"><span class="p-lbl">Charme</span><span class="p-rank">${attrToRank(a.charme)}</span><span class="p-src">Ami/Exp (${a.charme})</span></div>
+        <div class="param-box" title="Influenciado por Vontade + Amizade"><span class="p-lbl">Comando</span><span class="p-rank">${attrToRank(a.comando)}</span><span class="p-src">Von/Ami (${a.comando})</span></div>
+        <div class="param-box" style="grid-column:span 2;border-color:rgba(168,85,247,0.45);" title="Influenciado por Arcanismo + Vontade"><span class="p-lbl">Poder (PL)</span><span class="p-rank" style="color:#c084fc;">${attrToRank(a.poder)}</span><span class="p-src">Arcanismo/Vontade (${a.poder})</span></div>
+      </div>
+    `;
+
+    // Card de Habilidades (Print 3: Classe, Origem, Passivas, Técnicas e Ativas)
+    const skillsCard = `
+      <div class="side-card">
+        <h4>◆ Habilidades <span>Classe • Passivas</span></h4>
+        <div class="skill-list-item">
+          <div class="skill-list-head"><strong>${previewF.cls.name} (Fixa)</strong><span class="skill-rank-tag">CLASSE</span></div>
+          <p>${previewF.cls.fixedSkill}</p>
+        </div>
+        <div class="skill-list-item">
+          <div class="skill-list-head"><strong>Origem: ${previewF.origin.name}</strong><span class="skill-rank-tag">ORIGEM</span></div>
+          <p>${previewF.origin.passive}</p>
+        </div>
+        ${(RUN.techniques || []).map((t) => `
+          <div class="skill-list-item">
+            <div class="skill-list-head"><strong>${t.name}</strong><span class="skill-rank-tag">MAESTRIA ${t.mastery}</span></div>
+            <p>Técnica de Memória treinada durante os ciclos.</p>
+          </div>
+        `).join("")}
+        ${(previewF.passives || []).slice(0, 3).map((p) => `
+          <div class="skill-list-item">
+            <div class="skill-list-head"><strong>${p.name}</strong><span class="skill-rank-tag">${p.tag.toUpperCase()}</span></div>
+            <p>${p.desc}</p>
+          </div>
+        `).join("")}
+        <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
+        ${(previewF.actives || []).slice(0, 3).map((act) => `
+          <div class="skill-list-item">
+            <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">${act.nexusCost} NX • ${act.scale}</span></div>
+            <p>${act.desc}</p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    // Coluna Direita inferior: Foco Travado (Ciclos) ou 6 Rivais (Aventura)
     let sideBottom = "";
+    const curFoc = RUN.currentFocus || "experiencia";
     if (RUN.phase === "cycles") {
+      const fBtn = (id, label) => `<button type="button" class="focus-btn ${curFoc === id ? "locked-focus" : ""}" data-lock="${id}">${curFoc === id ? "🔒 " : ""}${label}</button>`;
       sideBottom = `
         <div class="side-card">
-          <h4>◆ Foco deste Ciclo <span>Ciclo ${RUN.cycle}</span></h4>
+          <h4>◆ Foco Travado <span>Pause p/ trocar</span></h4>
           <div class="focus-grid">
-            <button type="button" class="focus-btn" data-cyc="arcanismo">🔮 Arcanismo</button>
-            <button type="button" class="focus-btn" data-cyc="atletismo">💪 Atletismo</button>
-            <button type="button" class="focus-btn" data-cyc="experiencia">📚 Estudar (Exp)</button>
-            <button type="button" class="focus-btn" data-cyc="social">🤝 Vínculos</button>
-            <button type="button" class="focus-btn" data-cyc="tecnica">📘 Técnica</button>
-            <button type="button" class="focus-btn" data-cyc="procurar">🎒 Procurar</button>
-            <button type="button" class="focus-btn" data-cyc="descansar" style="grid-column:1/-1;text-align:center;">🩺 Descansar (+Saúde)</button>
+            ${fBtn("arcanismo", "🔮 Arcanismo")}
+            ${fBtn("atletismo", "💪 Atletismo")}
+            ${fBtn("experiencia", "📚 Estudar (Exp)")}
+            ${fBtn("social", "🤝 Vínculos")}
+            ${fBtn("tecnica", "📘 Técnica")}
+            ${fBtn("procurar", "🎒 Procurar")}
+            <button type="button" class="focus-btn ${curFoc === "descansar" ? "locked-focus" : ""}" data-lock="descansar" style="grid-column:1/-1;text-align:center;">${curFoc === "descansar" ? "🔒 " : ""}🩺 Descansar (+Saúde)</button>
           </div>
         </div>
       `;
@@ -680,12 +770,29 @@
       `;
     }
 
+    // Coluna Esquerda: Timeline (Ciclos) ou Ações da Aventura / Combate
     let mainActionHtml = "";
-    if (RUN.phase === "lobby_transition") {
+    if (RUN.phase === "cycles") {
+      mainActionHtml = `
+        <div class="timeline-bar">
+          <div>
+            <strong style="color:#fde68a;font-size:13px;">⏳ Linha do Tempo — Ciclo ${RUN.cycle} (${RUN.age} anos)</strong><br/>
+            <small style="color:var(--muted);">Foco ativo: <b style="color:var(--cyan);">${curFoc.toUpperCase()}</b> • ${tlPlaying ? "Rodando..." : "Pausado"}</small>
+          </div>
+          <div class="tl-controls">
+            <button type="button" id="btn-tl-toggle" class="tl-btn ${tlPlaying ? "active" : ""}">${tlPlaying ? "⏸ Pausar" : "▶ Play"}</button>
+            <button type="button" id="btn-tl-step" class="tl-btn" title="Avançar 1 ciclo manual">⏭ +1</button>
+            <button type="button" class="tl-btn ${tlSpeed === 1 ? "active" : ""}" data-spd="1">1x</button>
+            <button type="button" class="tl-btn ${tlSpeed === 2 ? "active" : ""}" data-spd="2">2x</button>
+            <button type="button" class="tl-btn ${tlSpeed === 4 ? "active" : ""}" data-spd="4">4x</button>
+          </div>
+        </div>
+      `;
+    } else if (RUN.phase === "lobby_transition") {
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--cyan);">
           <h4>🚨 CONVOCAÇÃO DA CPJAUR</h4>
-          <p style="font-size:13.5px;margin-bottom:12px;">Sua fase de preparação chegou ao fim (Idade: ${RUN.age} anos). Hora de entrar no Lobby.</p>
+          <p style="font-size:13.5px;margin-bottom:12px;">Sua preparação terminou (Idade: ${RUN.age} anos). Hora de entrar no Lobby.</p>
           <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
         </div>
       `;
@@ -716,26 +823,47 @@
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
       const c = RUN.activeCombat;
       const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
+      const isAssassin = c.player.cls?.id === "sombra";
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--rose);">
-          <h4>⚔️ CONFRONTO ATIVO — TURNO ${c.turn}</h4>
+          <h4>⚔️ CONFRONTO ATIVO — TURNO ${c.turn} <span>Selos (SP): ${c.player.systemPoints}</span></h4>
           <div class="arena-bars">
-            <div class="fighter-box"><strong>${c.player.name}</strong> (SP: ${c.player.systemPoints})<br/>HP: ${pct(c.player.hp, c.player.hpMax)}% | NX: ${pct(c.player.nexus, c.player.nexusMax)}%</div>
-            <div class="fighter-box"><strong style="color:#fda4af;">${c.enemy.name}</strong> (Afin: ${c.enemy.affinity})<br/>HP: ${pct(c.enemy.hp, c.enemy.hpMax)}% | NX: ${pct(c.enemy.nexus, c.enemy.nexusMax)}%</div>
+            <div class="fighter-box"><strong>${c.player.name}</strong> (${c.player.cls.name})<br/>HP: ${pct(c.player.hp, c.player.hpMax)}% | NX: ${pct(c.player.nexus, c.player.nexusMax)}%</div>
+            <div class="fighter-box"><strong style="color:#fda4af;">${c.enemy.name}</strong> (Saúde: ${c.enemy.saude ?? 100}%)<br/>HP: ${pct(c.enemy.hp, c.enemy.hpMax)}% | NX: ${pct(c.enemy.nexus, c.enemy.nexusMax)}%</div>
           </div>
           ${c.ended
             ? `<button type="button" id="btn-run-end-combat" class="btn btn-green" style="width:100%;">✔ Encerrar Combate e Voltar à Aventura</button>`
-            : `<div class="action-grid">
-                <button type="button" class="btn btn-rose" data-rc="ataque">⚔️ Ataque</button>
-                <button type="button" class="btn btn-cyan" data-rc="defesa">🛡️ Defesa</button>
+            : `
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px;">
+                <label class="fld" style="flex-direction:row;align-items:center;gap:5px;">🪄 Ação Livre (Mestre):
+                  <select id="rc-free">
+                    <option value="">Nenhuma</option>
+                    <option value="debuff_rival">Quebra de Guarda (▼ rival 1t)</option>
+                    <option value="buff_self">Foco Tático (▲ próprio 1t)</option>
+                    <option value="scan">Análise (+15% Info)</option>
+                  </select>
+                </label>
+                <label class="fld" style="flex-direction:row;align-items:center;gap:5px;">⚡ Selo (SP):
+                  <select id="rc-sp">
+                    <option value="">Não gastar</option>
+                    <option value="vencer">Vencer (+3 Atrib + ▲ Ativa)</option>
+                    <option value="cura_hp">Curar +40% HP</option>
+                    <option value="cura_nx">Curar +40% Nexus</option>
+                    <option value="recuar">Recuar (Fuga Insta)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="action-grid">
+                <button type="button" class="btn btn-rose" data-rc="fisico">🥊 Físico (Corpo)</button>
+                <button type="button" class="btn btn-purple" data-rc="magico">🔮 Mágico (Poder)</button>
+                <button type="button" class="btn btn-cyan" data-rc="disparos">🎯 Disparos (Sentidos)</button>
+                <button type="button" class="btn" data-rc="defesa">🛡️ Defesa</button>
                 <button type="button" class="btn btn-green" data-rc="contra">↩️ Contra-Ataque</button>
-                <button type="button" class="btn btn-purple" data-rc="ativa">⚡ Habilidade Ativa</button>
                 <button type="button" class="btn" data-rc="conversar">💬 Conversar</button>
-                <button type="button" class="btn" data-rc="sp_cura">💚 SP +40% HP</button>
-                <button type="button" class="btn" data-rc="sp_recuar">💨 SP Recuar</button>
+                <button type="button" class="btn btn-rose" data-rc="vital" style="border-color:#fde68a;" title="Gasta 1 Selo (SP) — ${isAssassin ? "50%" : "35%"} de chance de dano direto na Saúde / Hit-Kill!">🗡️ Ponto Vital (1 SP • ${isAssassin ? "50%" : "35%"})</button>
               </div>`
           }
-          <div class="battle-log" style="height:150px;">${c.history.join("\n")}</div>
+          <div class="battle-log" style="height:175px;">${c.history.join("\n")}</div>
         </div>
       `;
     } else if (RUN.phase === "feast") {
@@ -784,14 +912,15 @@
 
         <div>
           <div class="side-card">
-            <h4>◆ Status <span>${RUN.age} anos • SP: ${RUN.fighter?.systemPoints ?? RUN.systemPoints}</span></h4>
+            <h4>◆ Status <span>${RUN.age} anos • Selos: ${RUN.fighter?.systemPoints ?? RUN.systemPoints}</span></h4>
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
               ${avHtml}
               <div>
-                <strong style="color:#fff;font-size:14px;">${RUN.name}</strong><br/>
-                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${potText}</small>
+                <strong style="color:#fff;font-size:14.5px;">${RUN.name}</strong><br/>
+                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${previewF.cls.name.toUpperCase()} • ${potText}</small>
               </div>
             </div>
+            ${paramBoxes}
             ${barRow("Arcanismo", s.arcanismo, 140, "#a855f7")}
             ${barRow("Atletismo", s.atletismo, 140, "#ef4444")}
             ${barRow("Experiência", s.experiencia, 140, "#38bdf8")}
@@ -800,20 +929,24 @@
             ${barRow("Saúde", s.saude, 100, "#22c55e")}
             ${barRow("Unidades", s.unidades, 140, "#eab308")}
             <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.12);font-size:11.5px;color:var(--muted);">
-              <b>Técnica:</b> ${RUN.techniques[0]?.name} (Maestria ${RUN.techniques[0]?.mastery})<br/>
               <b>Temperamento:</b> ${Object.entries(RUN.temperament).map(([k, v]) => `${k}:${v}`).join(" • ")}
             </div>
           </div>
           ${sideBottom}
+          ${skillsCard}
         </div>
       </div>
     `;
 
+    // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
+      const npcImgHtml = RUN.pendingEvent.npcImg
+        ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.style.display='none'" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
+        : "";
       popupBody.innerHTML = `
         <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
-        <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin:10px 0 8px;">Uma Escolha na Dimensão X</h3>
-        <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin-bottom:16px;">${RUN.pendingEvent.renderedText}</p>
+        ${npcImgHtml}
+        <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin:10px 0 16px;">${RUN.pendingEvent.renderedText}</p>
         <div>
           ${RUN.pendingEvent.choices.map((c, i) => `
             <button type="button" class="mv-popup-choice" data-evch="${i}">
@@ -835,13 +968,29 @@
       popupEl.classList.add("hidden");
     }
 
-    runStage.querySelectorAll("[data-cyc]").forEach((b) => b.addEventListener("click", () => {
-      RUN = window.MVLife.Run.stepCycle(RUN, b.dataset.cyc, rules, eventsData, namesData, LIVE_SYNC);
+    // Bindings da Timeline + Trava de Foco
+    runStage.querySelector("#btn-tl-toggle")?.addEventListener("click", () => {
+      if (tlPlaying) { stopTimeline(); renderRunStage(); }
+      else startTimeline();
+    });
+    runStage.querySelector("#btn-tl-step")?.addEventListener("click", () => {
+      stopTimeline();
+      RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
+      renderRunStage();
+    });
+    runStage.querySelectorAll("[data-spd]").forEach((b) => b.addEventListener("click", () => {
+      tlSpeed = Number(b.dataset.spd);
+      if (tlPlaying) startTimeline();
+      else renderRunStage();
+    }));
+    runStage.querySelectorAll("[data-lock]").forEach((b) => b.addEventListener("click", () => {
+      RUN.currentFocus = b.dataset.lock;
+      window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
-    runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => {
-      openRivalDossier(RUN.rivals[Number(b.dataset.dos)]);
-    }));
+
+    // Bindings da Aventura & Combate
+    runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => openRivalDossier(RUN.rivals[Number(b.dataset.dos)])));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
       RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC);
       renderRunStage();
@@ -860,10 +1009,10 @@
     });
     runStage.querySelectorAll("[data-rc]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.rc;
-      const choice = k === "ativa" ? { action: "ataque", activeSkill: rules.actives[0] }
-        : k === "sp_cura" ? { action: "defesa", spMode: "cura_hp" }
-        : k === "sp_recuar" ? { action: "fuga", spMode: "recuar" }
-        : { action: k };
+      const freeAction = document.getElementById("rc-free")?.value || "";
+      const spMode = document.getElementById("rc-sp")?.value || "";
+      let choice = { action: k, freeAction, spMode };
+      if (["fisico", "magico", "disparos"].includes(k)) choice = { action: "ataque", attackMode: k, freeAction, spMode };
       const res = window.MVLife.Combat.resolveTurn(RUN.activeCombat, choice);
       RUN.activeCombat.history.push(`--- Turno ${RUN.activeCombat.turn} ---`, ...res.log);
       window.MVLife.Run.saveRun(RUN);

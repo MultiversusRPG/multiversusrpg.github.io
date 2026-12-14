@@ -364,3 +364,46 @@ select, input[type="text"], input[type="number"] {
 @media (max-width: 900px) {
   .run-layout { grid-template-columns: 1fr; }
 }
+
+/* Timeline Play/Pause + Caixas de Atributo (Print 2) + Lista de Habilidades (Print 3) */
+.timeline-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; background: #050a18; border: 1px solid rgba(245, 158, 11, 0.4);
+  margin-bottom: 12px;
+}
+.tl-controls { display: flex; gap: 6px; align-items: center; }
+.tl-btn {
+  padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
+  background: #0b152c; color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.tl-btn.active { background: var(--amber); color: #020617; border-color: var(--amber); }
+.focus-btn.locked-focus {
+  border-color: var(--amber); background: rgba(245, 158, 11, 0.18); color: #fde68a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+}
+
+.param-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0;
+}
+.param-box {
+  background: #040814; border: 1px solid rgba(245, 158, 11, 0.28); border-radius: 8px;
+  padding: 6px 4px; text-align: center;
+}
+.param-box .p-lbl { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+.param-box .p-rank { display: block; font-family: "Orbitron", sans-serif; font-size: 15px; color: #fde68a; margin: 2px 0; }
+.param-box .p-src { display: block; font-size: 9px; color: #64748b; }
+
+.skill-list-item {
+  padding: 7px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); font-size: 12px;
+}
+.skill-list-item:last-child { border-bottom: none; }
+.skill-list-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; }
+.skill-list-head strong { color: #f8fafc; font-size: 12.5px; }
+.skill-rank-tag { color: #fde68a; font-family: "Orbitron", sans-serif; font-size: 11px; }
+.skill-list-item p { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+
+.npc-event-head { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.npc-event-img {
+  width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+  border: 2px solid var(--amber); background: #040814; flex-shrink: 0;
+}
