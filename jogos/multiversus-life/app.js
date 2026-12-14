@@ -4,13 +4,28 @@
   const gateForm = document.getElementById("gate-form");
   const gateMsg = document.getElementById("gate-msg");
 
-  if (sessionStorage.getItem("mv_life_beta_ok") === "1") gate.classList.add("hidden");
+  const LS_GM = "mv_life_gm_unlocked_v1";
+  const isUnlocked = () => localStorage.getItem(LS_GM) === "1" || sessionStorage.getItem(LS_GM) === "1";
+  const gmBtnTop = document.getElementById("btn-gm-top");
+
+  function syncGmBtn() {
+    if (!gmBtnTop) return;
+    gmBtnTop.classList.toggle("unlocked", isUnlocked());
+    gmBtnTop.textContent = isUnlocked() ? "⚙ GM ✔" : "⚙ GM";
+  }
+
+  if (isUnlocked()) gate.classList.add("hidden");
+  syncGmBtn();
+
   gateForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const val = document.getElementById("gate-pass").value.trim().toLowerCase();
+    const remember = document.getElementById("gate-remember")?.checked;
     if (val === PASS) {
-      sessionStorage.setItem("mv_life_beta_ok", "1");
+      if (remember) localStorage.setItem(LS_GM, "1");
+      else sessionStorage.setItem(LS_GM, "1");
       gate.classList.add("hidden");
+      syncGmBtn();
       setTimeout(() => globeCtrl?.resize?.(), 100);
     } else {
       gateMsg.textContent = "Senha incorreta. Acesso restrito aos Mestres em fase Beta.";
@@ -20,9 +35,10 @@
   // Carrega regras + mapa do live-sync.json (sem usar Supabase)
   const rules = await (await fetch("./data/rules.json?v=" + Date.now())).json();
   let mapImg = "https://i.imgur.com/QJdMd6b.png";
+  let LIVE_SYNC = null;
   try {
-    const sync = await (await fetch("../../data/live-sync.json?v=" + Date.now())).json();
-    if (sync?.atlas?.mapImage) mapImg = sync.atlas.mapImage;
+    LIVE_SYNC = await (await fetch("../../data/live-sync.json?v=" + Date.now())).json();
+    if (LIVE_SYNC?.atlas?.mapImage) mapImg = LIVE_SYNC.atlas.mapImage;
   } catch (_) {}
 
   // Abas
@@ -319,5 +335,138 @@
     const txt = document.getElementById("sim-report").value;
     if (!txt) return;
     navigator.clipboard?.writeText(txt).then(() => alert("📋 Relatório de balanceamento copiado! Cole no chat para ajustarmos as fórmulas."));
+  });
+
+  // ======================== MENU PRINCIPAL & PAINEL GM ========================
+  function openTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === tabName));
+    document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tabName));
+    if (tabName === "builder") setTimeout(() => globeCtrl?.resize?.(), 80);
+    if (tabName === "gm") renderGmPanel();
+  }
+
+  document.querySelectorAll("[data-go]").forEach((el) => {
+    el.addEventListener("click", () => openTab(el.dataset.go));
+  });
+
+  const openGmSafe = () => {
+    if (!isUnlocked()) {
+      gate.classList.remove("hidden");
+      return;
+    }
+    openTab("gm");
+  };
+  document.getElementById("btn-gm-top")?.addEventListener("click", openGmSafe);
+  document.getElementById("menu-gm-card")?.addEventListener("click", openGmSafe);
+
+  document.getElementById("btn-gm-lock")?.addEventListener("click", () => {
+    localStorage.removeItem(LS_GM);
+    sessionStorage.removeItem(LS_GM);
+    syncGmBtn();
+    gate.classList.remove("hidden");
+  });
+
+  let gmView = "ranks";
+  document.querySelectorAll("[data-gmview]").forEach((b) => {
+    b.addEventListener("click", () => {
+      gmView = b.dataset.gmview;
+      document.querySelectorAll("[data-gmview]").forEach((x) => x.classList.toggle("active", x === b));
+      renderGmPanel();
+    });
+  });
+
+  function renderGmPanel() {
+    const syncSt = document.getElementById("gm-sync-status");
+    const kpis = document.getElementById("gm-kpis");
+    const box = document.getElementById("gm-content");
+    if (!box) return;
+
+    const c = LIVE_SYNC?.meta?.counts || {};
+    syncSt.textContent = LIVE_SYNC
+      ? "Conectado ao Foundry live-sync.json (" + (LIVE_SYNC.meta?.exportedLabel || "") + ")"
+      : "live-sync.json não encontrado (exibindo apenas rules.json local).";
+
+    kpis.innerHTML = `
+      <div class="pill"><span>Classes / Origens</span><strong>${rules.classes.length} / ${rules.origins.length}</strong></div>
+      <div class="pill"><span>Locais Iniciais</span><strong>${rules.locations.length}</strong></div>
+      <div class="pill"><span>Passivas / Ativas</span><strong>${rules.passives.length} / ${rules.actives.length}</strong></div>
+      <div class="pill"><span>NPCs Foundry</span><strong style="color:#38bdf8;">${c.npcs || 0}</strong></div>
+      <div class="pill"><span>Facções Foundry</span><strong style="color:#4ade80;">${c.factions || 0}</strong></div>
+      <div class="pill"><span>Itens Loja</span><strong style="color:#f59e0b;">${c.storeItems || 0}</strong></div>
+    `;
+
+    if (gmView === "ranks") {
+      box.innerHTML = `
+        <h4 style="color:#fff;margin-bottom:8px;">Tabela de Ranks (Escala % → Bônus)</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Rank</th><th>% Mínima</th><th>Bônus %</th><th>Patamar</th></tr></thead>
+          <tbody>${rules.ranks.map((r) => `<tr><td><b>${r.code}</b></td><td>${r.minPct}%</td><td>+${Math.round(r.bonusPct * 100)}%</td><td>${r.label}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Limites por Potencial</h4>
+        <table class="gm-table">
+          <thead><tr><th>Potencial</th><th>Teto %</th><th>Slots Memória</th><th>Slots Kit</th><th>Bônus HP Base</th></tr></thead>
+          <tbody>${rules.potentials.map((p) => `<tr><td><b>${p.code}</b></td><td>${p.maxPct}%</td><td>${p.memSlots}</td><td>${p.kitSlots}</td><td>+${p.rankHpBonus} HP</td></tr>`).join("")}</tbody>
+        </table>
+      `;
+    } else if (gmView === "classes") {
+      box.innerHTML = `
+        <h4 style="color:#fff;margin-bottom:8px;">7 Classes de Aventura</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Classe</th><th>Foco</th><th>Habilidade Base Fixa</th><th>Atributos Iniciais</th></tr></thead>
+          <tbody>${rules.classes.map((cl) => `<tr><td><b>${cl.name}</b></td><td>${cl.focus}</td><td>${cl.fixedSkill}</td><td><small>${Object.entries(cl.base).map(([k,v]) => k.slice(0,3)+":"+v).join(" • ")}</small></td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Origens</h4>
+        <table class="gm-table">
+          <thead><tr><th>Origem</th><th>Taxa Idade</th><th>Passiva Garantida</th><th>Locais Restritos Liberados</th></tr></thead>
+          <tbody>${rules.origins.map((o) => `<tr><td><b>${o.name}</b></td><td>${o.ageRate}x</td><td>${o.passive}</td><td>${(o.restrictedUnlock || []).join(", ") || "Padrão"}</td></tr>`).join("")}</tbody>
+        </table>
+      `;
+    } else if (gmView === "skills") {
+      box.innerHTML = `
+        <h4 style="color:#fff;margin-bottom:8px;">Habilidades Ativas</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Nome</th><th>Escala</th><th>Custo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>${rules.actives.map((a) => `<tr><td><b>${a.name}</b></td><td>${a.scale}</td><td>${a.nexusCost} NX</td><td>${a.kind}</td><td>${a.desc}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Habilidades Passivas (Pool de Sorteio)</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Nome</th><th>Tag</th><th>+PG</th><th>+Def</th><th>Descrição</th></tr></thead>
+          <tbody>${rules.passives.map((p) => `<tr><td><b>${p.name}</b></td><td>${p.tag}</td><td>+${p.pgBonus}</td><td>+${p.defBonus}</td><td>${p.desc}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">8 Locais de Nascimento</h4>
+        <table class="gm-table">
+          <thead><tr><th>Local</th><th>Tag</th><th>Restrição</th><th>Descrição</th></tr></thead>
+          <tbody>${rules.locations.map((l) => `<tr><td><b>${l.name}</b></td><td>${l.tag}</td><td>${l.restricted ? (l.reqText || "Sim") : "Livre"}</td><td>${l.desc}</td></tr>`).join("")}</tbody>
+        </table>
+      `;
+    } else if (gmView === "foundry") {
+      const facs = LIVE_SYNC?.atlas?.factions || [];
+      const npcs = LIVE_SYNC?.atlas?.npcs || [];
+      box.innerHTML = `
+        <h4 style="color:#fff;margin-bottom:8px;">Facções Públicas do Foundry (${facs.length})</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Facção</th><th>Líder</th><th>Local</th><th>Reputação</th></tr></thead>
+          <tbody>${facs.map((f) => `<tr><td><b>${f.name}</b></td><td>${f.leader || "—"}</td><td>${f.locationName || "—"}</td><td>${f.reputation || 0}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Amostra de NPCs Canônicos do Foundry (primeiros 40 de ${npcs.length})</h4>
+        <table class="gm-table">
+          <thead><tr><th>NPC</th><th>Facção</th><th>Local</th><th>Tier / Status</th></tr></thead>
+          <tbody>${npcs.slice(0, 40).map((n) => `<tr><td><b>${n.name}</b></td><td>${n.factionName || "—"}</td><td>${n.locationName || "—"}</td><td>${n.tier || n.status || "—"}</td></tr>`).join("")}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  document.getElementById("btn-gm-copy-db")?.addEventListener("click", () => {
+    const c = LIVE_SYNC?.meta?.counts || {};
+    const rep = [
+      "=== RELATÓRIO GERAL DA DATABASE — MULTIVERSUS LIFE (BETA) ===",
+      "Sync Foundry: " + (LIVE_SYNC?.meta?.exportedLabel || "Offline"),
+      "Contagens Minigame: " + rules.origins.length + " Origens | " + rules.classes.length + " Classes | " + rules.locations.length + " Locais | " + rules.passives.length + " Passivas | " + rules.actives.length + " Ativas",
+      "Contagens Foundry: " + (c.locations || 0) + " Locais Atlas | " + (c.factions || 0) + " Facções | " + (c.npcs || 0) + " NPCs Públicos | " + (c.storeItems || 0) + " Itens Loja",
+      "Ranks: " + rules.ranks.map((r) => r.code + "(" + r.minPct + "%/+" + Math.round(r.bonusPct*100) + "%)").join(", "),
+      "Potenciais: " + rules.potentials.map((p) => p.code + "(max " + p.maxPct + "%, kit " + p.kitSlots + ")").join(", ")
+    ].join("\n");
+    navigator.clipboard?.writeText(rep).then(() => alert("📋 Relatório da Database copiado!"));
   });
 })();

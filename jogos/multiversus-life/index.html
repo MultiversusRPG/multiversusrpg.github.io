@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multiversus Life (BETA) — Motor & Simulador Fase 1</title>
+  <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
@@ -11,15 +11,18 @@
 </head>
 <body>
 
-  <!-- TRAVA DE ACESSO BETA -->
+  <!-- TRAVA DE ACESSO BETA (salva no localStorage se marcado) -->
   <div id="beta-gate" class="beta-gate">
     <div class="gate-card">
       <span class="beta-badge">⚠ ACESSO BETA FECHADO • STAFF</span>
       <h1>MULTIVERSUS // LIFE</h1>
-      <p>Ambiente de testes da <strong>Fase 1</strong> (Motor de Estatísticas, Globo 3D de Origem e Simulador de Combate). Digite a senha de teste dos Mestres:</p>
+      <p>Ambiente Beta da <strong>Fase 1</strong> (Menu Principal, Globo 3D, Duelo Tático, Simulador e Database do Mestre). Digite a senha de teste:</p>
       <form id="gate-form">
         <input type="password" id="gate-pass" placeholder="Senha de acesso beta..." autocomplete="off" required />
-        <button type="submit" class="btn btn-cyan" style="width:100%;">Desbloquear Beta</button>
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#94a3b8;margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="gate-remember" checked /> Lembrar neste navegador (não pedir de novo)
+        </label>
+        <button type="submit" class="btn btn-cyan" style="width:100%;">Desbloquear Beta &amp; Painel GM</button>
       </form>
       <p id="gate-msg" style="color:#f43f5e;margin-top:10px;font-size:12px;"></p>
     </div>
@@ -27,24 +30,63 @@
 
   <header class="topbar">
     <div class="brand">
-      <a href="../../central/" class="back-link">← Central</a>
+      <a href="../../central/" class="back-link">← Central Web</a>
       <h2>MULTIVERSUS // LIFE</h2>
-      <span class="beta-badge">BETA • FASE 1</span>
+      <span class="beta-badge">BETA</span>
     </div>
     <nav class="nav-tabs">
-      <button type="button" class="tab-btn active" data-tab="builder">🌐 Origem & Mapa 3D</button>
+      <button type="button" class="tab-btn active" data-tab="menu">🏠 Menu</button>
+      <button type="button" class="tab-btn" data-tab="builder">🌐 Origem &amp; Mapa 3D</button>
       <button type="button" class="tab-btn" data-tab="duel">⚔️ Duelo Tático</button>
-      <button type="button" class="tab-btn" data-tab="sim">📊 Simulador (100 Lutas)</button>
+      <button type="button" class="tab-btn" data-tab="sim">📊 Simulador</button>
+      <button type="button" id="btn-gm-top" class="gm-btn-discreet" title="Painel de Database do Mestre">⚙ GM</button>
     </nav>
   </header>
 
   <main class="wrap">
     <div class="beta-banner">
-      🧪 <strong>Versão Beta de Balanceamento (Fase 1):</strong> Zero dados gravados no Supabase. Use os botões <strong>Copiar Log / Relatório</strong> nas abas de Duelo e Simulador para calibrarmos as fórmulas antes da Fase 2 (Ciclos 12–50 &amp; Feast).
+      🧪 <strong>Versão Beta (Fase 1):</strong> 100% no Host Geral (zero peso no Supabase). Use <strong>⚙ GM</strong> no topo para inspecionar toda a database e gerar relatórios.
     </div>
 
+    <!-- ABA 0: MENU PRINCIPAL -->
+    <section id="pane-menu" class="tab-pane active">
+      <div class="menu-hero">
+        <span class="beta-badge">EXPERIMENTO LOBBY • DIMENSÃO X</span>
+        <h1>MULTIVERSUS LIFE</h1>
+        <p>Crie seu Ser, sorteie Origem e Local de Nascimento no Globo 3D da Dimensão X, teste o motor de combate tático em % (HP / Energia Nexus) e calibre o balanceamento antes da Fase 2 (Ciclos 12–50 &amp; Feast).</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button type="button" class="btn btn-cyan" data-go="builder">🌐 Começar: Origem &amp; Mapa 3D</button>
+          <button type="button" class="btn btn-purple" data-go="duel">⚔️ Ir para Duelo Tático</button>
+          <button type="button" class="btn" data-go="sim">📊 Rodar Simulador (100 Lutas)</button>
+        </div>
+      </div>
+
+      <div class="menu-cards">
+        <button type="button" class="menu-card" data-go="builder">
+          <span>01 • CRIAÇÃO</span>
+          <h4>🌐 Origem &amp; Globo 3D</h4>
+          <p>Sorteie Origem (Humano, Mago, Monstro, Divindade), ajuste as 7 estatísticas contínuas e gire o globo 3D para escolher o local de nascimento.</p>
+        </button>
+        <button type="button" class="menu-card" data-go="duel">
+          <span>02 • CONFRONTO</span>
+          <h4>⚔️ Duelo Tático</h4>
+          <p>Teste Triângulo, 3 Reações a Habilidades Ativas, Escalas (Anti-Unidade / Fortaleza / Exército), Ponto Fraco, Conversar/Afinidade e System Points.</p>
+        </button>
+        <button type="button" class="menu-card" data-go="sim">
+          <span>03 • BALANCEAMENTO</span>
+          <h4>📊 Simulador em Lote</h4>
+          <p>Rode 100 a 500 lutas automáticas entre builds e copie o relatório pronto para calibrar as fórmulas.</p>
+        </button>
+        <button type="button" class="menu-card" id="menu-gm-card" style="border-color:rgba(245,158,11,0.45);">
+          <span style="color:#fde68a;">STAFF • ADMIN</span>
+          <h4 style="color:#fde68a;">⚙ Database do Mestre</h4>
+          <p>Veja todas as tabelas (Ranks, Potenciais, Classes, Origens, Passivas, Ativas) e os dados ao vivo puxados do Foundry (NPCs, Facções, Atlas e Loja).</p>
+        </button>
+      </div>
+    </section>
+
     <!-- ABA 1: CONSTRUTOR + GLOBO 3D -->
-    <section id="pane-builder" class="tab-pane active">
+    <section id="pane-builder" class="tab-pane">
       <div class="grid-2">
         <div class="card">
           <h3>1. IDENTIDADE, POTENCIAL &amp; 7 ESTATÍSTICAS</h3>
@@ -100,7 +142,6 @@
 
         <div id="duel-bars" class="arena-bars"></div>
 
-        <!-- ALERTA DAS 3 REAÇÕES CONTRA HABILIDADE ATIVA -->
         <div id="react-alert" class="react-alert">
           <strong id="react-title" style="display:block;margin-bottom:8px;color:#fecdd3;"></strong>
           <div class="action-grid">
@@ -152,6 +193,33 @@
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
         </div>
         <textarea id="sim-report" class="sim-report" readonly placeholder="Clique em 'Rodar Simulação' para gerar o relatório de balanceamento..."></textarea>
+      </div>
+    </section>
+
+    <!-- ABA 4: PAINEL DE DATABASE DO MESTRE (GM) -->
+    <section id="pane-gm" class="tab-pane">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">⚙ PAINEL DE DATABASE DO MESTRE (LIVE)</h3>
+            <small id="gm-sync-status" style="color:var(--muted);">Carregando status do live-sync.json...</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-gm-copy-db" class="btn btn-green">📋 Copiar Relatório da Database</button>
+            <button type="button" id="btn-gm-lock" class="btn btn-rose">🔒 Bloquear Navegador</button>
+          </div>
+        </div>
+
+        <div id="gm-kpis" class="gm-kpi-row"></div>
+
+        <div class="gm-subtabs">
+          <button type="button" class="gm-subtab active" data-gmview="ranks">📈 Ranks &amp; Potenciais</button>
+          <button type="button" class="gm-subtab" data-gmview="classes">🛡️ Classes &amp; Origens</button>
+          <button type="button" class="gm-subtab" data-gmview="skills">⚡ Passivas, Ativas &amp; Locais</button>
+          <button type="button" class="gm-subtab" data-gmview="foundry">🎲 Dados Vivos do Foundry (NPCs / Facções)</button>
+        </div>
+
+        <div id="gm-content" class="gm-table-wrap"></div>
       </div>
     </section>
   </main>
