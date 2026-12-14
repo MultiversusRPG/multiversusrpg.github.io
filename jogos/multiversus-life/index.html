@@ -6,7 +6,7 @@
   <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=1797236377173" />
+  <link rel="stylesheet" href="./style.css?v=1797237284441" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -36,6 +36,7 @@
     </div>
     <nav class="nav-tabs">
       <button type="button" class="tab-btn active" data-tab="menu">🏠 Menu</button>
+      <button type="button" class="tab-btn" data-tab="run">🎮 Jogar Run (Fase 2)</button>
       <button type="button" class="tab-btn" data-tab="builder">🌐 Origem &amp; Mapa 3D</button>
       <button type="button" class="tab-btn" data-tab="duel">⚔️ Duelo Tático</button>
       <button type="button" class="tab-btn" data-tab="sim">📊 Simulador</button>
@@ -55,7 +56,8 @@
         <h1>MULTIVERSUS LIFE</h1>
         <p>Crie seu Ser, sorteie Origem e Local de Nascimento no Globo 3D da Dimensão X, teste o motor de combate tático em % (HP / Energia Nexus) e calibre o balanceamento antes da Fase 2 (Ciclos 12–50 &amp; Feast).</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <button type="button" class="btn btn-cyan" data-go="builder">🌐 Começar: Origem &amp; Mapa 3D</button>
+          <button type="button" class="btn btn-green" data-go="run">🎮 Jogar Run Completa (Ciclos → Feast)</button>
+          <button type="button" class="btn btn-cyan" data-go="builder">🌐 Origem &amp; Mapa 3D</button>
           <button type="button" class="btn btn-purple" data-go="duel">⚔️ Ir para Duelo Tático</button>
           <button type="button" class="btn" data-go="sim">📊 Rodar Simulador (100 Lutas)</button>
         </div>
@@ -82,6 +84,21 @@
           <h4 style="color:#fde68a;">⚙ Database do Mestre</h4>
           <p>Veja todas as tabelas (Ranks, Potenciais, Classes, Origens, Passivas, Ativas) e os dados ao vivo puxados do Foundry (NPCs, Facções, Atlas e Loja).</p>
         </button>
+      </div>
+    </section>
+
+    
+    <!-- ABA FASE 2: RUN COMPLETA (CICLOS 12-50 -> AVENTURA 7-14 DIAS -> FEAST) -->
+    <section id="pane-run" class="tab-pane">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;">🎮 MULTIVERSUS LIFE — RUN COMPLETA (FASE 2 BETA)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-run-new" class="btn btn-cyan">🆕 Nova Run (Usar Origem/Local da Aba 1)</button>
+            <button type="button" id="btn-run-copy" class="btn btn-green">📋 Copiar Relatório da Run</button>
+          </div>
+        </div>
+        <div id="run-stage"></div>
       </div>
     </section>
 
@@ -150,13 +167,30 @@
           <div class="action-grid">
             <button type="button" class="btn btn-rose" data-react="frente">1. Tomar de Frente e Fazer Minha Ação</button>
             <button type="button" class="btn btn-cyan" data-react="recuar">2. Recuar e Reduzir Dano</button>
-            <button type="button" class="btn btn-purple" data-react="ativa">3. Responder com Habilidade Ativa</button>
+            <select id="sel-react-skill" style="max-width:220px;"></select>
+            <button type="button" class="btn btn-purple" data-react="ativa">3. Responder com Esta Ativa</button>
           </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin-bottom:8px;">
           <label style="cursor:pointer;"><input type="checkbox" id="chk-wp" /> 🎯 Mirar no Ponto Fraco (requer Info ≥ 70% ou SP)</label>
-          <label style="cursor:pointer;"><input type="checkbox" id="chk-sp" /> ⚡ Gastar 1 System Point nesta troca</label>
+          <label class="fld" style="flex-direction:row;align-items:center;gap:6px;">🪄 Ação Livre:
+            <select id="sel-free-action">
+              <option value="">Nenhuma</option>
+              <option value="debuff_rival">Quebra de Guarda (▼ no rival 1t)</option>
+              <option value="buff_self">Foco Tático (▲ próprio 1t)</option>
+              <option value="scan">Análise Rápida (+15% Info)</option>
+            </select>
+          </label>
+          <label class="fld" style="flex-direction:row;align-items:center;gap:6px;">⚡ System Point:
+            <select id="sel-sp-mode">
+              <option value="">Não gastar</option>
+              <option value="vencer">Vencer (+3 Atrib + ▲ Ativa)</option>
+              <option value="cura_hp">Curar +40% HP</option>
+              <option value="cura_nx">Curar +40% Nexus</option>
+              <option value="recuar">Recuar (Fuga Instantânea)</option>
+            </select>
+          </label>
         </div>
 
         <div class="action-grid">
@@ -235,9 +269,10 @@
     </section>
   </main>
 
-  <script src="./engine/stats.js?v=1797236377173"></script>
-  <script src="./engine/combat.js?v=1797236377173"></script>
-  <script src="./engine/globe-picker.js?v=1797236377173"></script>
-  <script src="./app.js?v=1797236377173"></script>
+  <script src="./engine/stats.js?v=1797237284441"></script>
+  <script src="./engine/combat.js?v=1797237284441"></script>
+  <script src="./engine/run.js?v=1797237284441"></script>
+  <script src="./engine/globe-picker.js?v=1797237284441"></script>
+  <script src="./app.js?v=1797237284441"></script>
 </body>
 </html>

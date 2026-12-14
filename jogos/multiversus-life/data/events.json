@@ -1,0 +1,93 @@
+{
+  "temperaments": [
+    { "id": "justica", "name": "Justiça", "desc": "Intervém por princípios, protege aliados e rejeita trapaças." },
+    { "id": "obsessao", "name": "Obsessão", "desc": "Arrisca tudo pelo poder, pela verdade ou pela vitória." },
+    { "id": "compaixao", "name": "Compaixão", "desc": "Busca tréguas, poupa rivais e constrói vínculos reais." },
+    { "id": "ambicao", "name": "Ambição", "desc": "Explora brechas, acumula recursos e mira o topo sem hesitar." }
+  ],
+  "techniques": [
+    { "id": "tm_respiracao", "name": "Respiração do Circuito", "originTag": "Memória Herdada", "stat": "arcanismo", "desc": "+12 Nexus Máx por nível de Maestria." },
+    { "id": "tm_postura", "name": "Postura de Aço Frio", "originTag": "Linhagem Marcial", "stat": "atletismo", "desc": "+2 Corpo e +10% defesa por nível de Maestria." },
+    { "id": "tm_leitura", "name": "Olho do Cronista", "originTag": "Registro D.R.A.G.O.N.", "stat": "experiencia", "desc": "+12% ganho de Informação por nível de Maestria." },
+    { "id": "tm_vontade", "name": "Núcleo Inabalável", "originTag": "Cicatriz Dimensional", "stat": "vontade", "desc": "+15 HP Máx e resistência à exaustão por nível." }
+  ],
+  "cycleEvents": [
+    {
+      "id": "ev_pedra_magica",
+      "tone": "comico",
+      "text": "Num beco de {LOCAL}, {NPC} te para com um sorriso suspeito tentando te vender uma 'pedra mágica super rara' por 10 Unidades.",
+      "choices": [
+        { "label": "Comprar a pedra (-10 Unidades)", "costUnidades": 10, "effects": { "arcanismo": 10, "experiencia": 6 }, "temp": { "obsessao": 1 }, "log": "A pedra vibrou de verdade! Você absorveu um eco arcano (+10 Arcanismo, +6 Experiência)." },
+        { "label": "Dar risada e barganhar", "effects": { "amizade": 8, "unidades": 6 }, "temp": { "ambicao": 1 }, "log": "{NPC} riu da sua cara de pau e ainda te pagou um café (+8 Amizade, +6 Unidades)." },
+        { "label": "Denunciar o golpe", "effects": { "vontade": 8 }, "temp": { "justica": 2 }, "log": "Você afastou o golpe e ganhou respeito local (+8 Vontade, +Justiça)." }
+      ]
+    },
+    {
+      "id": "ev_treino_rua",
+      "tone": "comico",
+      "text": "{NPC} apareceu no meio da praça de {LOCAL} desafiando qualquer um para uma queda de braço valendo almoço grátis.",
+      "choices": [
+        { "label": "Aceitar o desafio na marra", "effects": { "atletismo": 12, "saude": -4 }, "temp": { "obsessao": 1 }, "log": "Quase deslocou o ombro, mas saiu muito mais forte (+12 Atletismo, -4 Saúde)." },
+        { "label": "Ajudar a organizar a plateia", "effects": { "amizade": 10, "unidades": 8 }, "temp": { "compaixao": 1 }, "log": "Virou amigo de todo mundo no bairro (+10 Amizade, +8 Unidades)." }
+      ]
+    },
+    {
+      "id": "ev_fenda_menor",
+      "tone": "serio",
+      "text": "Uma micro-fissura dimensional se abriu perto de {LOCAL}. {NPC} observa de longe, anotando os sinais.",
+      "choices": [
+        { "label": "Estudar a anomalia de perto", "effects": { "arcanismo": 12, "experiencia": 10, "saude": -6 }, "temp": { "obsessao": 2 }, "log": "A radiação ardeu, mas você entendeu o fluxo Nexus (+12 Arcanismo, +10 Experiência)." },
+        { "label": "Ajudar civis a recuar", "effects": { "vontade": 10, "amizade": 8 }, "temp": { "justica": 2, "compaixao": 1 }, "log": "Você evacuou a área antes do colapso (+10 Vontade, +8 Amizade)." },
+        { "label": "Coletar fragmentos caídos", "effects": { "unidades": 18, "experiencia": 5 }, "temp": { "ambicao": 2 }, "log": "Você vendeu os fragmentos no mercado cinza (+18 Unidades)." }
+      ]
+    },
+    {
+      "id": "ev_conversa_bar",
+      "tone": "comico",
+      "text": "Você encontrou {NPC} discutindo seriamente com um gato de rua em {LOCAL} sobre política da Dimensão X.",
+      "choices": [
+        { "label": "Entrar na discussão e defender o gato", "effects": { "amizade": 10, "experiencia": 6 }, "temp": { "compaixao": 2 }, "log": "{NPC} admitiu que o gato tinha bons argumentos (+10 Amizade, +6 Experiência)." },
+        { "label": "Anotar tudo discretamente", "effects": { "experiencia": 12 }, "temp": { "ambicao": 1 }, "log": "No meio da loucura havia segredos reais de facção (+12 Experiência)." }
+      ]
+    },
+    {
+      "id": "ev_emboscada_local",
+      "tone": "serio",
+      "text": "Batedores desconhecidos cercaram um beco em {LOCAL} procurando alguém com alto Potencial. {NPC} te faz um sinal silencioso.",
+      "choices": [
+        { "label": "Enfrentar de frente", "effects": { "atletismo": 10, "vontade": 10, "saude": -8 }, "temp": { "justica": 1, "obsessao": 1 }, "log": "Você segurou a linha até eles recuarem (+10 Atletismo, +10 Vontade, -8 Saúde)." },
+        { "label": "Seguir a rota de fuga de {NPC}", "effects": { "experiencia": 8, "amizade": 8 }, "temp": { "compaixao": 1 }, "log": "Vocês escaparam pelos telhados sem um arranhão (+8 Experiência, +8 Amizade)." }
+      ]
+    }
+  ],
+  "dayEvents": [
+    {
+      "id": "day_encontro_mercado",
+      "text": "Durante o dia em {ZONA}, você cruza com {RIVAL} inspecionando suprimentos abandonados.",
+      "choices": [
+        { "label": "Trocar informações (+20% Info, +1 Afinidade)", "infoGain": 20, "affinity": 1, "log": "Vocês trocaram pistas sem sacar armas (+20% Info sobre {RIVAL})." },
+        { "label": "Observar escondido (+28% Info)", "infoGain": 28, "affinity": 0, "log": "Você mapeou a postura e os hábitos de {RIVAL} (+28% Info)." },
+        { "label": "Provocar e tomar os suprimentos (+15 Unidades, -1 Afinidade)", "unidades": 15, "affinity": -1, "log": "Você levou os suprimentos, mas {RIVAL} guardou rancor (-1 Afinidade)." }
+      ]
+    },
+    {
+      "id": "day_sinal_lobby",
+      "text": "Um terminal do Lobby pisca em {ZONA} oferecendo uma recarga rápida em troca de expor sua posição.",
+      "choices": [
+        { "label": "Usar o terminal (+25% Nexus, +15% HP)", "healHpPct": 15, "healNxPct": 25, "log": "Energia restaurada! Mas o pulso iluminou o setor." },
+        { "label": "Hackear o terminal (+1 System Point se Experiência ≥ 40)", "spCheck": 40, "log": "Você extraiu um fragmento do sistema do experimento!" },
+        { "label": "Ignorar e seguir em silêncio (+10 Saúde)", "saude": 10, "log": "Você preservou seu fôlego e evitou chamar atenção (+10 Saúde)." }
+      ]
+    }
+  ],
+  "proceduralNames": [
+    "Kaelen Vance", "Sora Takahashi", "Dante Moretti", "Lyra Valen",
+    "Viktor Kurosawa", "Nyx Alencar", "Orpheus Silva", "Mireille Cross",
+    "Riven Solari", "Talia Draken", "Zephyr Okada", "Cassian Voss"
+  ],
+  "wishes": [
+    "Reescrever a própria origem", "Destruir a máquina do Lobby",
+    "Trazer de volta alguém perdido", "Alcançar o patamar MV absoluto",
+    "Libertar sua facção na Dimensão X", "Descobrir a verdade da CPJAUR"
+  ]
+}

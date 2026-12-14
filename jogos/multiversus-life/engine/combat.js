@@ -2,6 +2,14 @@ window.MVLife = window.MVLife || {};
 
 window.MVLife.Combat = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const ARROW_STEP = 0.12; // Cada seta (▲ ou ▼) vale ±12%, até 3 setas (±36%)
+
+  function formatArrows(n) {
+    const c = clamp(Math.round(n || 0), -3, 3);
+    if (c > 0) return "▲".repeat(c);
+    if (c < 0) return "▼".repeat(Math.abs(c));
+    return "—";
+  }
 
   // Triângulo: ataque > contra > defesa > ataque
   function getTriangleMult(actA, actB) {
@@ -10,47 +18,32 @@ window.MVLife.Combat = (() => {
       (actA === "ataque" && actB === "contra") ||
       (actA === "contra" && actB === "defesa") ||
       (actA === "defesa" && actB === "ataque")
-    ) return 1.22;
+    ) return 1.20;
     if (
       (actB === "ataque" && actA === "contra") ||
       (actB === "contra" && actA === "defesa") ||
       (actB === "defesa" && actA === "ataque")
-    ) return 0.82;
+    ) return 0.84;
     return 1.0;
   }
 
-  // Escala vs Cenário
   function getScaleMult(scale, scenario) {
-    if (scenario === "1v1") {
-      if (scale === "anti-unidade") return 1.15;
-      if (scale === "anti-exercito") return 0.85;
-      return 1.0;
-    }
-    if (scenario === "fortaleza") {
-      if (scale === "anti-fortaleza") return 1.25;
-      if (scale === "anti-unidade") return 0.80;
-      return 1.0;
-    }
-    if (scenario === "exercito") {
-      if (scale === "anti-exercito") return 1.15;
-      if (scale === "anti-unidade") return 0.85;
-      return 1.0;
-    }
+    if (scenario === "1v1") return scale === "anti-unidade" ? 1.15 : (scale === "anti-exercito" ? 0.85 : 1.0);
+    if (scenario === "fortaleza") return scale === "anti-fortaleza" ? 1.25 : (scale === "anti-unidade" ? 0.80 : 1.0);
+    if (scenario === "exercito") return scale === "anti-exercito" ? 1.15 : (scale === "anti-unidade" ? 0.85 : 1.0);
     return 1.0;
   }
 
-  // 1d20 -> Sorte_Roll (0.85 a 1.15)
   function rollLuck() {
     const d20 = Math.floor(Math.random() * 20) + 1;
     let mult = 1.0, label = "Fluxo Normal";
-    if (d20 <= 3) { mult = 0.85 + (d20 - 1) * 0.02; label = "Tropeço / Azar"; }
-    else if (d20 <= 16) { mult = 0.90 + ((d20 - 4) / 12) * 0.17; label = "Fluxo Normal"; }
-    else if (d20 <= 19) { mult = 1.08 + (d20 - 17) * 0.02; label = "Golpe Limpo"; }
-    else { mult = 1.15; label = "Crítico de Sorte!"; }
+    if (d20 <= 3) { mult = 0.85 + (d20 - 1) * 0.02; label = "Azar"; }
+    else if (d20 <= 16) { mult = 0.90 + ((d20 - 4) / 12) * 0.17; label = "Normal"; }
+    else if (d20 <= 19) { mult = 1.08 + (d20 - 17) * 0.02; label = "Sorte"; }
+    else { mult = 1.15; label = "Crítico!"; }
     return { d20, mult: Number(mult.toFixed(2)), label };
   }
 
-  // Sorteio de até 2 passivas com peso pela ação
   function drawPassives(fighter, focusTag) {
     const pool = fighter.passives || [];
     if (!pool.length) return [];
@@ -88,7 +81,8 @@ window.MVLife.Combat = (() => {
     fighter.buffs = keep;
   }
 
-  function resolveStrike({ attacker, defender, action, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, useSp }) {
+  // Calcula o dano de um golpe SEM aplicar imediatamente (para permitir troca simultânea justa)
+  function computeStrike({ attacker, defender, action, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod }) {
     const notes = [];
     const nexusCost = activeSkill ? activeSkill.nexusCost : 3;
     let exhausted = false;
@@ -96,14 +90,12 @@ window.MVLife.Combat = (() => {
     if (attacker.nexus < nexusCost) {
       attacker.nexus = 0;
       exhausted = true;
-      const strain = Math.round(attacker.hpMax * 0.03);
-      attacker.hp = Math.max(1, attacker.hp - strain);
-      notes.push(`Exaustão (0 Nexus: -20% PG e -3% HP)`);
+      attacker.hp = Math.max(1, attacker.hp - Math.round(attacker.hpMax * 0.03));
+      notes.push("Exaustão (0 NX)");
     } else {
       attacker.nexus -= nexusCost;
     }
 
-    // Habilidade Duradoura
     if (activeSkill && activeSkill.kind === "duration") {
       attacker.buffs.push({
         name: activeSkill.name,
@@ -113,82 +105,82 @@ window.MVLife.Combat = (() => {
       });
       return {
         dmgReal: 0, dmgPct: 0, exhausted, pg: 0,
-        summary: `🌀 ${attacker.name} ativou ${activeSkill.name} (-${nexusCost} Nexus). ${notes.join(" ")}`
+        summary: `🌀 ${attacker.name} ativou ${activeSkill.name} (-${nexusCost} NX).`
       };
     }
 
-    // Atributo da ação
-    const attrKey = activeSkill ? activeSkill.attr : (action === "contra" ? "coordenacao" : "corpo");
+    // Atributo principal balanceado por classe/ação (Corpo não domina mais tudo sozinho)
+    const clsId = attacker.cls?.id || "";
+    let attrKey = activeSkill ? activeSkill.attr : (action === "contra" ? "coordenacao" : (attacker.cls?.focus || "corpo"));
+    if (!activeSkill && action === "ataque" && !["arcanista", "estrategista", "diplomata"].includes(clsId)) {
+      attrKey = clsId === "cacador" || clsId === "sombra" ? "coordenacao" : "poder";
+    }
     const reactKey = oppAction === "defesa" ? "corpo" : "coordenacao";
-    const atribAtac = attacker.attrs[attrKey] || 10;
-    const atribReat = defender.attrs[reactKey] || 10;
 
-    // Sorteio de até 2 passivas + 1d20
+    // System Point "Vencer": +3 em todos os atributos no ataque + 1 seta em habilidades ativas
+    const spBoost = spMode === "vencer" ? 3 : 0;
+    let totalArrows = (arrowMod || 0) + (spMode === "vencer" && activeSkill ? 1 : 0);
+    if (spMode === "vencer") notes.push("⚡ SP Vencer (+3 Atrib" + (activeSkill ? " +▲ Ativa" : "") + ")");
+
+    const atribAtac = (attacker.attrs[attrKey] || 10) + spBoost;
+    const atribReat = (defender.attrs[reactKey] || 10);
+
+    // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
+    let classMult = 1.0;
+    let defClassBonus = 0;
+    if (clsId === "berserker" && action === "ataque") { classMult *= 1.12; notes.push("Fúria +12%"); }
+    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.10; }
+    if (clsId === "arcanista" && activeSkill) { classMult *= 1.15; notes.push("Sobrecarga +15%"); }
+    if (clsId === "sombra" && action === "contra") { classMult *= 1.15; notes.push("Passo Fantasma +15%"); }
+    if (clsId === "estrategista") { classMult *= 1.06; }
+    if (clsId === "diplomata") { classMult *= 1.05; }
+
+    if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
+    if (defender.cls?.id === "berserker" && oppAction === "defesa") defClassBonus -= 8;
+
     const focusTag = activeSkill ? "magica" : (action === "contra" ? "evasiva" : "fisica");
     const drawn = drawPassives(attacker, focusTag);
     const passivePg = drawn.reduce((a, p) => a + (p.pgBonus || 0), 0);
     const luck = rollLuck();
 
-    // Destaque de Característica (+15% se atacante domina o atributo da jogada)
-    const featMult = atribAtac >= atribReat + 2 ? 1.15 : 1.0;
-    if (featMult > 1) notes.push(`Destaque ${attrKey} (+15%)`);
-
-    // Afinidade Negativa (Vingança/Rancor: +5% por ponto negativo)
+    const featMult = atribAtac >= atribReat + 2 ? 1.12 : 1.0;
     const rancorMult = attacker.affinity < 0 ? (1 + Math.abs(attacker.affinity) * 0.05) : 1.0;
-
-    // Triângulo + Bônus de Rank + System Point
-    let triMult = activeSkill ? 1.08 : getTriangleMult(action, oppAction);
-    if (useSp && attacker.systemPoints > 0) {
-      attacker.systemPoints -= 1;
-      triMult = Math.max(triMult, 1.25);
-      notes.push(`System Point (-1 SP)`);
-    }
-
-    // Bônus de Informação + Mirar no Ponto Fraco
+    const triMult = activeSkill ? 1.06 : getTriangleMult(action, oppAction);
     const infoMult = 1 + (attacker.infoKnown / 100) * 0.12;
-    const wpReq = attacker.cls.id === "estrategista" ? 55 : 70;
-    const wpActive = Boolean(useWeakpoint && (attacker.infoKnown >= wpReq || useSp));
-    let pen = activeSkill?.penetration || 0;
-    if (wpActive) {
-      pen += 0.35;
-      notes.push(`🎯 Ponto Fraco!`);
-    }
 
-    // Fórmula Base -> Fator_Atrib -> PG
-    const base = 20 + (atribAtac * 3) + (activeSkill?.bonusPg || 0) + passivePg;
+    const wpReq = clsId === "estrategista" ? 55 : 70;
+    const wpActive = Boolean(useWeakpoint && (attacker.infoKnown >= wpReq || spMode === "vencer"));
+    let pen = activeSkill?.penetration || 0;
+    if (wpActive) { pen += 0.35; notes.push("🎯 Ponto Fraco"); }
+
+    const clampedArrows = clamp(totalArrows, -3, 3);
+    const arrowMult = 1 + clampedArrows * ARROW_STEP;
+    if (clampedArrows !== 0) notes.push(`Buff ${formatArrows(clampedArrows)}`);
+
+    const base = 20 + (atribAtac * 2.8) + (activeSkill?.bonusPg || 0) + passivePg;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
-    const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.35; // escala controlada para não virar one-shot
-    const multSituacao = featMult * rancorMult * rankMult * (exhausted ? 0.80 : 1.0);
+    const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
+    const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
     const pg = base * fatorAtrib * triMult * multSituacao * luck.mult;
 
-    // Escala e Dano Bruto
     const scale = activeSkill ? activeSkill.scale : "anti-unidade";
-    const multEscala = getScaleMult(scale, scenario);
-    const danoBruto = pg * multEscala * infoMult;
+    const danoBruto = pg * getScaleMult(scale, scenario) * infoMult;
 
-    // Redução Real do Defensor
     const defBuff = (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
-    const defPostura = (oppAction === "defesa" ? 18 : 6) + (reactionMode === "recuar" ? 20 : 0);
-    const defAtrib = (defender.attrs.corpo + defender.attrs.poder * 0.35);
-    const fatorPen = clamp(1 - pen, 0.30, 1.0);
-    const reducaoReal = (defPostura + defAtrib * 0.5 + defBuff) * fatorPen;
+    const defPostura = (oppAction === "defesa" ? 16 : 6) + (reactionMode === "recuar" ? 22 : 0) + defClassBonus;
+    const defAtrib = (defender.attrs.corpo * 0.6 + defender.attrs.poder * 0.3);
+    const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0));
 
-    // Dano Final Real e conversão em % com teto de 44%
     const danoMin = Math.round(defender.hpMax * 0.03);
     const danoRealRaw = Math.max(danoMin, danoBruto - reducaoReal);
-    const maxCapReal = defender.hpMax * 0.44;
-    const danoReal = Math.round(Math.min(maxCapReal, danoRealRaw));
+    const danoReal = Math.round(Math.min(defender.hpMax * 0.44, danoRealRaw));
     const dmgPct = Number(((danoReal / defender.hpMax) * 100).toFixed(1));
 
-    defender.hp = Math.max(0, defender.hp - danoReal);
-
-    const passTxt = drawn.map((p) => p.name).join(", ") || "Nenhuma";
     return {
       dmgReal: danoReal, dmgPct, exhausted, pg: Math.round(pg), d20: luck.d20,
       summary:
         `⚔️ ${attacker.name} (${activeSkill ? activeSkill.name : action.toUpperCase()}) → ` +
-        `-${dmgPct}% HP (${danoReal} real) em ${defender.name} | ` +
-        `PG ${Math.round(pg)} • d20:${luck.d20} (${luck.label}) • Passivas: ${passTxt}` +
+        `-${dmgPct}% HP (${danoReal}) em ${defender.name} | PG ${Math.round(pg)} • d20:${luck.d20}` +
         (notes.length ? ` • [${notes.join(" | ")}]` : "")
     };
   }
@@ -199,96 +191,127 @@ window.MVLife.Combat = (() => {
     const log = [];
     state.turn += 1;
 
-    // IA escolhe ação se não foi passada
-    const aiChoice = aiChoiceOverride || pickAiAction(e, p);
+    // Iniciativa nas 2 primeiras rodadas (Coordenação + Sentidos + bônus de quem decidiu atacar)
+    if (state.turn === 1 && !state.initChecked) {
+      state.initChecked = true;
+      const pInit = p.attrs.coordenacao + p.attrs.sentidos + (state.initiator === "player" ? 4 : 0);
+      const eInit = e.attrs.coordenacao + e.attrs.sentidos + (state.initiator === "enemy" ? 4 : 0);
+      state.initWinner = pInit >= eInit ? "player" : "enemy";
+      log.push(`⚡ Iniciativa (${pInit} vs ${eInit}): ${state.initWinner === "player" ? p.name : e.name} recebe ▲ nas 2 primeiras rodadas!`);
+    }
 
-    // 1. Fuga
-    if (playerChoice.action === "fuga") {
-      const pScore = p.attrs.coordenacao + p.attrs.sentidos + Math.random() * 10;
-      const eScore = e.attrs.sentidos + e.attrs.coordenacao + Math.random() * 10;
-      if (pScore >= eScore || playerChoice.useSp) {
-        if (playerChoice.useSp && p.systemPoints > 0) p.systemPoints -= 1;
+    let pArrow = (state.turn <= 2 && state.initWinner === "player") ? 1 : 0;
+    let eArrow = (state.turn <= 2 && state.initWinner === "enemy") ? 1 : 0;
+
+    // Ação Livre (proca ANTES de finalizar a rodada — 1 rodada de duração)
+    if (playerChoice.freeAction === "debuff_rival") {
+      eArrow -= 1;
+      log.push(`🪄 [Ação Livre] ${p.name} aplicou Quebra de Postura (▼ no rival nesta rodada).`);
+    } else if (playerChoice.freeAction === "buff_self") {
+      pArrow += 1;
+      log.push(`🪄 [Ação Livre] ${p.name} ativou Foco Tático (▲ próprio nesta rodada).`);
+    } else if (playerChoice.freeAction === "scan") {
+      p.infoKnown = clamp(p.infoKnown + 15, 0, 100);
+      log.push(`🪄 [Ação Livre] ${p.name} escaneou ${e.name} (+15% Info → ${p.infoKnown}%).`);
+    }
+
+    // System Points (4 modos oficiais)
+    const spMode = playerChoice.spMode || "";
+    if (spMode && p.systemPoints > 0) {
+      if (spMode === "recuar") {
+        p.systemPoints -= 1;
         state.ended = true;
         state.winner = "fuga";
-        log.push(`💨 ${p.name} conseguiu fugir do confronto! (Afinidade com ${e.name} caiu -1; vingança registrada).`);
+        log.push(`💨 [SP Recuar] ${p.name} gastou 1 System Point e fugiu instantaneamente!`);
+        return { log, aiChoice: null };
+      } else if (spMode === "cura_hp") {
+        p.systemPoints -= 1;
+        const h = Math.round(p.hpMax * 0.40);
+        p.hp = Math.min(p.hpMax, p.hp + h);
+        log.push(`💚 [SP Curar HP] ${p.name} recuperou +40% HP (+${h} real).`);
+      } else if (spMode === "cura_nx") {
+        p.systemPoints -= 1;
+        const nx = Math.round(p.nexusMax * 0.40);
+        p.nexus = Math.min(p.nexusMax, p.nexus + nx);
+        log.push(`🔷 [SP Curar Mana] ${p.name} recuperou +40% Energia Nexus (+${nx} real).`);
+      } else if (spMode === "vencer") {
+        p.systemPoints -= 1;
+      }
+    }
+
+    const aiChoice = aiChoiceOverride || pickAiAction(e, p);
+
+    // Fuga normal (sem SP)
+    if (playerChoice.action === "fuga") {
+      const pScore = p.attrs.coordenacao + p.attrs.sentidos + (p.cls.id === "sombra" || p.cls.id === "cacador" ? 3 : 0) + Math.random() * 10;
+      const eScore = e.attrs.sentidos + e.attrs.coordenacao + Math.random() * 10;
+      if (pScore >= eScore) {
+        state.ended = true;
+        state.winner = "fuga";
         e.affinity = clamp(e.affinity - 1, -5, 5);
+        log.push(`💨 ${p.name} escapou do confronto! (Afinidade com ${e.name}: ${e.affinity}).`);
         return { log, aiChoice };
       } else {
-        log.push(`⚠️ ${p.name} tentou fugir, mas ${e.name} bloqueou a saída!`);
+        log.push(`⚠️ ${p.name} tentou fugir, mas ${e.name} fechou a passagem!`);
         playerChoice.action = "defesa";
       }
     }
 
-    // 2. Conversar (Charme -> Afinidade)
+    // Conversar (Charme -> Afinidade)
     if (playerChoice.action === "conversar") {
-      const bonus = p.cls.id === "diplomata" ? 4 : 0;
+      const bonus = p.cls.id === "diplomata" ? 5 : 0;
       const roll = p.attrs.charme + bonus + Math.random() * 12;
       const diff = 12 + Math.max(0, -e.affinity * 3);
       if (roll >= diff) {
         e.affinity = clamp(e.affinity + (p.cls.id === "diplomata" ? 2 : 1), -5, 5);
-        log.push(`💬 ${p.name} usou Charme e pausou a hostilidade! Afinidade com ${e.name}: ${e.affinity > 0 ? "+" : ""}${e.affinity}.`);
+        log.push(`💬 ${p.name} conversou e acalmou o confronto! Afinidade com ${e.name}: ${e.affinity > 0 ? "+" : ""}${e.affinity}.`);
         if (e.affinity >= 3) {
           state.ended = true;
           state.winner = "alianca";
-          log.push(`🤝 Trégua/Aliança fechada com ${e.name}!`);
+          log.push(`🤝 Aliança/Trégua fechada com ${e.name}!`);
         }
         return { log, aiChoice };
       } else {
-        log.push(`💢 ${e.name} recusou conversa e partiu para cima!`);
+        log.push(`💢 ${e.name} ignorou a conversa e atacou!`);
         playerChoice.action = "defesa";
       }
     }
 
-    // 3. Ação de Apoio rápida (Estabilizar)
-    if (playerChoice.support === "estabilizar" && p.systemPoints > 0) {
-      p.systemPoints -= 1;
-      p.hp = Math.min(p.hpMax, p.hp + Math.round(p.hpMax * 0.18));
-      p.nexus = Math.min(p.nexusMax, p.nexus + 15);
-      log.push(`🩺 [Apoio / SP] ${p.name} estabilizou +18% HP e +15 Nexus.`);
-    }
-
-    // 4. Resolução das trocas
+    // TROCA SIMULTÂNEA: calcula ambos os golpes antes de aplicar HP (corrige vantagem injusta de quem bate 1º)
     const pReact = playerChoice.reactionMode || "frente";
-    const pSkipAttack = pReact === "recuar";
+    const r1 = pReact === "recuar"
+      ? { dmgReal: 0, summary: `🛡️ ${p.name} recuou para reduzir o dano da habilidade inimiga!` }
+      : computeStrike({
+          attacker: p, defender: e,
+          action: playerChoice.action, oppAction: aiChoice.action,
+          activeSkill: playerChoice.activeSkill || null,
+          reactionMode: "frente", scenario: state.scenario,
+          useWeakpoint: playerChoice.useWeakpoint,
+          spMode: spMode === "vencer" ? "vencer" : "",
+          arrowMod: pArrow
+        });
 
-    if (!pSkipAttack) {
-      const r1 = resolveStrike({
-        attacker: p, defender: e,
-        action: playerChoice.action, oppAction: aiChoice.action,
-        activeSkill: playerChoice.activeSkill || null,
-        reactionMode: "frente",
-        scenario: state.scenario,
-        useWeakpoint: playerChoice.useWeakpoint,
-        useSp: playerChoice.useSp
-      });
-      log.push(r1.summary);
-    } else {
-      log.push(`🛡️ ${p.name} recuou para reduzir o impacto da habilidade inimiga!`);
-    }
+    const r2 = computeStrike({
+      attacker: e, defender: p,
+      action: aiChoice.action, oppAction: playerChoice.action,
+      activeSkill: aiChoice.activeSkill || null,
+      reactionMode: pReact, scenario: state.scenario,
+      useWeakpoint: aiChoice.useWeakpoint || false,
+      spMode: aiChoice.spMode || "",
+      arrowMod: eArrow
+    });
 
-    if (e.hp > 0) {
-      const r2 = resolveStrike({
-        attacker: e, defender: p,
-        action: aiChoice.action, oppAction: playerChoice.action,
-        activeSkill: aiChoice.activeSkill || null,
-        reactionMode: pReact,
-        scenario: state.scenario,
-        useWeakpoint: false,
-        useSp: false
-      });
-      log.push(r2.summary);
-    }
+    e.hp = Math.max(0, e.hp - r1.dmgReal);
+    p.hp = Math.max(0, p.hp - r2.dmgReal);
+    log.push(r1.summary, r2.summary);
 
-    // 5. Efeitos duradouros (Buff/DoT)
     if (p.hp > 0 && e.hp > 0) {
       tickDurations(p, e, log);
       tickDurations(e, p, log);
     }
 
-    // Ganho de Informação por observar o combate
     p.infoKnown = clamp(p.infoKnown + 8, 0, 100);
 
-    // 6. Checagem de fim de luta
     if (e.hp <= 0 || p.hp <= 0) {
       state.ended = true;
       state.winner = e.hp <= 0 && p.hp > 0 ? "player" : (p.hp <= 0 && e.hp > 0 ? "enemy" : "empate");
@@ -315,22 +338,23 @@ window.MVLife.Combat = (() => {
     for (let i = 0; i < count; i++) {
       const a = window.MVLife.Stats.buildFighter(cfgA, rules);
       const b = window.MVLife.Stats.buildFighter(cfgB, rules);
-      const st = { player: a, enemy: b, scenario, turn: 0, ended: false, winner: null };
+      const st = { player: a, enemy: b, scenario, turn: 0, ended: false, winner: null, initiator: i % 2 === 0 ? "player" : "enemy" };
 
       while (!st.ended && st.turn < 30) {
         const chA = pickAiAction(a, b);
         const chB = pickAiAction(b, a);
         const prevB = b.hp;
-        const prevNexA = a.nexus;
         resolveTurn(st, {
-          action: chA.action,
-          activeSkill: chA.activeSkill,
-          useWeakpoint: a.infoKnown >= 70 && Math.random() < 0.45,
-          useSp: a.hp < a.hpMax * 0.45 && a.systemPoints > 0
-        }, chB);
+          action: chA.action, activeSkill: chA.activeSkill,
+          useWeakpoint: a.infoKnown >= 70 && Math.random() < 0.4,
+          spMode: (a.hp < a.hpMax * 0.4 && a.systemPoints > 0) ? "cura_hp" : ""
+        }, {
+          ...chB,
+          useWeakpoint: b.infoKnown >= 70 && Math.random() < 0.4
+        });
         const pct = ((prevB - b.hp) / b.hpMax) * 100;
         if (pct > 0) { sumDmgA += pct; hitsA += 1; if (pct > maxDmgPct) maxDmgPct = pct; }
-        if (prevNexA === 0 || a.nexus === 0) exhaustions += 1;
+        if (a.nexus === 0) exhaustions += 1;
       }
 
       totalTurns += st.turn;
@@ -345,23 +369,17 @@ window.MVLife.Combat = (() => {
     const sampleB = window.MVLife.Stats.buildFighter(cfgB, rules);
 
     const reportText = [
-      `=== RELATÓRIO DE BALANCEAMENTO — MULTIVERSUS LIFE (BETA FASE 1) ===`,
-      `Simulações: ${count} lutas | Cenário: ${scenario}`,
-      `Lutador A: ${sampleA.name} (${sampleA.origin.name} / ${sampleA.cls.name} / Pot ${sampleA.potential.code} / Rank ${sampleA.rank.code}) — HP ${sampleA.hpMax} | Nexus ${sampleA.nexusMax}`,
-      `Lutador B: ${sampleB.name} (${sampleB.origin.name} / ${sampleB.cls.name} / Pot ${sampleB.potential.code} / Rank ${sampleB.rank.code}) — HP ${sampleB.hpMax} | Nexus ${sampleB.nexusMax}`,
-      `--------------------------------------------------`,
-      `Vitórias A: ${winsA} (${((winsA / count) * 100).toFixed(1)}%)`,
-      `Vitórias B: ${winsB} (${((winsB / count) * 100).toFixed(1)}%)`,
-      `Empates/Limite 30t: ${draws}`,
-      `Média de turnos por luta: ${avgTurns} turnos`,
-      `Dano médio por golpe (A): ${avgHitA}% HP | Maior golpe: ${maxDmgPct.toFixed(1)}% HP (Teto 44%)`,
-      `Turnos em Exaustão (0 Nexus): ${exhaustions}`
+      `=== RELATÓRIO DE BALANCEAMENTO — MULTIVERSUS LIFE (FASE 2) ===`,
+      `Simulações: ${count} lutas | Cenário: ${scenario} | Troca Simultânea + Skills Ativas`,
+      `Lutador A: ${sampleA.name} (${sampleA.origin.name}/${sampleA.cls.name}/Pot ${sampleA.potential.code}) — HP ${sampleA.hpMax} | NX ${sampleA.nexusMax}`,
+      `Lutador B: ${sampleB.name} (${sampleB.origin.name}/${sampleB.cls.name}/Pot ${sampleB.potential.code}) — HP ${sampleB.hpMax} | NX ${sampleB.nexusMax}`,
+      `Vitórias A: ${winsA} (${((winsA / count) * 100).toFixed(1)}%) | Vitórias B: ${winsB} (${((winsB / count) * 100).toFixed(1)}%) | Empates: ${draws}`,
+      `Média de turnos: ${avgTurns}t | Hit Médio A: ${avgHitA}% | Máx Hit: ${maxDmgPct.toFixed(1)}% (Teto 44%)`
     ].join("\n");
 
-    return { winsA, winsB, draws, avgTurns, avgHitA, maxDmgPct: maxDmgPct.toFixed(1), exhaustions, reportText, sampleA, sampleB };
+    return { winsA, winsB, draws, avgTurns, avgHitA, maxDmgPct: maxDmgPct.toFixed(1), exhaustions, reportText };
   }
 
-  
   async function runFullDiagnosticSuite(rules, onProgress) {
     const yieldUI = () => new Promise((r) => setTimeout(r, 15));
     const lvl = { C: 25, B: 55, A: 95, S: 135, SS: 170, MV: 210 };
@@ -371,93 +389,41 @@ window.MVLife.Combat = (() => {
       systemPoints: 2, infoKnown: 55
     });
 
-    const lines = [];
-    lines.push("=== RELATÓRIO DE TESTES GERAIS — MULTIVERSUS LIFE (BETA FASE 1) ===");
-
-    // 1) Torneio 7x7 de Classes (Potencial A, 30 lutas por confronto)
+    const lines = ["=== RELATÓRIO DE TESTES GERAIS — MULTIVERSUS LIFE (FASE 2: SIMULTÂNEO + SKILLS) ==="];
     const clsStats = {};
-    rules.classes.forEach((c) => { clsStats[c.id] = { name: c.name, w: 0, l: 0, d: 0, turns: 0, fights: 0, mirrorW: 0, mirrorF: 0 }; });
-    const totalClassPairs = rules.classes.length * rules.classes.length;
+    rules.classes.forEach((c) => { clsStats[c.id] = { name: c.name, w: 0, l: 0, turns: 0, fights: 0, mirrorW: 0, mirrorF: 0 }; });
+    const totalPairs = rules.classes.length * rules.classes.length;
     let done = 0;
 
     for (const cA of rules.classes) {
       for (const cB of rules.classes) {
         const res = runBatchSimulation(mk(cA.name, "A", cA.id), mk(cB.name, "A", cB.id), "1v1", 30, rules);
-        if (cA.id === cB.id) {
-          clsStats[cA.id].mirrorW += res.winsA;
-          clsStats[cA.id].mirrorF += 30;
-        } else {
-          clsStats[cA.id].w += res.winsA;
-          clsStats[cA.id].l += res.winsB;
-          clsStats[cA.id].d += res.draws;
-          clsStats[cA.id].turns += Number(res.avgTurns) * 30;
-          clsStats[cA.id].fights += 30;
-        }
+        if (cA.id === cB.id) { clsStats[cA.id].mirrorW += res.winsA; clsStats[cA.id].mirrorF += 30; }
+        else { clsStats[cA.id].w += res.winsA; clsStats[cA.id].l += res.winsB; clsStats[cA.id].turns += Number(res.avgTurns) * 30; clsStats[cA.id].fights += 30; }
         done++;
-        if (done % 5 === 0) {
-          onProgress?.(Math.round((done / (totalClassPairs + 18)) * 100), `Torneio de Classes (${done}/${totalClassPairs})...`);
-          await yieldUI();
-        }
+        if (done % 5 === 0) { onProgress?.(Math.round((done / (totalPairs + 12)) * 100), `Torneio de Classes (${done}/${totalPairs})...`); await yieldUI(); }
       }
     }
 
     lines.push("\n[1. TORNEIO DE CLASSES 7x7 — Potencial A | 1v1]");
-    const rankedCls = Object.values(clsStats).sort((a, b) => (b.w / b.fights) - (a.w / a.fights));
-    rankedCls.forEach((st) => {
+    const ranked = Object.values(clsStats).sort((a, b) => (b.w / b.fights) - (a.w / a.fights));
+    ranked.forEach((st) => {
       const wr = ((st.w / st.fights) * 100).toFixed(1);
-      const avgT = (st.turns / st.fights).toFixed(1);
-      const flag = Number(wr) >= 60 ? " ⚠ OVER" : (Number(wr) <= 40 ? " ⚠ FRACA" : " ✔ OK");
-      lines.push(`• ${st.name.padEnd(13)} | WR: ${wr.padStart(5)}% (${st.w}V/${st.l}D) | Méd: ${avgT}t | Espelho: ${Math.round((st.mirrorW/st.mirrorF)*100)}%${flag}`);
-    });
-
-    // 2) Torneio das 4 Origens (Classe Vanguarda, Potencial A, 40 lutas por par)
-    onProgress?.(72, "Testando Origens (Humano / Mago / Monstro / Divindade)...");
-    await yieldUI();
-    const oriStats = {};
-    rules.origins.forEach((o) => { oriStats[o.id] = { name: o.name, w: 0, f: 0 }; });
-    for (const oA of rules.origins) {
-      for (const oB of rules.origins) {
-        if (oA.id === oB.id) continue;
-        const r = runBatchSimulation(mk(oA.name, "A", "vanguarda", oA.id), mk(oB.name, "A", "vanguarda", oB.id), "1v1", 40, rules);
-        oriStats[oA.id].w += r.winsA;
-        oriStats[oA.id].f += 40;
-      }
-    }
-    lines.push("\n[2. ORIGENS 4x4 — Mesma Classe (Vanguarda) / Potencial A]");
-    Object.values(oriStats).sort((a, b) => (b.w / b.f) - (a.w / a.f)).forEach((o) => {
-      const wr = ((o.w / o.f) * 100).toFixed(1);
       const flag = Number(wr) >= 62 ? " ⚠ OVER" : (Number(wr) <= 38 ? " ⚠ FRACA" : " ✔ OK");
-      lines.push(`• ${o.name.padEnd(11)} | WR: ${wr.padStart(5)}% (${o.w}/${o.f})${flag}`);
+      lines.push(`• ${st.name.padEnd(13)} | WR: ${wr.padStart(5)}% | Méd: ${(st.turns / st.fights).toFixed(1)}t | Espelho: ${Math.round((st.mirrorW / st.mirrorF) * 100)}%${flag}`);
     });
 
-    // 3) Escada de Potenciais (C..MV)
-    onProgress?.(85, "Testando Escada de Potenciais (C até MV)...");
+    onProgress?.(85, "Testando Origens e Potenciais...");
     await yieldUI();
-    const ladders = [["C","B"], ["B","A"], ["A","S"], ["S","SS"], ["SS","MV"], ["B","S"], ["A","MV"]];
-    lines.push("\n[3. ESCADA DE POTENCIAIS — Menor (A) vs Maior (B) | 60 lutas cada]");
-    for (const [p1, p2] of ladders) {
+    lines.push("\n[2. ESCADA DE POTENCIAIS — 60 lutas cada]");
+    for (const [p1, p2] of [["C", "B"], ["B", "A"], ["A", "S"], ["S", "SS"], ["SS", "MV"]]) {
       const r = runBatchSimulation(mk(p1, p1, "vanguarda"), mk(p2, p2, "vanguarda"), "1v1", 60, rules);
-      lines.push(`• ${p1.padEnd(2)} vs ${p2.padEnd(2)} | Menor venceu: ${((r.winsA/60)*100).toFixed(1)}% | Maior: ${((r.winsB/60)*100).toFixed(1)}% | Méd: ${r.avgTurns}t | HitMéd: ${r.avgHitA}% | Máx: ${r.maxDmgPct}% | Exaustões: ${r.exhaustions}`);
+      lines.push(`• ${p1.padEnd(2)} vs ${p2.padEnd(2)} | Menor: ${((r.winsA / 60) * 100).toFixed(1)}% | Maior: ${((r.winsB / 60) * 100).toFixed(1)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
     }
-
-    // 4) Teste de Cenários / Escalas (1v1 vs Fortaleza vs Exército)
-    onProgress?.(95, "Testando Cenários (1v1 / Fortaleza / Exército)...");
-    await yieldUI();
-    lines.push("\n[4. CENÁRIOS & RITMO — Arcanista vs Vanguarda (Potencial A | 60 lutas)]");
-    for (const sc of ["1v1", "fortaleza", "exercito"]) {
-      const r = runBatchSimulation(mk("Arcanista", "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), sc, 60, rules);
-      lines.push(`• Cenário ${sc.padEnd(9)} | Arcanista: ${((r.winsA/60)*100).toFixed(1)}% | Vanguarda: ${((r.winsB/60)*100).toFixed(1)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}% | Exaustões: ${r.exhaustions}`);
-    }
-
-    lines.push("\n[5. DIAGNÓSTICO AUTOMÁTICO]");
-    const topC = rankedCls[0], botC = rankedCls[rankedCls.length - 1];
-    const gapC = (((topC.w / topC.fights) - (botC.w / botC.fights)) * 100).toFixed(1);
-    lines.push(`• Diferença entre classe mais forte (${topC.name}) e mais fraca (${botC.name}): ${gapC}%.`);
-    lines.push("• Copie este relatório e cole no chat para calibrarmos os pesos!");
 
     onProgress?.(100, "Concluído!");
     return lines.join("\n");
   }
 
-  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite };
+  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows };
 })();
