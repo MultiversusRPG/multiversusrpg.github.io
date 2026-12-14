@@ -4,19 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multiversus RPG — Dimensão X | Portal Oficial</title>
-  <meta name="description" content="Um multiverso vivo em um Foundry VTT transformado em jogo próprio: Globo 3D, Temas Globais, Dados D10 3D e Música Tema. Entre no Discord ou teste como Espectador sem senha!" />
+  <meta name="description" content="RPG West Marches com experiência audiovisual de jogo próprio: Battle Maps, Light Novel, Globo 3D, Temas Globais, Dados D10 3D e Trilha Autoral. Teste como Espectador sem senha!" />
 
-  <!-- Prévia rica para Discord, WhatsApp e Redes Sociais -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Multiversus RPG — Dimensão X" />
-  <meta property="og:description" content="Explore a Central Multiversus: Mapa 2D/3D, Temas Globais, Dados D10 3D e Música Tema. Acesse o Foundry como Espectador sem senha ou entre no Discord!" />
+  <meta property="og:description" content="RPG West Marches com Battle Maps, Light Novel, Globo 3D, Temas Globais e Trilhas Autorais. Entre no Discord ou teste no Foundry como Espectador sem senha!" />
   <meta property="og:image" content="https://i.imgur.com/uz5R26H.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#00d4ff" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -26,14 +25,20 @@
         <span class="dot"></span>
         <span>MULTIVERSUS <strong>// RPG</strong></span>
       </a>
-      <div class="nav-links">
-        <a href="#vitrine">Sistema</a>
+      <div class="nav-links" id="nav-links">
+        <a href="#west-marches">O RPG</a>
+        <a href="#historia">História</a>
+        <a href="#experiencia">Experiência</a>
+        <a href="#vitrine">Central</a>
         <a href="#mundos">Mundos</a>
-        <a href="#comecar">Como Jogar</a>
+        <a href="#staff">Staff</a>
         <a href="#faq">FAQ</a>
         <a href="./jogos/" class="nav-pill">Minigames</a>
       </div>
-      <a href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Entrar no Discord</a>
+      <div class="topbar-right">
+        <a href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Discord</a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Abrir Menu">☰</button>
+      </div>
     </div>
   </nav>
 
@@ -41,9 +46,9 @@
     <div class="hero-bg" id="hero-bg"></div>
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <div class="hero-badge">PORTAL OFICIAL • DIMENSÃO X • FOUNDRY VTT</div>
+      <div class="hero-badge">WEST MARCHES • DIMENSÃO X • FOUNDRY VTT</div>
       <h1 id="hero-title">MULTIVERSUS RPG</h1>
-      <p class="hero-sub" id="hero-tagline">Um multiverso vivo onde qualquer universo colide — jogado em um Foundry VTT transformado em um jogo próprio.</p>
+      <p class="hero-sub" id="hero-tagline"></p>
 
       <div class="hero-actions">
         <a id="cta-discord" href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener" class="btn btn-lg btn-primary">
@@ -61,39 +66,78 @@
   </header>
 
   <main>
-    <!-- Pilares -->
-    <section class="section container">
-      <div class="pillars-grid" id="pillars-grid"></div>
-    </section>
-
-    <!-- Vitrine do Sistema -->
-    <section id="vitrine" class="section container">
+    <!-- 1. O que é o RPG (West Marches) -->
+    <section id="west-marches" class="section container">
       <div class="section-head">
-        <span class="kicker">DIFERENCIAL VISUAL & MECÂNICO</span>
-        <h2>Por Dentro da Central Multiversus</h2>
-        <p>Prints reais capturados direto da nossa mesa. Clique em qualquer imagem para ampliar em tela cheia.</p>
+        <span class="kicker" id="wm-kicker"></span>
+        <h2 id="wm-title"></h2>
+        <p id="wm-intro"></p>
       </div>
-
-      <!-- Comparador Interativo de Temas -->
-      <div class="theme-compare-card" id="theme-compare-card"></div>
-
-      <!-- Grade dos Prints -->
-      <div class="showcase-grid" id="showcase-grid"></div>
+      <div class="pillars-grid" id="wm-grid"></div>
     </section>
 
-    <!-- Mundos da Dimensão X -->
-    <section id="mundos" class="section section-alt">
+    <!-- 2. Contexto da História & Camadas -->
+    <section id="historia" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">EXPLORE A DIMENSÃO X</span>
-          <h2>Mundos Onde Sua História Acontece</h2>
-          <p>Do mármore imperial de Roma ao horror gótico do Continente Negro. Clique em um local para ler o dossiê rápido.</p>
+          <span class="kicker" id="lore-kicker"></span>
+          <h2 id="lore-title"></h2>
+          <p id="lore-lead"></p>
         </div>
-        <div class="worlds-grid" id="worlds-grid"></div>
+        <div class="layers-track" id="lore-layers"></div>
+        <div class="lore-pillars" id="lore-pillars"></div>
       </div>
     </section>
 
-    <!-- Como Começar -->
+    <!-- 3. Experiência Audiovisual -->
+    <section id="experiencia" class="section container">
+      <div class="section-head">
+        <span class="kicker" id="exp-kicker"></span>
+        <h2 id="exp-title"></h2>
+        <p id="exp-intro"></p>
+      </div>
+      <div class="exp-grid" id="exp-grid"></div>
+    </section>
+
+    <!-- 4. Vitrine da Central & Comparador Compacto -->
+    <section id="vitrine" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">DIFERENCIAL VISUAL & MECÂNICO</span>
+          <h2>Por Dentro da Central Multiversus</h2>
+          <p>Prints reais capturados direto da nossa mesa. Clique em qualquer imagem para ampliar em tela cheia.</p>
+        </div>
+
+        <div class="theme-compare-card" id="theme-compare-card"></div>
+        <div class="showcase-grid" id="showcase-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Mundos da Dimensão X -->
+    <section id="mundos" class="section container">
+      <div class="section-head">
+        <span class="kicker">EXPLORE A DIMENSÃO X</span>
+        <h2>Mundos Onde Sua História Acontece</h2>
+        <p>Do mármore imperial de Roma ao horror gótico do Continente Negro. Clique em um local para ler o dossiê rápido.</p>
+      </div>
+      <div class="worlds-grid" id="worlds-grid"></div>
+    </section>
+
+    <!-- 6. Quem Somos (A Staff) -->
+    <section id="staff" class="section section-alt">
+      <div class="container">
+        <div class="staff-wrap">
+          <div class="staff-text">
+            <span class="kicker" id="staff-kicker"></span>
+            <h2 id="staff-title"></h2>
+            <div id="staff-body"></div>
+          </div>
+          <div class="staff-stats" id="staff-stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Como Começar -->
     <section id="comecar" class="section container">
       <div class="section-head">
         <span class="kicker">GUIA PARA NOVOS JOGADORES</span>
@@ -102,7 +146,7 @@
       <div class="steps-grid" id="steps-grid"></div>
     </section>
 
-    <!-- FAQ -->
+    <!-- 8. FAQ -->
     <section id="faq" class="section container">
       <div class="section-head">
         <span class="kicker">DÚVIDAS FREQUENTES</span>
@@ -129,15 +173,18 @@
     <div class="container footer-inner">
       <div>
         <strong>MULTIVERSUS RPG // DIMENSÃO X</strong>
-        <p>Portal oficial de entrada e vitrine do sistema.</p>
+        <p>Criado por Mestre Hícaro • Em atividade desde 03/02/2025.</p>
       </div>
       <div class="footer-links">
         <a href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener">Discord</a>
         <a href="https://multiversusrpg.forge-vtt.com/game" target="_blank" rel="noopener">Foundry (Espectador)</a>
-        <a href="./jogos/">Minigames (Em breve)</a>
+        <a href="./jogos/">Minigames</a>
       </div>
     </div>
   </footer>
+
+  <!-- Botão Flutuante Rápido -->
+  <a href="#topo" class="float-top" id="float-top" aria-label="Voltar ao topo" title="Voltar ao topo">↑</a>
 
   <!-- Lightbox / Modal Universal -->
   <div id="mv-modal" class="modal" aria-hidden="true">

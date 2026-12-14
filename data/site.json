@@ -2,31 +2,85 @@
   "brand": {
     "name": "MULTIVERSUS RPG",
     "subtitle": "DIMENSÃO X",
-    "tagline": "Um multiverso vivo onde qualquer universo colide — jogado em um Foundry VTT transformado em um jogo próprio.",
+    "tagline": "Um multiverso vivo onde culturas de animes e jogos colidem — jogado em um Foundry VTT transformado em uma experiência audiovisual própria.",
     "heroImage": "https://i.imgur.com/uz5R26H.jpeg",
     "discordUrl": "https://discord.gg/2BGhr9nwTz",
     "foundryUrl": "https://multiversusrpg.forge-vtt.com/game"
   },
-  "pillars": [
-    {
-      "icon": "🌌",
-      "title": "Multiverso Sem Limites",
-      "desc": "Anime, cyberpunk, fantasia sombria, artes marciais e horror gótico convivem no mesmo mapa vivo e interconectado."
-    },
-    {
-      "icon": "🎲",
-      "title": "Sistema D10 Tático",
-      "desc": "Baseado em conjuntos de dados D10 rápidos e cinematográficos. Você aprende jogando já na primeira sessão."
-    },
-    {
-      "icon": "👁️",
-      "title": "100% Grátis + Modo Espectador",
-      "desc": "Não precisa comprar o Foundry nem instalar nada. Você pode entrar agora mesmo como Espectador sem senha para explorar!"
-    }
-  ],
+  "westMarches": {
+    "kicker": "O QUE É O RPG • FORMATO WEST MARCHES",
+    "title": "Um Único Mundo Vivo, Múltiplos Grupos",
+    "intro": "Diferente de mesas tradicionais presas a um único dia fixo e um grupo fechado, o formato West Marches transforma o RPG em um universo compartilhado e contínuo:",
+    "cards": [
+      {
+        "icon": "🧭",
+        "title": "Liberdade Total de Exploração",
+        "desc": "São os jogadores que escolhem os objetivos, investigações, alianças e expedições. Não existe trilho único."
+      },
+      {
+        "icon": "📅",
+        "title": "3+ Sessões Semanais Flexíveis",
+        "desc": "Vários grupos e mestres atuam na mesma linha do tempo. Você encaixa suas sessões na agenda sem travar a campanha."
+      },
+      {
+        "icon": "🌍",
+        "title": "Consequências Persistentes",
+        "desc": "Se um grupo derruba um tirano, abre um portal ou faz um pacto com uma facção, o mapa e a história mudam para TODOS os jogadores."
+      }
+    ]
+  },
+  "lore": {
+    "kicker": "CONTEXTO DA HISTÓRIA",
+    "title": "As Camadas do Multiverso & A Dimensão X",
+    "lead": "A existência opera em um ciclo de camadas — e todas elas convergem em um único plano instável e disputado: a Dimensão X.",
+    "layers": [
+      { "name": "Realidade", "desc": "O plano físico original de onde nascem ideias, mitos e histórias." },
+      { "name": "Hellânia", "desc": "A fronteira onírica onde conceitos ganham forma simbólica e entidades extremas despertam." },
+      { "name": "Dimensão X", "desc": "O palco jogável: um mundo limitado, marcado por Resets que apagam impérios mas preservam memórias." },
+      { "name": "Universo Nexus", "desc": "Ponto de colisão entre realidades, de onde emergem magias, raças e artefatos impossíveis." },
+      { "name": "Multiverso", "desc": "A fonte infinita de universos de animes, jogos e obras que alimentam todo o ciclo." }
+    ],
+    "pillars": [
+      {
+        "title": "Uma Dimensão Sob Disputa",
+        "desc": "A Dimensão X não é pacífica: impérios, deuses, maldições e forças colossais disputam cada território enquanto a realidade tenta se reorganizar após o último Reset."
+      },
+      {
+        "title": "CPJAUR vs. D.R.A.G.O.N.",
+        "desc": "Nas sombras, a CPJAUR tenta controlar, julgar e conter qualquer anomalia para blindar a Realidade — enquanto a D.R.A.G.O.N. acolhe e organiza viajantes arrancados de outros mundos."
+      }
+    ]
+  },
+  "experience": {
+    "kicker": "EXPERIÊNCIA AUDIOVISUAL IMERSIVA",
+    "title": "RPG de Mesa com Produção de Jogo Próprio",
+    "intro": "A Multiversus RPG foi construída para ir além do texto e da voz, combinando direção visual e sonora em cada cena da sessão:",
+    "cards": [
+      {
+        "icon": "🗺️",
+        "title": "Battle Maps & Tokens Personalizados",
+        "desc": "Combates táticos em mapas detalhados com tokens exclusivos feitos sob medida para cada personagem, anatomia e ferimentos integrados."
+      },
+      {
+        "icon": "🖼️",
+        "title": "Sistema Light Novel em Tela",
+        "desc": "Durante o roleplay e exploração, cenários de fundo cinematográficos (16:9) aparecem na perspectiva dos personagens, elevando a imersão narrativa."
+      },
+      {
+        "icon": "🎨",
+        "title": "Artes & Temas Sob Medida",
+        "desc": "Cada jogador pode personalizar a arte do seu personagem e tem opção de comissão para criar Temas HTML/CSS únicos para a própria interface."
+      },
+      {
+        "icon": "🎵",
+        "title": "Trilha Sonora & Musicais Autorais",
+        "desc": "Contamos com trilhas sonoras e músicas autorais criadas para regiões e arcos do RPG, além de opção de comissão para Músicas Tema exclusivas de personagem."
+      }
+    ]
+  },
   "themeCompare": {
     "title": "Temas Globais (Transcendem a Ficha)",
-    "desc": "Cada jogador escolhe o próprio tema e transforma toda a interface do Foundry — chat, rolagens, menus e tela — sem afetar os outros.",
+    "desc": "Cada jogador escolhe o próprio tema e transforma toda a interface do Foundry — chat, rolagens, menus e tela — sem afetar a tela dos outros.",
     "themeA": { "label": "Tema 01", "img": "https://i.imgur.com/G3S3kF0.png" },
     "themeB": { "label": "Tema 02", "img": "https://i.imgur.com/Ex8HkJ2.png" }
   },
@@ -88,6 +142,21 @@
       "summary": "Suspensa de cabeça para baixo sobre um oásis carmesim no temido Continente Negro, esta fortaleza gótica desafia a gravidade e o próprio tempo sob o comando implacável da corte vampírica de 'Só o Tempo Dirá'."
     }
   ],
+  "staff": {
+    "kicker": "QUEM SOMOS • A STAFF",
+    "title": "A Visão por Trás da Multiversus RPG",
+    "paragraphs": [
+      "A Multiversus RPG é um projeto idealizado pelo Mestre Hícaro sob uma premissa central: Liberdade para o Jogador. Nascido em 3 de fevereiro de 2025, o projeto construiu um universo vivo onde culturas de animes, jogos e obras distintas coexistem e influenciam diretamente o mesmo mundo.",
+      "Após incontáveis adaptações, sistemas autorais e melhorias contínuas, a comunidade segue ativa com uma média de 3 ou mais sessões semanais. Agora, com a chegada de novos Mestres Profissionais para nossa fase de expansão, buscamos ampliar a base de jogadores para enriquecer ainda mais a narrativa e oferecer diversão de alto nível.",
+      "Nosso objetivo é elevar o RPG de mesa a uma nova escala — com qualidade profissional, tecnologia própria e um universo moldado principalmente pelas ações dos jogadores, onde cada decisão ecoa por toda a Dimensão X."
+    ],
+    "stats": [
+      { "val": "03/02/2025", "label": "Fundação do Projeto" },
+      { "val": "3+ / Sem", "label": "Sessões Semanais Ativas" },
+      { "val": "Mestres Pro", "label": "Equipe em Expansão" },
+      { "val": "100% Vivo", "label": "Moldado pelos Jogadores" }
+    ]
+  },
   "steps": [
     { "num": "01", "title": "Teste ao Vivo", "desc": "Clique no link do Foundry e entre como Espectador (sem senha) para ver o sistema funcionando na prática." },
     { "num": "02", "title": "Entre no Discord", "desc": "Acesse o servidor oficial, apresente-se e conheça os grupos e mesas abertas." },
@@ -108,8 +177,8 @@
       "a": "De forma alguma. Nosso sistema D10 é ensinado passo a passo na prática, e a própria Central Multiversus dentro do jogo funciona como um guia visual para você descobrir o mundo no seu ritmo."
     },
     {
-      "q": "Como faço para participar de uma mesa ou criar meu personagem?",
-      "a": "Entre no nosso servidor do Discord pelo botão aqui da página. Lá temos os canais de boas-vindas, horários e a equipe pronta para te ajudar a criar seu personagem."
+      "q": "Como funcionam as comissões de Temas, Artes e Músicas?",
+      "a": "Todo jogador já tem acesso gratuito aos recursos base do sistema. Quem quiser elevar ainda mais a identidade do personagem pode solicitar no Discord comissões opcionais de Temas HTML/CSS exclusivos, Músicas Tema autorais e artes personalizadas."
     }
   ]
 }

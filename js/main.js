@@ -2,6 +2,17 @@
   const res = await fetch("./data/site.json");
   const data = await res.json();
 
+  // Menu mobile + botão topo
+  const nav = document.getElementById("nav-links");
+  const toggle = document.getElementById("menu-toggle");
+  toggle?.addEventListener("click", () => nav.classList.toggle("open"));
+  nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+
+  const floatTop = document.getElementById("float-top");
+  window.addEventListener("scroll", () => {
+    floatTop?.classList.toggle("show", window.scrollY > 450);
+  });
+
   // Hero
   document.getElementById("hero-bg").style.backgroundImage = `url("${data.brand.heroImage}")`;
   document.getElementById("hero-title").textContent = data.brand.name;
@@ -23,33 +34,65 @@
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
   };
-  modal.addEventListener("click", (e) => {
-    if (e.target.dataset.close) closeModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
-  });
+  modal.addEventListener("click", (e) => { if (e.target.dataset.close) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
-  // Pilares
-  document.getElementById("pillars-grid").innerHTML = data.pillars.map((p) => `
+  // 1. West Marches
+  const wm = data.westMarches;
+  document.getElementById("wm-kicker").textContent = wm.kicker;
+  document.getElementById("wm-title").textContent = wm.title;
+  document.getElementById("wm-intro").textContent = wm.intro;
+  document.getElementById("wm-grid").innerHTML = wm.cards.map((c) => `
     <article class="pillar-card">
-      <div class="pillar-icon">${p.icon}</div>
+      <div class="pillar-icon">${c.icon}</div>
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+    </article>
+  `).join("");
+
+  // 2. Lore & Camadas
+  const lore = data.lore;
+  document.getElementById("lore-kicker").textContent = lore.kicker;
+  document.getElementById("lore-title").textContent = lore.title;
+  document.getElementById("lore-lead").textContent = lore.lead;
+  document.getElementById("lore-layers").innerHTML = lore.layers.map((l, i) => `
+    <div class="layer-node${l.name === "Dimensão X" ? " is-highlight" : ""}">
+      <span class="layer-idx">CAMADA 0${i + 1}</span>
+      <h3>${l.name}</h3>
+      <p>${l.desc}</p>
+    </div>
+  `).join("");
+  document.getElementById("lore-pillars").innerHTML = lore.pillars.map((p) => `
+    <article class="lore-box">
       <h3>${p.title}</h3>
       <p>${p.desc}</p>
     </article>
   `).join("");
 
-  // Comparador de Temas
+  // 3. Experiência Audiovisual
+  const exp = data.experience;
+  document.getElementById("exp-kicker").textContent = exp.kicker;
+  document.getElementById("exp-title").textContent = exp.title;
+  document.getElementById("exp-intro").textContent = exp.intro;
+  document.getElementById("exp-grid").innerHTML = exp.cards.map((c) => `
+    <article class="exp-card">
+      <div class="exp-ico">${c.icon}</div>
+      <div>
+        <h3>${c.title}</h3>
+        <p>${c.desc}</p>
+      </div>
+    </article>
+  `).join("");
+
+  // 4. Comparador de Temas (Compacto)
   const tc = data.themeCompare;
   let activeTheme = "A";
   const tcRoot = document.getElementById("theme-compare-card");
   tcRoot.innerHTML = `
-    <div class="tc-top">
-      <div>
-        <span class="kicker">COMPARADOR INTERATIVO</span>
-        <h3>${tc.title}</h3>
-        <p>${tc.desc}</p>
-      </div>
+    <div class="tc-info">
+      <span class="kicker">COMPARADOR INTERATIVO</span>
+      <h3>${tc.title}</h3>
+      <p>${tc.desc}</p>
       <div class="tc-switch">
         <button class="tc-btn active" data-t="A">${tc.themeA.label}</button>
         <button class="tc-btn" data-t="B">${tc.themeB.label}</button>
@@ -57,7 +100,7 @@
     </div>
     <div class="tc-stage" id="tc-stage">
       <img id="tc-img" src="${tc.themeA.img}" alt="${tc.title}" />
-      <span class="tc-badge" id="tc-badge">🔍 Clique para ampliar • ${tc.themeA.label}</span>
+      <span class="tc-badge" id="tc-badge">🔍 Ampliar • ${tc.themeA.label}</span>
     </div>
   `;
   tcRoot.querySelectorAll(".tc-btn").forEach((btn) => {
@@ -66,7 +109,7 @@
       tcRoot.querySelectorAll(".tc-btn").forEach((b) => b.classList.toggle("active", b === btn));
       const cur = activeTheme === "A" ? tc.themeA : tc.themeB;
       document.getElementById("tc-img").src = cur.img;
-      document.getElementById("tc-badge").textContent = `🔍 Clique para ampliar • ${cur.label}`;
+      document.getElementById("tc-badge").textContent = `🔍 Ampliar • ${cur.label}`;
     });
   });
   document.getElementById("tc-stage").addEventListener("click", () => {
@@ -91,7 +134,7 @@
     showRoot.appendChild(el);
   });
 
-  // Mundos
+  // 5. Mundos
   const worldsRoot = document.getElementById("worlds-grid");
   data.worlds.forEach((w) => {
     const el = document.createElement("article");
@@ -108,7 +151,19 @@
     worldsRoot.appendChild(el);
   });
 
-  // Passos
+  // 6. Staff
+  const st = data.staff;
+  document.getElementById("staff-kicker").textContent = st.kicker;
+  document.getElementById("staff-title").textContent = st.title;
+  document.getElementById("staff-body").innerHTML = st.paragraphs.map((p) => `<p>${p}</p>`).join("");
+  document.getElementById("staff-stats").innerHTML = st.stats.map((s) => `
+    <div class="stat-card">
+      <div class="stat-val">${s.val}</div>
+      <div class="stat-lbl">${s.label}</div>
+    </div>
+  `).join("");
+
+  // 7. Passos
   document.getElementById("steps-grid").innerHTML = data.steps.map((s) => `
     <article class="step-card">
       <div class="step-num">${s.num}</div>
@@ -117,7 +172,7 @@
     </article>
   `).join("");
 
-  // FAQ
+  // 8. FAQ
   const faqRoot = document.getElementById("faq-list");
   data.faq.forEach((f, idx) => {
     const item = document.createElement("div");
