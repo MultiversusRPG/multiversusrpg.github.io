@@ -99,7 +99,27 @@
     "audioBanner": {
       "icon": "🎵",
       "title": "Trilha Sonora Autoral & Comissões Exclusivas",
-      "desc": "O servidor conta com trilhas sonoras e musicais autorais criados especialmente para o universo do RPG, além de opções de comissão para Temas HTML/CSS e Músicas Tema únicas para o seu personagem."
+      "desc": "O servidor conta com trilhas sonoras e musicais autorais criados especialmente para o universo do RPG, além de opções de comissão para Temas HTML/CSS e Músicas Tema únicas para o seu personagem.",
+      "tracks": [
+        {
+          "title": "Labirinto de Neon",
+          "sub": "New Tokyo",
+          "color": "#00d4ff",
+          "url": "https://raw.githubusercontent.com/hicarositi-pixel/Musicas-MV/main/Neon%20Labyrinth.mp3"
+        },
+        {
+          "title": "CPJAUR",
+          "sub": "Governo Dimensional",
+          "color": "#a855f7",
+          "url": "https://raw.githubusercontent.com/hicarositi-pixel/Musicas-MV/main/OSTS/CPJAUR.mp3"
+        },
+        {
+          "title": "Último Ato de Rafael",
+          "sub": "O Diabo",
+          "color": "#f43f5e",
+          "url": "https://raw.githubusercontent.com/hicarositi-pixel/Musicas-MV/main/Rafaels%20Covenant.mp3"
+        }
+      ]
     }
   },
   "themeCompare": {

@@ -269,4 +269,6 @@
       </div>
     `;
   }
+
+  window.initMvOstPlayer?.(data.experience?.audioBanner?.tracks);
 })();
