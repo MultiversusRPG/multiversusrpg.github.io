@@ -17,6 +17,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css?v=1797217489957" />
+  <script>
+    (function(){
+      var u = localStorage.getItem("mv_linked_foundry_user");
+      var q = new URLSearchParams(window.location.search);
+      if (u && !q.has("apresentacao")) {
+        window.location.replace("./central/");
+      }
+    })();
+  </script>
 </head>
 <body>
   <nav class="topbar">
@@ -35,6 +44,7 @@
         <a href="#staff">Staff</a>
         <a href="#loja">Loja & Apoio</a>
         <a href="#faq">FAQ</a>
+        <a href="./central/" class="nav-pill">🌐 Central Web</a>
         <a href="./jogos/" class="nav-pill">Minigames</a>
       </div>
       <div class="topbar-right">

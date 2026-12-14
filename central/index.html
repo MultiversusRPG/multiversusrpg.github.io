@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central Web — Multiversus RPG</title>
+  <meta name="theme-color" content="#00d4ff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./central.css?v=1797220269070" />
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-bar-left">
+      <a href="../?apresentacao=1" class="back-home" title="Ver Página de Apresentação">✨ Apresentação</a>
+      <div class="app-brand">
+        <span class="dot"></span>
+        <strong>CENTRAL // MULTIVERSUS</strong>
+      </div>
+    </div>
+
+    <div class="account-bar" id="account-bar">
+      <div class="nx-pill" id="nx-pill" title="Créditos NX disponíveis">
+        <span>🪙</span> <strong id="nx-val">0 NX</strong>
+      </div>
+      <button type="button" class="acc-btn" id="open-link-btn">🔗 Vincular Conta</button>
+    </div>
+  </header>
+
+  <nav class="app-tabs" id="app-tabs">
+    <button type="button" class="tab-btn active" data-tab="mapa">🌐 Mapa 3D / 2D</button>
+    <button type="button" class="tab-btn" data-tab="database">🛡️ Facções & NPCs</button>
+    <button type="button" class="tab-btn" data-tab="loja">🛒 Net_Market</button>
+    <button type="button" class="tab-btn" data-tab="passe">🎫 Passe</button>
+  </nav>
+
+  <div class="sync-strip" id="sync-strip">Carregando dados da Dimensão X...</div>
+
+  <main class="app-main">
+    <!-- ABA 1: MAPA 2D -->
+    <section id="tab-mapa" class="tab-panel active">
+      <div class="map-layout">
+        <aside class="map-sidebar">
+          <input type="search" id="map-search" class="search-input" placeholder="Buscar território ou local..." />
+          <div class="loc-list" id="loc-list"></div>
+        </aside>
+        <div class="map-stage-wrap">
+          <div class="map-mode-bar">
+            <div class="map-mode-switch" id="map-mode-switch">
+              <button type="button" class="mm-btn active" data-mode="3d">🌐 Globo 3D</button>
+              <button type="button" class="mm-btn" data-mode="2d">🗺️ Mapa 2D</button>
+            </div>
+            <span class="map-mode-tip">Arraste para girar o globo • Toque no pin para abrir o dossiê</span>
+          </div>
+          <div class="g3d-wrap" id="globe-3d-wrap"></div>
+          <div class="map-stage" id="map-stage" style="display:none;">
+            <img id="map-img" src="" alt="Mapa da Dimensão X" />
+            <svg id="map-borders" class="map-borders" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <div id="map-pins" class="map-pins"></div>
+          </div>
+          <p class="map-hint">Toque em qualquer pin no mapa ou na lista para abrir o dossiê do território.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: DATABASE D.R.A.G.O.N. (FACÇÕES & NPCS) -->
+    <section id="tab-database" class="tab-panel">
+      <div class="db-toolbar">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" data-dbview="factions">🏛️ Facções (<span id="cnt-fac">0</span>)</button>
+          <button type="button" class="sub-pill" data-dbview="npcs">👤 Todos os NPCs (<span id="cnt-npc">0</span>)</button>
+        </div>
+        <input type="search" id="db-search" class="search-input" placeholder="Busca inteligente: nome, facção, grupo ou local..." />
+      </div>
+      <div id="db-factions-grid" class="factions-grid"></div>
+      <div id="db-npcs-grid" class="npcs-grid" style="display:none;"></div>
+    </section>
+
+    <!-- ABA 3: LOJA (NET_MARKET / THEMATIC / EXCLUSIVE / LOCAL_STORAGE) -->
+    <section id="tab-loja" class="tab-panel">
+      <div class="market-shell">
+        <div class="market-head">
+          <div class="market-sys-title">&gt; SYSTEM_ROOT :: <span id="market-user-label">GUEST_MODE</span></div>
+          <div class="market-tabs" id="market-tabs">
+            <button type="button" class="m-tab active" data-mtab="net">🌐 NET_MARKET</button>
+            <button type="button" class="m-tab" data-mtab="thematic">🔥 THEMATIC_DROP</button>
+            <button type="button" class="m-tab" data-mtab="exclusive">⭐ EXCLUSIVE</button>
+            <button type="button" class="m-tab" data-mtab="storage">📦 LOCAL_STORAGE</button>
+          </div>
+        </div>
+
+        <div class="market-filters" id="market-filters">
+          <select id="filter-rarity" class="m-select">
+            <option value="">RARITY (*)</option>
+            <option value="Comum">Comum</option>
+            <option value="Incomum">Incomum</option>
+            <option value="Raro">Raro</option>
+            <option value="Épico">Épico</option>
+            <option value="Lendário">Lendário</option>
+            <option value="Mítico">Mítico</option>
+          </select>
+          <input type="search" id="market-search" class="search-input" placeholder="Filtrar item na loja..." />
+        </div>
+        <div class="tag-chips" id="market-tag-chips"></div>
+        <div class="market-banner" id="market-banner" style="display:none;"></div>
+        <div class="market-grid" id="market-grid"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: PASSE DE BATALHA -->
+    <section id="tab-passe" class="tab-panel">
+      <div class="bp-header" id="bp-header"></div>
+      <div class="bp-weeks" id="bp-weeks"></div>
+    </section>
+
+    <div class="discord-upsell">
+      <div>
+        <span class="kicker">EXPERIÊNCIA COMPLETA • MULTIVERSUS RPG</span>
+        <h3>Quer ver mais — como Fichas, Dados D10 3D, Temas Globais, Loja Exclusiva e Sessões ao Vivo?</h3>
+        <p>A Central Web mostra o mapa e a database pública no celular. Para criar seu personagem, desbloquear sua conta do Foundry e jogar com a gente, entre no nosso Discord oficial!</p>
+      </div>
+      <a href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener" class="btn-discord-cta">💬 Entrar no Discord</a>
+    </div>
+  </main>
+
+  <!-- MODAL DE DOSSIÊ / ITEM -->
+  <div id="c-modal" class="c-modal" aria-hidden="true">
+    <div class="c-modal-bg" data-close="1"></div>
+    <div class="c-modal-card">
+      <button type="button" class="c-modal-close" data-close="1">✕</button>
+      <div id="c-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL VINCULAR CONTA FOUNDRY -->
+  <div id="acc-modal" class="c-modal" aria-hidden="true">
+    <div class="c-modal-bg" data-close-acc="1"></div>
+    <div class="c-modal-card acc-card">
+      <button type="button" class="c-modal-close" data-close-acc="1">✕</button>
+      <span class="kicker">VINCULAR CONTA FOUNDRY</span>
+      <h3>Acesse Sua Loja Exclusiva & Passe</h3>
+      <p>Digite exatamente o seu <strong>nome de usuário no Foundry</strong> (não precisa de senha). Isso libera seu saldo em <strong>NX</strong>, sua aba <strong>EXCLUSIVE</strong>, seu <strong>LOCAL_STORAGE</strong> e o progresso do seu <strong>Passe</strong>.</p>
+      <form id="acc-form" class="acc-form">
+        <input type="text" id="acc-input" class="search-input" placeholder="Ex: Haruhiko" list="players-datalist" required />
+        <datalist id="players-datalist"></datalist>
+        <div class="acc-actions">
+          <button type="submit" class="btn-cyan">Vincular Agora</button>
+          <button type="button" id="acc-unlink" class="btn-dark">Desvincular</button>
+        </div>
+      </form>
+      <p id="acc-msg" class="acc-msg"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="./globe3d.js?v=1797220269070"></script>
+  <script src="./central.js?v=1797220269070"></script>
+</body>
+</html>
