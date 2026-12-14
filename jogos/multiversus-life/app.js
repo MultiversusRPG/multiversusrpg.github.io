@@ -818,21 +818,26 @@ ${RUN.classId ? `<div class="skill-list-item">
         <div class="side-card" style="border-color:var(--amber);">
           <h4>☀️ DIA ${RUN.day}/${RUN.totalDays} • ${RUN.currentZone} <span>HP ${Math.round((f.hp/f.hpMax)*100)}% • NX ${Math.round((f.nexus/f.nexusMax)*100)}%</span></h4>
           <div class="action-grid">
-            <button type="button" class="btn btn-cyan" data-day="investigar">🔍 Investigar Rival (+25% Info)</button>
-            <button type="button" class="btn btn-green" data-day="conversar">💬 Conversar (+Afinidade)</button>
-            <button type="button" class="btn btn-purple" data-day="explorar">🗺️ Explorar Zona (Evento)</button>
-            <button type="button" class="btn" data-day="preparar">⛺ Preparar Base (+HP/+NX)</button>
+            <button type="button" class="btn btn-cyan" data-day="procurar_base" title="Descobre o esconderijo de um rival para poder atacá-lo à noite">🗺️ Procurar Esconderijo</button>
+            <button type="button" class="btn btn-cyan" data-day="investigar" title="Sobe +25% Info sobre um rival">🔍 Investigar Rival (+25% Info)</button>
+            <button type="button" class="btn btn-green" data-day="conversar" title="Tenta melhorar afinidade e construir aliança">💬 Conversar (+Afinidade)</button>
+            <button type="button" class="btn btn-purple" data-day="explorar" title="Explora a zona atual atrás de eventos">🧭 Explorar Zona (Evento)</button>
+            <button type="button" class="btn" data-day="preparar" title="Recupera +22% HP e +25% Nexus na base">⛺ Reforçar Base (+HP/+NX)</button>
           </div>
         </div>
       `;
     } else if (RUN.phase === "adventure_night") {
       const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered);
+      const known = alive.filter((r) => r.hideoutFound);
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--purple);">
-          <h4>🌙 NOITE ${RUN.day}/${RUN.totalDays} — AÇÃO PROATIVA</h4>
+          <h4>🌙 NOITE ${RUN.day}/${RUN.totalDays} — AÇÃO NOTURNA <span>${known.length} esconderijo(s) encontrado(s)</span></h4>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Você só pode invadir rivais cujo esconderijo foi descoberto. Sair para <b>Reconhecimento</b> revela esconderijos, mas expõe você a ataques.</p>
           <div class="action-grid">
-            ${alive.map((r, i) => `<button type="button" class="btn btn-rose" data-hunt="${i}">⚔️ Caçar ${(r.infoKnown || 0) >= 25 ? r.name : "Ser #" + (i + 1)} (${r.infoKnown}% Info)</button>`).join("")}
-            <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se e Descansar</button>
+            ${known.map((r, i) => `<button type="button" class="btn btn-rose" data-hunt="${i}">⚔️ Invadir ${(r.infoKnown || 0) >= 25 ? r.name : "Esconderijo #" + (i + 1)} (${r.infoKnown}% Info)</button>`).join("")}
+            <button type="button" class="btn btn-purple" data-night="recon">👁️ Reconhecimento Noturno (+Esconderijo / Risco)</button>
+            <button type="button" class="btn btn-cyan" data-night="patrulhar">🦇 Patrulhar / Emboscar</button>
+            <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>
           </div>
         </div>
       `;
@@ -1182,10 +1187,10 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.doNightAction(RUN, "cacar", Number(b.dataset.hunt));
       renderRunStage();
     }));
-    runStage.querySelector("[data-night='ocultar']")?.addEventListener("click", () => {
-      RUN = window.MVLife.Run.doNightAction(RUN, "ocultar", 0);
+    runStage.querySelectorAll("[data-night]").forEach((b) => b.addEventListener("click", () => {
+      RUN = window.MVLife.Run.doNightAction(RUN, b.dataset.night, 0);
       renderRunStage();
-    });
+    }));
     // Auto-scroll no log de combate
     const rcLog = runStage.querySelector("#run-combat-log");
     if (rcLog) rcLog.scrollTop = rcLog.scrollHeight;
@@ -1243,6 +1248,11 @@ ${RUN.classId ? `<div class="skill-list-item">
   if (document.getElementById("sim-sk-b")) document.getElementById("sim-sk-b").innerHTML = skOpts;
 
   // Botão Simular Run Completa
+  document.getElementById("btn-sim-war")?.addEventListener("click", () => {
+    const outBox = document.getElementById("sim-report");
+    outBox.value = window.MVLife.Run.simulateWar({ rules, eventsData, namesData, liveSync: LIVE_SYNC });
+  });
+
   document.getElementById("btn-sim-run")?.addEventListener("click", () => {
     const outBox = document.getElementById("sim-report");
     outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC });

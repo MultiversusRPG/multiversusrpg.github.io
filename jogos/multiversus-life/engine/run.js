@@ -310,6 +310,7 @@ window.MVLife.Run = (() => {
       f.zone = pick(state.zones);
       f.wish = pick(eventsData.wishes);
       f.infoKnown = 15;
+      f.hideoutFound = false;
       rivals.push(f);
     }
 
@@ -321,24 +322,51 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+  function maybeDuskEvent(state) {
+    if (Math.random() < 0.35) {
+      const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
+      const r = alive.length ? pick(alive) : null;
+      const duskPool = [
+        { text: `🌇 [Crepúsculo] Sinais de batalha ecoam perto de ${state.currentZone}. A tensão aumenta antes da noite cair.`, chips: ["Anoitecer"] },
+        { text: `🌇 [Crepúsculo] Você encontrou suprimentos abandonados na troca de turno (+10% Nexus).`, chips: ["Nexus +10%"], nx: true },
+        { text: `🌇 [Crepúsculo] Um rastro recente em ${r ? r.zone : state.currentZone} denunciou movimentação inimiga (+10% Info).`, chips: ["Info +10%"], info: r }
+      ];
+      const ev = pick(duskPool);
+      if (ev.nx && state.fighter) state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * 0.10));
+      if (ev.info) {
+        ev.info.infoKnown = Math.min(100, (ev.info.infoKnown || 15) + 10);
+        if (ev.info.infoKnown >= 40) ev.info.hideoutFound = true;
+      }
+      pushChron(state, ev.text, ev.chips);
+    }
+  }
+
   function doDayAction(state, action, eventsData) {
     if (state.phase !== "adventure_day") return state;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
+    const hiddenRival = alive.find((r) => !r.hideoutFound) || alive[0];
     const localRival = alive.find((r) => r.zone === state.currentZone) || alive[0];
 
-    if (action === "investigar" && localRival) {
+    if (action === "procurar_base" && hiddenRival) {
+      hiddenRival.infoKnown = Math.min(100, (hiddenRival.infoKnown || 15) + 20);
+      hiddenRival.hideoutFound = true;
+      const msg = `Você rastreou sinais diurnos e descobriu o esconderijo de ${hiddenRival.infoKnown >= 25 ? hiddenRival.name : "um Ser"} em ${hiddenRival.zone}!`;
+      state.infoHistory.push(`Dia ${state.day}: Esconderijo de ${hiddenRival.name} encontrado (${hiddenRival.zone})`);
+      pushChron(state, "🗺️ " + msg, ["Esconderijo Descoberto", "Info +20%"]);
+    } else if (action === "investigar" && localRival) {
       localRival.infoKnown = Math.min(100, (localRival.infoKnown || 15) + 25);
-      const msg = `Dia ${state.day}: Investigou ${localRival.name} → Info ${localRival.infoKnown}%`;
-      state.infoHistory.push(msg);
-      state.log.push(`🔍 ${msg}`);
+      if (localRival.infoKnown >= 40) localRival.hideoutFound = true;
+      const msg = `Investigou ${localRival.infoKnown >= 25 ? localRival.name : "um Ser"} → Info ${localRival.infoKnown}%`;
+      state.infoHistory.push(`Dia ${state.day}: ${msg}`);
+      pushChron(state, "🔍 " + msg, [`Info ${localRival.infoKnown}%`]);
     } else if (action === "conversar" && localRival) {
       localRival.affinity = Math.min(5, (localRival.affinity || 0) + 1);
       state.temperament.compaixao += 1;
-      state.log.push(`💬 Dia ${state.day}: Conversou com ${localRival.name} (Afinidade: ${localRival.affinity}).`);
+      pushChron(state, `💬 Conversou com ${localRival.infoKnown >= 25 ? localRival.name : "um Ser"} durante o dia.`, [`Afinidade ${localRival.affinity > 0 ? "+" : ""}${localRival.affinity}`]);
     } else if (action === "preparar") {
       state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.22));
       state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * 0.25));
-      state.log.push(`⛺ Dia ${state.day}: Reforçou base (+22% HP, +25% Nexus).`);
+      pushChron(state, `⛺ Reforçou seu esconderijo em ${state.currentZone}.`, ["HP +22%", "Nexus +25%"]);
     } else if (action === "explorar") {
       const tpl = pick(eventsData.dayEvents);
       state.pendingEvent = {
@@ -350,6 +378,7 @@ window.MVLife.Run = (() => {
       return state;
     }
 
+    maybeDuskEvent(state);
     state.phase = "adventure_night";
     saveRun(state);
     return state;
@@ -371,8 +400,10 @@ window.MVLife.Run = (() => {
     if (ch.spCheck && state.stats.experiencia >= ch.spCheck) state.fighter.systemPoints += 1;
     if (ch.saude) state.stats.saude = Math.min(100, state.stats.saude + ch.saude);
 
-    state.log.push(`📌 ${ch.log.replace(/\{RIVAL\}/g, ev.rivalRef)}`);
+    if (rival && rival.infoKnown >= 40) rival.hideoutFound = true;
+    pushChron(state, "📌 " + ch.log.replace(/\{RIVAL\}/g, ev.rivalRef), ["Evento Diurno"]);
     state.pendingEvent = null;
+    maybeDuskEvent(state);
     state.phase = "adventure_night";
     saveRun(state);
     return state;
@@ -381,32 +412,71 @@ window.MVLife.Run = (() => {
   function doNightAction(state, action, targetIdx) {
     if (state.phase !== "adventure_night") return state;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
+    const knownTargets = alive.filter((r) => r.hideoutFound);
 
-    if (action === "cacar" && alive.length) {
-      const target = alive[targetIdx] || alive[0];
+    if (action === "cacar" && knownTargets.length) {
+      const target = knownTargets[targetIdx] || knownTargets[0];
       state.fighter.infoKnown = target.infoKnown || 20;
+      pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
       state.activeCombat = {
         player: state.fighter, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
-        history: [`🌙 Noite ${state.day}: Emboscou ${target.name} (+▲ Iniciativa 2t).`]
+        history: [`🌙 Noite ${state.day}: Invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "Ser Desconhecido"} (+▲ Iniciativa 2t).`]
       };
       state.phase = "combat";
       saveRun(state);
       return state;
     }
 
-    if (action === "ocultar") {
-      if (Math.random() < 0.25 && alive.length) {
-        const hunter = pick(alive);
-        state.fighter.infoKnown = hunter.infoKnown || 20;
+    if (action === "recon" && alive.length) {
+      const target = alive.find((r) => !r.hideoutFound) || pick(alive);
+      target.infoKnown = Math.min(100, (target.infoKnown || 15) + 30);
+      target.hideoutFound = true;
+      state.infoHistory.push(`Noite ${state.day}: Reconhecimento revelou esconderijo de ${target.name} (Info ${target.infoKnown}%)`);
+      pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", "Info +30%"]);
+
+      // Risco real: sair para reconhecer à noite permite que outro participante te ataque!
+      if (Math.random() < 0.48) {
+        const ambusher = pick(alive);
+        state.fighter.infoKnown = ambusher.infoKnown || 20;
+        pushChron(state, `⚠️ [Noite ${state.day}] Durante o reconhecimento, ${ambusher.infoKnown >= 25 ? ambusher.name : "um rival"} te interceptou na escuridão!`, ["Emboscado"]);
         state.activeCombat = {
-          player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
-          history: [`⚠️ Noite ${state.day}: ${hunter.name} encontrou seu esconderijo!`]
+          player: state.fighter, enemy: ambusher, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
+          history: [`⚠️ Noite ${state.day}: Você foi interceptado por ${ambusher.infoKnown >= 25 ? ambusher.name : "um Ser"} durante o reconhecimento!`]
         };
         state.phase = "combat";
         saveRun(state);
         return state;
       }
-      state.log.push(`🌑 Noite ${state.day}: Oculto em segurança.`);
+    } else if (action === "patrulhar" && alive.length) {
+      if (Math.random() < 0.55) {
+        const prey = pick(alive);
+        prey.infoKnown = Math.min(100, (prey.infoKnown || 15) + 15);
+        prey.hideoutFound = true;
+        state.fighter.infoKnown = prey.infoKnown;
+        pushChron(state, `🦇 [Noite ${state.day}] Sua patrulha interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} circulando à noite!`, ["Interceptação"]);
+        state.activeCombat = {
+          player: state.fighter, enemy: prey, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
+          history: [`🦇 Noite ${state.day}: Você interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} na patrulha (+▲ Iniciativa 2t).`]
+        };
+        state.phase = "combat";
+        saveRun(state);
+        return state;
+      }
+      pushChron(state, `🦇 [Noite ${state.day}] Patrulhou ${state.currentZone}, mas nenhum rival cruzou seu caminho.`, ["Patrulha"]);
+    } else if (action === "ocultar") {
+      if (Math.random() < 0.15 && alive.length) {
+        const hunter = pick(alive);
+        state.fighter.infoKnown = hunter.infoKnown || 20;
+        pushChron(state, `⚠️ [Noite ${state.day}] ${hunter.infoKnown >= 25 ? hunter.name : "Um rival"} descobriu e atacou seu esconderijo!`, ["Base Atacada"]);
+        state.activeCombat = {
+          player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
+          history: [`⚠️ Noite ${state.day}: Seu esconderijo foi descoberto por ${hunter.infoKnown >= 25 ? hunter.name : "um Ser"}!`]
+        };
+        state.phase = "combat";
+        saveRun(state);
+        return state;
+      }
+      pushChron(state, `🌑 [Noite ${state.day}] Permaneceu oculto no esconderijo em segurança.`, ["Descanso Seguro"]);
     }
 
     endNightAndRest(state);
@@ -422,7 +492,7 @@ window.MVLife.Run = (() => {
     if (c.winner === "player") {
       c.enemy.alive = false;
       state.fighter.systemPoints += 1;
-      state.log.push(`🏆 Derrotou ${c.enemy.name} (+1 System Point).`);
+      pushChron(state, `🏆 [Combate Encerrado] Você derrotou ${c.enemy.name} em ${c.turn} rodadas e reivindicou +1 Selo!`, ["Vitória", "+1 Selo"]);
     } else if (c.winner === "enemy") {
       state.stats.saude = 0;
       state.phase = "ended";
@@ -435,8 +505,9 @@ window.MVLife.Run = (() => {
       saveRun(state);
       return state;
     } else if (c.winner === "alianca") {
-      state.log.push(`🤝 Aliança com ${c.enemy.name}!`);
+      pushChron(state, `🤝 [Trégua] Você e ${c.enemy.name} encerraram o combate como aliados!`, ["Aliança"]);
     }
+    if (c.winner === "fuga") pushChron(state, `💨 [Fuga] Você escapou do confronto contra ${c.enemy.name} na Rodada ${c.turn}.`, ["Fuga"]);
     state.activeCombat = null;
     endNightAndRest(state);
     saveRun(state);
@@ -579,8 +650,108 @@ window.MVLife.Run = (() => {
     return buildRunReport(st);
   }
 
+
+  function simulateWar({ rules, eventsData, namesData, liveSync }) {
+    const totalDays = rnd(7, 14);
+    const used = [];
+    const canonPool = (liveSync?.atlas?.npcs || []).slice();
+    const zones = ["Setor Central", "Ruínas do Norte", "Distrito Industrial", "Cais Nebuloso", "Torre de Vigia", "Subsolo Nexus"];
+    const fighters = [];
+
+    for (let i = 0; i < 7; i++) {
+      const loc = pick(rules.locations);
+      let name = "", isCanon = false;
+      if (i < 3 && canonPool.length) {
+        const idx = Math.floor(Math.random() * canonPool.length);
+        name = canonPool.splice(idx, 1)[0].name;
+        isCanon = true;
+      } else {
+        name = generateUniqueRegionalName(loc.id, used, namesData);
+      }
+      const pot = pick(["C", "B", "A", "A", "S", "SS"]);
+      const cls = pick(rules.classes).id;
+      const ori = pick(rules.origins).id;
+      const f = window.MVLife.Stats.makePresetByPotential(name, pot, cls, ori, rules);
+      f.alive = true; f.isCanon = isCanon; f.kills = 0; f.knownHideouts = new Set(); f.zone = pick(zones);
+      fighters.push(f);
+    }
+
+    const log = [`=== SIMULAÇÃO DE GUERRA (7 SERES • ${totalDays} DIAS ATÉ O FEAST) ===`];
+    log.push("\n[PARTICIPANTES]");
+    fighters.forEach((f, i) => log.push(`${i + 1}. ${f.name} (${f.isCanon ? "Canônico" : "Procedural"} | ${f.origin.name}/${f.cls.name} | Pot ${f.potential.code} | HP ${f.hpMax} | NX ${f.nexusMax})`));
+    log.push("\n[CRÔNICA DA GUERRA]");
+
+    for (let day = 1; day <= totalDays; day++) {
+      const alive = fighters.filter((f) => f.alive);
+      if (alive.length <= 1) break;
+
+      // Dia: cada NPC vivo investiga ou descobre esconderijo
+      alive.forEach((f) => {
+        const others = alive.filter((o) => o !== f);
+        if (!others.length) return;
+        const target = pick(others);
+        if (Math.random() < 0.55) f.knownHideouts.add(target.name);
+      });
+
+      // Noite: 1 a 2 confrontos entre quem descobriu esconderijo ou saiu em reconhecimento
+      const pairs = Math.min(2, Math.floor(alive.length / 2));
+      const busy = new Set();
+      for (let k = 0; k < pairs; k++) {
+        const pool = fighters.filter((f) => f.alive && !busy.has(f.name));
+        if (pool.length < 2) break;
+        const att = pick(pool);
+        const target = pool.find((o) => o !== att && att.knownHideouts.has(o.name)) || pool.find((o) => o !== att);
+        if (!target) break;
+        busy.add(att.name); busy.add(target.name);
+
+        const st = { player: att, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
+        let g = 0;
+        while (!st.ended && g++ < 22) {
+          const cA = window.MVLife.Combat.pickAiAction(att, target);
+          const cB = window.MVLife.Combat.pickAiAction(target, att);
+          window.MVLife.Combat.resolveTurn(st, { action: cA.action, activeSkill: cA.activeSkill }, cB);
+        }
+        if (st.winner === "player") {
+          target.alive = false; att.kills += 1; att.systemPoints += 1;
+          log.push(`• Noite ${day}: ${att.name} (${att.cls.name}/${att.potential.code}) eliminou ${target.name} (${target.cls.name}/${target.potential.code}) em ${st.turn}t.`);
+        } else if (st.winner === "enemy") {
+          att.alive = false; target.kills += 1; target.systemPoints += 1;
+          log.push(`• Noite ${day}: ${target.name} (${target.cls.name}/${target.potential.code}) repeliu e eliminou ${att.name} (${att.potential.code}) em ${st.turn}t.`);
+        } else {
+          log.push(`• Noite ${day}: ${att.name} vs ${target.name} terminou em recuo/empate (${st.turn}t).`);
+        }
+      }
+
+      // Descanso dos sobreviventes
+      fighters.filter((f) => f.alive).forEach((f) => {
+        f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.35));
+        f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.35));
+      });
+    }
+
+    // Feast final entre sobreviventes
+    let survivors = fighters.filter((f) => f.alive);
+    while (survivors.length > 1) {
+      const a = survivors[0], b = survivors[1];
+      const st = { player: a, enemy: b, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
+      let g = 0;
+      while (!st.ended && g++ < 25) {
+        const cA = window.MVLife.Combat.pickAiAction(a, b);
+        const cB = window.MVLife.Combat.pickAiAction(b, a);
+        window.MVLife.Combat.resolveTurn(st, { action: cA.action, activeSkill: cA.activeSkill }, cB);
+      }
+      if (st.winner === "enemy") { a.alive = false; b.kills += 1; log.push(`🔥 FEAST: ${b.name} venceu ${a.name} em ${st.turn}t!`); }
+      else { b.alive = false; a.kills += 1; log.push(`🔥 FEAST: ${a.name} venceu ${b.name} em ${st.turn}t!`); }
+      survivors = fighters.filter((f) => f.alive);
+    }
+
+    const champ = survivors[0];
+    log.push(`\n👑 CAMPEÃO DA GUERRA: ${champ ? `${champ.name} (${champ.origin.name}/${champ.cls.name} | Pot ${champ.potential.code} | Abates: ${champ.kills} | Selos: ${champ.systemPoints})` : "Nenhum sobrevivente"}`);
+    return log.join("\n");
+  }
+
   return {
-    determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, resolveFeast, buildRunReport, simulateFullRun

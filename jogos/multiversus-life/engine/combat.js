@@ -143,8 +143,8 @@ window.MVLife.Combat = (() => {
       if (activeSkill.effectType === "dot") {
         instantDmg = Math.round(defender.hpMax * 0.16);
       } else if (activeSkill.effectType === "buff_def") {
-        attacker.hp = Math.min(attacker.hpMax, attacker.hp + Math.round(attacker.hpMax * 0.14));
-        instantDmg = Math.round(defender.hpMax * 0.10);
+        attacker.hp = Math.min(attacker.hpMax, attacker.hp + Math.round(attacker.hpMax * 0.08));
+        instantDmg = Math.round(defender.hpMax * 0.06);
       }
       return {
         dmgReal: instantDmg, dmgPct: Number(((instantDmg / defender.hpMax) * 100).toFixed(1)), exhausted, pg: 0,
@@ -179,7 +179,8 @@ window.MVLife.Combat = (() => {
     if (clsId === "arcanista") { classMult *= (activeSkill ? 1.28 : 1.14); if (activeSkill) notes.push("Sobrecarga +28%"); }
     if (clsId === "sombra" && action === "contra") { classMult *= 1.06; notes.push("Passo Fantasma +6%"); }
     if (clsId === "estrategista") { classMult *= 1.22; notes.push("Tática +22%"); }
-    if (clsId === "diplomata") { classMult *= 1.20; notes.push("Pressão +20%"); }
+    if (clsId === "diplomata") { classMult *= 1.30; notes.push("Pressão +30%"); }
+    if (clsId === "vanguarda") { classMult *= 1.18; notes.push("Muralha +18%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
     if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
