@@ -181,13 +181,13 @@ window.MVLife.Combat = (() => {
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
     let defClassBonus = 0;
-    if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.20 : 1.12); if (action === "ataque") notes.push("Fúria +20%"); }
-    if (clsId === "cacador") { classMult *= ((!activeSkill || activeSkill.scale === "anti-unidade") ? 1.15 : 1.09); }
-    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.24 : 1.13); if (activeSkill) notes.push("Sobrecarga +24%"); }
-    if (clsId === "sombra") { classMult *= (action === "contra" ? 1.24 : 1.15); if (action === "contra") notes.push("Passo Fantasma +24%"); }
-    if (clsId === "estrategista") { classMult *= 1.18; notes.push("Tática +18%"); }
-    if (clsId === "diplomata") { classMult *= 1.23; notes.push("Pressão +23%"); }
-    if (clsId === "vanguarda") { classMult *= 1.20; notes.push("Muralha +20%"); }
+    if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.19 : 1.11); if (action === "ataque") notes.push("Fúria +19%"); }
+    if (clsId === "cacador") { classMult *= ((!activeSkill || activeSkill.scale === "anti-unidade") ? 1.14 : 1.08); }
+    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.29 : 1.17); if (activeSkill) notes.push("Sobrecarga +29%"); }
+    if (clsId === "sombra") { classMult *= (action === "contra" ? 1.17 : 1.09); if (action === "contra") notes.push("Passo Fantasma +17%"); }
+    if (clsId === "estrategista") { classMult *= 1.25; notes.push("Tática +25%"); }
+    if (clsId === "diplomata") { classMult *= 1.29; notes.push("Pressão +29%"); }
+    if (clsId === "vanguarda") { classMult *= 1.21; notes.push("Muralha +21%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
     if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
@@ -745,10 +745,13 @@ window.MVLife.Combat = (() => {
 
     onProgress?.(20, "Testando 8 Habilidades Ativas dos Animes...");
     await yieldUI();
-    lines.push("\n[1. HABILIDADES ATIVAS DOS ANIMES — Arcanista (Ativa) vs Vanguarda (Aleatória) | 40 lutas]");
+    lines.push("\n[1. HABILIDADES ATIVAS DOS ANIMES — Classe Ideal (Ativa) vs Vanguarda | 40 lutas]");
+    const attrToCls = { corpo: "berserker", coordenacao: "sombra", sentidos: "cacador", poder: "arcanista", mente: "arcanista" };
     for (const sk of (expansionData.animeActives || [])) {
-      const r = runBatchSimulation(mk(sk.name, "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), "1v1", 40, rules, sk.id, "");
-      lines.push(`• [${sk.universe.padEnd(11)}] ${sk.name.padEnd(22)} | WR: ${((r.winsA / 40) * 100).toFixed(1).padStart(5)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
+      const idealCls = attrToCls[sk.attr] || "arcanista";
+      const scen = sk.scale === "anti-fortaleza" ? "fortaleza" : (sk.scale === "anti-exercito" ? "exercito" : "1v1");
+      const r = runBatchSimulation(mk(sk.name, "A", idealCls), mk("Vanguarda", "A", "vanguarda"), scen, 40, rules, sk.id, "");
+      lines.push(`• [${sk.universe.padEnd(11)}] ${sk.name.padEnd(22)} (${idealCls.padEnd(9)}/${scen.padEnd(9)}) | WR: ${((r.winsA / 40) * 100).toFixed(1).padStart(5)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
     }
 
     onProgress?.(55, "Testando Kits Iniciais dos 8 Continentes...");

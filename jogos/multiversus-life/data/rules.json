@@ -127,14 +127,14 @@
       "id": "humano",
       "name": "Humano",
       "ageRate": 1,
-      "passive": "Adaptação Rápida (+1 Coord, +1 Sent, +1 Mente, +24 HP, +14% PG)",
+      "passive": "Adaptação Rápida (+1 Coord, +1 Sent, +1 Mente, +16 HP, +10% PG)",
       "mods": {
         "coordenacao": 1,
         "sentidos": 1,
         "mente": 1,
         "charme": 1,
-        "hpFlat": 24,
-        "pgPct": 0.14
+        "hpFlat": 16,
+        "pgPct": 0.1
       },
       "restrictedUnlock": []
     },
@@ -142,12 +142,13 @@
       "id": "mago",
       "name": "Mago",
       "ageRate": 0.85,
-      "passive": "Circuitos Arcanos (+18 Nexus Máx, +2 Mente, +2 Poder, +10% PG)",
+      "passive": "Circuitos Arcanos (+12 HP, +18 Nexus Máx, +2 Mente, +2 Poder, +15% PG)",
       "mods": {
         "mente": 2,
         "poder": 2,
+        "hpFlat": 12,
         "nexusFlat": 18,
-        "pgPct": 0.1
+        "pgPct": 0.15
       },
       "restrictedUnlock": [
         "eltoriel"
@@ -173,15 +174,15 @@
       "id": "divindade",
       "name": "Divindade",
       "ageRate": 0.45,
-      "passive": "Centelha Superior (+1 Poder, +1 Corpo, +1 Mente, +1 Comando, +15 HP, +8% PG)",
+      "passive": "Centelha Superior (+1 Poder, +1 Corpo, +1 Mente, +1 Comando, +16 HP, +12% PG)",
       "mods": {
         "poder": 1,
         "corpo": 1,
         "mente": 1,
         "comando": 1,
-        "hpFlat": 15,
+        "hpFlat": 16,
         "nexusFlat": 12,
-        "pgPct": 0.08
+        "pgPct": 0.12
       },
       "restrictedUnlock": [
         "eltoriel",

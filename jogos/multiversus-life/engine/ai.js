@@ -52,19 +52,51 @@ window.MVLife.AI = (() => {
       activeChance: 0.48, freeChance: 0.40, fleeHpPct: 0,
       preferFree: "buff_self", talkMod: -4,
       taunts: ["O Desejo pertence a quem sangra mais fundo!", "Mesmo sem Nexus eu vou te levar comigo!"]
+    },
+    {
+      id: "pirata", name: "Pirata (One Piece)", alignment: "Caótico / Livre",
+      desc: "Aposta alto em golpes diretos e Haki, valoriza liberdade e aceita alianças de tripulação para chegar ao Feast.",
+      weights: { ataque: 0.50, contra: 0.28, defesa: 0.22 },
+      activeChance: 0.40, freeChance: 0.36, fleeHpPct: 32,
+      preferFree: "buff_self", talkMod: 2,
+      taunts: ["Se você aguenta o tranco, talvez sirva pra minha tripulação!", "Vou virar o rei desta arena no Feast!"]
+    },
+    {
+      id: "ninja", name: "Ninja (Naruto)", alignment: "Neutro / Furtivo",
+      desc: "Prioriza Informação, Contra-Ataque e recuo tático se o HP cair; evita lutas sem vantagem antes do Feast.",
+      weights: { ataque: 0.24, contra: 0.46, defesa: 0.30 },
+      activeChance: 0.34, freeChance: 0.48, fleeHpPct: 45,
+      preferFree: "debuff_player", talkMod: 1,
+      taunts: ["Você atacou apenas uma ilusão.", "Um shinobi só luta até o fim quando a vitória é certa."]
+    },
+    {
+      id: "guerreiro_z", name: "Guerreiro Z (DBZ)", alignment: "Leal / Desafiante",
+      desc: "Busca testar os limites contra rivais fortes, acumula energia/buffs e aguenta firme até o duelo decisivo do Feast.",
+      weights: { ataque: 0.52, contra: 0.26, defesa: 0.22 },
+      activeChance: 0.45, freeChance: 0.42, fleeHpPct: 24,
+      preferFree: "buff_self", talkMod: 2,
+      taunts: ["Mostre seu poder total! Quero enfrentar você no seu auge no Feast!", "Isso está ficando interessante!"]
+    },
+    {
+      id: "hollow", name: "Hollow (Bleach)", alignment: "Caótico / Predatório",
+      desc: "Caça alvos enfraquecidos à noite com Pressão Espiritual implacável, recusa negociações e busca devorar Selos.",
+      weights: { ataque: 0.58, contra: 0.28, defesa: 0.14 },
+      activeChance: 0.48, freeChance: 0.40, fleeHpPct: 20,
+      preferFree: "debuff_player", talkMod: -5,
+      taunts: ["Sua energia espiritual cheira a medo...", "Não há trégua. Apenas predador e presa."]
     }
   ];
 
   function assignArchetype(fighter) {
     const clsId = fighter?.cls?.id || "";
     const bias = {
-      berserker: ["predador", "fanatico", "honrado"],
-      vanguarda: ["honrado", "sobrevivente", "estrategista"],
-      arcanista: ["estrategista", "fanatico", "oportunista"],
-      estrategista: ["estrategista", "oportunista", "sobrevivente"],
-      diplomata: ["honrado", "oportunista", "sobrevivente"],
-      cacador: ["predador", "estrategista", "oportunista"],
-      sombra: ["oportunista", "predador", "sobrevivente"]
+      berserker: ["guerreiro_z", "predador", "pirata", "hollow"],
+      vanguarda: ["honrado", "guerreiro_z", "sobrevivente", "pirata"],
+      arcanista: ["estrategista", "hollow", "fanatico", "ninja"],
+      estrategista: ["ninja", "estrategista", "oportunista", "sobrevivente"],
+      diplomata: ["pirata", "honrado", "oportunista", "sobrevivente"],
+      cacador: ["ninja", "predador", "guerreiro_z", "hollow"],
+      sombra: ["ninja", "hollow", "oportunista", "sobrevivente"]
     };
     const poolIds = bias[clsId] || ARCHETYPES.map((a) => a.id);
     const chosenId = Math.random() < 0.72 ? pick(poolIds) : pick(ARCHETYPES).id;
@@ -241,15 +273,20 @@ window.MVLife.AI = (() => {
     }
 
     // 1. Um NPC agressivo/calculista só caça outro NPC se estiver ADJACENTE na linha!
-    const hunters = alive.filter((r) => ["predador", "fanatico", "oportunista"].includes(r.archetype?.id));
-    if (hunters.length && Math.random() < 0.55) {
+    const hunters = alive.filter((r) => ["predador", "fanatico", "hollow", "guerreiro_z"].includes(r.archetype?.id));
+    const feastCaution = alive.length <= 3 ? 0.18 : 0.36;
+    if (hunters.length && Math.random() < feastCaution) {
       const att = pick(hunters);
       const preyPool = alive.filter((r) => r !== att && (!state.mapAreas?.length || !MapMod || MapMod.areAdjacent(state.mapAreas, att.areaId, r.areaId)));
       if (preyPool.length) {
         const def = pick(preyPool);
         const sim = { player: att, enemy: def, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
         let guard = 0;
-        while (!sim.ended && guard++ < 18) {
+        while (!sim.ended && guard++ < 14) {
+          // Objetivo global da IA: sobreviver até o Feast — recua se cair abaixo de 45% HP!
+          if (guard >= 2 && (att.hp < att.hpMax * 0.45 || def.hp < def.hpMax * 0.45) && Math.random() < 0.72) {
+            sim.ended = true; sim.winner = "fuga"; break;
+          }
           const cA = decideAiCombatTurn(att, def);
           const cB = decideAiCombatTurn(def, att);
           window.MVLife.Combat.resolveTurn(sim, cA, cB);

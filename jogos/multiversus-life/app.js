@@ -1399,22 +1399,23 @@ ${RUN.classId ? `<div class="skill-list-item">
   const LS_PLAYER_PROFILE = "mv_life_player_profile_v1";
   let realDraft = { step: 1, name: "", avatarUrl: "", origin: null, cls: null, pot: null };
 
+  let realGlobeCtrl = null;
   function renderRealTest() {
     if (!realStage) return;
     const savedProf = JSON.parse(localStorage.getItem(LS_PLAYER_PROFILE) || "{}");
+    const fbImg = "https://placehold.co/120x120/0b1224/00d4ff?text=SER";
 
     if (realDraft.step === 1) {
-      realStage.innerHTML = `
-        <span class="beta-badge">EXPERIÊNCIA REAL DO JOGADOR • STATS OCULTOS</span>
-        <h3 style="margin:10px 0 6px;">Criar Novo Ser na Dimensão X</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Defina seu nome e, se quiser, cole um link de imagem (URL) para o retrato do seu personagem. Seus atributos iniciais e Potencial serão sorteados em segredo.</p>
-        <img id="real-av-prev" class="avatar-preview" src="${savedProf.avatarUrl || "https://placehold.co/120x120/0b1224/00d4ff?text=SER"}" onerror="this.src='https://placehold.co/120x120/0b1224/00d4ff?text=SER'" />
-        <form id="real-form" style="display:flex;flex-direction:column;gap:10px;text-align:left;">
-          <label class="fld">Nome do Personagem<input type="text" id="real-name" value="${savedProf.name || ""}" placeholder="Ex: Kaelen" required /></label>
-          <label class="fld">Link da Imagem do Personagem (URL opcional — salvo só no seu navegador)<input type="text" id="real-av" value="${savedProf.avatarUrl || ""}" placeholder="https://i.imgur.com/..." /></label>
-          <button type="submit" class="btn btn-cyan" style="margin-top:6px;">🎲 Sortear Minha Origem</button>
-        </form>
-      `;
+      realStage.innerHTML =
+        '<span class="beta-badge">EXPERIÊNCIA REAL DO JOGADOR • STATS OCULTOS</span>' +
+        '<h3 style="margin:10px 0 6px;">Criar Novo Ser na Dimensão X</h3>' +
+        '<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Defina seu nome e, se quiser, cole um link de imagem (URL) para o retrato do seu personagem. Seus atributos iniciais e Potencial serão sorteados em segredo.</p>' +
+        '<img id="real-av-prev" class="avatar-preview" src="' + (savedProf.avatarUrl || fbImg) + '" data-fb="' + fbImg + '" onerror="this.onerror=null;this.src=this.dataset.fb" />' +
+        '<form id="real-form" style="display:flex;flex-direction:column;gap:10px;text-align:left;">' +
+          '<label class="fld">Nome do Personagem<input type="text" id="real-name" value="' + (savedProf.name || "") + '" placeholder="Ex: Kaelen" required /></label>' +
+          '<label class="fld">Link da Imagem do Personagem (URL opcional — salvo só no seu navegador)<input type="text" id="real-av" value="' + (savedProf.avatarUrl || "") + '" placeholder="https://i.imgur.com/..." /></label>' +
+          '<button type="submit" class="btn btn-cyan" style="margin-top:6px;">🎲 Sortear Minha Origem</button>' +
+        '</form>';
       realStage.querySelector("#real-av").addEventListener("input", (e) => {
         if (e.target.value.trim()) realStage.querySelector("#real-av-prev").src = e.target.value.trim();
       });
@@ -1424,9 +1425,11 @@ ${RUN.classId ? `<div class="skill-list-item">
         realDraft.avatarUrl = realStage.querySelector("#real-av").value.trim();
         localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify({ name: realDraft.name, avatarUrl: realDraft.avatarUrl }));
         realDraft.origin = rules.origins[Math.floor(Math.random() * rules.origins.length)];
-        realDraft.cls = rules.classes[Math.floor(Math.random() * rules.classes.length)];
+        realDraft.cls = null;
         const pots = ["C", "C", "B", "B", "A", "A", "S", "SS", "MV"];
         realDraft.pot = pots[Math.floor(Math.random() * pots.length)];
+        const validLocs = rules.locations.filter((l) => !l.restricted || realDraft.origin.restrictedUnlock?.includes(l.id));
+        realDraft.selectedLocId = validLocs[0]?.id || "cidade_progresso";
         realDraft.step = 2;
         renderRealTest();
       });
@@ -1434,32 +1437,71 @@ ${RUN.classId ? `<div class="skill-list-item">
       const o = realDraft.origin;
       const icons = { humano: "💠", mago: "🔮", monstro: "🩸", divindade: "👑" };
       const validLocs = rules.locations.filter((l) => !l.restricted || o.restrictedUnlock?.includes(l.id));
-      realStage.innerHTML = `
-        <div class="origin-cutscene ori-${o.id}">
-          <div style="font-size:44px;margin-bottom:6px;">${icons[o.id] || "✨"}</div>
-          <span class="beta-badge">ORIGEM REVELADA</span>
-          <h2 style="font-family:'Orbitron',sans-serif;color:#fff;margin:8px 0;">${o.name.toUpperCase()}</h2>
-          <p style="font-size:13px;color:#e2e8f0;margin-bottom:6px;">${o.passive}</p>
-          <small style="color:var(--muted);">Afinidade de Classe: ${realDraft.cls.name} • Potencial oculto sorteado!</small>
-        </div>
-        <h4 style="color:var(--cyan);margin:12px 0 8px;">Escolha seu Local de Nascimento na Dimensão X:</h4>
-        <div class="loc-grid">
-          ${validLocs.map((l) => `<button type="button" class="loc-btn" data-rloc="${l.id}"><strong>📍 ${l.name}</strong><small>${l.tag}</small></button>`).join("")}
-        </div>
-      `;
-      realStage.querySelectorAll("[data-rloc]").forEach((b) => b.addEventListener("click", () => {
+      const curLoc = validLocs.find((l) => l.id === realDraft.selectedLocId) || validLocs[0];
+      const getHeritageHtml = (locObj) => {
+        const reg = expansionData?.regionalStarters?.[locObj.id];
+        const regTxt = reg
+          ? '<div style="margin-top:6px;font-size:11.5px;color:#86efac;"><b>Herança Única de Spawn:</b> 🎒 ' + reg.item.name + ' • 📘 ' + reg.technique.name + (reg.passive ? ' • ✨ ' + reg.passive.name : '') + '</div>'
+          : '';
+        return '<b style="color:#fde68a;">📍 ' + locObj.name + ' (' + locObj.tag + '):</b> ' + locObj.desc + regTxt;
+      };
+
+      const btnsHtml = validLocs.map((l) =>
+        '<button type="button" class="loc-btn ' + (l.id === curLoc.id ? "active" : "") + '" data-rloc-pick="' + l.id + '"><strong>📍 ' + l.name + '</strong><small>' + l.tag + '</small></button>'
+      ).join("");
+
+      realStage.innerHTML =
+        '<div class="origin-cutscene ori-' + o.id + '">' +
+          '<div style="font-size:42px;margin-bottom:4px;">' + (icons[o.id] || "✨") + '</div>' +
+          '<span class="beta-badge">ORIGEM REVELADA</span>' +
+          '<h2 style="font-family:Orbitron,sans-serif;color:#fff;margin:6px 0;">' + o.name.toUpperCase() + '</h2>' +
+          '<p style="font-size:12.5px;color:#e2e8f0;">' + o.passive + '</p>' +
+          '<small style="color:var(--muted);">Classe será definida no Lobby pelos seus status • Potencial oculto sorteado!</small>' +
+        '</div>' +
+        '<h4 style="color:var(--cyan);margin:10px 0 6px;">🌐 Escolha seu Local de Nascimento no Globo 3D Interativo:</h4>' +
+        '<div id="real-globe-stage" style="width:100%;height:260px;border-radius:12px;background:radial-gradient(circle,#0d1e40,#030712);border:1px solid var(--border);overflow:hidden;cursor:grab;"></div>' +
+        '<div id="real-loc-info" style="font-size:12.5px;color:#e2e8f0;margin:10px 0;padding:10px;border-radius:9px;background:#050a18;border:1px solid rgba(0,212,255,0.25);text-align:left;">' + getHeritageHtml(curLoc) + '</div>' +
+        '<div class="loc-grid" style="margin-bottom:12px;">' + btnsHtml + '</div>' +
+        '<button type="button" id="btn-real-confirm-loc" class="btn btn-green" style="width:100%;">✨ Nascer em ' + curLoc.name + ' e Iniciar Vida</button>';
+
+      const selectRealLoc = (locId) => {
+        const found = validLocs.find((l) => l.id === locId);
+        if (!found) return;
+        realDraft.selectedLocId = found.id;
+        realGlobeCtrl?.focusLocation?.(found.id);
+        realStage.querySelectorAll("[data-rloc-pick]").forEach((x) => x.classList.toggle("active", x.dataset.rlocPick === found.id));
+        const infoEl = realStage.querySelector("#real-loc-info");
+        if (infoEl) infoEl.innerHTML = getHeritageHtml(found);
+        const cBtn = realStage.querySelector("#btn-real-confirm-loc");
+        if (cBtn) cBtn.textContent = "✨ Nascer em " + found.name + " e Iniciar Vida";
+      };
+
+      setTimeout(() => {
+        realGlobeCtrl = window.MVLife.GlobePicker.init({
+          containerId: "real-globe-stage",
+          mapImage: mapImg,
+          locations: validLocs,
+          onSelect: (loc) => selectRealLoc(loc.id)
+        });
+        realGlobeCtrl?.focusLocation?.(curLoc.id);
+      }, 60);
+
+      realStage.querySelectorAll("[data-rloc-pick]").forEach((b) => b.addEventListener("click", () => selectRealLoc(b.dataset.rlocPick)));
+      realStage.querySelector("#btn-real-confirm-loc").addEventListener("click", () => {
         RUN = window.MVLife.Run.createNewRun({
           name: realDraft.name, avatarUrl: realDraft.avatarUrl,
-          originId: realDraft.origin.id, classId: realDraft.cls.id,
-          potential: realDraft.pot, locationId: b.dataset.rloc,
+          originId: realDraft.origin.id, classId: null,
+          potential: realDraft.pot, locationId: realDraft.selectedLocId,
           rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData
         });
         realDraft.step = 1;
+        userPaused = false;
         renderRunStage();
         openTab("run");
-      }));
+      });
     }
   }
+
   renderRealTest();
 
   // Atalhos de teclado (1-9 para escolhas em popups, Espaço para Play/Pause na Run)

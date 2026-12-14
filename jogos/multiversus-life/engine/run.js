@@ -79,7 +79,7 @@ window.MVLife.Run = (() => {
       avatarUrl: (avatarUrl || "").trim(),
       originId: ori.id,
       classId: null,
-      acquiredPassives: [],
+      acquiredPassives: expansionData?.regionalStarters?.[loc.id]?.passive ? [expansionData.regionalStarters[loc.id].passive] : [],
       acquiredActives: [],
       acquiredItems: expansionData?.regionalStarters?.[loc.id]?.item ? [expansionData.regionalStarters[loc.id].item] : [],
       potential: potential || "A",
@@ -891,7 +891,7 @@ window.MVLife.Run = (() => {
       });
 
       // Noite: confrontos APENAS entre participantes ADJACENTES na linha!
-      const pairs = day <= 3 ? 1 : Math.min(2, Math.floor(alive.length / 2));
+      const pairs = (day <= 4 || alive.length <= 4) ? 1 : Math.min(2, Math.floor(alive.length / 2));
       const busy = new Set();
       for (let k = 0; k < pairs; k++) {
         const pool = fighters.filter((f) => f.alive && !busy.has(f.name));
@@ -904,8 +904,11 @@ window.MVLife.Run = (() => {
 
         const st = { player: att, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
         let g = 0;
-        while (!st.ended && g++ < 18) {
-          if (day <= 4 && g >= 3 && (att.hp < att.hpMax * 0.32 || target.hp < target.hpMax * 0.32) && Math.random() < 0.45) {
+        while (!st.ended && g++ < 15) {
+          // Foco de todas as IAs: sobreviver para vencer no Feast!
+          const cautiousDay = day < totalDays - 1;
+          const fleeLim = alive.length <= 3 ? 0.55 : 0.44;
+          if (cautiousDay && g >= 2 && (att.hp < att.hpMax * fleeLim || target.hp < target.hpMax * fleeLim) && Math.random() < 0.78) {
             st.ended = true; st.winner = "fuga"; break;
           }
           const cA = window.MVLife.Combat.pickAiAction(att, target);
