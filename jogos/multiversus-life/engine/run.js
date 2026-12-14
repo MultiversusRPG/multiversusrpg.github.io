@@ -63,6 +63,10 @@ window.MVLife.Run = (() => {
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
       techniques: [{ id: eventsData.techniques[0].id, name: eventsData.techniques[0].name, mastery: 1, xp: 0 }],
       systemPoints: 2,
+      potentialRevealed: false,
+      chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
+      potentialRevealed: false,
+      chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
       pendingEvent: null,
       day: 1,
       totalDays,
@@ -89,21 +93,21 @@ window.MVLife.Run = (() => {
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === state.locationId) || rules.locations[0];
 
-    if (focus === "arcanismo") { state.stats.arcanismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino de Arcanismo.`); }
-    else if (focus === "atletismo") { state.stats.atletismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino de Atletismo.`); }
-    else if (focus === "experiencia") { state.stats.experiencia += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Estudo e Experiência.`); }
-    else if (focus === "social") { state.stats.amizade += rnd(6, 11); state.stats.vontade += rnd(4, 8); state.log.push(`Ciclo ${state.cycle}: Vínculos e Vontade.`); }
+    if (focus === "arcanismo") { const g = rnd(6, 12); state.stats.arcanismo += g; pushChron(state, "Você dedicou o ciclo a expandir seus circuitos de Arcanismo.", [`Arcanismo +${g}`]); }
+    else if (focus === "atletismo") { const g = rnd(6, 12); state.stats.atletismo += g; pushChron(state, "Treino físico pesado sob o clima de " + loc.name + ".", [`Atletismo +${g}`]); }
+    else if (focus === "experiencia") { const g = rnd(6, 12); state.stats.experiencia += g; pushChron(state, "Você estudou registros, livros e rumores da Dimensão X.", [`Experiência +${g}`]); }
+    else if (focus === "social") { const g1 = rnd(6, 11), g2 = rnd(4, 8); state.stats.amizade += g1; state.stats.vontade += g2; pushChron(state, "Passou o ciclo fortalecendo laços e firmeza mental.", [`Amizade +${g1}`, `Vontade +${g2}`]); }
     else if (focus === "tecnica") {
       const t = state.techniques[0];
       t.xp += 1;
-      if (t.xp >= 2 && t.mastery < 3) { t.mastery += 1; t.xp = 0; state.log.push(`📘 "${t.name}" subiu para Maestria ${t.mastery}!`); }
-      else state.log.push(`Ciclo ${state.cycle}: Treinou "${t.name}" (${t.xp}/2).`);
+      if (t.xp >= 2 && t.mastery < 3) { t.mastery += 1; t.xp = 0; pushChron(state, `Sua técnica "${t.name}" atingiu Maestria ${t.mastery}!`, [`Maestria ${t.mastery}`]); }
+      else pushChron(state, `Praticou os fundamentos de "${t.name}".`, [`Progresso ${t.xp}/2`]);
     } else if (focus === "procurar") {
-      state.stats.unidades += rnd(8, 18); state.stats.experiencia += rnd(3, 7);
-      state.log.push(`Ciclo ${state.cycle}: Buscou recursos em ${loc.name}.`);
+      const u = rnd(8, 18), e = rnd(3, 7); state.stats.unidades += u; state.stats.experiencia += e;
+      pushChron(state, `Explorou mercados e becos de ${loc.name} em busca de suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
     } else if (focus === "descansar") {
-      state.stats.saude = Math.min(100, state.stats.saude + rnd(10, 18));
-      state.log.push(`Ciclo ${state.cycle}: Descansou (Saúde ${state.stats.saude}%).`);
+      const s = rnd(10, 18); state.stats.saude = Math.min(100, state.stats.saude + s);
+      pushChron(state, "Tirou o ciclo para recuperar o fôlego e cuidar do corpo.", [`Saúde +${s}`]);
     }
 
     // Pool combinado: eventos gerais + exclusivos do local + exclusivos da origem
@@ -113,7 +117,7 @@ window.MVLife.Run = (() => {
       ...(eventsData.originEvents?.[state.originId] || [])
     ];
 
-    if (Math.random() < 0.70 && pool.length) {
+    if (Math.random() < 0.85 && pool.length) {
       const tpl = pick(pool);
       const npcName = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
       state.pendingEvent = {
@@ -145,7 +149,8 @@ window.MVLife.Run = (() => {
     Object.entries(ch.temp || {}).forEach(([k, v]) => {
       state.temperament[k] = (state.temperament[k] || 0) + v;
     });
-    state.log.push(`🎲 ${ch.log.replace(/\{NPC\}/g, ev.npcName)}`);
+    const chips = Object.entries(ch.effects || {}).map(([k, v]) => `${k} ${v > 0 ? "+" + v : v}`);
+    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips);
     state.pendingEvent = null;
 
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
@@ -154,12 +159,38 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+  function pushChron(state, text, chips = []) {
+    if (!Array.isArray(state.chronicle)) state.chronicle = [];
+    const meta = state.phase === "cycles" ? `${state.age}a • C${state.cycle}` : `Dia ${state.day}`;
+    state.chronicle.unshift({ meta, text, chips });
+    state.log.push(text);
+    if (!state.potentialRevealed && (state.stats?.experiencia || 0) >= 30) {
+      state.potentialRevealed = true;
+      const rev = `✨ [Descoberta] Após muito estudo e autoconhecimento, você compreendeu seu teto: Potencial ${state.potential}!`;
+      state.chronicle.unshift({ meta, text: rev, chips: ["Potencial " + state.potential] });
+      state.log.push(rev);
+    }
+  }
+
+  function pushChron(state, text, chips = []) {
+    if (!Array.isArray(state.chronicle)) state.chronicle = [];
+    const meta = state.phase === "cycles" ? `${state.age}a • C${state.cycle}` : `Dia ${state.day}`;
+    state.chronicle.unshift({ meta, text, chips });
+    state.log.push(text);
+    if (!state.potentialRevealed && (state.stats?.experiencia || 0) >= 30) {
+      state.potentialRevealed = true;
+      const rev = `✨ [Descoberta] Após muito estudo e autoconhecimento, você compreendeu seu teto: Potencial ${state.potential}!`;
+      state.chronicle.unshift({ meta, text: rev, chips: ["Potencial " + state.potential] });
+      state.log.push(rev);
+    }
+  }
+
   function advanceCycleCounter(state, ori) {
     state.cycle += 1;
     state.age = calcAge(state.cycle, ori.ageRate);
     if (state.cycle > state.totalCycles) {
       state.phase = "lobby_transition";
-      state.log.push(`🚨 CICLO ${state.totalCycles} ATINGIDO! A CPJAUR te convoca para o LOBBY...`);
+      pushChron(state, `🚨 A porta se abre: agentes da CPJAUR chegaram para te conduzir à máquina de transferência do LOBBY.`, ["Fase: Aventura"]);
     }
   }
 

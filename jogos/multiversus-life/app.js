@@ -587,143 +587,260 @@
     navigator.clipboard?.writeText(window.MVLife.Run.buildRunReport(RUN)).then(() => alert("📋 Relatório da Run copiado!"));
   });
 
+  const popupEl = document.getElementById("mv-popup");
+  const popupBody = document.getElementById("mv-popup-body");
+  popupEl?.addEventListener("click", (e) => { if (e.target === popupEl && !RUN?.pendingEvent) popupEl.classList.add("hidden"); });
+
+  function openRivalDossier(r) {
+    if (!popupEl || !popupBody || !r) return;
+    const info = Number(r.infoKnown) || 0;
+    const dots = (n) => "●".repeat(n) + "○".repeat(Math.max(0, 5 - n));
+    const lvl = Math.min(5, Math.floor(info / 20));
+    const showName = info >= 25;
+    const showMid = info >= 50;
+    const showFull = info >= 75;
+
+    popupBody.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="beta-badge">DOSSIÊ DO RIVAL • INFO ${info}%</span>
+        <span class="info-dots">${dots(lvl)}</span>
+      </div>
+      <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin-bottom:10px;">${showName ? r.name : "Ser Desconhecido (" + r.zone + ")"}</h3>
+      <div class="dossier-grid">
+        <div class="dossier-lbl">Status</div><div class="dossier-val">${r.alive ? (r.affinity >= 3 ? "🤝 Aliado" : "⚔️ Ativo") : "💀 Derrotado"} (Afinidade: ${r.affinity > 0 ? "+" : ""}${r.affinity})</div>
+        <div class="dossier-lbl">Zona Atual</div><div class="dossier-val">${r.zone}</div>
+        <div class="dossier-lbl">Origem</div><div class="dossier-val ${showName ? "" : "unknown"}">${showName ? r.origin.name : "Desconhecido (requer 25% Info)"}</div>
+        <div class="dossier-lbl">Classe</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? r.cls.name : "Desconhecido (requer 50% Info)"}</div>
+        <div class="dossier-lbl">Potencial</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? "Rank " + r.potential.code : "Desconhecido (requer 50% Info)"}</div>
+        <div class="dossier-lbl">Desejo</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? (r.wish || "—") : "Desconhecido (requer 50% Info)"}</div>
+        <div class="dossier-lbl">Parâmetros</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `HP ${r.hp}/${r.hpMax} • NX ${r.nexus}/${r.nexusMax} • Corpo ${r.attrs.corpo} • Poder ${r.attrs.poder}` : "Desconhecido (requer 75% Info)"}</div>
+        <div class="dossier-lbl">Ponto Fraco</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? "🎯 Liberado em Combate!" : "Bloqueado (requer 70%+ Info)"}</div>
+      </div>
+      <button type="button" id="btn-close-dos" class="btn btn-cyan" style="width:100%;margin-top:10px;">Fechar Dossiê</button>
+    `;
+    popupEl.classList.remove("hidden");
+    popupBody.querySelector("#btn-close-dos").addEventListener("click", () => popupEl.classList.add("hidden"));
+  }
+
   function renderRunStage() {
     if (!runStage) return;
     if (!RUN) {
-      runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Clique em <strong>🆕 Nova Run</strong> acima (usando a Origem e o Local escolhidos no Globo 3D) para começar do Ano 1!</p>`;
+      runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
 
     const s = RUN.stats;
-    const tStr = Object.entries(RUN.temperament).map(([k, v]) => `${k}:${v}`).join(" • ");
-    const avHtml = RUN.avatarUrl ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="${RUN.avatarUrl}" class="avatar-preview" style="width:48px;height:48px;margin:0;" onerror="this.style.display='none'" /><div><strong style="color:#fff;">${RUN.name}</strong><br/><small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${RUN.classId.toUpperCase()}</small></div></div>` : "";
-    const headerStats = avHtml + `
-      <div class="stat-pills" style="margin-bottom:12px;">
-        <div class="pill"><span>Fase</span><strong style="font-size:12px;color:var(--cyan);">${RUN.phase === "cycles" ? `Ciclo ${RUN.cycle}/${RUN.totalCycles}` : `Dia ${RUN.day}/${RUN.totalDays}`}</strong></div>
-        <div class="pill"><span>Idade / Saúde</span><strong>${RUN.age}a • ${s.saude}%</strong></div>
-        <div class="pill"><span>Arc / Atl / Exp</span><strong style="font-size:13px;">${s.arcanismo}/${s.atletismo}/${s.experiencia}</strong></div>
-        <div class="pill"><span>Von / Ami / Uni</span><strong style="font-size:13px;">${s.vontade}/${s.amizade}/${s.unidades}</strong></div>
+    const chron = Array.isArray(RUN.chronicle) && RUN.chronicle.length
+      ? RUN.chronicle
+      : RUN.log.slice().reverse().map((t) => ({ meta: "Registro", text: t, chips: [] }));
+    const latest = chron[0] || { meta: "Ano 1", text: "Início da jornada." };
+
+    const barRow = (lbl, val, max, col) => `
+      <div class="stat-bar-row">
+        <span style="color:var(--muted);">${lbl}</span>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.min(100, Math.round((val / max) * 100))}%;background:${col};"></div></div>
+        <strong style="text-align:right;color:#fff;">${val}</strong>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;"><b>Temperamento:</b> ${tStr} • <b>Técnica:</b> ${RUN.techniques[0]?.name} (Maestria ${RUN.techniques[0]?.mastery}) • <b>SP:</b> ${RUN.fighter?.systemPoints ?? RUN.systemPoints}</p>
     `;
 
-    let body = "";
+    const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
+    const avHtml = RUN.avatarUrl
+      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:46px;height:46px;margin:0;" onerror="this.style.display='none'" />`
+      : "";
 
-    if (RUN.pendingEvent) {
-      body = `
-        <div class="fighter-box" style="border-color:var(--amber);margin-bottom:12px;">
-          <span class="beta-badge">EVENTO ALEATÓRIO</span>
-          <p style="margin:10px 0;font-size:14px;color:#fff;">${RUN.pendingEvent.renderedText}</p>
-          <div class="action-grid">
-            ${RUN.pendingEvent.choices.map((c, i) => `<button type="button" class="btn btn-cyan" data-evch="${i}">${c.label}</button>`).join("")}
+    let sideBottom = "";
+    if (RUN.phase === "cycles") {
+      sideBottom = `
+        <div class="side-card">
+          <h4>◆ Foco deste Ciclo <span>Ciclo ${RUN.cycle}</span></h4>
+          <div class="focus-grid">
+            <button type="button" class="focus-btn" data-cyc="arcanismo">🔮 Arcanismo</button>
+            <button type="button" class="focus-btn" data-cyc="atletismo">💪 Atletismo</button>
+            <button type="button" class="focus-btn" data-cyc="experiencia">📚 Estudar (Exp)</button>
+            <button type="button" class="focus-btn" data-cyc="social">🤝 Vínculos</button>
+            <button type="button" class="focus-btn" data-cyc="tecnica">📘 Técnica</button>
+            <button type="button" class="focus-btn" data-cyc="procurar">🎒 Procurar</button>
+            <button type="button" class="focus-btn" data-cyc="descansar" style="grid-column:1/-1;text-align:center;">🩺 Descansar (+Saúde)</button>
           </div>
         </div>
       `;
-    } else if (RUN.phase === "cycles") {
-      body = `
-        <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Escolha seu foco neste ciclo na Dimensão X:</p>
-        <div class="action-grid">
-          <button type="button" class="btn btn-purple" data-cyc="arcanismo">🔮 Treinar Arcanismo</button>
-          <button type="button" class="btn btn-rose" data-cyc="atletismo">💪 Treinar Atletismo</button>
-          <button type="button" class="btn btn-cyan" data-cyc="experiencia">📚 Investigar / Experiência</button>
-          <button type="button" class="btn btn-green" data-cyc="social">🤝 Vínculos &amp; Vontade</button>
-          <button type="button" class="btn" data-cyc="tecnica">📘 Treinar Técnica de Memória</button>
-          <button type="button" class="btn" data-cyc="procurar">🎒 Procurar Itens/Unidades</button>
-          <button type="button" class="btn" data-cyc="descansar">🩺 Descansar (+Saúde)</button>
+    } else if (RUN.rivals?.length) {
+      sideBottom = `
+        <div class="side-card">
+          <h4>◆ 6 Seres na Arena <span>Clique p/ Dossiê</span></h4>
+          ${RUN.rivals.map((r, i) => {
+            const dots = "●".repeat(Math.min(5, Math.floor((r.infoKnown || 0) / 20))) + "○".repeat(Math.max(0, 5 - Math.floor((r.infoKnown || 0) / 20)));
+            const label = (r.infoKnown || 0) >= 25 ? r.name : `Ser Desconhecido #${i + 1}`;
+            return `<button type="button" class="rival-row-btn" data-dos="${i}">
+              <span>${r.alive ? "◈" : "💀"} ${label}<br/><small style="color:var(--muted);">${r.zone}</small></span>
+              <span class="info-dots">${dots}</span>
+            </button>`;
+          }).join("")}
         </div>
       `;
-    } else if (RUN.phase === "lobby_transition") {
-      body = `
-        <div class="fighter-box" style="border-color:var(--cyan);">
-          <h4 style="color:var(--cyan);margin-bottom:6px;">🚨 CONVOCAÇÃO DA CPJAUR — ENTRADA NO LOBBY</h4>
-          <p style="font-size:13.5px;margin-bottom:12px;">Sua fase de preparação terminou no Ciclo ${RUN.totalCycles} (Idade: ${RUN.age} anos). Suas 7 estatísticas serão consolidadas na Ficha de Aventura agora.</p>
-          <button type="button" id="btn-enter-adv" class="btn btn-green">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
+    }
+
+    let mainActionHtml = "";
+    if (RUN.phase === "lobby_transition") {
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--cyan);">
+          <h4>🚨 CONVOCAÇÃO DA CPJAUR</h4>
+          <p style="font-size:13.5px;margin-bottom:12px;">Sua fase de preparação chegou ao fim (Idade: ${RUN.age} anos). Hora de entrar no Lobby.</p>
+          <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
         </div>
       `;
     } else if (RUN.phase === "adventure_day") {
       const f = RUN.fighter;
-      const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered);
-      body = `
-        <div class="fighter-box" style="margin-bottom:12px;">
-          <strong>☀️ DIA ${RUN.day}/${RUN.totalDays} — Zona Atual: ${RUN.currentZone}</strong> (Zonas abertas: ${RUN.zones.length})<br/>
-          <small>HP: ${Math.round((f.hp/f.hpMax)*100)}% (${f.hp}/${f.hpMax}) • Nexus: ${Math.round((f.nexus/f.nexusMax)*100)}% (${f.nexus}/${f.nexusMax}) • Rivais ativos: ${alive.length}</small>
-        </div>
-        <div class="action-grid">
-          <button type="button" class="btn btn-cyan" data-day="investigar">🔍 Investigar Rival (+Info)</button>
-          <button type="button" class="btn btn-green" data-day="conversar">💬 Conversar / Aliança (+Afinidade)</button>
-          <button type="button" class="btn btn-purple" data-day="explorar">🗺️ Explorar Zona (Evento)</button>
-          <button type="button" class="btn" data-day="preparar">⛺ Preparar Base (+HP/+Nexus)</button>
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--amber);">
+          <h4>☀️ DIA ${RUN.day}/${RUN.totalDays} • ${RUN.currentZone} <span>HP ${Math.round((f.hp/f.hpMax)*100)}% • NX ${Math.round((f.nexus/f.nexusMax)*100)}%</span></h4>
+          <div class="action-grid">
+            <button type="button" class="btn btn-cyan" data-day="investigar">🔍 Investigar Rival (+25% Info)</button>
+            <button type="button" class="btn btn-green" data-day="conversar">💬 Conversar (+Afinidade)</button>
+            <button type="button" class="btn btn-purple" data-day="explorar">🗺️ Explorar Zona (Evento)</button>
+            <button type="button" class="btn" data-day="preparar">⛺ Preparar Base (+HP/+NX)</button>
+          </div>
         </div>
       `;
     } else if (RUN.phase === "adventure_night") {
       const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered);
-      body = `
-        <div class="fighter-box" style="border-color:var(--purple);margin-bottom:12px;">
-          <strong>🌙 NOITE ${RUN.day}/${RUN.totalDays} — Ação Proativa</strong>
-          <p style="font-size:12.5px;color:var(--muted);margin-top:4px;">Escolha um rival para caçar (você ganha +▲ Iniciativa nas 2 primeiras rodadas) ou oculte-se para descansar.</p>
-        </div>
-        <div class="action-grid">
-          ${alive.map((r, i) => `<button type="button" class="btn btn-rose" data-hunt="${i}">⚔️ Caçar ${r.name} (Pot ${r.potential.code} • Info ${r.infoKnown}% • Afin ${r.affinity})</button>`).join("")}
-          <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se e Descansar</button>
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--purple);">
+          <h4>🌙 NOITE ${RUN.day}/${RUN.totalDays} — AÇÃO PROATIVA</h4>
+          <div class="action-grid">
+            ${alive.map((r, i) => `<button type="button" class="btn btn-rose" data-hunt="${i}">⚔️ Caçar ${(r.infoKnown || 0) >= 25 ? r.name : "Ser #" + (i + 1)} (${r.infoKnown}% Info)</button>`).join("")}
+            <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se e Descansar</button>
+          </div>
         </div>
       `;
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
       const c = RUN.activeCombat;
       const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
-      body = `
-        <div class="arena-bars">
-          <div class="fighter-box"><strong>${c.player.name}</strong> (SP: ${c.player.systemPoints})<br/>HP: ${pct(c.player.hp, c.player.hpMax)}% | NX: ${pct(c.player.nexus, c.player.nexusMax)}%</div>
-          <div class="fighter-box"><strong style="color:#fda4af;">${c.enemy.name}</strong> (Afin: ${c.enemy.affinity})<br/>HP: ${pct(c.enemy.hp, c.enemy.hpMax)}% | NX: ${pct(c.enemy.nexus, c.enemy.nexusMax)}%</div>
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--rose);">
+          <h4>⚔️ CONFRONTO ATIVO — TURNO ${c.turn}</h4>
+          <div class="arena-bars">
+            <div class="fighter-box"><strong>${c.player.name}</strong> (SP: ${c.player.systemPoints})<br/>HP: ${pct(c.player.hp, c.player.hpMax)}% | NX: ${pct(c.player.nexus, c.player.nexusMax)}%</div>
+            <div class="fighter-box"><strong style="color:#fda4af;">${c.enemy.name}</strong> (Afin: ${c.enemy.affinity})<br/>HP: ${pct(c.enemy.hp, c.enemy.hpMax)}% | NX: ${pct(c.enemy.nexus, c.enemy.nexusMax)}%</div>
+          </div>
+          ${c.ended
+            ? `<button type="button" id="btn-run-end-combat" class="btn btn-green" style="width:100%;">✔ Encerrar Combate e Voltar à Aventura</button>`
+            : `<div class="action-grid">
+                <button type="button" class="btn btn-rose" data-rc="ataque">⚔️ Ataque</button>
+                <button type="button" class="btn btn-cyan" data-rc="defesa">🛡️ Defesa</button>
+                <button type="button" class="btn btn-green" data-rc="contra">↩️ Contra-Ataque</button>
+                <button type="button" class="btn btn-purple" data-rc="ativa">⚡ Habilidade Ativa</button>
+                <button type="button" class="btn" data-rc="conversar">💬 Conversar</button>
+                <button type="button" class="btn" data-rc="sp_cura">💚 SP +40% HP</button>
+                <button type="button" class="btn" data-rc="sp_recuar">💨 SP Recuar</button>
+              </div>`
+          }
+          <div class="battle-log" style="height:150px;">${c.history.join("\n")}</div>
         </div>
-        ${c.ended
-          ? `<button type="button" id="btn-run-end-combat" class="btn btn-green">✔ Encerrar Combate e Voltar à Aventura</button>`
-          : `<div class="action-grid">
-              <button type="button" class="btn btn-rose" data-rc="ataque">⚔️ Ataque</button>
-              <button type="button" class="btn btn-cyan" data-rc="defesa">🛡️ Defesa</button>
-              <button type="button" class="btn btn-green" data-rc="contra">↩️ Contra-Ataque</button>
-              <button type="button" class="btn btn-purple" data-rc="ativa">⚡ Habilidade Ativa (8 NX)</button>
-              <button type="button" class="btn" data-rc="conversar">💬 Conversar</button>
-              <button type="button" class="btn" data-rc="sp_cura">💚 SP Curar +40% HP</button>
-              <button type="button" class="btn" data-rc="sp_recuar">💨 SP Recuar (Insta)</button>
-            </div>`
-        }
-        <div class="battle-log" style="height:170px;">${c.history.join("\n")}</div>
       `;
     } else if (RUN.phase === "feast") {
       const allies = RUN.rivals.filter((r) => r.alive && (r.affinity || 0) >= 3);
-      body = `
-        <div class="fighter-box" style="border-color:var(--amber);">
-          <h4 style="color:#fde68a;margin-bottom:6px;">🔥 O FEAST — DECISÃO FINAL DO DESEJO</h4>
-          <p style="font-size:13px;margin-bottom:12px;">Você chegou ao fim da aventura com <b>${RUN.fighter.systemPoints} System Points</b> e <b>${allies.length} aliado(s)</b>.</p>
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--amber);">
+          <h4>🔥 O FEAST — DECISÃO DO DESEJO</h4>
           <div class="action-grid">
-            <button type="button" class="btn btn-cyan" data-feast="claim">👑 Reivindicar o Desejo Sozinho</button>
-            ${allies.length ? `<button type="button" class="btn btn-green" data-feast="split">🤝 Dividir o Desejo com ${allies[0].name}</button>` : ""}
+            <button type="button" class="btn btn-cyan" data-feast="claim">👑 Reivindicar Sozinho</button>
+            ${allies.length ? `<button type="button" class="btn btn-green" data-feast="split">🤝 Dividir com ${allies[0].name}</button>` : ""}
             <button type="button" class="btn" data-feast="retire">🚪 Desistir e Sobreviver</button>
           </div>
         </div>
       `;
     } else if (RUN.phase === "ended") {
-      body = `
-        <div class="fighter-box" style="border-color:var(--green);">
-          <h3 style="color:#4ade80;margin-bottom:6px;">${RUN.epilogue?.title || "FIM DA RUN"}</h3>
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--green);">
+          <h4>${RUN.epilogue?.title || "FIM DA RUN"}</h4>
           <p style="font-size:14px;color:#fff;margin-bottom:12px;">${RUN.epilogue?.text || ""}</p>
           <button type="button" id="btn-run-restart" class="btn btn-cyan">🔄 Iniciar Nova Run</button>
         </div>
       `;
     }
 
-    runStage.innerHTML = headerStats + body + `<div class="battle-log" style="height:160px;margin-top:12px;">${RUN.log.slice(-18).join("\n")}</div>`;
+    runStage.innerHTML = `
+      <div class="run-layout">
+        <div>
+          <div class="run-featured">
+            <small>${latest.meta}</small>
+            <p>${latest.text}</p>
+          </div>
+          ${mainActionHtml}
+          <div class="chronicle-box">
+            <div class="chronicle-title">◆ Registro da Vida • Mais recentes primeiro</div>
+            ${chron.slice(0, 28).map((c) => `
+              <div class="chron-entry">
+                <div class="chron-meta">${c.meta}</div>
+                <div class="chron-text">
+                  ${c.text}
+                  ${c.chips?.length ? `<div class="chron-chips">${c.chips.map((ch) => `<span class="delta-chip ${ch.includes("-") ? "neg" : ""}">${ch}</span>`).join("")}</div>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
 
-    // Bindings dinâmicos da Fase 2
+        <div>
+          <div class="side-card">
+            <h4>◆ Status <span>${RUN.age} anos • SP: ${RUN.fighter?.systemPoints ?? RUN.systemPoints}</span></h4>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              ${avHtml}
+              <div>
+                <strong style="color:#fff;font-size:14px;">${RUN.name}</strong><br/>
+                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${potText}</small>
+              </div>
+            </div>
+            ${barRow("Arcanismo", s.arcanismo, 140, "#a855f7")}
+            ${barRow("Atletismo", s.atletismo, 140, "#ef4444")}
+            ${barRow("Experiência", s.experiencia, 140, "#38bdf8")}
+            ${barRow("Vontade", s.vontade, 140, "#f59e0b")}
+            ${barRow("Amizade", s.amizade, 140, "#ec4899")}
+            ${barRow("Saúde", s.saude, 100, "#22c55e")}
+            ${barRow("Unidades", s.unidades, 140, "#eab308")}
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.12);font-size:11.5px;color:var(--muted);">
+              <b>Técnica:</b> ${RUN.techniques[0]?.name} (Maestria ${RUN.techniques[0]?.mastery})<br/>
+              <b>Temperamento:</b> ${Object.entries(RUN.temperament).map(([k, v]) => `${k}:${v}`).join(" • ")}
+            </div>
+          </div>
+          ${sideBottom}
+        </div>
+      </div>
+    `;
+
+    if (RUN.pendingEvent && popupEl && popupBody) {
+      popupBody.innerHTML = `
+        <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
+        <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin:10px 0 8px;">Uma Escolha na Dimensão X</h3>
+        <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin-bottom:16px;">${RUN.pendingEvent.renderedText}</p>
+        <div>
+          ${RUN.pendingEvent.choices.map((c, i) => `
+            <button type="button" class="mv-popup-choice" data-evch="${i}">
+              <span class="mv-choice-num">${i + 1}</span>
+              <span>${c.label}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      popupEl.classList.remove("hidden");
+      popupBody.querySelectorAll("[data-evch]").forEach((b) => b.addEventListener("click", () => {
+        popupEl.classList.add("hidden");
+        RUN = RUN.phase === "cycles"
+          ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules)
+          : window.MVLife.Run.resolveDayEvent(RUN, Number(b.dataset.evch));
+        renderRunStage();
+      }));
+    } else if (popupEl && !popupBody?.querySelector("#btn-close-dos")) {
+      popupEl.classList.add("hidden");
+    }
+
     runStage.querySelectorAll("[data-cyc]").forEach((b) => b.addEventListener("click", () => {
       RUN = window.MVLife.Run.stepCycle(RUN, b.dataset.cyc, rules, eventsData, namesData, LIVE_SYNC);
       renderRunStage();
     }));
-    runStage.querySelectorAll("[data-evch]").forEach((b) => b.addEventListener("click", () => {
-      RUN = RUN.phase === "cycles"
-        ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules)
-        : window.MVLife.Run.resolveDayEvent(RUN, Number(b.dataset.evch));
-      renderRunStage();
+    runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => {
+      openRivalDossier(RUN.rivals[Number(b.dataset.dos)]);
     }));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
       RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC);
