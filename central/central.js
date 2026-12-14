@@ -12,6 +12,41 @@
   let currentTag = "";
 
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  const renderRichContent = (raw = "") => {
+    const str = String(raw || "").trim();
+    if (!str) return "";
+    // Se tiver HTML (como cards da loja), sanitiza scripts/eventos e renderiza o visual
+    if (/<(div|header|section|main|style|h[1-6]|p|span|table|ul|ol|img|article|footer)\b/i.test(str)) {
+      const safe = str
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+      return `<div class="rich-html-box">${safe}</div>`;
+    }
+    // Senão, converte Markdown (###, **negrito**, listas) em HTML limpo
+    const lines = esc(str).split(/\r?\n/);
+    let out = "", inList = false;
+    for (const line of lines) {
+      const t = line.trim();
+      if (/^#{1,3}\s+/.test(t)) {
+        if (inList) { out += "</ul>"; inList = false; }
+        out += `<h4 class="md-h">${t.replace(/^#{1,3}\s+/, "")}</h4>`;
+      } else if (/^[-•*]\s+/.test(t)) {
+        if (!inList) { out += "<ul class='md-ul'>"; inList = true; }
+        out += `<li>${t.replace(/^[-•*]\s+/, "")}</li>`;
+      } else if (!t) {
+        if (inList) { out += "</ul>"; inList = false; }
+      } else {
+        if (inList) { out += "</ul>"; inList = false; }
+        out += `<p class="md-p">${t}</p>`;
+      }
+    }
+    if (inList) out += "</ul>";
+    return out
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  };
+
   const getLinkedPlayer = () => (SYNC?.players && linkedKey ? SYNC.players[linkedKey] || null : null);
 
   // Abas principais
@@ -121,8 +156,8 @@
         ${loc.danger ? `<span>⚠️ ${esc(loc.danger)}</span>` : ""}
         ${loc.lastActivityLabel ? `<span>🕒 ${esc(loc.lastActivityLabel)}</span>` : ""}
       </div>
-      <div class="modal-text">${esc(loc.publicDesc || "Sem descrição pública registrada.")}</div>
-      ${loc.history ? `<h4 style="color:#00d4ff;margin:16px 0 6px;font-size:13px;">HISTÓRIA</h4><div class="modal-text">${esc(loc.history)}</div>` : ""}
+      <div class="modal-rich">${renderRichContent(loc.publicDesc || "Sem descrição pública registrada.")}</div>
+      ${loc.history ? `<h4 style="color:#00d4ff;margin:16px 0 6px;font-size:13px;">HISTÓRIA</h4><div class="modal-rich">${renderRichContent(loc.history)}</div>` : ""}
     `);
   }
 
@@ -206,7 +241,7 @@
         ${n.locationName ? `<span>📍 ${esc(n.locationName)}</span>` : ""}
         ${n.status ? `<span>● ${esc(n.status)}</span>` : ""}
       </div>
-      <div class="modal-text">${esc(n.dragonSummary || "Sem dossiê público registrado.")}</div>
+      <div class="modal-rich">${renderRichContent(n.dragonSummary || "Sem dossiê público registrado.")}</div>
     `);
   }
 
@@ -224,7 +259,7 @@
         ${f.status ? `<span>● ${esc(f.status)}</span>` : ""}
         <span>⭐ Reputação: ${f.reputation}</span>
       </div>
-      <div class="modal-text">${esc(f.desc || "")}</div>
+      <div class="modal-rich">${renderRichContent(f.desc || "")}</div>
     `);
   }
 
@@ -409,7 +444,7 @@
             ${currentMarketTab !== "storage" ? `<span>🪙 ${Number(it.price || 0)} NX</span>` : `<span>📦 Salvo na sua conta</span>`}
             ${it.stock !== null && it.stock !== undefined ? `<span>Estoque: ${it.stock}</span>` : ""}
           </div>
-          <div class="modal-text">${esc(it.description || it.system?.description || "Item disponível dentro do Foundry Multiversus RPG.")}</div>
+          <div class="modal-rich">${renderRichContent(it.description || it.system?.description || "Item disponível dentro do Foundry Multiversus RPG.")}</div>
           <p style="margin-top:14px;font-size:12px;color:#94a3b8;">💡 Para concluir a compra com NX ou Pix, acesse o Foundry ou abra um ticket no Discord oficial.</p>
         `);
       });

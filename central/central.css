@@ -320,3 +320,28 @@ body {
 }
 .btn-discord-cta:hover { filter: brightness(1.1); }
 @media (max-width: 720px) { .g3d-wrap { height: 380px; } }
+
+/* Fix: expandir 1 facção não estica os outros cards da linha */
+.factions-grid { align-items: start; }
+
+/* Modal mais amplo para cards HTML da loja e dossiês */
+.c-modal-card { width: min(820px, 100%); }
+
+/* Markdown estilizado (Dossiês de Locais, Facções e NPCs) */
+.modal-rich { color: #cbd5e1; font-size: 14px; line-height: 1.65; }
+.modal-rich .md-h {
+  font-family: "Orbitron", sans-serif; font-size: 13px; letter-spacing: 1px;
+  color: var(--cyan); text-transform: uppercase;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+  padding-bottom: 5px; margin: 16px 0 8px;
+}
+.modal-rich .md-p { margin-bottom: 10px; }
+.modal-rich .md-ul { margin: 6px 0 12px 18px; display: flex; flex-direction: column; gap: 6px; }
+.modal-rich strong { color: #fff; }
+
+/* Container isolado para cards HTML+CSS da loja */
+.rich-html-box {
+  margin-top: 10px; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: #07090f;
+}
+.rich-html-box img { max-width: 100%; height: auto; }
