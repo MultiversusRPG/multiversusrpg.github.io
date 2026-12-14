@@ -69,7 +69,7 @@ window.MVLife.GlobePicker = (() => {
 
       // Rotação alvo para trazer o ponto para frente da câmera
       const targetRotY = Math.atan2(-pos.x, pos.z);
-      const targetRotX = Math.asin(Math.max(-0.7, Math.min(0.7, pos.y / 1.18))) * 0.7;
+      const targetRotX = Math.atan2(pos.y, Math.hypot(pos.x, pos.z));
       pinCoords[loc.id] = { targetRotY, targetRotX, pin };
     });
 

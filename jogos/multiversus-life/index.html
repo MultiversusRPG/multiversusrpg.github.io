@@ -6,7 +6,7 @@
   <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=1797236377173" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -98,7 +98,10 @@
             <label class="fld">Origem<select id="b-origin"></select></label>
             <label class="fld">Classe de Aventura<select id="b-class"></select></label>
           </div>
-          <button type="button" id="btn-roll-origin" class="btn" style="margin-bottom:10px;">🎲 Sortear Origem + Classe</button>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <button type="button" id="btn-roll-year1" class="btn btn-cyan">🎲 Novo Ser (Ano 1 — Base Baixa)</button>
+            <button type="button" id="btn-roll-origin" class="btn">🔀 Sortear Só Origem + Classe</button>
+          </div>
 
           <div class="sliders">
             <div class="sl-item"><div class="sl-head"><span>Arcanismo</span><b id="val-arcanismo">60</b></div><input type="range" id="sl-arcanismo" min="0" max="220" /></div>
@@ -189,8 +192,16 @@
             </select>
           </label>
           <label class="fld">Lutas<input type="number" id="sim-count" value="100" min="10" max="500" style="width:85px;" /></label>
-          <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Rodar Simulação</button>
+          <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Simular 1v1</button>
+          <button type="button" id="btn-run-general" class="btn btn-purple">🧪 Testes Gerais (Torneio Completo)</button>
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
+        </div>
+        <div id="sim-loading" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#050a18;border:1px solid var(--cyan);">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+            <strong id="sim-loading-txt" style="color:var(--cyan);">Rodando simulações...</strong>
+            <span id="sim-loading-pct">0%</span>
+          </div>
+          <div class="bar-track"><div id="sim-loading-bar" class="bar-fill bar-nx" style="width:0%"></div></div>
         </div>
         <textarea id="sim-report" class="sim-report" readonly placeholder="Clique em 'Rodar Simulação' para gerar o relatório de balanceamento..."></textarea>
       </div>
@@ -224,9 +235,9 @@
     </section>
   </main>
 
-  <script src="./engine/stats.js"></script>
-  <script src="./engine/combat.js"></script>
-  <script src="./engine/globe-picker.js"></script>
-  <script src="./app.js"></script>
+  <script src="./engine/stats.js?v=1797236377173"></script>
+  <script src="./engine/combat.js?v=1797236377173"></script>
+  <script src="./engine/globe-picker.js?v=1797236377173"></script>
+  <script src="./app.js?v=1797236377173"></script>
 </body>
 </html>

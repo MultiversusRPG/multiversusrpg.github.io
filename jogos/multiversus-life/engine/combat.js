@@ -184,7 +184,7 @@ window.MVLife.Combat = (() => {
 
     const passTxt = drawn.map((p) => p.name).join(", ") || "Nenhuma";
     return {
-      dmgReal, dmgPct, exhausted, pg: Math.round(pg), d20: luck.d20,
+      dmgReal: danoReal, dmgPct, exhausted, pg: Math.round(pg), d20: luck.d20,
       summary:
         `⚔️ ${attacker.name} (${activeSkill ? activeSkill.name : action.toUpperCase()}) → ` +
         `-${dmgPct}% HP (${danoReal} real) em ${defender.name} | ` +
@@ -361,5 +361,103 @@ window.MVLife.Combat = (() => {
     return { winsA, winsB, draws, avgTurns, avgHitA, maxDmgPct: maxDmgPct.toFixed(1), exhaustions, reportText, sampleA, sampleB };
   }
 
-  return { resolveTurn, pickAiAction, runBatchSimulation };
+  
+  async function runFullDiagnosticSuite(rules, onProgress) {
+    const yieldUI = () => new Promise((r) => setTimeout(r, 15));
+    const lvl = { C: 25, B: 55, A: 95, S: 135, SS: 170, MV: 210 };
+    const mk = (name, pot, cls, ori = "humano") => ({
+      name, originId: ori, classId: cls, potential: pot, locationId: "cidade_progresso",
+      stats: { arcanismo: lvl[pot], atletismo: lvl[pot], experiencia: lvl[pot], vontade: lvl[pot], amizade: lvl[pot], saude: 75, unidades: 50 },
+      systemPoints: 2, infoKnown: 55
+    });
+
+    const lines = [];
+    lines.push("=== RELATÓRIO DE TESTES GERAIS — MULTIVERSUS LIFE (BETA FASE 1) ===");
+
+    // 1) Torneio 7x7 de Classes (Potencial A, 30 lutas por confronto)
+    const clsStats = {};
+    rules.classes.forEach((c) => { clsStats[c.id] = { name: c.name, w: 0, l: 0, d: 0, turns: 0, fights: 0, mirrorW: 0, mirrorF: 0 }; });
+    const totalClassPairs = rules.classes.length * rules.classes.length;
+    let done = 0;
+
+    for (const cA of rules.classes) {
+      for (const cB of rules.classes) {
+        const res = runBatchSimulation(mk(cA.name, "A", cA.id), mk(cB.name, "A", cB.id), "1v1", 30, rules);
+        if (cA.id === cB.id) {
+          clsStats[cA.id].mirrorW += res.winsA;
+          clsStats[cA.id].mirrorF += 30;
+        } else {
+          clsStats[cA.id].w += res.winsA;
+          clsStats[cA.id].l += res.winsB;
+          clsStats[cA.id].d += res.draws;
+          clsStats[cA.id].turns += Number(res.avgTurns) * 30;
+          clsStats[cA.id].fights += 30;
+        }
+        done++;
+        if (done % 5 === 0) {
+          onProgress?.(Math.round((done / (totalClassPairs + 18)) * 100), `Torneio de Classes (${done}/${totalClassPairs})...`);
+          await yieldUI();
+        }
+      }
+    }
+
+    lines.push("\n[1. TORNEIO DE CLASSES 7x7 — Potencial A | 1v1]");
+    const rankedCls = Object.values(clsStats).sort((a, b) => (b.w / b.fights) - (a.w / a.fights));
+    rankedCls.forEach((st) => {
+      const wr = ((st.w / st.fights) * 100).toFixed(1);
+      const avgT = (st.turns / st.fights).toFixed(1);
+      const flag = Number(wr) >= 60 ? " ⚠ OVER" : (Number(wr) <= 40 ? " ⚠ FRACA" : " ✔ OK");
+      lines.push(`• ${st.name.padEnd(13)} | WR: ${wr.padStart(5)}% (${st.w}V/${st.l}D) | Méd: ${avgT}t | Espelho: ${Math.round((st.mirrorW/st.mirrorF)*100)}%${flag}`);
+    });
+
+    // 2) Torneio das 4 Origens (Classe Vanguarda, Potencial A, 40 lutas por par)
+    onProgress?.(72, "Testando Origens (Humano / Mago / Monstro / Divindade)...");
+    await yieldUI();
+    const oriStats = {};
+    rules.origins.forEach((o) => { oriStats[o.id] = { name: o.name, w: 0, f: 0 }; });
+    for (const oA of rules.origins) {
+      for (const oB of rules.origins) {
+        if (oA.id === oB.id) continue;
+        const r = runBatchSimulation(mk(oA.name, "A", "vanguarda", oA.id), mk(oB.name, "A", "vanguarda", oB.id), "1v1", 40, rules);
+        oriStats[oA.id].w += r.winsA;
+        oriStats[oA.id].f += 40;
+      }
+    }
+    lines.push("\n[2. ORIGENS 4x4 — Mesma Classe (Vanguarda) / Potencial A]");
+    Object.values(oriStats).sort((a, b) => (b.w / b.f) - (a.w / a.f)).forEach((o) => {
+      const wr = ((o.w / o.f) * 100).toFixed(1);
+      const flag = Number(wr) >= 62 ? " ⚠ OVER" : (Number(wr) <= 38 ? " ⚠ FRACA" : " ✔ OK");
+      lines.push(`• ${o.name.padEnd(11)} | WR: ${wr.padStart(5)}% (${o.w}/${o.f})${flag}`);
+    });
+
+    // 3) Escada de Potenciais (C..MV)
+    onProgress?.(85, "Testando Escada de Potenciais (C até MV)...");
+    await yieldUI();
+    const ladders = [["C","B"], ["B","A"], ["A","S"], ["S","SS"], ["SS","MV"], ["B","S"], ["A","MV"]];
+    lines.push("\n[3. ESCADA DE POTENCIAIS — Menor (A) vs Maior (B) | 60 lutas cada]");
+    for (const [p1, p2] of ladders) {
+      const r = runBatchSimulation(mk(p1, p1, "vanguarda"), mk(p2, p2, "vanguarda"), "1v1", 60, rules);
+      lines.push(`• ${p1.padEnd(2)} vs ${p2.padEnd(2)} | Menor venceu: ${((r.winsA/60)*100).toFixed(1)}% | Maior: ${((r.winsB/60)*100).toFixed(1)}% | Méd: ${r.avgTurns}t | HitMéd: ${r.avgHitA}% | Máx: ${r.maxDmgPct}% | Exaustões: ${r.exhaustions}`);
+    }
+
+    // 4) Teste de Cenários / Escalas (1v1 vs Fortaleza vs Exército)
+    onProgress?.(95, "Testando Cenários (1v1 / Fortaleza / Exército)...");
+    await yieldUI();
+    lines.push("\n[4. CENÁRIOS & RITMO — Arcanista vs Vanguarda (Potencial A | 60 lutas)]");
+    for (const sc of ["1v1", "fortaleza", "exercito"]) {
+      const r = runBatchSimulation(mk("Arcanista", "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), sc, 60, rules);
+      lines.push(`• Cenário ${sc.padEnd(9)} | Arcanista: ${((r.winsA/60)*100).toFixed(1)}% | Vanguarda: ${((r.winsB/60)*100).toFixed(1)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}% | Exaustões: ${r.exhaustions}`);
+    }
+
+    lines.push("\n[5. DIAGNÓSTICO AUTOMÁTICO]");
+    const topC = rankedCls[0], botC = rankedCls[rankedCls.length - 1];
+    const gapC = (((topC.w / topC.fights) - (botC.w / botC.fights)) * 100).toFixed(1);
+    lines.push(`• Diferença entre classe mais forte (${topC.name}) e mais fraca (${botC.name}): ${gapC}%.`);
+    lines.push("• Copie este relatório e cole no chat para calibrarmos os pesos!");
+
+    onProgress?.(100, "Concluído!");
+    return lines.join("\n");
+  }
+
+  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite };
 })();

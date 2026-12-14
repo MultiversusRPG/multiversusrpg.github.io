@@ -39,6 +39,22 @@
   try {
     LIVE_SYNC = await (await fetch("../../data/live-sync.json?v=" + Date.now())).json();
     if (LIVE_SYNC?.atlas?.mapImage) mapImg = LIVE_SYNC.atlas.mapImage;
+    const norm = (s = "") => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const atlasLocs = LIVE_SYNC?.atlas?.locations || [];
+    const matchAtlasCoords = (loc) => {
+      const target = norm(loc.name);
+      const tokens = target.split(/[\s&]+/).filter((t) => t.length >= 4);
+      const hit = atlasLocs.find((a) => {
+        const an = norm(a.name);
+        return an === target || an.includes(target) || target.includes(an) || tokens.some((t) => an.includes(t));
+      });
+      if (hit && Number.isFinite(Number(hit.x)) && Number.isFinite(Number(hit.y))) {
+        loc.x = Number(hit.x);
+        loc.y = Number(hit.y);
+        loc.atlasMatched = hit.name;
+      }
+    };
+    rules.locations.forEach(matchAtlasCoords);
   } catch (_) {}
 
   // Abas
@@ -57,7 +73,7 @@
     classId: "vanguarda",
     potential: "A",
     locationId: "cidade_progresso",
-    stats: { arcanismo: 60, atletismo: 70, experiencia: 65, vontade: 60, amizade: 50, saude: 75, unidades: 50 },
+    stats: { arcanismo: 12, atletismo: 14, experiencia: 10, vontade: 12, amizade: 10, saude: 60, unidades: 20 },
     systemPoints: 2,
     infoKnown: 55
   };
@@ -122,7 +138,7 @@
       root.appendChild(b);
     });
     const cur = rules.locations.find((l) => l.id === builderCfg.locationId);
-    document.getElementById("loc-desc-box").textContent = cur ? `${cur.name}: ${cur.desc}` : "";
+    document.getElementById("loc-desc-box").textContent = cur ? `${cur.name} (Mapa X:${Math.round(cur.x)} Y:${Math.round(cur.y)}${cur.atlasMatched ? " • Atlas: " + cur.atlasMatched : ""}): ${cur.desc}` : "";
   }
 
   function renderSheetPreview() {
@@ -179,8 +195,32 @@
     });
   });
 
-  renderLocations();
-  renderSheetPreview();
+  function rollYearOneBase() {
+    const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const o = rules.origins[Math.floor(Math.random() * rules.origins.length)];
+    const c = rules.classes[Math.floor(Math.random() * rules.classes.length)];
+    const pots = ["C", "C", "B", "B", "A", "A", "S", "SS", "MV"];
+    builderCfg.originId = o.id;
+    builderCfg.classId = c.id;
+    builderCfg.potential = pots[Math.floor(Math.random() * pots.length)];
+    builderCfg.stats = {
+      arcanismo: rnd(5, 22), atletismo: rnd(5, 22), experiencia: rnd(5, 22),
+      vontade: rnd(5, 22), amizade: rnd(5, 22), saude: rnd(45, 75), unidades: rnd(10, 35)
+    };
+    document.getElementById("b-origin").value = builderCfg.originId;
+    document.getElementById("b-class").value = builderCfg.classId;
+    document.getElementById("b-pot").value = builderCfg.potential;
+    ["arcanismo", "atletismo", "experiencia", "vontade", "amizade", "saude", "unidades"].forEach((k) => {
+      document.getElementById("sl-" + k).value = builderCfg.stats[k];
+      document.getElementById("val-" + k).textContent = builderCfg.stats[k];
+    });
+    const curLoc = rules.locations.find((l) => l.id === builderCfg.locationId);
+    if (curLoc && !isLocationUnlocked(curLoc)) builderCfg.locationId = "cidade_progresso";
+    renderLocations();
+    renderSheetPreview();
+  }
+  document.getElementById("btn-roll-year1")?.addEventListener("click", rollYearOneBase);
+  rollYearOneBase();
   setTimeout(() => globeCtrl?.focusLocation?.(builderCfg.locationId), 300);
 
   // ======================== ABA 2: DUELO INTERATIVO ========================
@@ -329,6 +369,32 @@
 
     const out = window.MVLife.Combat.runBatchSimulation(mk(`Build A (${potA})`, potA, clsA), mk(`Build B (${potB})`, potB, clsB), scen, count, rules);
     document.getElementById("sim-report").value = out.reportText;
+  });
+
+  document.getElementById("btn-run-general")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btn-run-general");
+    const box = document.getElementById("sim-loading");
+    const txt = document.getElementById("sim-loading-txt");
+    const pctEl = document.getElementById("sim-loading-pct");
+    const bar = document.getElementById("sim-loading-bar");
+    const outBox = document.getElementById("sim-report");
+    btn.disabled = true;
+    box.style.display = "block";
+    outBox.value = "";
+    try {
+      const report = await window.MVLife.Combat.runFullDiagnosticSuite(rules, (pct, msg) => {
+        txt.textContent = msg;
+        pctEl.textContent = pct + "%";
+        bar.style.width = pct + "%";
+      });
+      outBox.value = report;
+    } catch (err) {
+      outBox.value = "Erro nos Testes Gerais: " + err.message;
+      console.error(err);
+    } finally {
+      setTimeout(() => { box.style.display = "none"; }, 400);
+      btn.disabled = false;
+    }
   });
 
   document.getElementById("btn-copy-sim").addEventListener("click", () => {
