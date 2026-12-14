@@ -321,17 +321,17 @@ window.MVLife.Combat = (() => {
     return { log, aiChoice };
   }
 
-  function pickAiAction(ai, opp) {
+  function pickAiAction(ai, opp, preferredSkillId = '') {
     const r = Math.random();
     if (ai.nexus >= 10 && r < 0.32 && ai.actives?.length) {
-      const skill = ai.actives[Math.floor(Math.random() * ai.actives.length)];
+      const skill = (preferredSkillId && ai.actives.find((x) => x.id === preferredSkillId)) || ai.actives[Math.floor(Math.random() * ai.actives.length)];
       return { action: "ataque", activeSkill: skill };
     }
     const opts = ["ataque", "defesa", "contra"];
     return { action: opts[Math.floor(Math.random() * opts.length)], activeSkill: null };
   }
 
-  function runBatchSimulation(cfgA, cfgB, scenario, count, rules) {
+  function runBatchSimulation(cfgA, cfgB, scenario, count, rules, skillIdA = '', skillIdB = '') {
     let winsA = 0, winsB = 0, draws = 0;
     let totalTurns = 0, maxDmgPct = 0, sumDmgA = 0, hitsA = 0, exhaustions = 0;
 
@@ -341,8 +341,8 @@ window.MVLife.Combat = (() => {
       const st = { player: a, enemy: b, scenario, turn: 0, ended: false, winner: null, initiator: i % 2 === 0 ? "player" : "enemy" };
 
       while (!st.ended && st.turn < 30) {
-        const chA = pickAiAction(a, b);
-        const chB = pickAiAction(b, a);
+        const chA = pickAiAction(a, b, skillIdA);
+        const chB = pickAiAction(b, a, skillIdB);
         const prevB = b.hp;
         resolveTurn(st, {
           action: chA.action, activeSkill: chA.activeSkill,

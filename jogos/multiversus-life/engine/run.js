@@ -6,12 +6,28 @@ window.MVLife.Run = (() => {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const norm = (s = "") => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-  function pickLocalNpc(locationName, liveSync, eventsData) {
+  function generateUniqueRegionalName(locationId, usedNames, namesData) {
+    const pool = namesData?.[locationId] || namesData?.cidade_progresso || { first: ["Viajante"], last: ["X"] };
+    for (let i = 0; i < 40; i++) {
+      const f = pick(pool.first);
+      const l = pick(pool.last);
+      const full = `${f.charAt(0).toUpperCase() + f.slice(1)} ${l.charAt(0).toUpperCase() + l.slice(1)}`;
+      if (!usedNames.includes(full)) {
+        usedNames.push(full);
+        return full;
+      }
+    }
+    const fallback = `${pick(pool.first)} ${pick(pool.last)} ${rnd(10, 99)}`;
+    usedNames.push(fallback);
+    return fallback;
+  }
+
+  function pickLocalNpc(locationId, locationName, usedNames, liveSync, namesData) {
     const npcs = liveSync?.atlas?.npcs || [];
     const target = norm(locationName);
     const localPool = npcs.filter((n) => norm(n.locationName || "").includes(target) || target.includes(norm(n.locationName || "___")));
-    if (localPool.length) return pick(localPool).name;
-    return pick(eventsData.proceduralNames);
+    if (localPool.length && Math.random() < 0.55) return pick(localPool).name;
+    return generateUniqueRegionalName(locationId, usedNames, namesData);
   }
 
   function calcAge(cycle, ageRate) {
@@ -21,19 +37,22 @@ window.MVLife.Run = (() => {
     return Math.round(accel * (ageRate || 1));
   }
 
-  function createNewRun({ name, originId, classId, potential, locationId, rules, eventsData, liveSync }) {
+  function createNewRun({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync }) {
     const ori = rules.origins.find((o) => o.id === originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === locationId) || rules.locations[0];
-    const totalCycles = rnd(12, 24); // Ritmo ágil para testes (expansível até 50)
+    const totalCycles = rnd(12, 24);
     const totalDays = rnd(7, 14);
+    const usedNames = [name || "Viajante"];
 
     const state = {
-      phase: "cycles", // cycles -> lobby_transition -> adventure_day -> adventure_night -> combat -> feast -> ended
+      phase: "cycles",
       name: name || "Viajante",
+      avatarUrl: (avatarUrl || "").trim(),
       originId: ori.id,
       classId: classId || rules.classes[0].id,
       potential: potential || "A",
       locationId: loc.id,
+      usedNames,
       cycle: 1,
       totalCycles,
       age: 1,
@@ -44,9 +63,7 @@ window.MVLife.Run = (() => {
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
       techniques: [{ id: eventsData.techniques[0].id, name: eventsData.techniques[0].name, mastery: 1, xp: 0 }],
       systemPoints: 2,
-      preDeaths: 0,
       pendingEvent: null,
-      // Aventura
       day: 1,
       totalDays,
       zones: ["Setor Central (Feast)", "Ruínas do Norte", "Distrito Industrial", "Cais Nebuloso", "Torre de Vigia", "Subsolo Nexus"],
@@ -54,49 +71,51 @@ window.MVLife.Run = (() => {
       rivals: [],
       fighter: null,
       activeCombat: null,
-      log: [`🌅 Ano 1 em ${loc.name}: ${name || "Viajante"} (${ori.name}, Potencial ${potential}) inicia sua vida na Dimensão X. A convocação da CPJAUR ocorrerá no Ciclo ${totalCycles}.`]
+      combatHistory: [],
+      infoHistory: [],
+      log: [`🌅 Ano 1 em ${loc.name}: ${name || "Viajante"} (${ori.name}, Potencial ${potential}) inicia sua vida na Dimensão X. Convocação da CPJAUR no Ciclo ${totalCycles}.`]
     };
 
     saveRun(state);
     return state;
   }
 
-  function saveRun(state) {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
-  }
-  function loadRun() {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; }
-  }
+  function saveRun(state) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
+  function loadRun() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
   function clearRun() { localStorage.removeItem(SAVE_KEY); }
 
-  function stepCycle(state, focus, rules, eventsData, liveSync) {
+  function stepCycle(state, focus, rules, eventsData, namesData, liveSync) {
     if (state.phase !== "cycles") return state;
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === state.locationId) || rules.locations[0];
 
-    // Aplica foco do ciclo
-    if (focus === "arcanismo") { state.stats.arcanismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino de Arcanismo (+Arcanismo).`); }
-    else if (focus === "atletismo") { state.stats.atletismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino físico intenso (+Atletismo).`); }
-    else if (focus === "experiencia") { state.stats.experiencia += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Investigação e estudo (+Experiência).`); }
-    else if (focus === "social") { state.stats.amizade += rnd(6, 11); state.stats.vontade += rnd(4, 8); state.log.push(`Ciclo ${state.cycle}: Vínculos e convivência (+Amizade, +Vontade).`); }
+    if (focus === "arcanismo") { state.stats.arcanismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino de Arcanismo.`); }
+    else if (focus === "atletismo") { state.stats.atletismo += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Treino de Atletismo.`); }
+    else if (focus === "experiencia") { state.stats.experiencia += rnd(6, 12); state.log.push(`Ciclo ${state.cycle}: Estudo e Experiência.`); }
+    else if (focus === "social") { state.stats.amizade += rnd(6, 11); state.stats.vontade += rnd(4, 8); state.log.push(`Ciclo ${state.cycle}: Vínculos e Vontade.`); }
     else if (focus === "tecnica") {
       const t = state.techniques[0];
       t.xp += 1;
-      if (t.xp >= 2 && t.mastery < 3) { t.mastery += 1; t.xp = 0; state.log.push(`📘 Técnica "${t.name}" subiu para Maestria ${t.mastery}!`); }
-      else state.log.push(`Ciclo ${state.cycle}: Praticou "${t.name}" (${t.xp}/2 para próximo nível).`);
+      if (t.xp >= 2 && t.mastery < 3) { t.mastery += 1; t.xp = 0; state.log.push(`📘 "${t.name}" subiu para Maestria ${t.mastery}!`); }
+      else state.log.push(`Ciclo ${state.cycle}: Treinou "${t.name}" (${t.xp}/2).`);
     } else if (focus === "procurar") {
-      state.stats.unidades += rnd(8, 18);
-      state.stats.experiencia += rnd(3, 7);
-      state.log.push(`Ciclo ${state.cycle}: Buscou recursos e equipamentos em ${loc.name} (+Unidades).`);
+      state.stats.unidades += rnd(8, 18); state.stats.experiencia += rnd(3, 7);
+      state.log.push(`Ciclo ${state.cycle}: Buscou recursos em ${loc.name}.`);
     } else if (focus === "descansar") {
       state.stats.saude = Math.min(100, state.stats.saude + rnd(10, 18));
-      state.log.push(`Ciclo ${state.cycle}: Descansou e recuperou Saúde (${state.stats.saude}).`);
+      state.log.push(`Ciclo ${state.cycle}: Descansou (Saúde ${state.stats.saude}%).`);
     }
 
-    // 65% de chance de procar um evento aleatório local (com NPC real da região!)
-    if (Math.random() < 0.65 && eventsData.cycleEvents?.length) {
-      const tpl = pick(eventsData.cycleEvents);
-      const npcName = pickLocalNpc(loc.name, liveSync, eventsData);
+    // Pool combinado: eventos gerais + exclusivos do local + exclusivos da origem
+    const pool = [
+      ...(eventsData.cycleEvents || []),
+      ...(eventsData.locationEvents?.[state.locationId] || []),
+      ...(eventsData.originEvents?.[state.originId] || [])
+    ];
+
+    if (Math.random() < 0.70 && pool.length) {
+      const tpl = pick(pool);
+      const npcName = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
       state.pendingEvent = {
         ...tpl,
         npcName,
@@ -113,9 +132,7 @@ window.MVLife.Run = (() => {
   function resolveCycleEvent(state, choiceIdx, rules) {
     const ev = state.pendingEvent;
     if (!ev) return state;
-    const ch = ev.choices[choiceIdx];
-    if (!ch) return state;
-
+    const ch = ev.choices[choiceIdx] || ev.choices[0];
     if (ch.costUnidades && state.stats.unidades < ch.costUnidades) {
       state.log.push(`⚠ Unidades insuficientes (${state.stats.unidades}/${ch.costUnidades}).`);
       return state;
@@ -142,33 +159,36 @@ window.MVLife.Run = (() => {
     state.age = calcAge(state.cycle, ori.ageRate);
     if (state.cycle > state.totalCycles) {
       state.phase = "lobby_transition";
-      state.log.push(`🚨 CICLO ${state.totalCycles} ATINGIDO! Agentes da CPJAUR batem à sua porta e te conduzem à máquina de transferência do LOBBY...`);
+      state.log.push(`🚨 CICLO ${state.totalCycles} ATINGIDO! A CPJAUR te convoca para o LOBBY...`);
     }
   }
 
-  function enterAdventure(state, rules, eventsData, liveSync) {
+  function enterAdventure(state, rules, eventsData, namesData, liveSync) {
     state.fighter = window.MVLife.Stats.buildFighter({
       name: state.name, originId: state.originId, classId: state.classId,
       potential: state.potential, locationId: state.locationId,
       stats: state.stats, systemPoints: state.systemPoints, infoKnown: 20
     }, rules);
 
-    // Gera 6 Rivais (mistura de canônicos do live-sync.json + procedurais)
     const canonPool = (liveSync?.atlas?.npcs || []).slice();
     const rivals = [];
     for (let i = 0; i < 6; i++) {
-      let rName = pick(eventsData.proceduralNames) + " #" + (i + 1);
+      const rLoc = pick(rules.locations);
+      let rName = "";
       let isCanon = false;
-      if (i < 3 && canonPool.length) {
+      if (i < 2 && canonPool.length) {
         const idx = Math.floor(Math.random() * canonPool.length);
         rName = canonPool.splice(idx, 1)[0].name;
         isCanon = true;
+      } else {
+        rName = generateUniqueRegionalName(rLoc.id, state.usedNames || [], namesData);
       }
       const rPot = pick(["C", "B", "A", "A", "S"]);
       const rCls = pick(rules.classes).id;
       const rOri = pick(rules.origins).id;
       const f = window.MVLife.Stats.makePresetByPotential(rName, rPot, rCls, rOri, rules);
       f.isCanon = isCanon;
+      f.originLocation = rLoc.name;
       f.alive = true;
       f.surrendered = false;
       f.zone = pick(state.zones);
@@ -180,27 +200,29 @@ window.MVLife.Run = (() => {
     state.rivals = rivals;
     state.day = 1;
     state.phase = "adventure_day";
-    state.log.push(`🌐 EXPERIMENTO INICIADO! Duração prevista: ${state.totalDays} dias até o FEAST. 6 outros Seres entraram na arena.`);
+    state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
   }
 
   function doDayAction(state, action, eventsData) {
     if (state.phase !== "adventure_day") return state;
-    const aliveRivals = state.rivals.filter((r) => r.alive && !r.surrendered);
-    const localRival = aliveRivals.find((r) => r.zone === state.currentZone) || aliveRivals[0];
+    const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
+    const localRival = alive.find((r) => r.zone === state.currentZone) || alive[0];
 
     if (action === "investigar" && localRival) {
       localRival.infoKnown = Math.min(100, (localRival.infoKnown || 15) + 25);
-      state.log.push(`🔍 [Dia ${state.day}] Investigou ${localRival.name} em ${state.currentZone} (Info: ${localRival.infoKnown}%).`);
+      const msg = `Dia ${state.day}: Investigou ${localRival.name} → Info ${localRival.infoKnown}%`;
+      state.infoHistory.push(msg);
+      state.log.push(`🔍 ${msg}`);
     } else if (action === "conversar" && localRival) {
       localRival.affinity = Math.min(5, (localRival.affinity || 0) + 1);
       state.temperament.compaixao += 1;
-      state.log.push(`💬 [Dia ${state.day}] Conversou com ${localRival.name} (Afinidade: ${localRival.affinity > 0 ? "+" : ""}${localRival.affinity}).`);
+      state.log.push(`💬 Dia ${state.day}: Conversou com ${localRival.name} (Afinidade: ${localRival.affinity}).`);
     } else if (action === "preparar") {
       state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.22));
       state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * 0.25));
-      state.log.push(`⛺ [Dia ${state.day}] Reforçou base em ${state.currentZone} (+22% HP, +25% Nexus).`);
+      state.log.push(`⛺ Dia ${state.day}: Reforçou base (+22% HP, +25% Nexus).`);
     } else if (action === "explorar") {
       const tpl = pick(eventsData.dayEvents);
       state.pendingEvent = {
@@ -220,9 +242,12 @@ window.MVLife.Run = (() => {
   function resolveDayEvent(state, choiceIdx) {
     const ev = state.pendingEvent;
     if (!ev) return state;
-    const ch = ev.choices[choiceIdx];
+    const ch = ev.choices[choiceIdx] || ev.choices[0];
     const rival = state.rivals.find((r) => r.name === ev.rivalRef);
-    if (ch.infoGain && rival) rival.infoKnown = Math.min(100, (rival.infoKnown || 0) + ch.infoGain);
+    if (ch.infoGain && rival) {
+      rival.infoKnown = Math.min(100, (rival.infoKnown || 0) + ch.infoGain);
+      state.infoHistory.push(`Dia ${state.day}: Evento com ${rival.name} → Info ${rival.infoKnown}%`);
+    }
     if (ch.affinity && rival) rival.affinity = Math.max(-5, Math.min(5, (rival.affinity || 0) + ch.affinity));
     if (ch.unidades) state.stats.unidades += ch.unidades;
     if (ch.healHpPct) state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * ch.healHpPct / 100));
@@ -245,14 +270,8 @@ window.MVLife.Run = (() => {
       const target = alive[targetIdx] || alive[0];
       state.fighter.infoKnown = target.infoKnown || 20;
       state.activeCombat = {
-        player: state.fighter,
-        enemy: target,
-        scenario: "1v1",
-        turn: 0,
-        ended: false,
-        winner: null,
-        initiator: "player",
-        history: [`🌙 [Noite ${state.day}] Você emboscou ${target.name} em ${state.currentZone}! (+▲ Iniciativa nas 2 primeiras rodadas)`]
+        player: state.fighter, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
+        history: [`🌙 Noite ${state.day}: Emboscou ${target.name} (+▲ Iniciativa 2t).`]
       };
       state.phase = "combat";
       saveRun(state);
@@ -265,13 +284,13 @@ window.MVLife.Run = (() => {
         state.fighter.infoKnown = hunter.infoKnown || 20;
         state.activeCombat = {
           player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
-          history: [`⚠️ [Noite ${state.day}] ${hunter.name} encontrou seu esconderijo!`]
+          history: [`⚠️ Noite ${state.day}: ${hunter.name} encontrou seu esconderijo!`]
         };
         state.phase = "combat";
         saveRun(state);
         return state;
       }
-      state.log.push(`🌑 [Noite ${state.day}] Passou a noite oculto em segurança.`);
+      state.log.push(`🌑 Noite ${state.day}: Oculto em segurança.`);
     }
 
     endNightAndRest(state);
@@ -282,24 +301,26 @@ window.MVLife.Run = (() => {
   function finishCombatInRun(state) {
     const c = state.activeCombat;
     if (!c) return state;
+    state.combatHistory.push(`Dia ${state.day}: vs ${c.enemy.name} (Pot ${c.enemy.potential.code}) → ${c.winner.toUpperCase()} em ${c.turn}t`);
+
     if (c.winner === "player") {
       c.enemy.alive = false;
       state.fighter.systemPoints += 1;
-      state.log.push(`🏆 Você derrotou ${c.enemy.name} e reivindicou +1 System Point!`);
+      state.log.push(`🏆 Derrotou ${c.enemy.name} (+1 System Point).`);
     } else if (c.winner === "enemy") {
       state.stats.saude = Math.max(0, state.stats.saude - 35);
       state.fighter.hp = Math.round(state.fighter.hpMax * 0.25);
       c.enemy.affinity = Math.max(-5, (c.enemy.affinity || 0) - 2);
-      state.log.push(`🩸 Você perdeu para ${c.enemy.name} (-35 Saúde → ${state.stats.saude}). Rancor registrado!`);
+      state.log.push(`🩸 Perdeu para ${c.enemy.name} (-35 Saúde → ${state.stats.saude}%).`);
       if (state.stats.saude <= 0) {
         state.phase = "ended";
-        state.epilogue = { title: "💀 MORTE DEFINITIVA", text: `Sua Saúde chegou a 0 no Dia ${state.day} contra ${c.enemy.name}. A run terminou.` };
+        state.epilogue = { title: "💀 MORTE DEFINITIVA", text: `Saúde zerou no Dia ${state.day} contra ${c.enemy.name}.` };
         state.activeCombat = null;
         saveRun(state);
         return state;
       }
     } else if (c.winner === "alianca") {
-      state.log.push(`🤝 ${c.enemy.name} agora é seu aliado!`);
+      state.log.push(`🤝 Aliança com ${c.enemy.name}!`);
     }
     state.activeCombat = null;
     endNightAndRest(state);
@@ -308,27 +329,22 @@ window.MVLife.Run = (() => {
   }
 
   function endNightAndRest(state) {
-    // Descanso entre dias (fórmulas oficiais)
     const f = state.fighter;
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
-    const hpRec = Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator);
-    const nxRec = Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator);
-    f.hp = Math.min(f.hpMax, f.hp + hpRec);
-    f.nexus = Math.min(f.nexusMax, f.nexus + nxRec);
+    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator));
+    f.nexus = Math.min(f.nexusMax, f.nexus + Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator));
 
-    // Mundo encolhe
     if (state.zones.length > 1) {
       const closed = state.zones.pop();
       if (state.currentZone === closed) state.currentZone = state.zones[0];
       state.rivals.forEach((r) => { if (r.zone === closed) r.zone = state.zones[0]; });
-      state.log.push(`🌪️ O setor "${closed}" colapsou! Zonas restantes: ${state.zones.length}. Descanso: +${hpRec} HP, +${nxRec} Nexus.`);
     }
 
     state.day += 1;
-    const remainingHostiles = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 3);
-    if (state.day > state.totalDays || remainingHostiles.length === 0) {
+    const hostiles = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 3);
+    if (state.day > state.totalDays || hostiles.length === 0) {
       state.phase = "feast";
-      state.log.push(`🔥 O FEAST COMEÇOU! Hora de reivindicar os System Points finais e decidir o destino do seu Desejo.`);
+      state.log.push(`🔥 O FEAST COMEÇOU!`);
     } else {
       state.phase = "adventure_day";
     }
@@ -337,20 +353,15 @@ window.MVLife.Run = (() => {
   function resolveFeast(state, mode) {
     const allies = state.rivals.filter((r) => r.alive && (r.affinity || 0) >= 3);
     const topTemp = Object.entries(state.temperament).sort((a, b) => b[1] - a[1])[0] || ["justica", 0];
-
-    let title = "👑 DESEJO REALIZADO NO FEAST";
-    let text = "";
+    let title = "👑 VITÓRIA NO FEAST";
+    let text = `Com ${state.fighter.systemPoints} SP e Temperamento ${topTemp[0].toUpperCase()}, você realizou seu Desejo.`;
     if (mode === "split" && allies.length) {
       title = "🤝 DESEJO DIVIDIDO PELA METADE";
-      text = `Você e seu aliado ${allies[0].name} dividiram o Desejo no Feast. Com Temperamento dominante "${topTemp[0].toUpperCase()}", ambos deixaram uma marca permanente na Dimensão X.`;
-    } else if (mode === "claim") {
-      title = `👑 VITÓRIA NO FEAST (${topTemp[0].toUpperCase()})`;
-      text = `Com ${state.fighter.systemPoints} System Points reunidos no Dia ${Math.min(state.day, state.totalDays)}, você impôs sua vontade no Feast e realizou seu Desejo.`;
-    } else {
+      text = `Você e ${allies[0].name} dividiram o Desejo no Feast (Temperamento: ${topTemp[0].toUpperCase()}).`;
+    } else if (mode === "retire") {
       title = "🚪 DESISTÊNCIA ESTRATÉGICA";
-      text = `Você abriu mão do Desejo no Feast para sobreviver e retornar à Dimensão X levando tudo o que aprendeu.`;
+      text = `Você desistiu do Desejo no Feast para sobreviver e voltar à Dimensão X.`;
     }
-
     state.phase = "ended";
     state.epilogue = { title, text, topTemp: topTemp[0] };
     saveRun(state);
@@ -358,20 +369,80 @@ window.MVLife.Run = (() => {
   }
 
   function buildRunReport(state) {
+    const rivalsTxt = (state.rivals || []).map((r) =>
+      `• ${r.name} (${r.isCanon ? "Canônico" : r.originLocation || "Procedural"} | ${r.origin.name}/${r.cls.name} | Pot ${r.potential.code} | Info ${r.infoKnown}% | Afin ${r.affinity} | ${r.alive ? "Vivo" : "Derrotado"})`
+    );
     return [
-      `=== RELATÓRIO DE RUN — MULTIVERSUS LIFE (FASE 2 BETA) ===`,
-      `Ser: ${state.name} | Origem: ${state.originId} | Classe: ${state.classId} | Potencial: ${state.potential}`,
-      `Ciclos vividos: ${state.cycle - 1}/${state.totalCycles} (Idade final: ${state.age}) | Dias na Aventura: ${state.day}/${state.totalDays}`,
-      `Estatísticas Finais: Arc ${state.stats.arcanismo} | Atl ${state.stats.atletismo} | Exp ${state.stats.experiencia} | Von ${state.stats.vontade} | Ami ${state.stats.amizade} | Saúde ${state.stats.saude} | Uni ${state.stats.unidades}`,
-      `Temperamento: ${JSON.stringify(state.temperament)}`,
-      `System Points: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`
+      `=== RELATÓRIO COMPLETO DA RUN — MULTIVERSUS LIFE ===`,
+      `Ser: ${state.name} | Origem: ${state.originId} | Classe: ${state.classId} | Potencial: ${state.potential} | Local: ${state.locationId}`,
+      `Ciclos: ${state.cycle - 1}/${state.totalCycles} (Idade ${state.age}a) | Aventura: Dia ${Math.min(state.day, state.totalDays)}/${state.totalDays}`,
+      `Stats Finais: Arc ${state.stats.arcanismo} | Atl ${state.stats.atletismo} | Exp ${state.stats.experiencia} | Von ${state.stats.vontade} | Ami ${state.stats.amizade} | Saúde ${state.stats.saude}% | Uni ${state.stats.unidades}`,
+      `Temperamento: ${Object.entries(state.temperament).map(([k, v]) => `${k}:${v}`).join(", ")}`,
+      `System Points: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`,
+      `\n[RIVAIS SORTEADOS (6 SERES)]`,
+      ...(rivalsTxt.length ? rivalsTxt : ["(Ainda na fase de Ciclos)"]),
+      `\n[HISTÓRICO DE COMBATES (${state.combatHistory?.length || 0})]`,
+      ...(state.combatHistory?.length ? state.combatHistory.map((x) => "• " + x) : ["• Nenhum combate registrado."]),
+      `\n[INFORMAÇÕES ADQUIRIDAS (${state.infoHistory?.length || 0})]`,
+      ...(state.infoHistory?.length ? state.infoHistory.map((x) => "• " + x) : ["• Nenhuma investigação registrada."])
     ].join("\n");
+  }
+
+  // Simulador automático de Run Completa (sem sobrescrever o save do jogador)
+  function simulateFullRun({ rules, eventsData, namesData, liveSync }) {
+    const ori = pick(rules.origins);
+    const cls = pick(rules.classes);
+    const pot = pick(["C", "B", "A", "A", "S", "SS"]);
+    const validLocs = rules.locations.filter((l) => !l.restricted || ori.restrictedUnlock?.includes(l.id));
+    const loc = pick(validLocs);
+    const tmpUsed = [];
+    const autoName = generateUniqueRegionalName(loc.id, tmpUsed, namesData);
+
+    const prevSave = localStorage.getItem(SAVE_KEY);
+    let st = createNewRun({ name: autoName, avatarUrl: "", originId: ori.id, classId: cls.id, potential: pot, locationId: loc.id, rules, eventsData, namesData, liveSync });
+
+    const focuses = ["arcanismo", "atletismo", "experiencia", "social", "tecnica", "procurar", "descansar"];
+    let guard = 0;
+    while (st.phase === "cycles" && guard++ < 80) {
+      if (st.pendingEvent) st = resolveCycleEvent(st, Math.floor(Math.random() * st.pendingEvent.choices.length), rules);
+      else st = stepCycle(st, pick(focuses), rules, eventsData, namesData, liveSync);
+    }
+
+    if (st.phase === "lobby_transition") st = enterAdventure(st, rules, eventsData, namesData, liveSync);
+
+    let dayGuard = 0;
+    while (["adventure_day", "adventure_night", "combat"].includes(st.phase) && dayGuard++ < 60) {
+      if (st.phase === "adventure_day") {
+        if (st.pendingEvent) st = resolveDayEvent(st, Math.floor(Math.random() * st.pendingEvent.choices.length));
+        else st = doDayAction(st, pick(["investigar", "conversar", "explorar", "preparar"]), eventsData);
+      } else if (st.phase === "adventure_night") {
+        st = doNightAction(st, Math.random() < 0.55 ? "cacar" : "ocultar", 0);
+      } else if (st.phase === "combat" && st.activeCombat) {
+        let tGuard = 0;
+        while (!st.activeCombat.ended && tGuard++ < 25) {
+          const ch = window.MVLife.Combat.pickAiAction(st.activeCombat.player, st.activeCombat.enemy);
+          window.MVLife.Combat.resolveTurn(st.activeCombat, { action: ch.action, activeSkill: ch.activeSkill });
+        }
+        st = finishCombatInRun(st);
+      }
+    }
+
+    if (st.phase === "feast") {
+      const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
+      st = resolveFeast(st, hasAlly ? "split" : "claim");
+    }
+
+    // Restaura o save real do jogador
+    if (prevSave) localStorage.setItem(SAVE_KEY, prevSave);
+    else localStorage.removeItem(SAVE_KEY);
+
+    return buildRunReport(st);
   }
 
   return {
     createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     doDayAction, resolveDayEvent, doNightAction,
-    finishCombatInRun, resolveFeast, buildRunReport
+    finishCombatInRun, resolveFeast, buildRunReport, simulateFullRun
   };
 })();

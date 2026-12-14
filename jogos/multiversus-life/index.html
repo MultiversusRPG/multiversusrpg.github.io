@@ -6,7 +6,7 @@
   <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=1797237284441" />
+  <link rel="stylesheet" href="./style.css?v=1797237702991" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -36,6 +36,7 @@
     </div>
     <nav class="nav-tabs">
       <button type="button" class="tab-btn active" data-tab="menu">🏠 Menu</button>
+      <button type="button" class="tab-btn" data-tab="realtest">▶ Teste Real</button>
       <button type="button" class="tab-btn" data-tab="run">🎮 Jogar Run (Fase 2)</button>
       <button type="button" class="tab-btn" data-tab="builder">🌐 Origem &amp; Mapa 3D</button>
       <button type="button" class="tab-btn" data-tab="duel">⚔️ Duelo Tático</button>
@@ -56,7 +57,8 @@
         <h1>MULTIVERSUS LIFE</h1>
         <p>Crie seu Ser, sorteie Origem e Local de Nascimento no Globo 3D da Dimensão X, teste o motor de combate tático em % (HP / Energia Nexus) e calibre o balanceamento antes da Fase 2 (Ciclos 12–50 &amp; Feast).</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <button type="button" class="btn btn-green" data-go="run">🎮 Jogar Run Completa (Ciclos → Feast)</button>
+          <button type="button" class="btn btn-green" data-go="realtest">▶ Teste Real (Visão do Jogador)</button>
+          <button type="button" class="btn btn-cyan" data-go="run">🎮 Continuar Run</button>
           <button type="button" class="btn btn-cyan" data-go="builder">🌐 Origem &amp; Mapa 3D</button>
           <button type="button" class="btn btn-purple" data-go="duel">⚔️ Ir para Duelo Tático</button>
           <button type="button" class="btn" data-go="sim">📊 Rodar Simulador (100 Lutas)</button>
@@ -88,6 +90,12 @@
     </section>
 
     
+    
+    <!-- ABA TESTE REAL (VISÃO DO JOGADOR: NOME + AVATAR URL + ANIMAÇÃO DE ORIGEM + STATS OCULTOS) -->
+    <section id="pane-realtest" class="tab-pane">
+      <div class="card real-hero-box" id="real-stage"></div>
+    </section>
+
     <!-- ABA FASE 2: RUN COMPLETA (CICLOS 12-50 -> AVENTURA 7-14 DIAS -> FEAST) -->
     <section id="pane-run" class="tab-pane">
       <div class="card">
@@ -149,6 +157,8 @@
       <div class="card">
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px;">
           <label class="fld">Potencial do Rival<select id="duel-enemy-pot"></select></label>
+          <label class="fld">Ativa A<select id="sim-sk-a"></select></label>
+          <label class="fld">Ativa B<select id="sim-sk-b"></select></label>
           <label class="fld">Cenário / Escala
             <select id="duel-scenario">
               <option value="1v1">1v1 Alvo Isolado (+Anti-Unidade)</option>
@@ -227,7 +237,8 @@
           </label>
           <label class="fld">Lutas<input type="number" id="sim-count" value="100" min="10" max="500" style="width:85px;" /></label>
           <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Simular 1v1</button>
-          <button type="button" id="btn-run-general" class="btn btn-purple">🧪 Testes Gerais (Torneio Completo)</button>
+          <button type="button" id="btn-run-general" class="btn btn-purple">🧪 Testes Gerais (Torneio)</button>
+          <button type="button" id="btn-sim-run" class="btn btn-green">🎲 Simular Run Completa</button>
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
         </div>
         <div id="sim-loading" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#050a18;border:1px solid var(--cyan);">
@@ -261,6 +272,7 @@
           <button type="button" class="gm-subtab active" data-gmview="ranks">📈 Ranks &amp; Potenciais</button>
           <button type="button" class="gm-subtab" data-gmview="classes">🛡️ Classes &amp; Origens</button>
           <button type="button" class="gm-subtab" data-gmview="skills">⚡ Passivas, Ativas &amp; Locais</button>
+          <button type="button" class="gm-subtab" data-gmview="events">📜 Eventos, Nomes &amp; Seres</button>
           <button type="button" class="gm-subtab" data-gmview="foundry">🎲 Dados Vivos do Foundry (NPCs / Facções)</button>
         </div>
 
@@ -270,9 +282,9 @@
   </main>
 
   <script src="./engine/stats.js?v=1797237284441"></script>
-  <script src="./engine/combat.js?v=1797237284441"></script>
-  <script src="./engine/run.js?v=1797237284441"></script>
+  <script src="./engine/combat.js?v=1797237702991"></script>
+  <script src="./engine/run.js?v=1797237702991"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
-  <script src="./app.js?v=1797237284441"></script>
+  <script src="./app.js?v=1797237702991"></script>
 </body>
 </html>

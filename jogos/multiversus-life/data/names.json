@@ -1,0 +1,42 @@
+{
+  "italia": {
+    "label": "Itália (Italiano)",
+    "first": ["Lorenzo", "Matteo", "Chiara", "Giulia", "Dante", "Vittorio", "Alessia", "Marco", "Beatrice", "Niccolò", "Elena", "Raffaele", "Sofia", "Tommaso", "Valeria", "Giacomo"],
+    "last": ["Moretti", "Bellini", "Conti", "De Luca", "Ferraro", "Gallo", "Lombardi", "Marchetti", "Rinaldi", "Santoro", "Valenti", "Visconti", "Cattaneo", "Ferretti", "Rossini", "Bianchi"]
+  },
+  "grecia": {
+    "label": "Grécia (Grego)",
+    "first": ["Nikos", "Alexios", "Eleni", "Kassandra", "Thanos", "Dimitris", "Athena", "Leonidas", "Daphne", "Stavros", "Ariadne", "Orpheus", "Lyra", "Christos", "Selene", "Pavlos"],
+    "last": ["Papadopoulos", "Nikolaidis", "Georgiou", "Vasileiou", "Katsaros", "Drakos", "Petridis", "Stavrou", "Athanasiou", "Kalogeropoulos", "Samaras", "Mavros", "Kostas", "Theodorou", "Laskaris", "Vlahos"]
+  },
+  "cidade_progresso": {
+    "label": "Cidade do Progresso (Piltover / EUA)",
+    "first": ["Jayce", "Caitlyn", "Viktor", "Evelyn", "Caleb", "Harper", "Nathan", "Scarlett", "logan", "Audrey", "Gideon", "Maverick", "Claire", "Silas", "Nova", "finn"],
+    "last": ["Vance", "Talis", "Kirammann", "Mercer", "Sterling", "Blackwood", "Thorne", "Harrow", "kessler", "Cross", "Caldwell", "Voss", "Redding", "Ashford", "Prescott", "Hawthorne"]
+  },
+  "continente_negro": {
+    "label": "Continente Negro (Brasil)",
+    "first": ["Cauã", "Iara", "Rafael", "Beatriz", "Thiago", "Camila", "Matheus", "Larissa", "Gabriel", "Vitória", "Lucas", "Mariana", "Bruno", "Tainá", "Eduardo", "Helena"],
+    "last": ["Alencar", "Silva", "Nogueira", "Ferreira", "Cavalcanti", "Mendes", "Rocha", "Azevedo", "Teixeira", "Barros", "Cardoso", "Siqueira", "Montenegro", "Brito", "Ribeiro", "Santana"]
+  },
+  "fissuras": {
+    "label": "Fissuras (Japonês)",
+    "first": ["Ren", "Akira", "Yuki", "Haruto", "Sora", "Kaito", "Hana", "Kenji", "Aoi", "Riku", "Mio", "Tatsuya", "Kaede", "Shinji", "Rei", "Daiki"],
+    "last": ["Takahashi", "Kurosawa", "Sato", "Watanabe", "Kobayashi", "Nakamura", "Yamamoto", "Fujimoto", "Hayashi", "Shimizu", "Mori", "Ishikawa", "Hasegawa", "Okada", "Kojima", "Mizuno"]
+  },
+  "kurushimu": {
+    "label": "Kurushimu (Japonês / Marcial)",
+    "first": ["Takeshi", "Kuro", "Ayame", "Raiden", "Jin", "Kazuki", "Sakura", "Ryo", "Hotaru", "Masaru", "Yoru", "Kenshin", "Natsuki", "Goro", "Izumi", "Hibiki"],
+    "last": ["Kurogane", "Tachibana", "Hattori", "Date", "Sanada", "Oda", "Takeda", "Uesugi", "Kanzaki", "Asakura", "Shiranui", "Kagura", "Rengoku", "Fuma", "Tsukishima", "Arashi"]
+  },
+  "inglaterra": {
+    "label": "Inglaterra (Inglês)",
+    "first": ["Arthur", "Oliver", "Charlotte", "Eleanor", "Henry", "Amelia", "Sebastian", "Clara", "Edward", "Beatrice", "Alistair", "Victoria", "Julian", "Evelyn", "Benedict", "Freya"],
+    "last": ["Pendleton", "Ashworth", "Harrington", "Kensington", "Whitmore", "Cromwell", "Aldridge", "Beaumont", "Fairfax", "Lancaster", "Montague", "Bramwell", "Sinclair", "Winchester", "Redmayne", "Thatcher"]
+  },
+  "eltoriel": {
+    "label": "Eltoriel / Ilha dos Magos (Coreano)",
+    "first": ["Min-jun", "Seo-yeon", "Ji-hoon", "Ha-yoon", "Do-yun", "Ji-woo", "Hyun-woo", "Soo-jin", "Tae-hyun", "Yuna", "Seung-ho", "Eun-ji", "Jae-won", "Hye-jin", "Si-woo", "Chae-won"],
+    "last": ["Kim", "Lee", "Park", "Choi", "Jung", "Kang", "Cho", "Yoon", "Jang", "Lim", "Han", "Shin", "Seo", "Kwon", "Hwang", "Baek"]
+  }
+}

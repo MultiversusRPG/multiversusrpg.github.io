@@ -35,6 +35,7 @@
   // Carrega regras + mapa do live-sync.json (sem usar Supabase)
   const rules = await (await fetch("./data/rules.json?v=" + Date.now())).json();
   const eventsData = await (await fetch("./data/events.json?v=" + Date.now())).json();
+  const namesData = await (await fetch("./data/names.json?v=" + Date.now())).json();
   let mapImg = "https://i.imgur.com/QJdMd6b.png";
   let LIVE_SYNC = null;
   try {
@@ -370,7 +371,9 @@
       systemPoints: 2, infoKnown: 55
     });
 
-    const out = window.MVLife.Combat.runBatchSimulation(mk(`Build A (${potA})`, potA, clsA), mk(`Build B (${potB})`, potB, clsB), scen, count, rules);
+    const skA = document.getElementById("sim-sk-a")?.value || "";
+    const skB = document.getElementById("sim-sk-b")?.value || "";
+    const out = window.MVLife.Combat.runBatchSimulation(mk(`Build A (${potA})`, potA, clsA), mk(`Build B (${potB})`, potB, clsB), scen, count, rules, skA, skB);
     document.getElementById("sim-report").value = out.reportText;
   });
 
@@ -508,6 +511,28 @@
           <tbody>${rules.locations.map((l) => `<tr><td><b>${l.name}</b></td><td>${l.tag}</td><td>${l.restricted ? (l.reqText || "Sim") : "Livre"}</td><td>${l.desc}</td></tr>`).join("")}</tbody>
         </table>
       `;
+    } else if (gmView === "events") {
+      const allLocEv = Object.entries(eventsData.locationEvents || {}).flatMap(([loc, arr]) => arr.map((e) => ({ scope: "Local: " + loc, text: e.text, choices: e.choices.length })));
+      const allOriEv = Object.entries(eventsData.originEvents || {}).flatMap(([ori, arr]) => arr.map((e) => ({ scope: "Origem: " + ori, text: e.text, choices: e.choices.length })));
+      const allCycEv = (eventsData.cycleEvents || []).map((e) => ({ scope: "Geral (" + e.tone + ")", text: e.text, choices: e.choices.length }));
+      const allEv = [...allCycEv, ...allLocEv, ...allOriEv];
+      box.innerHTML = `
+        <h4 style="color:#fff;margin-bottom:8px;">Eventos de Ciclo, Local &amp; Origem (${allEv.length})</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Escopo</th><th>Texto do Evento</th><th>Opções</th></tr></thead>
+          <tbody>${allEv.map((e) => `<tr><td><b>${e.scope}</b></td><td>${e.text}</td><td>${e.choices}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Técnicas de Memória (${eventsData.techniques.length})</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Técnica</th><th>Marca</th><th>Estatística</th><th>Efeito</th></tr></thead>
+          <tbody>${eventsData.techniques.map((t) => `<tr><td><b>${t.name}</b></td><td>${t.originTag}</td><td>${t.stat}</td><td>${t.desc}</td></tr>`).join("")}</tbody>
+        </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Bancos Culturais de Nomes &amp; Sobrenomes (${Object.keys(namesData).length} Regiões)</h4>
+        <table class="gm-table">
+          <thead><tr><th>Região</th><th>Combinações</th><th>Amostra</th></tr></thead>
+          <tbody>${Object.entries(namesData).map(([k, v]) => `<tr><td><b>${v.label}</b></td><td>${v.first.length * v.last.length} nomes únicos</td><td>${v.first[0]} ${v.last[0]}, ${v.first[1]} ${v.last[1]}, ${v.first[2]} ${v.last[2]}</td></tr>`).join("")}</tbody>
+        </table>
+      `;
     } else if (gmView === "foundry") {
       const facs = LIVE_SYNC?.atlas?.factions || [];
       const npcs = LIVE_SYNC?.atlas?.npcs || [];
@@ -551,7 +576,7 @@
     RUN = window.MVLife.Run.createNewRun({
       name: builderCfg.name, originId: builderCfg.originId, classId: builderCfg.classId,
       potential: builderCfg.potential, locationId: builderCfg.locationId,
-      rules, eventsData, liveSync: LIVE_SYNC
+      rules, eventsData, namesData, liveSync: LIVE_SYNC
     });
     renderRunStage();
   }
@@ -571,7 +596,8 @@
 
     const s = RUN.stats;
     const tStr = Object.entries(RUN.temperament).map(([k, v]) => `${k}:${v}`).join(" • ");
-    const headerStats = `
+    const avHtml = RUN.avatarUrl ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="${RUN.avatarUrl}" class="avatar-preview" style="width:48px;height:48px;margin:0;" onerror="this.style.display='none'" /><div><strong style="color:#fff;">${RUN.name}</strong><br/><small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${RUN.classId.toUpperCase()}</small></div></div>` : "";
+    const headerStats = avHtml + `
       <div class="stat-pills" style="margin-bottom:12px;">
         <div class="pill"><span>Fase</span><strong style="font-size:12px;color:var(--cyan);">${RUN.phase === "cycles" ? `Ciclo ${RUN.cycle}/${RUN.totalCycles}` : `Dia ${RUN.day}/${RUN.totalDays}`}</strong></div>
         <div class="pill"><span>Idade / Saúde</span><strong>${RUN.age}a • ${s.saude}%</strong></div>
@@ -690,7 +716,7 @@
 
     // Bindings dinâmicos da Fase 2
     runStage.querySelectorAll("[data-cyc]").forEach((b) => b.addEventListener("click", () => {
-      RUN = window.MVLife.Run.stepCycle(RUN, b.dataset.cyc, rules, eventsData, LIVE_SYNC);
+      RUN = window.MVLife.Run.stepCycle(RUN, b.dataset.cyc, rules, eventsData, namesData, LIVE_SYNC);
       renderRunStage();
     }));
     runStage.querySelectorAll("[data-evch]").forEach((b) => b.addEventListener("click", () => {
@@ -700,7 +726,7 @@
       renderRunStage();
     }));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
-      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, LIVE_SYNC);
+      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC);
       renderRunStage();
     });
     runStage.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {
@@ -738,4 +764,83 @@
   }
 
   renderRunStage();
+
+  // Popula selects de Ativa no Simulador
+  const skOpts = '<option value="">Aleatória</option>' + rules.actives.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
+  if (document.getElementById("sim-sk-a")) document.getElementById("sim-sk-a").innerHTML = skOpts;
+  if (document.getElementById("sim-sk-b")) document.getElementById("sim-sk-b").innerHTML = skOpts;
+
+  // Botão Simular Run Completa
+  document.getElementById("btn-sim-run")?.addEventListener("click", () => {
+    const outBox = document.getElementById("sim-report");
+    outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC });
+  });
+
+  // ======================== MODO TESTE REAL (VISÃO DO JOGADOR) ========================
+  const realStage = document.getElementById("real-stage");
+  const LS_PLAYER_PROFILE = "mv_life_player_profile_v1";
+  let realDraft = { step: 1, name: "", avatarUrl: "", origin: null, cls: null, pot: null };
+
+  function renderRealTest() {
+    if (!realStage) return;
+    const savedProf = JSON.parse(localStorage.getItem(LS_PLAYER_PROFILE) || "{}");
+
+    if (realDraft.step === 1) {
+      realStage.innerHTML = `
+        <span class="beta-badge">EXPERIÊNCIA REAL DO JOGADOR • STATS OCULTOS</span>
+        <h3 style="margin:10px 0 6px;">Criar Novo Ser na Dimensão X</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Defina seu nome e, se quiser, cole um link de imagem (URL) para o retrato do seu personagem. Seus atributos iniciais e Potencial serão sorteados em segredo.</p>
+        <img id="real-av-prev" class="avatar-preview" src="${savedProf.avatarUrl || "https://placehold.co/120x120/0b1224/00d4ff?text=SER"}" onerror="this.src='https://placehold.co/120x120/0b1224/00d4ff?text=SER'" />
+        <form id="real-form" style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+          <label class="fld">Nome do Personagem<input type="text" id="real-name" value="${savedProf.name || ""}" placeholder="Ex: Kaelen" required /></label>
+          <label class="fld">Link da Imagem do Personagem (URL opcional — salvo só no seu navegador)<input type="text" id="real-av" value="${savedProf.avatarUrl || ""}" placeholder="https://i.imgur.com/..." /></label>
+          <button type="submit" class="btn btn-cyan" style="margin-top:6px;">🎲 Sortear Minha Origem</button>
+        </form>
+      `;
+      realStage.querySelector("#real-av").addEventListener("input", (e) => {
+        if (e.target.value.trim()) realStage.querySelector("#real-av-prev").src = e.target.value.trim();
+      });
+      realStage.querySelector("#real-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        realDraft.name = realStage.querySelector("#real-name").value.trim() || "Viajante";
+        realDraft.avatarUrl = realStage.querySelector("#real-av").value.trim();
+        localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify({ name: realDraft.name, avatarUrl: realDraft.avatarUrl }));
+        realDraft.origin = rules.origins[Math.floor(Math.random() * rules.origins.length)];
+        realDraft.cls = rules.classes[Math.floor(Math.random() * rules.classes.length)];
+        const pots = ["C", "C", "B", "B", "A", "A", "S", "SS", "MV"];
+        realDraft.pot = pots[Math.floor(Math.random() * pots.length)];
+        realDraft.step = 2;
+        renderRealTest();
+      });
+    } else if (realDraft.step === 2) {
+      const o = realDraft.origin;
+      const icons = { humano: "💠", mago: "🔮", monstro: "🩸", divindade: "👑" };
+      const validLocs = rules.locations.filter((l) => !l.restricted || o.restrictedUnlock?.includes(l.id));
+      realStage.innerHTML = `
+        <div class="origin-cutscene ori-${o.id}">
+          <div style="font-size:44px;margin-bottom:6px;">${icons[o.id] || "✨"}</div>
+          <span class="beta-badge">ORIGEM REVELADA</span>
+          <h2 style="font-family:'Orbitron',sans-serif;color:#fff;margin:8px 0;">${o.name.toUpperCase()}</h2>
+          <p style="font-size:13px;color:#e2e8f0;margin-bottom:6px;">${o.passive}</p>
+          <small style="color:var(--muted);">Afinidade de Classe: ${realDraft.cls.name} • Potencial oculto sorteado!</small>
+        </div>
+        <h4 style="color:var(--cyan);margin:12px 0 8px;">Escolha seu Local de Nascimento na Dimensão X:</h4>
+        <div class="loc-grid">
+          ${validLocs.map((l) => `<button type="button" class="loc-btn" data-rloc="${l.id}"><strong>📍 ${l.name}</strong><small>${l.tag}</small></button>`).join("")}
+        </div>
+      `;
+      realStage.querySelectorAll("[data-rloc]").forEach((b) => b.addEventListener("click", () => {
+        RUN = window.MVLife.Run.createNewRun({
+          name: realDraft.name, avatarUrl: realDraft.avatarUrl,
+          originId: realDraft.origin.id, classId: realDraft.cls.id,
+          potential: realDraft.pot, locationId: b.dataset.rloc,
+          rules, eventsData, namesData, liveSync: LIVE_SYNC
+        });
+        realDraft.step = 1;
+        renderRunStage();
+        openTab("run");
+      }));
+    }
+  }
+  renderRealTest();
 })();

@@ -169,3 +169,22 @@ select, input[type="text"], input[type="number"] {
 .gm-table th { color: var(--cyan); font-size: 11px; text-transform: uppercase; background: #050a18; }
 .gm-table tr:hover td { background: rgba(0, 212, 255, 0.05); }
 .gm-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+
+/* Modo Teste Real (Animação de Origem + Avatar) */
+.real-hero-box { max-width: 560px; margin: 0 auto; text-align: center; }
+.avatar-preview {
+  width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--cyan); background: #040814; display: inline-block; margin-bottom: 10px;
+}
+.origin-cutscene {
+  padding: 28px 18px; border-radius: 16px; text-align: center; margin: 14px 0;
+  animation: oriPop .65s ease-out both;
+}
+.ori-humano    { background: radial-gradient(circle, rgba(56,189,248,.28), #050a18 75%); border: 1px solid #38bdf8; box-shadow: 0 0 32px rgba(56,189,248,.25); }
+.ori-mago      { background: radial-gradient(circle, rgba(168,85,247,.32), #050a18 75%); border: 1px solid #a855f7; box-shadow: 0 0 36px rgba(168,85,247,.32); }
+.ori-monstro   { background: radial-gradient(circle, rgba(244,63,94,.30), #050a18 75%);  border: 1px solid #f43f5e; box-shadow: 0 0 36px rgba(244,63,94,.30); }
+.ori-divindade { background: radial-gradient(circle, rgba(245,158,11,.34), #050a18 75%); border: 1px solid #f59e0b; box-shadow: 0 0 42px rgba(245,158,11,.38); }
+@keyframes oriPop {
+  0% { opacity: 0; transform: scale(0.86) translateY(12px); filter: brightness(1.8); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1); }
+}
