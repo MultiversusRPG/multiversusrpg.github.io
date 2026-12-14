@@ -1,5 +1,5 @@
 (async () => {
-  const res = await fetch("./data/site.json");
+  const res = await fetch("./data/site.json?v=" + Date.now(), { cache: "no-store" });
   const data = await res.json();
 
   // Menu mobile + botão topo
