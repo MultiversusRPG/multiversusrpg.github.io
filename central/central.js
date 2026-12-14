@@ -47,6 +47,41 @@
       .replace(/\*(.+?)\*/g, "<em>$1</em>");
   };
 
+
+  const renderRichContent = (raw = "") => {
+    const str = String(raw || "").trim();
+    if (!str) return "";
+    // Se tiver HTML (como cards da loja), sanitiza scripts/eventos e renderiza o visual
+    if (/<(div|header|section|main|style|h[1-6]|p|span|table|ul|ol|img|article|footer)\b/i.test(str)) {
+      const safe = str
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+      return `<div class="rich-html-box">${safe}</div>`;
+    }
+    // Senão, converte Markdown (###, **negrito**, listas) em HTML limpo
+    const lines = esc(str).split(/\r?\n/);
+    let out = "", inList = false;
+    for (const line of lines) {
+      const t = line.trim();
+      if (/^#{1,3}\s+/.test(t)) {
+        if (inList) { out += "</ul>"; inList = false; }
+        out += `<h4 class="md-h">${t.replace(/^#{1,3}\s+/, "")}</h4>`;
+      } else if (/^[-•*]\s+/.test(t)) {
+        if (!inList) { out += "<ul class='md-ul'>"; inList = true; }
+        out += `<li>${t.replace(/^[-•*]\s+/, "")}</li>`;
+      } else if (!t) {
+        if (inList) { out += "</ul>"; inList = false; }
+      } else {
+        if (inList) { out += "</ul>"; inList = false; }
+        out += `<p class="md-p">${t}</p>`;
+      }
+    }
+    if (inList) out += "</ul>";
+    return out
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  };
+
   const getLinkedPlayer = () => (SYNC?.players && linkedKey ? SYNC.players[linkedKey] || null : null);
 
   // Abas principais
