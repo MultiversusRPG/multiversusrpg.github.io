@@ -1,6 +1,31 @@
 window.MVLife = window.MVLife || {};
 
 window.MVLife.Run = (() => {
+
+  const MEMORY_TECH_DEFS = [
+    { id: "alquimia",     name: "Alquimia",     freeAction: "heal_emerg",   battleLabel: "Cura de Emergência", stat: "arcanismo",   statLabel: "Arcanismo",   reqVal2: 35, reqVal3: 65, desc: "Prepara tónicos e selos vitais para curar ferimentos em combate." },
+    { id: "investigacao", name: "Investigação", freeAction: "scan",         battleLabel: "Análise Rápida",     stat: "experiencia", statLabel: "Experiência", reqVal2: 35, reqVal3: 65, desc: "Lê padrões do inimigo para revelar dossiê e recomendações táticas." },
+    { id: "militar",      name: "Militar",      freeAction: "buff_self",    battleLabel: "Foco Tático",        stat: "vontade",     statLabel: "Vontade",     reqVal2: 35, reqVal3: 65, desc: "Disciplina de batalha que eleva seu poder na rodada (▲ / ▲▲)." },
+    { id: "lutador",      name: "Lutador",      freeAction: "debuff_rival", battleLabel: "Quebra de Guarda",   stat: "atletismo",   statLabel: "Atletismo",   reqVal2: 35, reqVal3: 65, desc: "Pressiona a postura do rival para reduzir o poder dele (▼ / ▼▼)." }
+  ];
+
+  function rollSkillRank(state, rules) {
+    const pot = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99 };
+    const s = state.stats || {};
+    const avg = ((s.arcanismo || 10) + (s.atletismo || 10) + (s.experiencia || 10) + (s.vontade || 10)) / 4;
+    const jitter = rnd(-18, 28);
+    const pct = Math.max(0, Math.min(pot.maxPct, Math.round(avg + jitter)));
+    return window.MVLife.Stats.getRankFromPct(pct, rules).code;
+  }
+
+  function makeTechInstance(def, cycleLearned) {
+    return {
+      id: def.id, name: def.name, freeAction: def.freeAction, battleLabel: def.battleLabel,
+      stat: def.stat, statLabel: def.statLabel, reqVal2: def.reqVal2, reqVal3: def.reqVal3,
+      mastery: 1, prof: 0, profMax: 4, learnedCycle: cycleLearned || 1, desc: def.desc
+    };
+  }
+
   const SAVE_KEY = "mv_life_run_save_v1";
   const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -67,7 +92,7 @@ window.MVLife.Run = (() => {
         vontade: rnd(6, 18), amizade: rnd(6, 18), saude: rnd(55, 78), unidades: rnd(15, 35)
       },
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
-      techniques: [{ id: eventsData.techniques[0].id, name: eventsData.techniques[0].name, mastery: 1, xp: 0 }],
+      techniques: [makeTechInstance(pick(MEMORY_TECH_DEFS), 1)],
       systemPoints: 2,
       currentFocus: "experiencia",
       hadEvent: false,
@@ -108,10 +133,38 @@ window.MVLife.Run = (() => {
     else if (focus === "experiencia") { const g = rnd(6, 12); state.stats.experiencia += g; capStat("experiencia"); pushChron(state, "Você estudou registros, livros e rumores da Dimensão X.", [`Experiência +${g}`]); }
     else if (focus === "social") { const g1 = rnd(6, 11), g2 = rnd(4, 8); state.stats.amizade += g1; state.stats.vontade += g2; capStat("amizade"); capStat("vontade"); pushChron(state, "Passou o ciclo fortalecendo laços e firmeza mental.", [`Amizade +${g1}`, `Vontade +${g2}`]); }
     else if (focus === "tecnica") {
-      const t = state.techniques[0];
-      t.xp += 1;
-      if (t.xp >= 2 && t.mastery < 3) { t.mastery += 1; t.xp = 0; pushChron(state, `Sua técnica "${t.name}" atingiu Maestria ${t.mastery}!`, [`Maestria ${t.mastery}`]); }
-      else pushChron(state, `Praticou os fundamentos de "${t.name}".`, [`Progresso ${t.xp}/2`]);
+      if (!Array.isArray(state.techniques) || !state.techniques.length) state.techniques = [makeTechInstance(pick(MEMORY_TECH_DEFS), state.cycle)];
+      const potObjT = rules.potentials.find((p) => p.code === state.potential) || { memSlots: 2 };
+      const unlearned = MEMORY_TECH_DEFS.filter((d) => !state.techniques.some((x) => x.id === d.id));
+      // Chance de aprender uma nova Técnica de Memória (até o limite de slots do Potencial)
+      if (unlearned.length && state.techniques.length < Math.min(4, potObjT.memSlots) && Math.random() < 0.32) {
+        const nd = pick(unlearned);
+        state.techniques.push(makeTechInstance(nd, state.cycle));
+        pushChron(state, `📘 Você aprendeu uma nova Técnica de Memória: ${nd.name} (Iniciação) — libera "${nd.battleLabel}"!`, [`Técnica: ${nd.name}`]);
+      } else {
+        const trainable = state.techniques.find((t) => t.mastery < 3) || state.techniques[0];
+        trainable.prof = Math.min(trainable.profMax || 4, (trainable.prof || 0) + 1);
+        const reqStat = trainable.mastery === 1 ? (trainable.reqVal2 || 35) : (trainable.reqVal3 || 65);
+        const cyclesPassed = state.cycle - (trainable.learnedCycle || 1);
+        const canEvolve = trainable.mastery < 3 && (state.stats[trainable.stat] || 0) >= reqStat && cyclesPassed >= 2 && trainable.prof >= (trainable.profMax || 4);
+        if (canEvolve) {
+          const nextName = trainable.mastery === 1 ? "Perícia" : "Maestria";
+          state.pendingEvent = {
+            id: "ev_tech_up_" + trainable.id,
+            npcName: "Treinamento",
+            techUpgradeId: trainable.id,
+            renderedText: `📘 [Evento de Treinamento] Todos os requisitos de ${trainable.name} foram cumpridos (${trainable.statLabel} ${state.stats[trainable.stat]}/${reqStat}, Proficiência completa). Deseja consolidar o avanço para ${nextName}?`,
+            choices: [
+              { label: `Consolidar ${trainable.name} → ${nextName} (Melhora ${trainable.battleLabel})`, upgradeTechId: trainable.id, log: `${trainable.name} evoluiu para ${nextName}!` },
+              { label: "Focar em recuperar fôlego (+8 Saúde)", effects: { saude: 8 }, log: "Você descansou antes de tentar o avanço (+8 Saúde)." }
+            ]
+          };
+          saveRun(state);
+          return state;
+        } else {
+          pushChron(state, `Praticou os fundamentos de ${trainable.name} (${trainable.prof}/${trainable.profMax || 4} Proficiência).`, [`${trainable.name} +1 Prof`]);
+        }
+      }
     } else if (focus === "procurar") {
       const u = rnd(8, 18), e = rnd(3, 7); state.stats.unidades += u; state.stats.experiencia += e;
       const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
@@ -120,7 +173,7 @@ window.MVLife.Run = (() => {
         if (Math.random() < 0.5) {
           const availP = rules.passives.filter((p) => !state.acquiredPassives.some((x) => x.id === p.id));
           if (availP.length) {
-            const got = pick(availP);
+            const got = { ...pick(availP), rank: rollSkillRank(state, rules) };
             state.acquiredPassives.push(got);
             pushChron(state, `🎒 [Descoberta] Explorando ${loc.name}, você desenvolveu a passiva "${got.name}"!`, [`Passiva: ${got.name}`, `Unidades +${u}`]);
           } else {
@@ -129,7 +182,7 @@ window.MVLife.Run = (() => {
         } else {
           const availA = rules.actives.filter((a) => !state.acquiredActives.some((x) => x.id === a.id));
           if (availA.length) {
-            const got = pick(availA);
+            const got = { ...pick(availA), rank: rollSkillRank(state, rules) };
             state.acquiredActives.push(got);
             pushChron(state, `⚡ [Descoberta] Em ${loc.name}, você obteve a habilidade ativa "${got.name}"!`, [`Ativa: ${got.name}`, `Unidades +${u}`]);
           } else {
@@ -179,6 +232,10 @@ window.MVLife.Run = (() => {
       return state;
     }
     if (ch.costUnidades) state.stats.unidades -= ch.costUnidades;
+    if (ch.upgradeTechId) {
+      const t = (state.techniques || []).find((x) => x.id === ch.upgradeTechId);
+      if (t && t.mastery < 3) { t.mastery += 1; t.prof = 0; t.learnedCycle = state.cycle; }
+    }
     Object.entries(ch.effects || {}).forEach(([k, v]) => {
       state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
       if (k === "saude") state.stats.saude = Math.min(100, state.stats.saude);
@@ -193,7 +250,7 @@ window.MVLife.Run = (() => {
       if (Math.random() < 0.5) {
         const availA = rules.actives.filter((a) => !(state.acquiredActives || []).some((x) => x.id === a.id));
         if (availA.length) {
-          const got = pick(availA);
+          const got = { ...pick(availA), rank: rollSkillRank(state, rules) };
           state.acquiredActives = state.acquiredActives || [];
           state.acquiredActives.push(got);
           chips.push("⚡ Ativa: " + got.name);
@@ -201,7 +258,7 @@ window.MVLife.Run = (() => {
       } else {
         const availP = rules.passives.filter((p) => !(state.acquiredPassives || []).some((x) => x.id === p.id));
         if (availP.length) {
-          const got = pick(availP);
+          const got = { ...pick(availP), rank: rollSkillRank(state, rules) };
           state.acquiredPassives = state.acquiredPassives || [];
           state.acquiredPassives.push(got);
           chips.push("Passiva: " + got.name);
@@ -751,7 +808,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, resolveFeast, buildRunReport, simulateFullRun

@@ -601,12 +601,21 @@
     const showMid = info >= 50;
     const showFull = info >= 75;
 
+    const dbNpc = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === r.name);
+    const rImg = r.avatarImg || dbNpc?.img || dbNpc?.iconImg || "";
+    const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.style.display='none'" />` : "";
     popupBody.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span class="beta-badge">DOSSIÊ DO RIVAL • INFO ${info}%</span>
         <span class="info-dots">${dots(lvl)}</span>
       </div>
-      <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin-bottom:10px;">${showName ? r.name : "Ser Desconhecido (" + r.zone + ")"}</h3>
+      <div class="dossier-head">
+        ${dosAv}
+        <div>
+          <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin:0;">${showName ? r.name : "Ser Desconhecido (" + r.zone + ")"}</h3>
+          ${showName && r.isCanon ? '<small style="color:var(--cyan);">★ Personagem Canônico da Database</small>' : ""}
+        </div>
+      </div>
       <div class="dossier-grid">
         <div class="dossier-lbl">Status</div><div class="dossier-val">${r.alive ? (r.affinity >= 3 ? "🤝 Aliado" : "⚔️ Ativo") : "💀 Derrotado"} (Afinidade: ${r.affinity > 0 ? "+" : ""}${r.affinity})</div>
         <div class="dossier-lbl">Zona Atual</div><div class="dossier-val">${r.zone}</div>
@@ -634,21 +643,30 @@
     if (tlTimer) { clearInterval(tlTimer); tlTimer = null; }
   }
 
+  let tlElapsed = 0;
   function startTimeline() {
     if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) return;
     stopTimeline();
     tlPlaying = true;
-    const ms = tlSpeed === 4 ? 380 : (tlSpeed === 2 ? 750 : 1400);
+    tlElapsed = 0;
+    const totalMs = tlSpeed === 4 ? 950 : (tlSpeed === 2 ? 1800 : 3200);
+    const tickMs = 80;
     tlTimer = setInterval(() => {
       if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) {
         stopTimeline();
         renderRunStage();
         return;
       }
-      RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
-      if (RUN.pendingEvent || RUN.phase !== "cycles") stopTimeline();
-      renderRunStage();
-    }, ms);
+      tlElapsed += tickMs;
+      const bar = document.getElementById("tl-progress-bar");
+      if (bar) bar.style.width = Math.min(100, Math.round((tlElapsed / totalMs) * 100)) + "%";
+      if (tlElapsed >= totalMs) {
+        tlElapsed = 0;
+        RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
+        if (RUN.pendingEvent || RUN.phase !== "cycles") stopTimeline();
+        renderRunStage();
+      }
+    }, tickMs);
     renderRunStage();
   }
 
@@ -725,22 +743,40 @@ ${RUN.classId ? `<div class="skill-list-item">
           <div class="skill-list-head"><strong>Origem: ${previewF.origin.name}</strong><span class="skill-rank-tag">ORIGEM</span></div>
           <p>${previewF.origin.passive}</p>
         </div>
-        ${(RUN.techniques || []).map((t) => `
-          <div class="skill-list-item">
-            <div class="skill-list-head"><strong>${t.name}</strong><span class="skill-rank-tag">MAESTRIA ${t.mastery}</span></div>
-            <p>Técnica de Memória treinada durante os ciclos.</p>
-          </div>
-        `).join("")}
+        ${(RUN.techniques || []).map((t) => {
+          const mLabel = t.mastery === 3 ? "Maestria" : (t.mastery === 2 ? "Perícia" : "Iniciação");
+          const nextLabel = t.mastery === 1 ? "Perícia" : "Maestria";
+          const reqVal = t.mastery === 1 ? (t.reqVal2 || 35) : (t.reqVal3 || 65);
+          const curVal = RUN.stats?.[t.stat] || 0;
+          const cycPass = Math.max(0, (RUN.cycle || 1) - (t.learnedCycle || 1));
+          const prof = t.prof || 0, profMax = t.profMax || 4;
+          return `
+          <div class="skill-list-item tech-item">
+            <div class="skill-list-head"><strong style="text-decoration:underline dotted rgba(245,158,11,0.6);">${t.name}</strong><span class="skill-rank-tag">${mLabel.toUpperCase()}</span></div>
+            <p>Batalha: <b style="color:#fde68a;">${t.battleLabel || "Ação Livre"}</b> • Prof: ${prof}/${profMax}</p>
+            <div class="tech-popover">
+              <strong style="color:#fde68a;">${t.mastery >= 3 ? "★ Nível Máximo (Maestria)" : "Próximo nível • " + nextLabel}</strong><br/>
+              ${t.mastery < 3 ? `
+                <span class="${curVal >= reqVal ? "req-ok" : "req-no"}">${curVal >= reqVal ? "✔" : "✕"} ${t.statLabel || t.stat} ${reqVal} ou mais • agora ${curVal}</span><br/>
+                <span class="${cycPass >= 2 ? "req-ok" : "req-no"}">${cycPass >= 2 ? "✔" : "✕"} 2+ ciclos desde que aprendeu • agora ${cycPass}</span><br/>
+                <span class="${prof >= profMax ? "req-ok" : "req-no"}">${prof >= profMax ? "✔" : "•"} Proficiência ${prof} / ${profMax} (sobe no foco Técnica)</span><br/>
+              ` : "<span class='req-ok'>✔ Técnica dominada no potencial máximo.</span><br/>"}
+              <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.2);color:#94a3b8;">
+                <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Livre"} — ${t.desc || ""}
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
         ${(RUN.acquiredPassives || []).map((p) => `
           <div class="skill-list-item">
-            <div class="skill-list-head"><strong>${p.name}</strong><span class="skill-rank-tag">${p.tag.toUpperCase()}</span></div>
+            <div class="skill-list-head"><strong>${p.name}</strong><span class="skill-rank-tag">RANK ${p.rank || "B"} • ${p.tag.toUpperCase()}</span></div>
             <p>${p.desc}</p>
           </div>
         `).join("")}
         <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
         ${(RUN.acquiredActives || []).map((act) => `
           <div class="skill-list-item">
-            <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">${act.nexusCost} NX • ${act.scale}</span></div>
+            <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">RANK ${act.rank || "B"} • ${act.nexusCost} NX</span></div>
             <p>${act.desc}</p>
           </div>
         `).join("")}
@@ -798,6 +834,7 @@ ${RUN.classId ? `<div class="skill-list-item">
             <button type="button" class="tl-btn ${tlSpeed === 2 ? "active" : ""}" data-spd="2">2x</button>
             <button type="button" class="tl-btn ${tlSpeed === 4 ? "active" : ""}" data-spd="4">4x</button>
           </div>
+          <div class="tl-progress-wrap"><div id="tl-progress-bar" class="tl-progress-fill"></div></div>
         </div>
       `;
     } else if (RUN.phase === "lobby_transition") {
@@ -926,7 +963,11 @@ ${RUN.classId ? `<div class="skill-list-item">
             <div class="cb-card enemy">
               <div class="cb-head">
                 <div>
-                  <div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
+                  ${(() => {
+    const dbN = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === e.name);
+    const eImg = e.avatarImg || dbN?.img || dbN?.iconImg || "";
+    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.style.display='none'" />` : "";
+  })()}<div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
                   <div class="cb-sub">${showName ? e.origin.name : "Origem ???"} • ${showClassPot ? e.cls.name : "Classe ???"} • ${showClassPot ? "Pot " + e.potential.code : "Pot ???"}</div>
                 </div>
                 <span class="cb-tag sp">RIVAL</span>
@@ -957,22 +998,16 @@ ${RUN.classId ? `<div class="skill-list-item">
                   <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "1 disponível"}</span>
                 </div>
                 <div class="cb-action-cards">
-                  <button type="button" class="cb-act-btn" data-free="debuff_rival" ${c.usedFreeThisTurn ? "disabled" : ""}>
-                    <div class="cb-act-top"><strong>Quebra de Guarda</strong><span class="cb-tag sp">▼ Rival</span></div>
-                    <span class="cb-act-desc">Aplica -12% (▼) no poder do adversário nesta rodada antes do choque.</span>
-                  </button>
-                  <button type="button" class="cb-act-btn" data-free="buff_self" ${c.usedFreeThisTurn ? "disabled" : ""}>
-                    <div class="cb-act-top"><strong>Foco Tático</strong><span class="cb-tag best">▲ Você</span></div>
-                    <span class="cb-act-desc">Ganha +12% (▲) no seu próximo golpe desta rodada.</span>
-                  </button>
-                  <button type="button" class="cb-act-btn" data-free="scan" ${c.usedFreeThisTurn ? "disabled" : ""}>
-                    <div class="cb-act-top"><strong>Análise Rápida</strong><span class="cb-tag">+18% Info</span></div>
-                    <span class="cb-act-desc">Revela dados do rival na hora e melhora recomendações táticas.</span>
-                  </button>
-                  <button type="button" class="cb-act-btn" data-free="heal_emerg" ${c.usedFreeThisTurn || c.usedEmergencyHeal ? "disabled" : ""}>
-                    <div class="cb-act-top"><strong>Cura de Emergência</strong><span class="cb-tag best">+16% HP</span></div>
-                    <span class="cb-act-desc">Estabiliza ferimentos na hora (1 uso por batalha).</span>
-                  </button>
+                  ${(window.MVLife.Run.MEMORY_TECH_DEFS || []).map((def) => {
+                    const owned = (RUN.techniques || []).find((t) => t.id === def.id);
+                    const mLvl = owned?.mastery || 0;
+                    const mTxt = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : (mLvl === 1 ? "Iniciação" : "Não aprendida"));
+                    const dis = !owned || c.usedFreeThisTurn || (def.freeAction === "heal_emerg" && c.usedEmergencyHeal);
+                    return `<button type="button" class="cb-act-btn" data-free="${def.freeAction}" data-mlvl="${mLvl}" ${dis ? "disabled" : ""}>
+                      <div class="cb-act-top"><strong>${def.battleLabel}</strong><span class="cb-tag ${owned ? "best" : ""}">${def.name} • ${mTxt}</span></div>
+                      <span class="cb-act-desc">${owned ? def.desc : "Aprenda " + def.name + " treinando Técnicas de Memória nos ciclos."}</span>
+                    </button>`;
+                  }).join("")}
                 </div>
               </div>
 
@@ -1009,7 +1044,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                   </button>
                   ${(p.actives || []).map((sk) => `
                     <button type="button" class="cb-act-btn" data-rc-skill="${sk.id}">
-                      <div class="cb-act-top"><strong>⚡ ${sk.name}</strong><span class="cb-tag cost">${sk.nexusCost} NX</span></div>
+                      <div class="cb-act-top"><strong>⚡ ${sk.name} (${sk.rank || "B"})</strong><span class="cb-tag cost">${sk.nexusCost} NX</span></div>
                       <span class="cb-act-desc">${sk.desc}</span>
                     </button>
                   `).join("")}
@@ -1199,7 +1234,7 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     // Ação Livre instantânea (NÃO passa o turno)
     runStage.querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
-      window.MVLife.Combat.executeFreeAction(RUN.activeCombat, b.dataset.free);
+      window.MVLife.Combat.executeFreeAction(RUN.activeCombat, b.dataset.free, Number(b.dataset.mlvl) || 1);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));

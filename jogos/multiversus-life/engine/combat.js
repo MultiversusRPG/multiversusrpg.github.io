@@ -4,6 +4,13 @@ window.MVLife.Combat = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const ARROW_STEP = 0.12;
 
+  const RANK_POWER_MULT = {
+    "C": 0.85, "C+": 0.92, "B": 1.00, "B+": 1.08, "A": 1.16, "A+": 1.24,
+    "S": 1.34, "S+": 1.44, "SS": 1.56, "SS+": 1.68, "MV": 1.82
+  };
+  const getSkillRankMult = (sk) => RANK_POWER_MULT[sk?.rank] || 1.0;
+
+
   const FLAVOR_TEXTS = {
     fisico: [
       "{A} avança em curta distância e desfere um golpe brutal contra {D}",
@@ -188,7 +195,7 @@ window.MVLife.Combat = (() => {
 
     const focusTag = activeSkill ? "magica" : (action === "contra" ? "evasiva" : "fisica");
     const drawn = drawPassives(attacker, focusTag);
-    const passivePg = drawn.reduce((a, p) => a + (p.pgBonus || 0), 0);
+    const passivePg = drawn.reduce((a, p) => a + Math.round((p.pgBonus || 0) * getSkillRankMult(p)), 0);
     const luck = rollLuck();
 
     const featMult = atribAtac >= atribReat + 2 ? 1.12 : 1.0;
@@ -205,7 +212,8 @@ window.MVLife.Combat = (() => {
     const arrowMult = 1 + clampedArrows * ARROW_STEP;
     if (clampedArrows !== 0) notes.push(`Buff ${formatArrows(clampedArrows)}`);
 
-    const base = 20 + (atribAtac * 2.8) + (activeSkill?.bonusPg || 0) + passivePg;
+    const activeScaled = activeSkill ? Math.round((activeSkill.bonusPg || 0) * getSkillRankMult(activeSkill)) : 0;
+    const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
     const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
@@ -227,7 +235,7 @@ window.MVLife.Combat = (() => {
     return {
       dmgReal: danoReal, dmgPct, exhausted, pg: Math.round(pg), d20: luck.d20,
       summary:
-        `⚔️ ${activeSkill ? `${attacker.name} libera [${activeSkill.name}] contra ${defender.name}` : pickFlavor(action === "ataque" ? (attackMode || "fisico") : action, attacker.name, defender.name)} → ` +
+        `⚔️ ${activeSkill ? `${attacker.name} libera [${activeSkill.name}${activeSkill.rank ? " (Rank " + activeSkill.rank + ")" : ""}] contra ${defender.name}` : pickFlavor(action === "ataque" ? (attackMode || "fisico") : action, attacker.name, defender.name)} → ` +
         `-${dmgPct}% HP (${danoReal}) | PG ${Math.round(pg)} • d20:${luck.d20}` +
         (notes.length ? ` • [${notes.join(" | ")}]` : "")
     };
@@ -601,29 +609,35 @@ window.MVLife.Combat = (() => {
   }
 
   // Ação Livre (Mestre): executa na hora e aparece no chat SEM passar o turno!
-  function executeFreeAction(state, freeType) {
+  function executeFreeAction(state, freeType, masteryLevel = 1) {
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
     if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Livre nesta rodada." };
     const p = state.player;
     const e = state.enemy;
     let msg = "";
 
+    const mLvl = Math.max(1, Math.min(3, Number(masteryLevel) || 1));
+    const mName = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : "Iniciação");
     if (freeType === "debuff_rival") {
-      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
-      msg = `🪄 [Ação Livre] ${p.name} lançou Quebra de Guarda! (${e.name} sofre ▼ -12% nesta rodada).`;
+      const arrows = mLvl >= 2 ? 2 : 1;
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      msg = `🪄 [Lutador • ${mName}] ${p.name} usou Quebra de Guarda! (${e.name} sofre ${"▼".repeat(arrows)} nesta rodada).`;
     } else if (freeType === "buff_self") {
-      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
-      msg = `🪄 [Ação Livre] ${p.name} ativou Foco Tático! (Você recebe ▲ +12% nesta rodada).`;
+      const arrows = mLvl >= 2 ? 2 : 1;
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
+      msg = `🪄 [Militar • ${mName}] ${p.name} ativou Foco Tático! (Você recebe ${"▲".repeat(arrows)} nesta rodada).`;
     } else if (freeType === "scan") {
-      p.infoKnown = clamp((p.infoKnown || 0) + 18, 0, 100);
+      const gain = mLvl === 3 ? 32 : (mLvl === 2 ? 22 : 14);
+      p.infoKnown = clamp((p.infoKnown || 0) + gain, 0, 100);
       e.infoKnown = p.infoKnown;
-      msg = `🪄 [Ação Livre] ${p.name} analisou os padrões do alvo (+18% Info → ${p.infoKnown}%).`;
+      msg = `🪄 [Investigação • ${mName}] ${p.name} analisou o alvo (+${gain}% Info → ${p.infoKnown}%).`;
     } else if (freeType === "heal_emerg") {
       if (state.usedEmergencyHeal) return { ok: false, msg: "Cura de Emergência já foi usada nesta batalha." };
       state.usedEmergencyHeal = true;
-      const h = Math.round(p.hpMax * 0.16);
+      const pctHeal = mLvl === 3 ? 26 : (mLvl === 2 ? 18 : 12);
+      const h = Math.round(p.hpMax * (pctHeal / 100));
       p.hp = Math.min(p.hpMax, p.hp + h);
-      msg = `🪄 [Ação Livre] ${p.name} aplicou Cura de Emergência (+16% HP / +${h} real).`;
+      msg = `🪄 [Alquimia • ${mName}] ${p.name} aplicou Cura de Emergência (+${pctHeal}% HP / +${h} real).`;
     } else {
       return { ok: false, msg: "Ação Livre inválida." };
     }
