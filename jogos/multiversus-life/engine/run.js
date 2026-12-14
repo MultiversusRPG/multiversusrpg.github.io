@@ -468,7 +468,7 @@ window.MVLife.Run = (() => {
 
   function doNightAction(state, action, targetIdx) {
     if (state.phase !== "adventure_night") return state;
-    const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
+    const alive = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
     const knownTargets = alive.filter((r) => r.hideoutFound);
 
     if (action === "cacar" && knownTargets.length) {
@@ -565,8 +565,10 @@ window.MVLife.Run = (() => {
       pushChron(state, `🤝 [Trégua] Você e ${c.enemy.name} encerraram o combate como aliados!`, ["Aliança"]);
     }
     if (c.winner === "fuga") pushChron(state, `💨 [Fuga] Você escapou do confronto contra ${c.enemy.name} na Rodada ${c.turn}.`, ["Fuga"]);
+    const wasFeast = Boolean(c.isFeastFight);
     state.activeCombat = null;
-    endNightAndRest(state);
+    if (wasFeast) state.phase = "feast";
+    else endNightAndRest(state);
     saveRun(state);
     return state;
   }
@@ -596,6 +598,33 @@ window.MVLife.Run = (() => {
     } else {
       state.phase = "adventure_day";
     }
+  }
+
+
+  function startFeastFight(state, targetIdx = 0) {
+    const hostiles = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
+    const allies = state.rivals.filter((r) => r.alive && (r.affinity || 0) >= 4);
+    const target = hostiles[targetIdx] || hostiles[0];
+    if (!target) return state;
+
+    state.fighter.infoKnown = Math.max(state.fighter.infoKnown || 20, target.infoKnown || 20);
+    const allyBonus = allies.length ? 1 : 0;
+    pushChron(state, `🔥 [FEAST] Você entrou na arena final contra ${target.name}${allyBonus ? " com apoio de " + allies[0].name + " (+▲)" : ""}!`, ["Duelo do Feast"]);
+    state.activeCombat = {
+      player: state.fighter,
+      enemy: target,
+      scenario: "1v1",
+      turn: 0,
+      ended: false,
+      winner: null,
+      initiator: "player",
+      isFeastFight: true,
+      pendingPlayerArrow: allyBonus,
+      history: [`🔥 [ARENA DO FEAST] Confronto decisivo contra ${target.name}!${allyBonus ? " (Aliado " + allies[0].name + " concede +▲ de apoio!)" : ""}`]
+    };
+    state.phase = "combat";
+    saveRun(state);
+    return state;
   }
 
   function resolveFeast(state, mode) {
@@ -811,6 +840,6 @@ window.MVLife.Run = (() => {
     MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     doDayAction, resolveDayEvent, doNightAction,
-    finishCombatInRun, resolveFeast, buildRunReport, simulateFullRun
+    finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun
   };
 })();

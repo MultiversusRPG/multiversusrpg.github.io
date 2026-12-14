@@ -864,7 +864,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
       `;
     } else if (RUN.phase === "adventure_night") {
-      const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered);
+      const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
       const known = alive.filter((r) => r.hideoutFound);
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--purple);">
@@ -1077,15 +1077,25 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
       `;
     } else if (RUN.phase === "feast") {
-      const allies = RUN.rivals.filter((r) => r.alive && (r.affinity || 0) >= 3);
+      const hostiles = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
+      const allies = RUN.rivals.filter((r) => r.alive && (r.affinity || 0) >= 4);
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--amber);">
-          <h4>🔥 O FEAST — DECISÃO DO DESEJO</h4>
-          <div class="action-grid">
-            <button type="button" class="btn btn-cyan" data-feast="claim">👑 Reivindicar Sozinho</button>
-            ${allies.length ? `<button type="button" class="btn btn-green" data-feast="split">🤝 Dividir com ${allies[0].name}</button>` : ""}
-            <button type="button" class="btn" data-feast="retire">🚪 Desistir e Sobreviver</button>
-          </div>
+          <h4>🔥 O FEAST — ARENA FINAL <span>${hostiles.length} hostil(is) • ${allies.length} aliado(s)</span></h4>
+          ${hostiles.length ? `
+            <p style="font-size:13px;color:#fde68a;margin-bottom:10px;">Ainda restam <b>${hostiles.length} rival(is) hostil(is)</b> disputando os System Points! Derrote-os na arena do Feast para liberar o Desejo${allies.length ? " (seu aliado " + allies[0].name + " te dará +▲ na luta!)" : ""}.</p>
+            <div class="action-grid">
+              ${hostiles.map((h, i) => `<button type="button" class="btn btn-rose" data-feast-fight="${i}">⚔️ Enfrentar ${h.name} (Pot ${h.potential.code})</button>`).join("")}
+              <button type="button" class="btn" data-feast="retire">🚪 Desistir do Desejo e Sobreviver</button>
+            </div>
+          ` : `
+            <p style="font-size:13px;color:#86efac;margin-bottom:10px;">Todos os rivais hostis foram eliminados! O Desejo está ao seu alcance (pode ser dividido com no máximo 1 aliado).</p>
+            <div class="action-grid">
+              <button type="button" class="btn btn-cyan" data-feast="claim">👑 Reivindicar o Desejo Sozinho</button>
+              ${allies.length ? `<button type="button" class="btn btn-green" data-feast="split">🤝 Dividir o Desejo com ${allies[0].name}</button>` : ""}
+              <button type="button" class="btn" data-feast="retire">🚪 Abrir Mão e Sobreviver</button>
+            </div>
+          `}
         </div>
       `;
     } else if (RUN.phase === "ended") {
@@ -1270,6 +1280,10 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.finishCombatInRun(RUN);
       renderRunStage();
     });
+    runStage.querySelectorAll("[data-feast-fight]").forEach((b) => b.addEventListener("click", () => {
+      RUN = window.MVLife.Run.startFeastFight(RUN, Number(b.dataset.feastFight));
+      renderRunStage();
+    }));
     runStage.querySelectorAll("[data-feast]").forEach((b) => b.addEventListener("click", () => {
       RUN = window.MVLife.Run.resolveFeast(RUN, b.dataset.feast);
       renderRunStage();

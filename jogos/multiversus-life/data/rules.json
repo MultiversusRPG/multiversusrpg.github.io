@@ -155,12 +155,12 @@
       "id": "monstro",
       "name": "Monstro",
       "ageRate": 0.7,
-      "passive": "Vigor Predatório (+18 HP Máximo, +1 Corpo, +1 Poder, +4% PG)",
+      "passive": "Vigor Predatório (+20 HP Máximo, +1 Corpo, +1 Poder, +8% PG)",
       "mods": {
         "corpo": 1,
         "poder": 1,
-        "hpFlat": 18,
-        "pgPct": 0.04
+        "hpFlat": 20,
+        "pgPct": 0.08
       },
       "restrictedUnlock": [
         "continente_negro",

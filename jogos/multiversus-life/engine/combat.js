@@ -183,10 +183,10 @@ window.MVLife.Combat = (() => {
     let defClassBonus = 0;
     if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.12 : 1.06); if (action === "ataque") notes.push("Fúria +12%"); }
     if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.03; }
-    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.28 : 1.14); if (activeSkill) notes.push("Sobrecarga +28%"); }
+    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.32 : 1.20); if (activeSkill) notes.push("Sobrecarga +32%"); }
     if (clsId === "sombra" && action === "contra") { classMult *= 1.06; notes.push("Passo Fantasma +6%"); }
     if (clsId === "estrategista") { classMult *= 1.27; notes.push("Tática +27%"); }
-    if (clsId === "diplomata") { classMult *= 1.30; notes.push("Pressão +30%"); }
+    if (clsId === "diplomata") { classMult *= 1.35; notes.push("Pressão +35%"); }
     if (clsId === "vanguarda") { classMult *= 1.18; notes.push("Muralha +18%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
@@ -372,16 +372,16 @@ window.MVLife.Combat = (() => {
 
     // Conversar (Charme -> Afinidade)
     if (playerChoice.action === "conversar") {
-      const bonus = p.cls.id === "diplomata" ? 5 : 0;
-      const roll = p.attrs.charme + bonus + Math.random() * 12;
-      const diff = 12 + Math.max(0, -e.affinity * 3);
+      const bonus = p.cls.id === "diplomata" ? 4 : 0;
+      const roll = p.attrs.charme + bonus + Math.random() * 10;
+      const diff = 14 + Math.max(0, -e.affinity * 3);
       if (roll >= diff) {
-        e.affinity = clamp(e.affinity + (p.cls.id === "diplomata" ? 2 : 1), -5, 5);
-        log.push(`💬 ${p.name} conversou e acalmou o confronto! Afinidade com ${e.name}: ${e.affinity > 0 ? "+" : ""}${e.affinity}.`);
-        if (e.affinity >= 3) {
+        e.affinity = clamp(e.affinity + 1, -5, 5);
+        log.push(`💬 ${p.name} acalmou os ânimos! Afinidade com ${e.name}: ${e.affinity > 0 ? "+" : ""}${e.affinity}/4.`);
+        if (e.affinity >= 4) {
           state.ended = true;
           state.winner = "alianca";
-          log.push(`🤝 Aliança/Trégua fechada com ${e.name}!`);
+          log.push(`🤝 Aliança definitiva fechada com ${e.name}!`);
         }
         return { log, aiChoice };
       } else {
