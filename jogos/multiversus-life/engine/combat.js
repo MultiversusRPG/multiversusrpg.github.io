@@ -181,13 +181,13 @@ window.MVLife.Combat = (() => {
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
     let defClassBonus = 0;
-    if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.12 : 1.06); if (action === "ataque") notes.push("Fúria +12%"); }
-    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.03; }
-    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.32 : 1.20); if (activeSkill) notes.push("Sobrecarga +32%"); }
-    if (clsId === "sombra" && action === "contra") { classMult *= 1.06; notes.push("Passo Fantasma +6%"); }
-    if (clsId === "estrategista") { classMult *= 1.27; notes.push("Tática +27%"); }
-    if (clsId === "diplomata") { classMult *= 1.35; notes.push("Pressão +35%"); }
-    if (clsId === "vanguarda") { classMult *= 1.18; notes.push("Muralha +18%"); }
+    if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.20 : 1.12); if (action === "ataque") notes.push("Fúria +20%"); }
+    if (clsId === "cacador") { classMult *= ((!activeSkill || activeSkill.scale === "anti-unidade") ? 1.15 : 1.09); }
+    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.24 : 1.13); if (activeSkill) notes.push("Sobrecarga +24%"); }
+    if (clsId === "sombra") { classMult *= (action === "contra" ? 1.24 : 1.15); if (action === "contra") notes.push("Passo Fantasma +24%"); }
+    if (clsId === "estrategista") { classMult *= 1.18; notes.push("Tática +18%"); }
+    if (clsId === "diplomata") { classMult *= 1.23; notes.push("Pressão +23%"); }
+    if (clsId === "vanguarda") { classMult *= 1.20; notes.push("Muralha +20%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
     if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
@@ -213,7 +213,8 @@ window.MVLife.Combat = (() => {
     if (clampedArrows !== 0) notes.push(`Buff ${formatArrows(clampedArrows)}`);
 
     const activeScaled = activeSkill ? Math.round((activeSkill.bonusPg || 0) * getSkillRankMult(activeSkill)) : 0;
-    const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg;
+    const itemPgBonus = (attacker.items || []).reduce((a, it) => a + (Number(it.pgBonus) || 0), 0);
+    const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg + itemPgBonus;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
     const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
@@ -222,7 +223,8 @@ window.MVLife.Combat = (() => {
     const scale = activeSkill ? activeSkill.scale : "anti-unidade";
     const danoBruto = pg * getScaleMult(scale, scenario) * infoMult;
 
-    const defBuff = (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
+    const itemDefBonus = (defender.items || []).reduce((a, it) => a + (Number(it.defBonus) || 0), 0);
+    const defBuff = itemDefBonus + (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
     const defPostura = (oppAction === "defesa" ? 16 : 6) + (reactionMode === "recuar" ? 22 : 0) + defClassBonus;
     const defAtrib = (Math.max(defender.attrs.corpo, defender.attrs.coordenacao, defender.attrs.mente) * 0.45 + defender.attrs.poder * 0.25);
     const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0));
@@ -665,6 +667,30 @@ window.MVLife.Combat = (() => {
       const h = Math.round(p.hpMax * (pctHeal / 100));
       p.hp = Math.min(p.hpMax, p.hp + h);
       msg = `🪄 [Alquimia • ${mName}] ${p.name} aplicou Cura de Emergência (+${pctHeal}% HP / +${h} real).`;
+    } else if (freeType === "ki_burst") {
+      const arrows = mLvl >= 2 ? 2 : 1;
+      const nxGain = Math.round(p.nexusMax * (mLvl === 3 ? 0.18 : 0.10));
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
+      p.nexus = Math.min(p.nexusMax, p.nexus + nxGain);
+      msg = `🔥 [Ki • ${mName}] ${p.name} elevou o Ki! (${"▲".repeat(arrows)} nesta rodada e +${nxGain} NX).`;
+    } else if (freeType === "chakra_clone") {
+      const infoG = mLvl === 3 ? 24 : (mLvl === 2 ? 16 : 12);
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
+      p.infoKnown = clamp((p.infoKnown || 0) + infoG, 0, 100);
+      e.infoKnown = p.infoKnown;
+      msg = `🌀 [Chakra • ${mName}] ${p.name} criou Clones das Sombras! (▼ no rival e +${infoG}% Info).`;
+    } else if (freeType === "reiatsu_crush") {
+      const arrows = mLvl >= 2 ? 2 : 1;
+      const drain = mLvl === 3 ? 16 : 10;
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      e.nexus = Math.max(0, e.nexus - drain);
+      msg = `⚔️ [Reiatsu • ${mName}] ${p.name} liberou Pressão Espiritual! (${"▼".repeat(arrows)} no rival e -${drain} NX inimigo).`;
+    } else if (freeType === "haki_armor") {
+      const hPct = mLvl === 3 ? 14 : (mLvl === 2 ? 10 : 8);
+      const h = Math.round(p.hpMax * (hPct / 100));
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      p.hp = Math.min(p.hpMax, p.hp + h);
+      msg = `🛡️ [Haki • ${mName}] ${p.name} revestiu o corpo com Haki! (▲ próprio e +${hPct}% HP).`;
     } else {
       return { ok: false, msg: "Ação Livre inválida." };
     }
@@ -707,5 +733,54 @@ window.MVLife.Combat = (() => {
     return { ok: true, msg };
   }
 
-  return { resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
+  
+  async function runExpansionDiagnosticSuite(rules, expansionData, extraArgs, onProgress) {
+    const yieldUI = () => new Promise((r) => setTimeout(r, 15));
+    const lines = ["=== RELATÓRIO DA EXPANSÃO FASE 3 (BIG 4 ANIMES + 8 CONTINENTES + 20 GUERRAS) ==="];
+    const mk = (name, pot, cls, ori = "humano", items = []) => ({
+      name, originId: ori, classId: cls, potential: pot, locationId: "cidade_progresso",
+      stats: { arcanismo: 95, atletismo: 95, experiencia: 95, vontade: 95, amizade: 95, saude: 75, unidades: 50 },
+      systemPoints: 2, infoKnown: 55, items
+    });
+
+    onProgress?.(20, "Testando 8 Habilidades Ativas dos Animes...");
+    await yieldUI();
+    lines.push("\n[1. HABILIDADES ATIVAS DOS ANIMES — Arcanista (Ativa) vs Vanguarda (Aleatória) | 40 lutas]");
+    for (const sk of (expansionData.animeActives || [])) {
+      const r = runBatchSimulation(mk(sk.name, "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), "1v1", 40, rules, sk.id, "");
+      lines.push(`• [${sk.universe.padEnd(11)}] ${sk.name.padEnd(22)} | WR: ${((r.winsA / 40) * 100).toFixed(1).padStart(5)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
+    }
+
+    onProgress?.(55, "Testando Kits Iniciais dos 8 Continentes...");
+    await yieldUI();
+    lines.push("\n[2. KITS REGIONAIS (ITEM INICIAL DO CONTINENTE) — vs Base Sem Item | 40 lutas]");
+    for (const [locId, st] of Object.entries(expansionData.regionalStarters || {})) {
+      const r = runBatchSimulation(mk(locId, "A", "vanguarda", "humano", [st.item]), mk("Sem Item", "A", "vanguarda", "humano", []), "1v1", 40, rules);
+      lines.push(`• ${locId.padEnd(16)} (${st.item.name.padEnd(28)}) | WR: ${((r.winsA / 40) * 100).toFixed(1).padStart(5)}% | Técnica: ${st.technique.name}`);
+    }
+
+    onProgress?.(80, "Simulando 20 Guerras Completas (Ritmo até o Feast)...");
+    await yieldUI();
+    let reachedFeast = 0;
+    const champCls = {};
+    const champOri = {};
+    for (let i = 0; i < 20; i++) {
+      const txt = window.MVLife.Run.simulateWar(extraArgs);
+      if (txt.includes("🔥 FEAST:")) reachedFeast += 1;
+      const m = txt.match(/👑 CAMPEÃO DA GUERRA: .*?\(([^/]+)\/([^|\s]+)/);
+      if (m) {
+        champOri[m[1].trim()] = (champOri[m[1].trim()] || 0) + 1;
+        champCls[m[2].trim()] = (champCls[m[2].trim()] || 0) + 1;
+      }
+    }
+    lines.push(`\n[3. RITMO DE 20 GUERRAS COMPLETAS (MAPA 9 ÁREAS + ADJACÊNCIA)]`);
+    lines.push(`• Guerras que chegaram ao FEAST: ${reachedFeast}/20 (${Math.round((reachedFeast/20)*100)}%)`);
+    lines.push(`• Campeões por Classe: ${Object.entries(champCls).map(([k,v]) => k + ":" + v).join(" | ") || "—"}`);
+    lines.push(`• Campeões por Origem: ${Object.entries(champOri).map(([k,v]) => k + ":" + v).join(" | ") || "—"}`);
+
+    onProgress?.(100, "Concluído!");
+    return lines.join("\n");
+  }
+
+  return { runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
 })();

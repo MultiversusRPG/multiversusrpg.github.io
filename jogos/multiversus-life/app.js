@@ -37,6 +37,10 @@
   const eventsData = await (await fetch("./data/events.json?v=" + Date.now())).json();
   const namesData = await (await fetch("./data/names.json?v=" + Date.now())).json();
   const areasData = await (await fetch("./data/adventure-areas.json?v=" + Date.now())).json();
+  const expansionData = await (await fetch("./data/expansion-pack.json?v=" + Date.now())).json();
+  rules.passives = [...rules.passives, ...(expansionData.animePassives || [])];
+  rules.actives = [...rules.actives, ...(expansionData.animeActives || [])];
+  rules.items = [...(expansionData.items || []), ...Object.values(expansionData.regionalStarters || {}).map((x) => x.item)];
   let mapImg = "https://i.imgur.com/QJdMd6b.png";
   let LIVE_SYNC = null;
   try {
@@ -507,6 +511,11 @@
           <thead><tr><th>Nome</th><th>Tag</th><th>+PG</th><th>+Def</th><th>Descrição</th></tr></thead>
           <tbody>${rules.passives.map((p) => `<tr><td><b>${p.name}</b></td><td>${p.tag}</td><td>+${p.pgBonus}</td><td>+${p.defBonus}</td><td>${p.desc}</td></tr>`).join("")}</tbody>
         </table>
+        <h4 style="color:#fff;margin-bottom:8px;">Itens Temáticos &amp; Regionais (${(rules.items || []).length})</h4>
+        <table class="gm-table" style="margin-bottom:18px;">
+          <thead><tr><th>Item</th><th>Rank</th><th>Bônus</th><th>Descrição</th></tr></thead>
+          <tbody>${(rules.items || []).map((it) => `<tr><td><b>${it.name}</b></td><td>${it.rarity || "B"}</td><td>HP+${it.hpFlat||0} NX+${it.nexusFlat||0} PG+${it.pgBonus||0} Def+${it.defBonus||0}</td><td>${it.desc}</td></tr>`).join("")}</tbody>
+        </table>
         <h4 style="color:#fff;margin-bottom:8px;">8 Locais de Nascimento</h4>
         <table class="gm-table">
           <thead><tr><th>Local</th><th>Tag</th><th>Restrição</th><th>Descrição</th></tr></thead>
@@ -578,7 +587,7 @@
     RUN = window.MVLife.Run.createNewRun({
       name: builderCfg.name, originId: builderCfg.originId, classId: builderCfg.classId,
       potential: builderCfg.potential, locationId: builderCfg.locationId,
-      rules, eventsData, namesData, liveSync: LIVE_SYNC
+      rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData
     });
     renderRunStage();
   }
@@ -663,7 +672,7 @@
       if (bar) bar.style.width = Math.min(100, Math.round((tlElapsed / totalMs) * 100)) + "%";
       if (tlElapsed >= totalMs) {
         tlElapsed = 0;
-        RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
+        RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC, expansionData);
         if (RUN.pendingEvent || RUN.phase !== "cycles") stopTimeline();
         renderRunStage();
       }
@@ -813,6 +822,13 @@ ${RUN.classId ? `<div class="skill-list-item">
             <p>${p.desc}</p>
           </div>
         `).join("")}
+        <h4 style="margin-top:12px;">◆ Itens Equipados <span>${(RUN.acquiredItems || []).length}</span></h4>
+        ${(RUN.acquiredItems || []).length ? (RUN.acquiredItems || []).map((it) => `
+          <div class="skill-list-item">
+            <div class="skill-list-head"><strong>🎒 ${it.name}</strong><span class="skill-rank-tag">RANK ${it.rarity || "B"}</span></div>
+            <p>${it.desc}</p>
+          </div>
+        `).join("") : '<p style="font-size:11.5px;color:var(--muted);">Nenhum item equipado.</p>'}
         <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
         ${(RUN.acquiredActives || []).map((act) => `
           <div class="skill-list-item">
@@ -1039,7 +1055,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                   <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "1 disponível"}</span>
                 </div>
                 <div class="cb-action-cards">
-                  ${(window.MVLife.Run.MEMORY_TECH_DEFS || []).map((def) => {
+                  ${[...(window.MVLife.Run.MEMORY_TECH_DEFS || []), ...(expansionData.animeTechniques || []), ...((RUN.techniques || []).filter((t) => !(window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === t.id) && !(expansionData.animeTechniques || []).some((d) => d.id === t.id)))].filter((def, idx, arr) => arr.findIndex((x) => x.id === def.id) === idx).filter((def) => (RUN.techniques || []).some((t) => t.id === def.id) || (window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === def.id)).map((def) => {
                     const owned = (RUN.techniques || []).find((t) => t.id === def.id);
                     const mLvl = owned?.mastery || 0;
                     const mTxt = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : (mLvl === 1 ? "Iniciação" : "Não aprendida"));
@@ -1232,7 +1248,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       popupBody.querySelectorAll("[data-evch]").forEach((b) => b.addEventListener("click", () => {
         popupEl.classList.add("hidden");
         RUN = RUN.phase === "cycles"
-          ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules)
+          ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules, expansionData)
           : window.MVLife.Run.resolveDayEvent(RUN, Number(b.dataset.evch));
         renderRunStage();
         if (RUN.phase === "cycles" && !RUN.pendingEvent && !userPaused) startTimeline();
@@ -1248,7 +1264,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     });
     runStage.querySelector("#btn-tl-step")?.addEventListener("click", () => {
       stopTimeline();
-      RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC);
+      RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC, expansionData);
       renderRunStage();
     });
     runStage.querySelectorAll("[data-spd]").forEach((b) => b.addEventListener("click", () => {
@@ -1345,14 +1361,37 @@ ${RUN.classId ? `<div class="skill-list-item">
   if (document.getElementById("sim-sk-b")) document.getElementById("sim-sk-b").innerHTML = skOpts;
 
   // Botão Simular Run Completa
+  document.getElementById("btn-sim-exp")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btn-sim-exp");
+    const box = document.getElementById("sim-loading");
+    const txt = document.getElementById("sim-loading-txt");
+    const pctEl = document.getElementById("sim-loading-pct");
+    const bar = document.getElementById("sim-loading-bar");
+    const outBox = document.getElementById("sim-report");
+    btn.disabled = true; box.style.display = "block"; outBox.value = "";
+    try {
+      const rep = await window.MVLife.Combat.runExpansionDiagnosticSuite(
+        rules, expansionData,
+        { rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData },
+        (pct, msg) => { txt.textContent = msg; pctEl.textContent = pct + "%"; bar.style.width = pct + "%"; }
+      );
+      outBox.value = rep;
+    } catch (err) {
+      outBox.value = "Erro no Teste de Expansão: " + err.message;
+    } finally {
+      setTimeout(() => { box.style.display = "none"; }, 350);
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById("btn-sim-war")?.addEventListener("click", () => {
     const outBox = document.getElementById("sim-report");
-    outBox.value = window.MVLife.Run.simulateWar({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData });
+    outBox.value = window.MVLife.Run.simulateWar({ rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData, areasData });
   });
 
   document.getElementById("btn-sim-run")?.addEventListener("click", () => {
     const outBox = document.getElementById("sim-report");
-    outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData });
+    outBox.value = window.MVLife.Run.simulateFullRun({ rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData, areasData });
   });
 
   // ======================== MODO TESTE REAL (VISÃO DO JOGADOR) ========================
@@ -1413,7 +1452,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           name: realDraft.name, avatarUrl: realDraft.avatarUrl,
           originId: realDraft.origin.id, classId: realDraft.cls.id,
           potential: realDraft.pot, locationId: b.dataset.rloc,
-          rules, eventsData, namesData, liveSync: LIVE_SYNC
+          rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData
         });
         realDraft.step = 1;
         renderRunStage();

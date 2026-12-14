@@ -65,7 +65,7 @@ window.MVLife.Run = (() => {
     return Math.round(accel * (ageRate || 1));
   }
 
-  function createNewRun({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync }) {
+  function createNewRun({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync, expansionData }) {
     const ori = rules.origins.find((o) => o.id === originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === locationId) || rules.locations[0];
     const rollC = Math.random();
@@ -81,6 +81,7 @@ window.MVLife.Run = (() => {
       classId: null,
       acquiredPassives: [],
       acquiredActives: [],
+      acquiredItems: expansionData?.regionalStarters?.[loc.id]?.item ? [expansionData.regionalStarters[loc.id].item] : [],
       potential: potential || "A",
       locationId: loc.id,
       usedNames,
@@ -92,12 +93,19 @@ window.MVLife.Run = (() => {
         vontade: rnd(6, 18), amizade: rnd(6, 18), saude: rnd(55, 78), unidades: rnd(15, 35)
       },
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
-      techniques: [makeTechInstance(pick(MEMORY_TECH_DEFS), 1)],
+      techniques: [
+        ...(expansionData?.regionalStarters?.[loc.id]?.technique ? [makeTechInstance(expansionData.regionalStarters[loc.id].technique, 1)] : []),
+        makeTechInstance(pick(MEMORY_TECH_DEFS), 1)
+      ],
       systemPoints: 2,
       currentFocus: "experiencia",
       hadEvent: false,
       potentialRevealed: false,
-      chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
+      chronicle: [{
+        meta: "Ano 1 • C1",
+        text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X.${expansionData?.regionalStarters?.[loc.id] ? " Herança regional recebida: " + expansionData.regionalStarters[loc.id].item.name + " e " + expansionData.regionalStarters[loc.id].technique.name + "." : ""}`,
+        chips: expansionData?.regionalStarters?.[loc.id] ? ["Item: " + expansionData.regionalStarters[loc.id].item.name, "Técnica: " + expansionData.regionalStarters[loc.id].technique.name] : []
+      }],
       potentialRevealed: false,
       chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
       pendingEvent: null,
@@ -121,7 +129,7 @@ window.MVLife.Run = (() => {
   function loadRun() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
   function clearRun() { localStorage.removeItem(SAVE_KEY); }
 
-  function stepCycle(state, focus, rules, eventsData, namesData, liveSync) {
+  function stepCycle(state, focus, rules, eventsData, namesData, liveSync, expansionData = null) {
     if (state.phase !== "cycles") return state;
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === state.locationId) || rules.locations[0];
@@ -135,7 +143,8 @@ window.MVLife.Run = (() => {
     else if (focus === "tecnica") {
       if (!Array.isArray(state.techniques) || !state.techniques.length) state.techniques = [makeTechInstance(pick(MEMORY_TECH_DEFS), state.cycle)];
       const potObjT = rules.potentials.find((p) => p.code === state.potential) || { memSlots: 2 };
-      const unlearned = MEMORY_TECH_DEFS.filter((d) => !state.techniques.some((x) => x.id === d.id));
+      const allTechDefs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])];
+      const unlearned = allTechDefs.filter((d) => !state.techniques.some((x) => x.id === d.id));
       // Chance de aprender uma nova Técnica de Memória (até o limite de slots do Potencial)
       if (unlearned.length && state.techniques.length < Math.min(4, potObjT.memSlots) && Math.random() < 0.32) {
         const nd = pick(unlearned);
@@ -223,7 +232,7 @@ window.MVLife.Run = (() => {
     return state;
   }
 
-  function resolveCycleEvent(state, choiceIdx, rules) {
+  function resolveCycleEvent(state, choiceIdx, rules, expansionData = null) {
     const ev = state.pendingEvent;
     if (!ev) return state;
     const ch = ev.choices[choiceIdx] || ev.choices[0];
@@ -246,7 +255,24 @@ window.MVLife.Run = (() => {
     const chips = Object.entries(ch.effects || {}).map(([k, v]) => `${k} ${v > 0 ? "+" + v : v}`);
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { kitSlots: 3 };
     const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
-    if (totalKit < potObj.kitSlots && Math.random() < 0.30) {
+    if (ch.grantAnime && expansionData && totalKit < potObj.kitSlots && Math.random() < 0.55) {
+      const aPool = (expansionData.animeActives || []).filter((x) => x.universe === ch.grantAnime && !(state.acquiredActives || []).some((y) => y.id === x.id));
+      const pPool = (expansionData.animePassives || []).filter((x) => x.universe === ch.grantAnime && !(state.acquiredPassives || []).some((y) => y.id === x.id));
+      const iPool = (expansionData.items || []).filter((x) => x.universe === ch.grantAnime && !(state.acquiredItems || []).some((y) => y.id === x.id));
+      if (aPool.length && Math.random() < 0.45) {
+        const g = { ...pick(aPool), rank: rollSkillRank(state, rules) };
+        state.acquiredActives = state.acquiredActives || []; state.acquiredActives.push(g);
+        chips.push("⚡ " + g.name + " (" + g.rank + ")");
+      } else if (iPool.length && Math.random() < 0.5) {
+        const g = pick(iPool);
+        state.acquiredItems = state.acquiredItems || []; state.acquiredItems.push(g);
+        chips.push("🎒 Item: " + g.name);
+      } else if (pPool.length) {
+        const g = { ...pick(pPool), rank: rollSkillRank(state, rules) };
+        state.acquiredPassives = state.acquiredPassives || []; state.acquiredPassives.push(g);
+        chips.push("Passiva: " + g.name + " (" + g.rank + ")");
+      }
+    } else if (totalKit < potObj.kitSlots && Math.random() < 0.30) {
       if (Math.random() < 0.5) {
         const availA = rules.actives.filter((a) => !(state.acquiredActives || []).some((x) => x.id === a.id));
         if (availA.length) {
@@ -343,7 +369,8 @@ window.MVLife.Run = (() => {
       potential: state.potential, locationId: state.locationId,
       stats: state.stats, systemPoints: state.systemPoints, infoKnown: 20,
       passives: state.acquiredPassives || [],
-      actives: finalActives
+      actives: finalActives,
+      items: state.acquiredItems || []
     }, rules);
     pushChron(state, `🛡️ Classe de Aventura definida no Lobby: ${clsObj.name} (${clsObj.fixedSkill}).`, [`Classe: ${clsObj.name}`]);
 
@@ -864,7 +891,7 @@ window.MVLife.Run = (() => {
       });
 
       // Noite: confrontos APENAS entre participantes ADJACENTES na linha!
-      const pairs = Math.min(2, Math.floor(alive.length / 2));
+      const pairs = day <= 3 ? 1 : Math.min(2, Math.floor(alive.length / 2));
       const busy = new Set();
       for (let k = 0; k < pairs; k++) {
         const pool = fighters.filter((f) => f.alive && !busy.has(f.name));
@@ -877,10 +904,13 @@ window.MVLife.Run = (() => {
 
         const st = { player: att, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
         let g = 0;
-        while (!st.ended && g++ < 22) {
+        while (!st.ended && g++ < 18) {
+          if (day <= 4 && g >= 3 && (att.hp < att.hpMax * 0.32 || target.hp < target.hpMax * 0.32) && Math.random() < 0.45) {
+            st.ended = true; st.winner = "fuga"; break;
+          }
           const cA = window.MVLife.Combat.pickAiAction(att, target);
           const cB = window.MVLife.Combat.pickAiAction(target, att);
-          window.MVLife.Combat.resolveTurn(st, { action: cA.action, activeSkill: cA.activeSkill }, cB);
+          window.MVLife.Combat.resolveTurn(st, cA, cB);
         }
         if (st.winner === "player") {
           target.alive = false; att.kills += 1; att.systemPoints += 1;

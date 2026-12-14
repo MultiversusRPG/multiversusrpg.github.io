@@ -1,0 +1,220 @@
+{
+  "animePassives": [
+    { "id": "p_dbz_zenkai", "universe": "Dragon Ball", "name": "Zenkai Saiyajin", "tag": "fisica", "pgBonus": 9, "defBonus": 5, "desc": "Cada troca pesada eleva seu ímpeto (+9 PG e +5 Redução em trocas físicas)." },
+    { "id": "p_dbz_ki", "universe": "Dragon Ball", "name": "Sentido de Ki", "tag": "tatica", "pgBonus": 7, "defBonus": 6, "desc": "Detecta a intenção do rival pelo fluxo de Ki (+7 PG e +6 Redução)." },
+    { "id": "p_nar_sabio", "universe": "Naruto", "name": "Modo Sábio", "tag": "magica", "pgBonus": 10, "defBonus": 5, "desc": "Absorve energia natural do ambiente (+10 PG e +5 Redução)." },
+    { "id": "p_nar_olho", "universe": "Naruto", "name": "Olho Copiador", "tag": "evasiva", "pgBonus": 8, "defBonus": 6, "desc": "Antecipa contra-ataques e lê movimentos do alvo (+8 PG e +6 Redução)." },
+    { "id": "p_ble_shunpo", "universe": "Bleach", "name": "Shunpo", "tag": "evasiva", "pgBonus": 9, "defBonus": 4, "desc": "Deslocamento instantâneo em combate (+9 PG em manobras evasivas)." },
+    { "id": "p_ble_hierro", "universe": "Bleach", "name": "Hierro Espiritual", "tag": "fisica", "pgBonus": 5, "defBonus": 11, "desc": "Pele condensada por pressão espiritual (+11 Redução Real e +5 PG)." },
+    { "id": "p_op_borracha", "universe": "One Piece", "name": "Corpo Elástico", "tag": "fisica", "pgBonus": 7, "defBonus": 9, "desc": "Absorve impactos físicos com elasticidade (+9 Redução e +7 PG)." },
+    { "id": "p_op_vontade", "universe": "One Piece", "name": "Vontade do D.", "tag": "social", "pgBonus": 9, "defBonus": 5, "desc": "Recusa cair sob pressão extrema (+9 PG e +5 Redução)." }
+  ],
+  "animeActives": [
+    { "id": "a_dbz_kame", "universe": "Dragon Ball", "name": "Kamehameha", "scale": "anti-fortaleza", "nexusCost": 10, "kind": "instant", "attr": "poder", "bonusPg": 24, "penetration": 0.25, "desc": "Feixe concentrado de Ki (Anti-Fortaleza). Escalável de C a MV." },
+    { "id": "a_dbz_genki", "universe": "Dragon Ball", "name": "Genki Dama", "scale": "anti-exercito", "nexusCost": 14, "kind": "instant", "attr": "poder", "bonusPg": 30, "penetration": 0.20, "desc": "Esfera de energia coletiva (Anti-Exército). Impacto devastador." },
+    { "id": "a_nar_rasengan", "universe": "Naruto", "name": "Rasengan", "scale": "anti-unidade", "nexusCost": 9, "kind": "instant", "attr": "coordenacao", "bonusPg": 22, "penetration": 0.28, "desc": "Esfera espiral de chakra (Anti-Unidade). Perfura 28% da guarda." },
+    { "id": "a_nar_susanoo", "universe": "Naruto", "name": "Armadura Susanoo (3t)", "scale": "anti-fortaleza", "nexusCost": 12, "kind": "duration", "duration": 3, "effectType": "buff_def", "value": 20, "attr": "mente", "desc": "Duradoura (3t): ergue aura espiritual (+20 Redução, cura e impacto inicial)." },
+    { "id": "a_ble_getsuga", "universe": "Bleach", "name": "Getsuga Tenshou", "scale": "anti-unidade", "nexusCost": 9, "kind": "instant", "attr": "corpo", "bonusPg": 23, "penetration": 0.22, "desc": "Corte lunar de Reiatsu concentrada (Anti-Unidade)." },
+    { "id": "a_ble_bankai", "universe": "Bleach", "name": "Liberação Bankai (3t)", "scale": "anti-exercito", "nexusCost": 13, "kind": "duration", "duration": 3, "effectType": "dot", "value": 8, "attr": "poder", "desc": "Duradoura (3t): pressão espiritual contínua (impacto inicial + 8% HP/turno)." },
+    { "id": "a_op_gear", "universe": "One Piece", "name": "Marcha Gear", "scale": "anti-unidade", "nexusCost": 10, "kind": "instant", "attr": "corpo", "bonusPg": 25, "penetration": 0.20, "desc": "Aceleração sanguínea brutal (Anti-Unidade) com golpe esmagador." },
+    { "id": "a_op_haki_corte", "universe": "One Piece", "name": "Corte do Rei (Haki)", "scale": "anti-fortaleza", "nexusCost": 12, "kind": "instant", "attr": "sentidos", "bonusPg": 26, "penetration": 0.35, "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 35% da redução." }
+  ],
+  "animeTechniques": [
+    { "id": "controle_ki", "universe": "Dragon Ball", "name": "Controle de Ki", "freeAction": "ki_burst", "battleLabel": "Explosão de Ki", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 35, "reqVal3": 65, "desc": "Ação Livre: eleva seu Ki (+▲ / ▲▲) e recupera Nexus na hora." },
+    { "id": "controle_chakra", "universe": "Naruto", "name": "Controle de Chakra", "freeAction": "chakra_clone", "battleLabel": "Clone das Sombras", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 35, "reqVal3": 65, "desc": "Ação Livre: confunde o rival (▼) e sobe Informação (+12% a +24%)." },
+    { "id": "pressao_reiatsu", "universe": "Bleach", "name": "Pressão Espiritual", "freeAction": "reiatsu_crush", "battleLabel": "Reiatsu Esmagador", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 35, "reqVal3": 65, "desc": "Ação Livre: esmaga a postura do alvo (▼ / ▼▼) e drena Nexus rival." },
+    { "id": "dominio_haki", "universe": "One Piece", "name": "Domínio de Haki", "freeAction": "haki_armor", "battleLabel": "Haki do Armamento", "stat": "vontade", "statLabel": "Vontade", "reqVal2": 35, "reqVal3": 65, "desc": "Ação Livre: endurece a guarda (+▲ próprio e estabiliza +8% a +14% HP)." }
+  ],
+  "items": [
+    { "id": "it_semente", "universe": "Dragon Ball", "name": "Semente dos Deuses", "rarity": "A", "hpFlat": 22, "nexusFlat": 10, "pgBonus": 3, "defBonus": 3, "desc": "Reserva vital lendária (+22 HP Máx, +10 NX, +3 PG/Def)." },
+    { "id": "it_scouter", "universe": "Dragon Ball", "name": "Visor Scouter", "rarity": "B", "hpFlat": 0, "nexusFlat": 8, "pgBonus": 5, "defBonus": 2, "desc": "Lê níveis de poder (+5 PG, +8 NX e facilita leitura)." },
+    { "id": "it_kunai_selo", "universe": "Naruto", "name": "Kunai de Selo Espacial", "rarity": "A", "hpFlat": 8, "nexusFlat": 12, "pgBonus": 6, "defBonus": 4, "desc": "Permite reposicionamento rápido (+6 PG, +4 Def, +12 NX)." },
+    { "id": "it_pergaminho", "universe": "Naruto", "name": "Pergaminho Proibido", "rarity": "S", "hpFlat": 10, "nexusFlat": 20, "pgBonus": 7, "defBonus": 3, "desc": "Técnicas seladas de alto nível (+7 PG, +20 NX, +10 HP)." },
+    { "id": "it_zanpakuto", "universe": "Bleach", "name": "Zanpakutou Selada", "rarity": "A", "hpFlat": 12, "nexusFlat": 15, "pgBonus": 7, "defBonus": 3, "desc": "Lâmina espiritual que escala com sua alma (+7 PG, +15 NX)." },
+    { "id": "it_mascara_vizard", "universe": "Bleach", "name": "Fragmento de Máscara", "rarity": "S", "hpFlat": 18, "nexusFlat": 12, "pgBonus": 8, "defBonus": 4, "desc": "Amplifica poder bruto em trocas diretas (+8 PG, +18 HP)." },
+    { "id": "it_fruta_menor", "universe": "One Piece", "name": "Fruta do Diabo (Paramecia)", "rarity": "S", "hpFlat": 24, "nexusFlat": 10, "pgBonus": 7, "defBonus": 6, "desc": "Altera a estrutura corporal (+24 HP, +7 PG, +6 Def)." },
+    { "id": "it_log_pose", "universe": "One Piece", "name": "Log Pose do Novo Mundo", "rarity": "B", "hpFlat": 10, "nexusFlat": 12, "pgBonus": 4, "defBonus": 5, "desc": "Guia seguro entre ilhas caóticas (+10 HP, +12 NX, +5 Def)." }
+  ],
+  "regionalStarters": {
+    "italia": {
+      "item": { "id": "reg_it_anel", "name": "Anel da Família Antiga", "rarity": "B", "hpFlat": 10, "nexusFlat": 12, "pgBonus": 4, "defBonus": 4, "desc": "Relíquia italiana de linhagem (+10 HP, +12 NX, +4 PG/Def)." },
+      "technique": { "id": "reg_it_diplomacia", "name": "Etiqueta das Casas", "freeAction": "scan", "battleLabel": "Leitura Política", "stat": "amizade", "statLabel": "Amizade", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica italiana: lê intenções e abre brechas (+Info instantânea)." }
+    },
+    "grecia": {
+      "item": { "id": "reg_gr_escudo", "name": "Bracelete de Bronze Olímpico", "rarity": "B", "hpFlat": 18, "nexusFlat": 6, "pgBonus": 4, "defBonus": 5, "desc": "Forjado nas ruínas gregas (+18 HP, +5 Def, +4 PG)." },
+      "technique": { "id": "reg_gr_falange", "name": "Postura de Falange", "freeAction": "haki_armor", "battleLabel": "Guarda Olímpica", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica grega: firma a postura (+▲ e estabiliza HP)." }
+    },
+    "cidade_progresso": {
+      "item": { "id": "reg_cp_relogio", "name": "Relógio Hex-Tech", "rarity": "B", "hpFlat": 8, "nexusFlat": 16, "pgBonus": 5, "defBonus": 3, "desc": "Gadget da Cidade do Progresso (+16 NX, +5 PG, +8 HP)." },
+      "technique": { "id": "reg_cp_engenharia", "name": "Engenharia Arcana", "freeAction": "ki_burst", "battleLabel": "Sobrecarga Hex", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica de Piltover/Progresso: injeta pulso de energia (+▲ e +NX)." }
+    },
+    "continente_negro": {
+      "item": { "id": "reg_cn_amuleto", "name": "Amuleto da Selva Viva", "rarity": "B", "hpFlat": 22, "nexusFlat": 8, "pgBonus": 4, "defBonus": 4, "desc": "Proteção orgânica do Continente Negro (+22 HP, +4 PG/Def)." },
+      "technique": { "id": "reg_cn_instinto", "name": "Instinto da Mata", "freeAction": "debuff_rival", "battleLabel": "Emboscada Selvagem", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica do Continente Negro: quebra o ritmo do rival (▼ / ▼▼)." }
+    },
+    "fissuras": {
+      "item": { "id": "reg_fis_prisma", "name": "Prisma de Fenda", "rarity": "B+", "hpFlat": 6, "nexusFlat": 20, "pgBonus": 6, "defBonus": 2, "desc": "Cristal das Fissuras (+20 NX, +6 PG)." },
+      "technique": { "id": "reg_fis_eco", "name": "Eco Dimensional", "freeAction": "reiatsu_crush", "battleLabel": "Distorção de Fenda", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica das Fissuras: distorce a guarda rival (▼ e drena NX)." }
+    },
+    "kurushimu": {
+      "item": { "id": "reg_kur_lamina", "name": "Lâmina de Treino Kurushimu", "rarity": "B", "hpFlat": 12, "nexusFlat": 8, "pgBonus": 6, "defBonus": 3, "desc": "Aço equilibrado dos dojos de Kurushimu (+6 PG, +12 HP)." },
+      "technique": { "id": "reg_kur_kiai", "name": "Kiai Marcial", "freeAction": "buff_self", "battleLabel": "Foco do Dojo", "stat": "vontade", "statLabel": "Vontade", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica de Kurushimu: concentra o espírito antes do corte (+▲ / ▲▲)." }
+    },
+    "inglaterra": {
+      "item": { "id": "reg_ing_monoculo", "name": "Monóculo Ocultista", "rarity": "B", "hpFlat": 8, "nexusFlat": 15, "pgBonus": 5, "defBonus": 4, "desc": "Relíquia das sociedades secretas inglesas (+15 NX, +5 PG, +4 Def)." },
+      "technique": { "id": "reg_ing_oculto", "name": "Ocultismo Londrino", "freeAction": "chakra_clone", "battleLabel": "Névoa Ilusória", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica inglesa: confunde o alvo (▼) e revela +Info." }
+    },
+    "eltoriel": {
+      "item": { "id": "reg_elt_cajado", "name": "Foco Cristalino de Eltoriel", "rarity": "B+", "hpFlat": 8, "nexusFlat": 22, "pgBonus": 6, "defBonus": 3, "desc": "Condutor arcano da Ilha dos Magos (+22 NX, +6 PG)." },
+      "technique": { "id": "reg_elt_runa", "name": "Runas de Eltoriel", "freeAction": "heal_emerg", "battleLabel": "Selo Restaurador", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 30, "reqVal3": 60, "desc": "Técnica arcana de Eltoriel: restaura vitalidade em combate." }
+    }
+  },
+  "animeCycleEvents": [
+    {
+      "id": "ev_dbz_gravidade", "tone": "serio", "universe": "Dragon Ball",
+      "text": "[Eco: Dragon Ball] Uma câmara de gravidade portátil apareceu em {LOCAL}. {NPC} desafia você a aguentar 10x de gravidade.",
+      "choices": [
+        { "label": "Treinar até o limite na gravidade 10x", "effects": { "atletismo": 15, "vontade": 10, "saude": -6 }, "temp": { "obsessao": 2 }, "grantAnime": "Dragon Ball", "log": "Seu corpo ficou denso como aço sob a gravidade (+15 Atletismo, +10 Vontade)!" },
+        { "label": "Ajustar para 3x e focar em controle de Ki", "effects": { "arcanismo": 10, "experiencia": 8 }, "temp": { "justica": 1 }, "log": "Controle limpo sem se machucar (+10 Arcanismo, +8 Exp)." }
+      ]
+    },
+    {
+      "id": "ev_dbz_esfera", "tone": "comico", "universe": "Dragon Ball",
+      "text": "[Eco: Dragon Ball] Você e {NPC} encontram uma esfera laranja brilhante com 4 estrelas em uma feira de {LOCAL}.",
+      "choices": [
+        { "label": "Estudar a energia da esfera", "effects": { "arcanismo": 14, "experiencia": 8 }, "temp": { "obsessao": 1 }, "grantAnime": "Dragon Ball", "log": "Um eco de Ki puro ressoou em você (+14 Arcanismo, +8 Exp)!" },
+        { "label": "Vender para um colecionador desesperado", "effects": { "unidades": 26 }, "temp": { "ambicao": 2 }, "log": "O colecionador quase chorou pagando à vista (+26 Unidades)." }
+      ]
+    },
+    {
+      "id": "ev_nar_folha", "tone": "serio", "universe": "Naruto",
+      "text": "[Eco: Naruto] Um shinobi errante ensina {NPC} a caminhar sobre a água em {LOCAL} usando controle fino de energia.",
+      "choices": [
+        { "label": "Praticar o controle de Chakra/Nexus", "effects": { "arcanismo": 12, "experiencia": 12 }, "temp": { "obsessao": 1 }, "grantAnime": "Naruto", "log": "Você equilibrou sua energia nos pés (+12 Arcanismo, +12 Exp)!" },
+        { "label": "Pagar um ramen para todos depois do treino", "effects": { "amizade": 14, "saude": 8 }, "temp": { "compaixao": 2 }, "log": "Laços fortes valem mais que qualquer jutsu (+14 Amizade, +8 Saúde)." }
+      ]
+    },
+    {
+      "id": "ev_nar_exame", "tone": "serio", "universe": "Naruto",
+      "text": "[Eco: Naruto] Uma prova de inteligência clandestina reúne jovens talentos em {LOCAL}; {NPC} tenta colar discretamente.",
+      "choices": [
+        { "label": "Passar na prova observando sem ser visto", "effects": { "experiencia": 16, "vontade": 8 }, "temp": { "ambicao": 1 }, "grantAnime": "Naruto", "log": "Leitura ninja perfeita (+16 Experiência, +8 Vontade)!" },
+        { "label": "Ajudar {NPC} a não ser eliminado", "effects": { "amizade": 12, "vontade": 8 }, "temp": { "justica": 2 }, "log": "Vocês passaram juntos na prova (+12 Amizade, +8 Vontade)." }
+      ]
+    },
+    {
+      "id": "ev_ble_alma", "tone": "serio", "universe": "Bleach",
+      "text": "[Eco: Bleach] Uma pressão espiritual invisível faz os vidros de {LOCAL} tremerem. {NPC} sente dificuldade para respirar.",
+      "choices": [
+        { "label": "Sustentar a pressão espiritual de pé", "effects": { "vontade": 15, "arcanismo": 12, "saude": -5 }, "temp": { "obsessao": 2 }, "grantAnime": "Bleach", "log": "Sua própria Reiatsu despertou em resposta (+15 Vontade, +12 Arc)!" },
+        { "label": "Proteger {NPC} até a onda passar", "effects": { "vontade": 10, "amizade": 12 }, "temp": { "justica": 2 }, "log": "Você segurou a pressão para salvar quem estava ao lado (+10 Von, +12 Ami)." }
+      ]
+    },
+    {
+      "id": "ev_ble_espada", "tone": "comico", "universe": "Bleach",
+      "text": "[Eco: Bleach] {NPC} está gritando nomes dramáticos para um cabo de vassoura em {LOCAL} tentando despertar uma 'Bankai'.",
+      "choices": [
+        { "label": "Meditar de verdade sobre o nome da sua força", "effects": { "arcanismo": 12, "vontade": 10 }, "temp": { "obsessao": 1 }, "grantAnime": "Bleach", "log": "No meio da piada, algo respondeu dentro da sua mente (+12 Arc, +10 Von)!" },
+        { "label": "Entrar na brincadeira e gravar vídeo", "effects": { "amizade": 12, "unidades": 10 }, "temp": { "compaixao": 1 }, "log": "Virou meme local na Dimensão X (+12 Amizade, +10 Unidades)." }
+      ]
+    },
+    {
+      "id": "ev_op_navio", "tone": "serio", "universe": "One Piece",
+      "text": "[Eco: One Piece] Um navio mercante de outra fenda aporta perto de {LOCAL} trazendo frutas espirais e mapas de tesouro. {NPC} analisa a carga.",
+      "choices": [
+        { "label": "Testar sua determinação contra o capitão (Haki)", "effects": { "vontade": 16, "atletismo": 10 }, "temp": { "ambicao": 2 }, "grantAnime": "One Piece", "log": "O capitão riu alto e reconheceu sua ambição (+16 Vontade, +10 Atl)!" },
+        { "label": "Negociar mapas e especiarias", "effects": { "unidades": 24, "experiencia": 8 }, "temp": { "ambicao": 1 }, "log": "Lucro digno de um navegador experiente (+24 Unidades, +8 Exp)." }
+      ]
+    },
+    {
+      "id": "ev_op_banquete", "tone": "comico", "universe": "One Piece",
+      "text": "[Eco: One Piece] {NPC} organizou um banquete pirata gigante em {LOCAL} comemorando absolutamente nada.",
+      "choices": [
+        { "label": "Comer carne até recuperar toda a energia", "effects": { "saude": 18, "atletismo": 8 }, "temp": { "compaixao": 1 }, "log": "Carne resolve quase tudo (+18 Saúde, +8 Atletismo)!" },
+        { "label": "Brindar com os marinheiros e ouvir lendas", "effects": { "amizade": 14, "experiencia": 8 }, "temp": { "compaixao": 2 }, "grantAnime": "One Piece", "log": "Você ganhou contatos e histórias preciosas (+14 Amizade, +8 Exp)." }
+      ]
+    }
+  ],
+  "extraRegionalEvents": {
+    "italia": [
+      { "id": "reg_ev_it_1", "tone": "serio", "text": "Nos arquivos subterrâneos de Roma, {NPC} revela uma disputa entre duas famílias antigas de {LOCAL}.", "choices": [
+        { "label": "Mediar um acordo diplomático", "effects": { "amizade": 14, "unidades": 12 }, "temp": { "compaixao": 1, "ambicao": 1 }, "log": "As duas famílias agora te devem favores (+14 Amizade, +12 Unidades)." },
+        { "label": "Estudar os pergaminhos selados", "effects": { "experiencia": 14, "arcanismo": 10 }, "temp": { "obsessao": 1 }, "log": "Segredos antigos registrados (+14 Exp, +10 Arcanismo)." }
+      ]},
+      { "id": "reg_ev_it_2", "tone": "comico", "text": "{NPC} te arrasta para um concurso de massa artesanal em {LOCAL} apostando sua honra.", "choices": [
+        { "label": "Cozinhar com precisão cirúrgica", "effects": { "saude": 12, "amizade": 10 }, "temp": { "compaixao": 1 }, "log": "O jurado chorou de emoção (+12 Saúde, +10 Amizade)." },
+        { "label": "Apostar nos bastidores quem vence", "effects": { "unidades": 20 }, "temp": { "ambicao": 2 }, "log": "Bolso cheio no fim da tarde (+20 Unidades)." }
+      ]}
+    ],
+    "grecia": [
+      { "id": "reg_ev_gr_1", "tone": "serio", "text": "Um oráculo nas montanhas da Grécia pronuncia um enigma para você e {NPC}.", "choices": [
+        { "label": "Decifrar o enigma pela lógica", "effects": { "experiencia": 14, "vontade": 10 }, "temp": { "obsessao": 1 }, "log": "A profecia fez sentido na hora (+14 Exp, +10 Vontade)." },
+        { "label": "Desafiar o destino com vigor", "effects": { "atletismo": 14, "vontade": 10 }, "temp": { "justica": 1 }, "log": "Você preferiu escrever o próprio caminho (+14 Atl, +10 Von)." }
+      ]},
+      { "id": "reg_ev_gr_2", "tone": "serio", "text": "Jogos atléticos tradicionais agitam {LOCAL}; {NPC} te inscreve na corrida de resistência.", "choices": [
+        { "label": "Correr até cruzar em primeiro", "effects": { "atletismo": 16, "saude": 6 }, "temp": { "ambicao": 1 }, "log": "Coroa de louros garantida (+16 Atletismo, +6 Saúde)." },
+        { "label": "Ajudar um corredor caído na reta final", "effects": { "amizade": 14, "vontade": 8 }, "temp": { "justica": 2 }, "log": "A plateia te aplaudiu de pé (+14 Amizade, +8 Vontade)." }
+      ]}
+    ],
+    "cidade_progresso": [
+      { "id": "reg_ev_cp_1", "tone": "serio", "text": "A feira de invenções da Cidade do Progresso premia protótipos; {NPC} precisa de um parceiro.", "choices": [
+        { "label": "Calibrar o reator hex-tech", "effects": { "experiencia": 15, "arcanismo": 10 }, "temp": { "obsessao": 1 }, "log": "Protótipo premiado em 1º lugar (+15 Exp, +10 Arcanismo)." },
+        { "label": "Patrocinar e dividir lucros", "effects": { "unidades": 24, "amizade": 8 }, "temp": { "ambicao": 2 }, "log": "Investimento certeiro (+24 Unidades, +8 Amizade)." }
+      ]},
+      { "id": "reg_ev_cp_2", "tone": "serio", "text": "Um apagão parcial atinge o setor industrial de {LOCAL} e drones saem de controle.", "choices": [
+        { "label": "Desativar os drones na força", "effects": { "atletismo": 12, "vontade": 10 }, "temp": { "justica": 2 }, "log": "Setor salvo antes de ferir civis (+12 Atl, +10 Von)." },
+        { "label": "Reescrever o firmware à distância", "effects": { "experiencia": 16 }, "temp": { "ambicao": 1 }, "log": "Controle retomado em segundos (+16 Experiência)." }
+      ]}
+    ],
+    "continente_negro": [
+      { "id": "reg_ev_cn_1", "tone": "serio", "text": "Uma expedição científica entra nas ruínas tropicais do Continente Negro; {NPC} lidera a trilha.", "choices": [
+        { "label": "Abrir picada na frente do grupo", "effects": { "atletismo": 16, "saude": 6 }, "temp": { "justica": 1 }, "log": "Você guiou todos sem baixas (+16 Atletismo, +6 Saúde)." },
+        { "label": "Catalogar flora anômala rara", "effects": { "experiencia": 14, "unidades": 16 }, "temp": { "ambicao": 1 }, "log": "Amostras raríssimas vendidas (+14 Exp, +16 Unidades)." }
+      ]},
+      { "id": "reg_ev_cn_2", "tone": "comico", "text": "Churrasco comunitário de sobreviventes na fronteira de {LOCAL} com música alta e histórias de monstros.", "choices": [
+        { "label": "Fazer amizade com os veteranos da fronteira", "effects": { "amizade": 14, "saude": 12 }, "temp": { "compaixao": 2 }, "log": "Dicas de ouro e barriga cheia (+14 Amizade, +12 Saúde)." },
+        { "label": "Trocar equipamentos de campo", "effects": { "unidades": 20, "vontade": 6 }, "temp": { "ambicao": 1 }, "log": "Ótimas trocas no acampamento (+20 Unidades, +6 Vontade)." }
+      ]}
+    ],
+    "fissuras": [
+      { "id": "reg_ev_fis_1", "tone": "serio", "text": "Gravidade invertida por 5 minutos em {LOCAL}! {NPC} flutua tentando segurar sua mochila.", "choices": [
+        { "label": "Dominar o equilíbrio em queda livre", "effects": { "atletismo": 12, "arcanismo": 12 }, "temp": { "obsessao": 1 }, "log": "Você virou o caos a seu favor (+12 Atl, +12 Arc)." },
+        { "label": "Segurar {NPC} antes que suba demais", "effects": { "amizade": 14, "vontade": 8 }, "temp": { "compaixao": 2 }, "log": "Resgate aéreo impecável (+14 Amizade, +8 Vontade)." }
+      ]},
+      { "id": "reg_ev_fis_2", "tone": "serio", "text": "Um viajante de outra linha do tempo deixa cair um diário rasgado nas Fissuras.", "choices": [
+        { "label": "Ler os registros do multiverso", "effects": { "experiencia": 16, "arcanismo": 10 }, "temp": { "obsessao": 2 }, "log": "Conhecimento proibido absorvido (+16 Exp, +10 Arc)." },
+        { "label": "Entregar o diário aos guardiões locais", "effects": { "vontade": 12, "unidades": 16 }, "temp": { "justica": 2 }, "log": "Recompensa justa pela integridade (+12 Von, +16 Uni)." }
+      ]}
+    ],
+    "kurushimu": [
+      { "id": "reg_ev_kur_1", "tone": "serio", "text": "Torneio de rua de artes marciais em {LOCAL}: {NPC} entra na chave principal.", "choices": [
+        { "label": "Lutar todas as rodadas até a final", "effects": { "atletismo": 16, "vontade": 12, "saude": -6 }, "temp": { "obsessao": 2 }, "log": "Nome respeitado nos dojos de Kurushimu (+16 Atl, +12 Von)." },
+        { "label": "Atuar como estrategista de {NPC}", "effects": { "experiencia": 12, "amizade": 12 }, "temp": { "compaixao": 1 }, "log": "Vocês dominaram o torneio em dupla (+12 Exp, +12 Ami)." }
+      ]},
+      { "id": "reg_ev_kur_2", "tone": "serio", "text": "Um ferreiro solitário de Kurushimu oferece temperar sua lâmina sob a chuva.", "choices": [
+        { "label": "Ajudar na forja até o amanhecer", "effects": { "vontade": 14, "atletismo": 10 }, "temp": { "obsessao": 1 }, "log": "Disciplina forjada no fogo (+14 Vontade, +10 Atletismo)." },
+        { "label": "Pagar pelo serviço com trabalho", "effects": { "unidades": 18, "experiencia": 8 }, "temp": { "ambicao": 1 }, "log": "Ofício lucrativo (+18 Unidades, +8 Exp)." }
+      ]}
+    ],
+    "inglaterra": [
+      { "id": "reg_ev_ing_1", "tone": "serio", "text": "Um caso de desaparecimento misterioso intriga a névoa de Londres. {NPC} pede sua ajuda.", "choices": [
+        { "label": "Seguir as pistas ocultistas até o fim", "effects": { "experiencia": 16, "arcanismo": 10 }, "temp": { "justica": 2 }, "log": "Mistério resolvido antes do amanhecer (+16 Exp, +10 Arc)." },
+        { "label": "Negociar informações com informantes locais", "effects": { "unidades": 20, "amizade": 10 }, "temp": { "ambicao": 1 }, "log": "Rede de contatos expandida (+20 Unidades, +10 Amizade)." }
+      ]},
+      { "id": "reg_ev_ing_2", "tone": "comico", "text": "Chá das cinco interrompido por um espírito educado reclamando da temperatura da água em {LOCAL}.", "choices": [
+        { "label": "Fazer o chá perfeito e ouvir o espírito", "effects": { "arcanismo": 12, "amizade": 12 }, "temp": { "compaixao": 2 }, "log": "O espírito revelou truques arcanos antigos (+12 Arc, +12 Ami)." },
+        { "label": "Banir o fantasma com firmeza", "effects": { "vontade": 14 }, "temp": { "justica": 1 }, "log": "Silêncio restaurado na sala (+14 Vontade)." }
+      ]}
+    ],
+    "eltoriel": [
+      { "id": "reg_ev_elt_1", "tone": "serio", "text": "O Conselho Arcano de Eltoriel abre a biblioteca proibida por 1 noite; {NPC} guarda a entrada.", "choices": [
+        { "label": "Devourar tratados de alta magia", "effects": { "arcanismo": 18, "experiencia": 10 }, "temp": { "obsessao": 2 }, "log": "Seu domínio arcano disparou (+18 Arcanismo, +10 Exp)." },
+        { "label": "Copiar selos defensivos úteis", "effects": { "vontade": 12, "arcanismo": 10 }, "temp": { "justica": 1 }, "log": "Defesas arcanas consolidadas (+12 Vontade, +10 Arc)." }
+      ]},
+      { "id": "reg_ev_elt_2", "tone": "serio", "text": "Um duelo de demonstração entre arcanistas testa novas runas na praça de {LOCAL}.", "choices": [
+        { "label": "Participar da demonstração", "effects": { "arcanismo": 15, "vontade": 10 }, "temp": { "ambicao": 2 }, "log": "Você roubou a cena na torre (+15 Arcanismo, +10 Vontade)." },
+        { "label": "Analisar as falhas das runas", "effects": { "experiencia": 16 }, "temp": { "obsessao": 1 }, "log": "Leitura técnica impecável (+16 Experiência)." }
+      ]}
+    ]
+  }
+}

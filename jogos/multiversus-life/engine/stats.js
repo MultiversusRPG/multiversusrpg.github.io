@@ -54,11 +54,14 @@ window.MVLife.Stats = (() => {
 
     // Fórmulas oficiais do roteiro:
     // HP_Max = 100 + (Corpo * 12) + (Saúde * 2) + Bônus_Rank_Kit
-    const hpMax = Math.round(150 + (attrs.corpo * 6) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
+    const itemsList = Array.isArray(config.items) ? config.items : [];
+    const itemHpBonus = itemsList.reduce((a, it) => a + (Number(it.hpFlat) || 0), 0);
+    const itemNxBonus = itemsList.reduce((a, it) => a + (Number(it.nexusFlat) || 0), 0);
+    const hpMax = Math.round(150 + (attrs.corpo * 6) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0) + itemHpBonus);
 
     // Nexus_Max = 60 + (Poder * 4) + (Arcanismo_Mod * 10) + Bônus_Nexus
     const arcanismoMod = Math.floor(cont.arcanismo / 25);
-    const nexusMax = Math.round(60 + (attrs.poder * 4) + (arcanismoMod * 10) + (m.nexusFlat || 0));
+    const nexusMax = Math.round(60 + (attrs.poder * 4) + (arcanismoMod * 10) + (m.nexusFlat || 0) + itemNxBonus);
 
     return {
       name: config.name || "Ser Experimental",
@@ -79,6 +82,7 @@ window.MVLife.Stats = (() => {
       affinity: clamp(Number(config.affinity ?? 0), -5, 5),
       passives: Array.isArray(config.passives) ? config.passives : rules.passives.slice(0, Math.min(rules.passives.length, pot.kitSlots)),
       actives: Array.isArray(config.actives) ? config.actives : rules.actives,
+      items: itemsList,
       buffs: []
     };
   }

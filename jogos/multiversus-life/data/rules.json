@@ -127,14 +127,14 @@
       "id": "humano",
       "name": "Humano",
       "ageRate": 1,
-      "passive": "Adaptação Rápida (+1 Coord, +1 Sent, +1 Mente, +15 HP, +10% PG)",
+      "passive": "Adaptação Rápida (+1 Coord, +1 Sent, +1 Mente, +24 HP, +14% PG)",
       "mods": {
         "coordenacao": 1,
         "sentidos": 1,
         "mente": 1,
         "charme": 1,
-        "hpFlat": 15,
-        "pgPct": 0.1
+        "hpFlat": 24,
+        "pgPct": 0.14
       },
       "restrictedUnlock": []
     },
