@@ -1077,7 +1077,9 @@ ${RUN.classId ? `<div class="skill-list-item">
               <div class="chron-entry">
                 <div class="chron-meta">${c.meta}</div>
                 <div class="chron-text">
-                  ${c.text}
+                  ${c.prompt ? `<div style="color:#94a3b8;font-size:12px;margin-bottom:3px;">${c.prompt}</div>` : ""}
+                  ${c.choiceLabel ? `<div style="color:#fde68a;font-size:12px;font-weight:700;margin-bottom:3px;">◆ ${c.choiceLabel}</div>` : ""}
+                  <div>${c.text}</div>
                   ${c.chips?.length ? `<div class="chron-chips">${c.chips.map((ch) => `<span class="delta-chip ${ch.includes("-") ? "neg" : ""}">${ch}</span>`).join("")}</div>` : ""}
                 </div>
               </div>

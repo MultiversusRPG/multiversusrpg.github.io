@@ -174,11 +174,11 @@ window.MVLife.Combat = (() => {
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
     let defClassBonus = 0;
-    if (clsId === "berserker" && action === "ataque") { classMult *= 1.04; notes.push("Fúria +4%"); }
+    if (clsId === "berserker") { classMult *= (action === "ataque" ? 1.12 : 1.06); if (action === "ataque") notes.push("Fúria +12%"); }
     if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.03; }
     if (clsId === "arcanista") { classMult *= (activeSkill ? 1.28 : 1.14); if (activeSkill) notes.push("Sobrecarga +28%"); }
     if (clsId === "sombra" && action === "contra") { classMult *= 1.06; notes.push("Passo Fantasma +6%"); }
-    if (clsId === "estrategista") { classMult *= 1.22; notes.push("Tática +22%"); }
+    if (clsId === "estrategista") { classMult *= 1.27; notes.push("Tática +27%"); }
     if (clsId === "diplomata") { classMult *= 1.30; notes.push("Pressão +30%"); }
     if (clsId === "vanguarda") { classMult *= 1.18; notes.push("Muralha +18%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }

@@ -208,7 +208,7 @@ window.MVLife.Run = (() => {
         }
       }
     }
-    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips);
+    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", ch.label || "");
     state.pendingEvent = null;
 
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
@@ -217,10 +217,10 @@ window.MVLife.Run = (() => {
     return state;
   }
 
-  function pushChron(state, text, chips = []) {
+  function pushChron(state, text, chips = [], prompt = "", choiceLabel = "") {
     if (!Array.isArray(state.chronicle)) state.chronicle = [];
     const meta = state.phase === "cycles" ? `${state.age}a • C${state.cycle}` : `Dia ${state.day}`;
-    state.chronicle.unshift({ meta, text, chips });
+    state.chronicle.unshift({ meta, text, chips, prompt, choiceLabel });
     state.log.push(text);
     if (!state.potentialRevealed && (state.stats?.experiencia || 0) >= 30) {
       state.potentialRevealed = true;
@@ -401,7 +401,7 @@ window.MVLife.Run = (() => {
     if (ch.saude) state.stats.saude = Math.min(100, state.stats.saude + ch.saude);
 
     if (rival && rival.infoKnown >= 40) rival.hideoutFound = true;
-    pushChron(state, "📌 " + ch.log.replace(/\{RIVAL\}/g, ev.rivalRef), ["Evento Diurno"]);
+    pushChron(state, ch.log.replace(/\{RIVAL\}/g, ev.rivalRef), ["Evento Diurno"], ev.renderedText || "", ch.label || "");
     state.pendingEvent = null;
     maybeDuskEvent(state);
     state.phase = "adventure_night";

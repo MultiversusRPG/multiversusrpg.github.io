@@ -127,12 +127,12 @@
       "id": "humano",
       "name": "Humano",
       "ageRate": 1,
-      "passive": "Adaptação Rápida (+1 Coordenação, +1 Sentidos, +1 Charme, +6% PG)",
+      "passive": "Adaptação Rápida (+1 Coordenação, +1 Sentidos, +1 Charme, +9% PG)",
       "mods": {
         "coordenacao": 1,
         "sentidos": 1,
         "charme": 1,
-        "pgPct": 0.06
+        "pgPct": 0.09
       },
       "restrictedUnlock": []
     },
@@ -140,12 +140,12 @@
       "id": "mago",
       "name": "Mago",
       "ageRate": 0.85,
-      "passive": "Circuitos Arcanos (+18 Nexus Máx, +2 Mente, +1 Poder, +4% PG)",
+      "passive": "Circuitos Arcanos (+18 Nexus Máx, +2 Mente, +2 Poder, +10% PG)",
       "mods": {
         "mente": 2,
-        "poder": 1,
+        "poder": 2,
         "nexusFlat": 18,
-        "pgPct": 0.04
+        "pgPct": 0.1
       },
       "restrictedUnlock": [
         "eltoriel"
