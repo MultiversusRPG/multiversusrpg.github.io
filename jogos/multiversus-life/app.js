@@ -420,6 +420,7 @@
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tabName));
     if (tabName === "builder") setTimeout(() => globeCtrl?.resize?.(), 80);
     if (tabName === "gm") renderGmPanel();
+    if (tabName === "legacy") renderLegacyTab();
     if (tabName === "run" && RUN?.phase === "cycles" && !RUN?.pendingEvent && !userPaused && !tlPlaying) startTimeline();
   }
 
@@ -613,7 +614,7 @@
 
     const dbNpc = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === r.name);
     const rImg = r.avatarImg || dbNpc?.img || dbNpc?.iconImg || "";
-    const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.style.display='none'" />` : "";
+    const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.style.display="none"" />` : "";
     popupBody.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span class="beta-badge">DOSSIÊ DO RIVAL • INFO ${info}%</span>
@@ -763,7 +764,7 @@
 
     const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
     const avHtml = RUN.avatarUrl
-      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.style.display='none'" />`
+      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.style.display="none"" />`
       : "";
 
     // Caixas de Atributos em Rank com indicação de influência (Print 2)
@@ -1023,7 +1024,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                   ${(() => {
     const dbN = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === e.name);
     const eImg = e.avatarImg || dbN?.img || dbN?.iconImg || "";
-    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.style.display='none'" />` : "";
+    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.style.display="none"" />` : "";
   })()}<div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
                   <div class="cb-sub">${showName ? e.origin.name : "Origem ???"} • ${showClassPot ? e.cls.name : "Classe ???"} • ${showClassPot ? "Pot " + e.potential.code : "Pot ???"}</div>
                 </div>
@@ -1146,23 +1147,52 @@ ${RUN.classId ? `<div class="skill-list-item">
               <button type="button" class="btn" data-feast="retire">🚪 Desistir do Desejo e Sobreviver</button>
             </div>
           ` : `
-            <p style="font-size:13px;color:#86efac;margin-bottom:10px;">Todos os rivais hostis foram eliminados! O Desejo está ao seu alcance (pode ser dividido com no máximo 1 aliado).</p>
+            <p style="font-size:13px;color:#86efac;margin-bottom:8px;">Todos os rivais hostis foram eliminados! Escolha <b>seu Desejo</b> abaixo (ele definirá seu Epílogo pós-Lobby na Dimensão X):</p>
+            <div class="wish-grid">
+              ${(window.MVLife?.Meta?.WISHES || []).map((w, idx) => `
+                <button type="button" class="wish-card ${(RUN.selectedWishId || "poder_absoluto") === w.id ? "selected" : ""}" data-wish-pick="${w.id}">
+                  <strong style="color:#fde68a;">${w.icon} ${w.name}</strong><br/>
+                  <small style="color:var(--muted);">${w.desc}</small>
+                </button>
+              `).join("")}
+            </div>
             <div class="action-grid">
-              <button type="button" class="btn btn-cyan" data-feast="claim">👑 Reivindicar o Desejo Sozinho</button>
+              <button type="button" class="btn btn-cyan" data-feast="claim">👑 Realizar Desejo Sozinho</button>
               ${allies.length ? `<button type="button" class="btn btn-green" data-feast="split">🤝 Dividir o Desejo com ${allies[0].name}</button>` : ""}
-              <button type="button" class="btn" data-feast="retire">🚪 Abrir Mão e Sobreviver</button>
+              <button type="button" class="btn" data-feast="retire">🚪 Abrir Mão e Voltar Vivo</button>
             </div>
           `}
         </div>
       `;
     } else if (RUN.phase === "ended") {
-      mainActionHtml = `
-        <div class="side-card" style="border-color:var(--green);">
-          <h4>${RUN.epilogue?.title || "FIM DA RUN"}</h4>
-          <p style="font-size:14px;color:#fff;margin-bottom:12px;">${RUN.epilogue?.text || ""}</p>
-          <button type="button" id="btn-run-restart" class="btn btn-cyan">🔄 Iniciar Nova Run</button>
-        </div>
-      `;
+      const ep = RUN.epilogue || {};
+      const timelineHtml = (ep.timeline || []).map((st) =>
+        '<div class="ep-step"><small style="color:var(--cyan);font-weight:700;">' + st.age + ' anos • ' + st.chapter + '</small><p style="font-size:13.5px;color:#f8fafc;margin-top:3px;line-height:1.55;">' + st.text + '</p></div>'
+      ).join("");
+      const achHtml = (ep.newlyUnlocked || []).length
+        ? '<div style="margin-bottom:12px;padding:10px;border-radius:9px;background:rgba(34,197,94,0.12);border:1px solid #22c55e;"><strong style="color:#86efac;">🏆 Conquistas Desbloqueadas nesta Run:</strong> ' + ep.newlyUnlocked.map((a) => a.icon + ' ' + a.name).join(' • ') + '</div>'
+        : '';
+      const rivalsHtml = (ep.rivalsFate || []).length
+        ? '<div style="background:#040814;border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:12px;"><div style="font-size:11px;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">◆ Destino dos 6 Participantes da Guerra</div>' +
+          ep.rivalsFate.map((rf) => '<div style="font-size:12px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.1);"><b>' + rf.name + '</b> <small style="color:var(--muted);">(' + rf.arch + ')</small> — ' + rf.status + '</div>').join("") + '</div>'
+        : '';
+      mainActionHtml =
+        '<div class="side-card" style="border-color:var(--amber);background:linear-gradient(180deg, rgba(245,158,11,0.12), #060c1b);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">' +
+            '<span class="beta-badge">EPÍLOGO COMPLETO • DESEJO: ' + (ep.wishName || "NENHUM") + '</span>' +
+            '<small style="color:var(--cyan);">' + (ep.bondSummary || "Jornada Solitária") + '</small>' +
+          '</div>' +
+          '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin-bottom:6px;">' + (ep.title || "FIM DA RUN") + '</h3>' +
+          (ep.statsLine ? '<p style="font-size:12px;color:var(--cyan);margin-bottom:10px;"><b>' + ep.statsLine + '</b></p>' : '') +
+          achHtml +
+          '<div class="ep-timeline">' + (timelineHtml || '<p>' + (ep.text || '') + '</p>') + '</div>' +
+          rivalsHtml +
+          '<div class="action-grid">' +
+            '<button type="button" id="btn-save-memory" class="btn btn-green">💾 Salvar Run nas Memórias</button>' +
+            '<button type="button" id="btn-go-legacy" class="btn btn-purple">🏆 Ver Conquistas &amp; Vínculos</button>' +
+            '<button type="button" id="btn-run-restart" class="btn btn-cyan">🔄 Iniciar Nova Run</button>' +
+          '</div>' +
+        '</div>';
     }
 
     runStage.innerHTML = `
@@ -1229,7 +1259,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
       const npcImgHtml = RUN.pendingEvent.npcImg
-        ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.style.display='none'" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
+        ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.style.display="none"" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
         : "";
       popupBody.innerHTML = `
         <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
@@ -1346,10 +1376,21 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.startFeastFight(RUN, Number(b.dataset.feastFight));
       renderRunStage();
     }));
-    runStage.querySelectorAll("[data-feast]").forEach((b) => b.addEventListener("click", () => {
-      RUN = window.MVLife.Run.resolveFeast(RUN, b.dataset.feast);
+    runStage.querySelectorAll("[data-wish-pick]").forEach((b) => b.addEventListener("click", () => {
+      RUN.selectedWishId = b.dataset.wishPick;
+      window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
+    runStage.querySelectorAll("[data-feast]").forEach((b) => b.addEventListener("click", () => {
+      RUN = window.MVLife.Run.resolveFeast(RUN, b.dataset.feast, RUN.selectedWishId || "poder_absoluto");
+      renderRunStage();
+    }));
+    runStage.querySelector("#btn-save-memory")?.addEventListener("click", (e) => {
+      window.MVLife.Meta.saveRunMemory(RUN);
+      e.target.textContent = "✔ Salva nas Memórias!";
+      e.target.disabled = true;
+    });
+    runStage.querySelector("#btn-go-legacy")?.addEventListener("click", () => openTab("legacy"));
     runStage.querySelector("#btn-run-restart")?.addEventListener("click", startNewRunFromBuilder);
   }
 
@@ -1522,5 +1563,92 @@ ${RUN.classId ? `<div class="skill-list-item">
       if (tlPlaying) { userPaused = true; stopTimeline(); renderRunStage(); }
       else { userPaused = false; startTimeline(); }
     }
+  });
+
+  // ======================== ABA LEGADO, CONQUISTAS, VÍNCULOS & SAVE ========================
+  function renderLegacyTab() {
+    const root = document.getElementById("legacy-stage");
+    const Meta = window.MVLife?.Meta;
+    if (!root || !Meta) return;
+    const unlocked = Meta.getUnlockedAchievements();
+    const bonds = Meta.getBondsArchive();
+    const hall = Meta.getSavedRuns();
+    const prog = Meta.getMetaProgress();
+    const unlockedCount = Object.keys(unlocked).length;
+
+    const achCards = Meta.ACHIEVEMENTS.map((a) => {
+      const u = unlocked[a.id];
+      return '<div class="ach-card ' + (u ? "unlocked" : "locked") + '">' +
+        '<div style="font-size:24px;">' + a.icon + '</div>' +
+        '<div><strong style="color:' + (u ? "#86efac" : "#94a3b8") + ';font-size:13px;">' + a.name + '</strong>' +
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + a.desc + '</div>' +
+        (u ? '<small style="color:#4ade80;">✔ Desbloqueada em ' + u.unlockedAt + '</small>' : '<small style="color:#64748b;">🔒 Bloqueada</small>') +
+        '</div></div>';
+    }).join("");
+
+    const bondsHtml = bonds.length
+      ? '<table class="gm-table"><thead><tr><th>NPC / Personagem</th><th>Vínculo</th><th>Seu Personagem</th><th>Origem</th><th>Data</th></tr></thead><tbody>' +
+        bonds.map((b) => '<tr><td><b>' + b.npcName + '</b></td><td>' + b.type + '</td><td>' + b.playerName + '</td><td>' + b.source + '</td><td>' + b.date + '</td></tr>').join("") +
+        '</tbody></table>'
+      : '<p style="font-size:12.5px;color:var(--muted);">Nenhum camarada ou romance registrado ainda. Construa afinidade com NPCs nos ciclos e na guerra!</p>';
+
+    const hallHtml = hall.length
+      ? hall.map((h) =>
+        '<div class="hall-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              (h.avatarUrl ? '<img src="' + h.avatarUrl + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--amber);" onerror="this.style.display="none"" />' : '') +
+              '<div><strong style="color:#fde68a;font-size:15px;">' + h.name + '</strong> <small style="color:var(--cyan);">(' + h.origin.toUpperCase() + ' / ' + h.cls.toUpperCase() + ' • Pot ' + h.potential + ')</small><br/><small style="color:var(--muted);">' + h.title + ' • Viveu ' + h.ageFinal + ' anos • Guerra: ' + h.daysWar + '/' + h.totalDays + 'd • ' + h.combatCount + ' combate(s)</small></div>' +
+            '</div>' +
+            '<span class="beta-badge">' + h.wish + '</span>' +
+          '</div>' +
+          (h.bondSummary ? '<div style="font-size:12px;color:#f9a8d4;margin-bottom:6px;">' + h.bondSummary + '</div>' : '') +
+          '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:6px;"><b>Stats:</b> Arc ' + h.stats.arcanismo + ' • Atl ' + h.stats.atletismo + ' • Exp ' + h.stats.experiencia + ' • Von ' + h.stats.vontade + ' • Ami ' + h.stats.amizade + ' • Uni ' + h.stats.unidades + '</div>' +
+          (h.timeline?.length ? '<div class="ep-timeline" style="margin:6px 0;">' + h.timeline.map((t) => '<div class="ep-step" style="margin-bottom:6px;"><small style="color:var(--cyan);">' + t.age + 'a • ' + t.chapter + ':</small> <span style="font-size:12px;color:#e2e8f0;">' + t.text + '</span></div>').join("") + '</div>' : '') +
+        '</div>'
+      ).join("")
+      : '<p style="font-size:12.5px;color:var(--muted);">Nenhuma run salva ainda. Ao finalizar uma run, clique em <b>💾 Salvar Run nas Memórias</b> para guardá-la aqui!</p>';
+
+    root.innerHTML =
+      '<div class="stat-pills" style="margin-bottom:16px;">' +
+        '<div class="pill"><span>Conquistas</span><strong style="color:#4ade80;">' + unlockedCount + '/' + Meta.ACHIEVEMENTS.length + '</strong></div>' +
+        '<div class="pill"><span>Origens Jogadas</span><strong>' + prog.origins.length + '/4</strong></div>' +
+        '<div class="pill"><span>Locais Visitados</span><strong>' + prog.locations.length + '/8</strong></div>' +
+        '<div class="pill"><span>Finais Descobertos</span><strong>' + prog.endings.length + '/5</strong></div>' +
+      '</div>' +
+      '<h4 style="color:#fde68a;margin-bottom:10px;">🏅 Conquistas</h4>' +
+      '<div class="ach-grid" style="margin-bottom:20px;">' + achCards + '</div>' +
+      '<h4 style="color:#fde68a;margin-bottom:10px;">❤️ Arquivo de Vínculos (Camaradas &amp; Romances)</h4>' +
+      '<div style="margin-bottom:20px;">' + bondsHtml + '</div>' +
+      '<h4 style="color:#fde68a;margin-bottom:10px;">📖 Memórias de Runs Salvas (' + hall.length + ')</h4>' +
+      hallHtml;
+  }
+
+  document.getElementById("btn-export-save")?.addEventListener("click", () => {
+    const json = window.MVLife.Meta.exportAllSaveData();
+    const blob = new Blob([json], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "multiversus-life-save.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("inp-import-save")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        window.MVLife.Meta.importAllSaveData(String(reader.result || ""));
+        RUN = window.MVLife.Run.loadRun();
+        renderRunStage();
+        renderLegacyTab();
+        alert("✔ Save importado com sucesso! Conquistas, vínculos e memórias restaurados.");
+      } catch (err) {
+        alert("Erro ao importar save: " + err.message);
+      }
+    };
+    reader.readAsText(file);
   });
 })();

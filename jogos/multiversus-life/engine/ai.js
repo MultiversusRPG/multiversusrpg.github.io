@@ -99,7 +99,7 @@ window.MVLife.AI = (() => {
       sombra: ["ninja", "hollow", "oportunista", "sobrevivente"]
     };
     const poolIds = bias[clsId] || ARCHETYPES.map((a) => a.id);
-    const chosenId = Math.random() < 0.72 ? pick(poolIds) : pick(ARCHETYPES).id;
+    const chosenId = Math.random() < 0.54 ? pick(poolIds) : pick(ARCHETYPES).id;
     const arch = ARCHETYPES.find((a) => a.id === chosenId) || ARCHETYPES[0];
     fighter.archetype = { ...arch };
     return fighter.archetype;

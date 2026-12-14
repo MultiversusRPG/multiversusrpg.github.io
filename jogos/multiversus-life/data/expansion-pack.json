@@ -168,9 +168,9 @@
       "nexusCost": 12,
       "kind": "instant",
       "attr": "sentidos",
-      "bonusPg": 26,
-      "penetration": 0.35,
-      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 35% da redução."
+      "bonusPg": 22,
+      "penetration": 0.25,
+      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 25% da redução."
     }
   ],
   "animeTechniques": [

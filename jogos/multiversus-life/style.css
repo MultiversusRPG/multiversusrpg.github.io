@@ -550,3 +550,31 @@ select, input[type="text"], input[type="number"] {
 .adv-node-uni { display: block; font-size: 8.5px; color: var(--cyan); text-transform: uppercase; margin-bottom: 2px; }
 .adv-node-name { display: block; font-weight: 800; font-size: 10.5px; line-height: 1.2; }
 .adv-node-tag { display: block; font-size: 9px; color: #fde68a; margin-top: 3px; }
+
+/* ======================== LEGADO, CONQUISTAS, DESEJOS & EPÍLOGO VIVO ======================== */
+.wish-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.wish-card {
+  text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(245, 158, 11, 0.35); background: #071024; color: #f8fafc;
+}
+.wish-card:hover, .wish-card.selected {
+  border-color: var(--amber); background: rgba(245, 158, 11, 0.16);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+}
+.ep-timeline { border-left: 2px solid rgba(245, 158, 11, 0.5); padding-left: 14px; margin: 12px 0; }
+.ep-step { margin-bottom: 12px; position: relative; }
+.ep-step::before {
+  content: ""; position: absolute; left: -19px; top: 4px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--amber);
+}
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ach-card {
+  padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #050a18;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.ach-card.unlocked { border-color: #22c55e; background: rgba(34, 197, 94, 0.09); }
+.ach-card.locked { opacity: 0.55; }
+.hall-card {
+  background: linear-gradient(135deg, #091326, #040814); border: 1px solid rgba(0, 212, 255, 0.3);
+  border-radius: 12px; padding: 14px; margin-bottom: 12px;
+}

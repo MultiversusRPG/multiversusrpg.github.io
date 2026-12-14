@@ -116,6 +116,7 @@ window.MVLife.Run = (() => {
       rivals: [],
       fighter: null,
       activeCombat: null,
+      worldBonds: [],
       combatHistory: [],
       infoHistory: [],
       log: [`🌅 Ano 1 em ${loc.name}: ${name || "Viajante"} (${ori.name}, Potencial ${potential}) inicia sua vida na Dimensão X. Convocação da CPJAUR no Ciclo ${totalCycles}.`]
@@ -244,6 +245,12 @@ window.MVLife.Run = (() => {
     if (ch.upgradeTechId) {
       const t = (state.techniques || []).find((x) => x.id === ch.upgradeTechId);
       if (t && t.mastery < 3) { t.mastery += 1; t.prof = 0; t.learnedCycle = state.cycle; }
+    }
+    if ((ch.effects?.amizade || 0) > 0 && ev.npcName && ev.npcName !== "Treinamento") {
+      state.worldBonds = state.worldBonds || [];
+      let wb = state.worldBonds.find((x) => x.name === ev.npcName);
+      if (!wb) { wb = { name: ev.npcName, img: ev.npcImg || "", affinity: 0 }; state.worldBonds.push(wb); }
+      wb.affinity = Math.min(5, wb.affinity + 1);
     }
     Object.entries(ch.effects || {}).forEach(([k, v]) => {
       state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
@@ -634,8 +641,8 @@ window.MVLife.Run = (() => {
     } else if (c.winner === "enemy") {
       state.stats.saude = 0;
       state.phase = "ended";
-      state.epilogue = window.MVLife?.AI?.buildFullEpilogue
-        ? window.MVLife.AI.buildFullEpilogue(state, "dead")
+      state.epilogue = window.MVLife?.Meta?.generateLivingEpilogue
+        ? window.MVLife.Meta.generateLivingEpilogue(state, "dead", "")
         : { title: "💀 DERROTA FATAL NA ARENA", text: `Você caiu no Dia ${state.day} contra ${c.enemy.name}.` };
       pushChron(state, `💀 Você caiu em combate contra ${c.enemy.name} no Dia ${state.day}. Fim da Run.`, ["HP 0%", "Fim da Run"]);
       state.activeCombat = null;
@@ -660,7 +667,7 @@ window.MVLife.Run = (() => {
     f.nexus = Math.min(f.nexusMax, f.nexus + Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator));
     state.rivals.forEach((r) => {
       if (!r.alive) return;
-      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.35));
+      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.25));
       r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.30));
     });
 
@@ -724,7 +731,7 @@ window.MVLife.Run = (() => {
     return state;
   }
 
-  function resolveFeast(state, mode) {
+  function resolveFeast(state, mode, wishId = "") {
     const allies = state.rivals.filter((r) => r.alive && (r.affinity || 0) >= 3);
     const topTemp = Object.entries(state.temperament).sort((a, b) => b[1] - a[1])[0] || ["justica", 0];
     let title = "👑 VITÓRIA NO FEAST";
@@ -737,9 +744,9 @@ window.MVLife.Run = (() => {
       text = `Você desistiu do Desejo no Feast para sobreviver e voltar à Dimensão X.`;
     }
     state.phase = "ended";
-    state.epilogue = window.MVLife?.AI?.buildFullEpilogue
-      ? window.MVLife.AI.buildFullEpilogue(state, mode)
-      : { title, text, topTemp: topTemp[0] };
+    state.epilogue = window.MVLife?.Meta?.generateLivingEpilogue
+      ? window.MVLife.Meta.generateLivingEpilogue(state, mode, wishId)
+      : (window.MVLife?.AI?.buildFullEpilogue ? window.MVLife.AI.buildFullEpilogue(state, mode) : { title, text, topTemp: topTemp[0] });
     saveRun(state);
     return state;
   }
@@ -908,7 +915,7 @@ window.MVLife.Run = (() => {
           // Foco de todas as IAs: sobreviver para vencer no Feast!
           const cautiousDay = day < totalDays - 1;
           const fleeLim = alive.length <= 3 ? 0.55 : 0.44;
-          if (cautiousDay && g >= 2 && (att.hp < att.hpMax * fleeLim || target.hp < target.hpMax * fleeLim) && Math.random() < 0.78) {
+          if (cautiousDay && g >= 2 && (att.hp < att.hpMax * fleeLim || target.hp < target.hpMax * fleeLim) && Math.random() < 0.56) {
             st.ended = true; st.winner = "fuga"; break;
           }
           const cA = window.MVLife.Combat.pickAiAction(att, target);
@@ -936,7 +943,7 @@ window.MVLife.Run = (() => {
       }
       // Descanso dos sobreviventes
       fighters.filter((f) => f.alive).forEach((f) => {
-        f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.35));
+        f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.25));
         f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.35));
       });
     }

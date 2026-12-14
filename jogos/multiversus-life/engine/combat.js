@@ -610,6 +610,15 @@ window.MVLife.Combat = (() => {
       lines.push(`• ${sc.padEnd(9)} | Arcanista: ${((r.winsA / 50) * 100).toFixed(1)}% | Vanguarda: ${((r.winsB / 50) * 100).toFixed(1)}% | Empates: ${r.draws} | Méd: ${r.avgTurns}t`);
     }
 
+    // [4. AUDITORIA DE REGEN & CUSTO/POTÊNCIA DAS TÉCNICAS]
+    lines.push("\n[4. AUDITORIA DE REGEN NOTURNA & CUSTO/POTÊNCIA DAS ATIVAS]");
+    const sampleP = window.MVLife.Stats.buildFighter(mk("Amostra", "A", "vanguarda"), rules);
+    const recPct = Math.round(Math.min(0.75, 0.25 + sampleP.attrs.corpo * 0.015) * 100);
+    lines.push(`• Regen Jogador (Pot A, Saúde ≥40%): +${recPct}% HP/noite | Regen NPC: +25% HP/noite | Custo hit básico: 3 NX`);
+    (expansionData.animeActives || []).slice(0, 5).forEach((sk) => {
+      const ratio = ((sk.bonusPg || 18) / Math.max(1, sk.nexusCost)).toFixed(2);
+      lines.push(`• ${sk.name.padEnd(22)} | Custo: ${String(sk.nexusCost).padStart(2)} NX (${(sk.nexusCost/3).toFixed(1)}x básico) | Bônus PG/NX: ${ratio}`);
+    });
     onProgress?.(100, "Concluído!");
     return lines.join("\n");
   }

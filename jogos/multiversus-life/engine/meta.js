@@ -1,0 +1,327 @@
+window.MVLife = window.MVLife || {};
+
+window.MVLife.Meta = (() => {
+  const KEY_ACH = "mv_life_achievements_v1";
+  const KEY_BONDS = "mv_life_bonds_v1";
+  const KEY_HALL = "mv_life_hall_v1";
+  const KEY_PROGRESS = "mv_life_progress_v1";
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const WISHES = [
+    { id: "poder_absoluto", name: "Poder Absoluto", icon: "⚡", desc: "Quebrar todos os limites do próprio corpo e alcançar o topo do multiverso." },
+    { id: "destruir_lobby", name: "Destruir a Máquina do Lobby", icon: "💥", desc: "Encerrar os experimentos da CPJAUR e libertar futuros convocados." },
+    { id: "imperio_x", name: "Império na Dimensão X", icon: "👑", desc: "Assumir influência suprema sobre facções, territórios e recursos." },
+    { id: "vida_tranquila", name: "Vida Tranquila com Quem Ama", icon: "🏡", desc: "Abandonar guerras para viver em paz ao lado de seus vínculos." },
+    { id: "transcender", name: "Transcender a Mortalidade", icon: "🌌", desc: "Deixar a forma comum para se tornar uma entidade além do tempo." },
+    { id: "reescrever_passado", name: "Reescrever o Passado", icon: "⏳", desc: "Trazer de volta alguém perdido ou apagar cicatrizes da própria origem." },
+    { id: "libertar_faccao", name: "Libertar sua Terra Natal", icon: "🛡️", desc: "Proteger seu continente de origem contra fendas e invasões." }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: "first_run", name: "Primeiro Eco", icon: "🌱", desc: "Conclua sua primeira run completa." },
+    { id: "win_feast", name: "Soberano do Feast", icon: "👑", desc: "Vença a guerra e realize um Desejo no Feast." },
+    { id: "split_wish", name: "Pacto da Metade", icon: "🤝", desc: "Divida o Desejo pela metade com um aliado." },
+    { id: "retire_alive", name: "Sobrevivente Frio", icon: "🚪", desc: "Desista do Desejo no Feast e volte vivo à Dimensão X." },
+    { id: "romance_end", name: "Laço Eterno", icon: "❤️", desc: "Viva um epílogo de Romance/Casamento com um aliado ou NPC." },
+    { id: "all_origins", name: "Quatro Essências", icon: "🧬", desc: "Jogue pelo menos uma vez com todas as 4 Origens (Humano, Mago, Monstro, Divindade)." },
+    { id: "all_locations", name: "Cartógrafo da Dimensão X", icon: "🌍", desc: "Nasça em todos os 8 continentes da Dimensão X." },
+    { id: "pot_s_plus", name: "Além do Comum", icon: "✨", desc: "Complete uma run com Potencial S, SS ou MV." },
+    { id: "end_old_age", name: "Ciclo Completo", icon: "🕊️", desc: "Chegue ao fim da vida por Velhice Serena no epílogo." },
+    { id: "end_viego", name: "Ruína de Viego", icon: "🖤", desc: "Enfrente o evento final do Apocalipse de Viego no epílogo." },
+    { id: "end_medaka", name: "Olhar da Enfocada", icon: "🌀", desc: "Encontre a Enfocada (Medaka) e torne-se Espírito da Natureza ou Maldição." },
+    { id: "all_endings", name: "Cronista do Multiverso", icon: "📖", desc: "Desbloqueie todos os 5 tipos de fim de vida no epílogo." }
+  ];
+
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+    catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  function getUnlockedAchievements() { return loadJSON(KEY_ACH, {}); }
+  function getBondsArchive() { return loadJSON(KEY_BONDS, []); }
+  function getSavedRuns() { return loadJSON(KEY_HALL, []); }
+  function getMetaProgress() { return loadJSON(KEY_PROGRESS, { origins: [], locations: [], endings: [] }); }
+
+  function unlockAchievement(id, unlockedList) {
+    const map = getUnlockedAchievements();
+    if (!map[id]) {
+      map[id] = { unlockedAt: new Date().toLocaleDateString("pt-BR") };
+      saveJSON(KEY_ACH, map);
+      const def = ACHIEVEMENTS.find((a) => a.id === id);
+      if (def && unlockedList) unlockedList.push(def);
+    }
+  }
+
+  function recordBond(bond) {
+    const list = getBondsArchive();
+    const exists = list.find((b) => b.npcName === bond.npcName && b.playerName === bond.playerName && b.type === bond.type);
+    if (!exists) {
+      list.unshift({ ...bond, date: new Date().toLocaleDateString("pt-BR") });
+      saveJSON(KEY_BONDS, list.slice(0, 60));
+    }
+  }
+
+  function saveRunMemory(state) {
+    const list = getSavedRuns();
+    const ep = state.epilogue || {};
+    const entry = {
+      id: "run_" + Date.now(),
+      savedAt: new Date().toLocaleString("pt-BR"),
+      name: state.name,
+      avatarUrl: state.avatarUrl || "",
+      origin: state.originId,
+      cls: state.classId || "Sem Classe",
+      potential: state.potential,
+      location: state.locationId,
+      ageFinal: ep.deathAge || state.age,
+      daysWar: Math.min(state.day || 1, state.totalDays || 7),
+      totalDays: state.totalDays || 7,
+      stats: { ...state.stats },
+      wish: ep.wishName || "Nenhum",
+      title: ep.title || "Fim da Run",
+      endingType: ep.endingType || "padrao",
+      legacyTag: ep.legacyTag || "Viajante",
+      timeline: ep.timeline || [],
+      rivalsFate: ep.rivalsFate || [],
+      bondSummary: ep.bondSummary || "",
+      combatCount: (state.combatHistory || []).length,
+      highlights: (state.chronicle || []).slice(0, 6).map((c) => c.text)
+    };
+    list.unshift(entry);
+    saveJSON(KEY_HALL, list.slice(0, 25));
+    return entry;
+  }
+
+  // Gera Epílogo Vivo pós-Lobby (vários anos/rodadas até o fim da vida) + registra conquistas e vínculos
+  function generateLivingEpilogue(state, outcomeMode, wishId = "") {
+    const wishObj = WISHES.find((w) => w.id === wishId) || null;
+    const allies = (state.rivals || []).filter((r) => r.alive && (r.affinity || 0) >= 3);
+    const worldBonds = (state.worldBonds || []).slice().sort((a, b) => (b.affinity || 0) - (a.affinity || 0));
+    const defeated = (state.rivals || []).filter((r) => !r.alive && !r.eliminatedBy);
+    const sortedTemp = Object.entries(state.temperament || {}).sort((a, b) => b[1] - a[1]);
+    const topTemp = sortedTemp[0]?.[0] || "justica";
+
+    const timeline = [];
+    const newlyUnlocked = [];
+    let currentAge = Math.max(12, state.age || 18);
+    let endingType = "velhice";
+    let bondSummary = "";
+    let hasRomance = false;
+
+    // 1. Registra vínculos (Camaradas e possível Romance)
+    const topAlly = allies.sort((a, b) => (b.affinity || 0) - (a.affinity || 0))[0] || null;
+    const topWorld = worldBonds[0] || null;
+    let mainPartner = null;
+    if (topAlly && (!topWorld || (topAlly.affinity || 0) >= (topWorld.affinity || 0))) {
+      mainPartner = { name: topAlly.name, source: "Sobrevivente da Guerra", affinity: topAlly.affinity || 3 };
+    } else if (topWorld && (topWorld.affinity || 0) >= 2) {
+      mainPartner = { name: topWorld.name, source: "Dimensão X", affinity: topWorld.affinity };
+    }
+
+    // Morte na Arena do Lobby (sem vida pós-Lobby)
+    if (outcomeMode === "dead") {
+      endingType = "combate";
+      timeline.push({
+        age: currentAge,
+        chapter: "Queda no Lobby",
+        text: `No Dia ${Math.min(state.day, state.totalDays)}, seu HP chegou a zero na arena. A CPJAUR arquivou seus registros enquanto a guerra prosseguia sem você.`
+      });
+    } else {
+      // Retorno à Dimensão X
+      const retTxt = outcomeMode === "split" && topAlly
+        ? `Você e ${topAlly.name} saíram do Lobby dividindo o Desejo "${wishObj ? wishObj.name : "da Metade"}". A Dimensão X nunca mais seria a mesma.`
+        : (outcomeMode === "retire"
+          ? `Você abriu mão do Desejo no Feast e retornou vivo à Dimensão X, carregando técnicas e segredos raros.`
+          : `Vencedor absoluto do Feast com "${wishObj ? wishObj.name : "seu Desejo"}", você cruzou o portal de volta à Dimensão X.`);
+      timeline.push({ age: currentAge, chapter: "Retorno à Dimensão X", text: retTxt });
+
+      // Capítulo 2: Consequência do Desejo (5 a 12 anos depois)
+      currentAge += Math.floor(Math.random() * 7) + 5;
+      const wishStories = {
+        poder_absoluto: "Seu nome passou a ser sussurrado em todas as facções. Mestres de vários continentes viajaram apenas para testar sua força.",
+        destruir_lobby: "As instalações da CPJAUR colapsaram em cadeia. Você passou anos escondido de agentes remanescentes, mas salvou milhares de jovens.",
+        imperio_x: "Você ergueu uma rede de influência que conectou mercados, guildas e cidades inteiras sob sua bandeira.",
+        vida_tranquila: "Você selou suas armas e comprou uma casa distante das fendas, aproveitando manhãs silenciosas que poucos guerreiros conhecem.",
+        transcender: "O tempo passou a correr diferente ao seu redor. Seu corpo parou de envelhecer como os mortais comuns.",
+        reescrever_passado: "Uma fissura suave reescreveu a dor da sua origem — pessoas que haviam se perdido voltaram a caminhar ao seu lado.",
+        libertar_faccao: "Seu continente natal floresceu sob sua proteção, tornando-se um refúgio seguro contra anomalias."
+      };
+      timeline.push({
+        age: currentAge,
+        chapter: wishObj ? `Eco do Desejo: ${wishObj.name}` : "Reconstruindo a Vida",
+        text: wishStories[wishObj?.id] || "Longe das batalhas noturnas, você reconstruiu sua rotina na Dimensão X usando tudo o que aprendeu."
+      });
+
+      // Capítulo 3: Vínculos (Amizade Eterna ou Romance / Casamento)
+      currentAge += Math.floor(Math.random() * 8) + 4;
+      if (mainPartner) {
+        const romanceChance = (mainPartner.affinity >= 4 || wishObj?.id === "vida_tranquila" || topTemp === "compaixao") ? 0.65 : 0.30;
+        if (Math.random() < romanceChance) {
+          hasRomance = true;
+          bondSummary = `❤️ Romance / Casamento com ${mainPartner.name} (${mainPartner.source})`;
+          timeline.push({
+            age: currentAge,
+            chapter: `Laço de Vida — ${mainPartner.name}`,
+            text: `O que começou entre crises e batalhas amadureceu em amor verdadeiro. Você e ${mainPartner.name} construíram uma vida juntos na Dimensão X.`
+          });
+          recordBond({ npcName: mainPartner.name, playerName: state.name, type: "❤️ Romance / Casamento", source: mainPartner.source });
+        } else {
+          bondSummary = `🤝 Camaradagem Eterna com ${mainPartner.name} (${mainPartner.source})`;
+          timeline.push({
+            age: currentAge,
+            chapter: `Camaradas — ${mainPartner.name}`,
+            text: `Você e ${mainPartner.name} mantiveram uma aliança inquebrável ao longo dos anos, dividindo histórias, treinos e missões.`
+          });
+          recordBond({ npcName: mainPartner.name, playerName: state.name, type: "🤝 Camarada", source: mainPartner.source });
+        }
+      }
+      // Também arquiva demais aliados de guerra
+      allies.slice(0, 3).forEach((al) => {
+        if (!mainPartner || al.name !== mainPartner.name) {
+          recordBond({ npcName: al.name, playerName: state.name, type: "🤝 Aliado de Guerra", source: "Lobby" });
+        }
+      });
+
+      // Capítulo 4: Fim da Vida (5 desfechos possíveis influenciados pelo Desejo, Temperamento e sorte multiversal!)
+      const yearsJump = Math.floor(Math.random() * 28) + 12;
+      currentAge += yearsJump;
+      const rollEnd = Math.random();
+
+      if (rollEnd < 0.16) {
+        endingType = "viego";
+        timeline.push({
+          age: currentAge,
+          chapter: "🖤 O Fim — A Ruína de Viego",
+          text: `Aos ${currentAge} anos, a Névoa Negra engoliu o horizonte: Viego surgiu para destruir a Dimensão X. Você ergueu suas armas uma última vez na linha de frente e caiu segurando a Ruína para que outros pudessem escapar.`
+        });
+      } else if (rollEnd < 0.32) {
+        endingType = "medaka";
+        const form = (topTemp === "justica" || topTemp === "compaixao") ? "um Espírito da Natureza" : "uma Maldição errante";
+        timeline.push({
+          age: currentAge,
+          chapter: "🌀 O Fim — O Encontro com a Enfocada (Medaka)",
+          text: `Aos ${currentAge} anos, você cruzou o caminho da Enfocada (Medaka). Ao final do encontro impossível, sua forma mortal se desfez e você renasceu no tecido do mundo como ${form}, ecoando pela eternidade.`
+        });
+      } else if (wishObj?.id === "transcender" || (state.originId === "divindade" && rollEnd < 0.52)) {
+        endingType = "ascensao";
+        timeline.push({
+          age: currentAge,
+          chapter: "🌌 O Fim — Ascensão nas Fissuras",
+          text: `Aos ${currentAge} anos, seu corpo deixou de pertencer a uma única realidade. Você atravessou uma fenda dourada e desapareceu da Dimensão X, tornando-se lenda viva em outros universos.`
+        });
+      } else if (wishObj?.id === "poder_absoluto" || topTemp === "obsessao" || rollEnd < 0.62) {
+        endingType = "combate";
+        timeline.push({
+          age: currentAge,
+          chapter: "⚔️ O Fim — O Último Duelo",
+          text: `Aos ${currentAge} anos, um desafiante à altura finalmente encontrou você. Após um duelo que partiu o céu ao meio, você caiu sorrindo — sem jamais ter recuado um único passo.`
+        });
+      } else {
+        endingType = "velhice";
+        timeline.push({
+          age: currentAge,
+          chapter: "🕊️ O Fim — Velhice Serena",
+          text: `Aos ${currentAge} anos, cercado pelas memórias de tudo o que viveu${mainPartner ? ` e pela presença fiel de ${mainPartner.name}` : ""}, você fechou os olhos em paz. Sua história virou referência nos arquivos da Dimensão X.`
+        });
+      }
+    }
+
+    // Destino dos 6 rivais da guerra
+    const rivalsFate = (state.rivals || []).map((r) => {
+      let fate = "";
+      if (!r.alive) {
+        fate = r.eliminatedBy ? `Eliminado na guerra por ${r.eliminatedBy}` : "Derrotado por você na arena";
+      } else if ((r.affinity || 0) >= 3) {
+        fate = mainPartner && mainPartner.name === r.name
+          ? (hasRomance ? "❤️ Viveu um romance ao seu lado na Dimensão X" : "🤝 Tornou-se seu camarada para toda a vida")
+          : "🤝 Voltou à Dimensão X como seu aliado";
+      } else {
+        fate = pick([
+          "Voltou à Dimensão X e fundou uma facção própria",
+          "Desapareceu nas Fissuras buscando mais poder",
+          "Passou a trabalhar silenciosamente contra a CPJAUR",
+          "Abandonou as lutas e sumiu em outro continente"
+        ]);
+      }
+      return { name: r.name, arch: r.archetype?.name || "—", status: fate };
+    });
+
+    // Atualiza progresso e desbloqueia Conquistas!
+    const prog = getMetaProgress();
+    if (state.originId && !prog.origins.includes(state.originId)) prog.origins.push(state.originId);
+    if (state.locationId && !prog.locations.includes(state.locationId)) prog.locations.push(state.locationId);
+    if (endingType && !prog.endings.includes(endingType)) prog.endings.push(endingType);
+    saveJSON(KEY_PROGRESS, prog);
+
+    unlockAchievement("first_run", newlyUnlocked);
+    if (outcomeMode === "claim" || outcomeMode === "split") unlockAchievement("win_feast", newlyUnlocked);
+    if (outcomeMode === "split") unlockAchievement("split_wish", newlyUnlocked);
+    if (outcomeMode === "retire") unlockAchievement("retire_alive", newlyUnlocked);
+    if (hasRomance) unlockAchievement("romance_end", newlyUnlocked);
+    if (["S", "SS", "MV"].includes(state.potential)) unlockAchievement("pot_s_plus", newlyUnlocked);
+    if (prog.origins.length >= 4) unlockAchievement("all_origins", newlyUnlocked);
+    if (prog.locations.length >= 8) unlockAchievement("all_locations", newlyUnlocked);
+    if (endingType === "velhice") unlockAchievement("end_old_age", newlyUnlocked);
+    if (endingType === "viego") unlockAchievement("end_viego", newlyUnlocked);
+    if (endingType === "medaka") unlockAchievement("end_medaka", newlyUnlocked);
+    if (prog.endings.length >= 5) unlockAchievement("all_endings", newlyUnlocked);
+
+    const endTitles = {
+      velhice: "🕊️ FIM DA VIDA — VELHICE SERENA",
+      combate: outcomeMode === "dead" ? "💀 QUEDA NA ARENA DO LOBBY" : "⚔️ FIM DA VIDA — O ÚLTIMO DUELO",
+      viego: "🖤 FIM DA VIDA — A RUÍNA DE VIEGO",
+      medaka: "🌀 FIM DA VIDA — O OLHAR DA ENFOCADA",
+      ascensao: "🌌 FIM DA VIDA — ASCENSÃO MULTIVERSAL"
+    };
+
+    return {
+      title: endTitles[endingType] || "🏁 FIM DA JORNADA",
+      legacyTag: wishObj ? wishObj.name : (outcomeMode === "dead" ? "Eco Interrompido" : "Sobrevivente"),
+      wishName: wishObj ? `${wishObj.icon} ${wishObj.name}` : "Nenhum",
+      endingType,
+      deathAge: currentAge,
+      topTemp,
+      bondSummary,
+      timeline,
+      rivalsFate,
+      newlyUnlocked,
+      text: timeline[timeline.length - 1]?.text || "",
+      statsLine: `${state.name} • ${state.originId.toUpperCase()} / ${(state.classId || "Sem Classe").toUpperCase()} • Potencial ${state.potential} • Viveu até os ${currentAge} anos • ${defeated.length} abate(s)`
+    };
+  }
+
+  function exportAllSaveData() {
+    const payload = {
+      version: "multiversus-life-beta-1",
+      exportedAt: new Date().toISOString(),
+      activeRun: loadJSON("mv_life_run_save_v1", null),
+      playerProfile: loadJSON("mv_life_player_profile_v1", {}),
+      achievements: getUnlockedAchievements(),
+      bonds: getBondsArchive(),
+      hallOfFame: getSavedRuns(),
+      progress: getMetaProgress()
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  function importAllSaveData(jsonStr) {
+    const data = JSON.parse(jsonStr);
+    if (!data || !data.version) throw new Error("Arquivo de save inválido.");
+    if (data.activeRun) saveJSON("mv_life_run_save_v1", data.activeRun);
+    if (data.playerProfile) saveJSON("mv_life_player_profile_v1", data.playerProfile);
+    if (data.achievements) saveJSON(KEY_ACH, data.achievements);
+    if (data.bonds) saveJSON(KEY_BONDS, data.bonds);
+    if (data.hallOfFame) saveJSON(KEY_HALL, data.hallOfFame);
+    if (data.progress) saveJSON(KEY_PROGRESS, data.progress);
+    return true;
+  }
+
+  return {
+    WISHES, ACHIEVEMENTS,
+    getUnlockedAchievements, getBondsArchive, getSavedRuns, getMetaProgress,
+    saveRunMemory, generateLivingEpilogue, exportAllSaveData, importAllSaveData
+  };
+})();
