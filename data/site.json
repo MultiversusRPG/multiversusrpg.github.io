@@ -81,7 +81,7 @@
         "tag": "REPRESENTAÇÃO EM MAPA",
         "title": "Tokens Personalizados",
         "desc": "Tokens exclusivos feitos para representar cada personagem, aliados e chefes com identidade própria dentro dos battle maps.",
-        "img": "https://i.imgur.com/bX45gfx.jpeg"
+        "img": "https://i.imgur.com/fSEce5A.png"
       },
       {
         "tag": "MODO NARRATIVO",
@@ -283,5 +283,47 @@
       "q": "Por que o RPG tem opções pagas?",
       "a": "Todo valor arrecadado é reinvestido diretamente no projeto: remunera e garante tempo de dedicação para a Staff manter a qualidade das sessões, além de custear aplicações externas, hospedagem, site, serviços digitais e os sistemas que mantêm nossa experiência audiovisual sempre atualizada."
     }
-  ]
+  ],
+  "system": {
+    "kicker": "SISTEMA DE REGRAS • WILD TALENTS (ONE ROLL ENGINE)",
+    "title": "Simples de Rolar, Profundo em Combate",
+    "intro": "Usamos o sistema Wild Talents (ORE): em vez de somar modificadores infinitos, você rola um punhado de D10 e junta números iguais em conjuntos. Uma única rolagem já define velocidade, acerto, precisão e dano.",
+    "dice": [
+      {
+        "badge": "1D10",
+        "title": "Dado Normal",
+        "desc": "O dado padrão do sistema (1 a 10). Você junta vários D10 conforme seus atributos e perícias para buscar números iguais."
+      },
+      {
+        "badge": "FIXO = 10",
+        "title": "Dado Fixo (Hard Die)",
+        "desc": "Sempre cai no valor máximo (10) automaticamente. Representa domínio absoluto, garantindo potência e consistência nos momentos decisivos."
+      },
+      {
+        "badge": "ESCOLHA 1–10",
+        "title": "Dado Variável (Wiggle Die)",
+        "desc": "Após rolar todos os outros dados, você escolhe livremente o valor dele (de 1 a 10) para fechar conjuntos ou virar uma jogada."
+      }
+    ],
+    "setsNote": "Como funciona a potência (Largura × Altura): a quantidade de dados iguais (Largura) define Velocidade e Impacto; o número que caiu nos dados (Altura) define Qualidade, Precisão e o local atingido.",
+    "combat": {
+      "kicker": "O GRANDE DIFERENCIAL",
+      "title": "Combate Simultâneo — Sem Turnos Travados",
+      "desc": "Esqueça ficar esperando 20 minutos pela sua iniciativa. No Wild Talents, a rodada acontece em duas fases cinematográficas:",
+      "phases": [
+        {
+          "num": "FASE 01",
+          "title": "Declaração",
+          "desc": "Todos anunciam o que vão tentar fazer na rodada (dos menos perceptivos aos mais rápidos — quem tem mais Sentidos declara por último, já reagindo ao plano inimigo)."
+        },
+        {
+          "num": "FASE 02",
+          "title": "Resolução por Velocidade",
+          "desc": "Todos rolam ao mesmo tempo. Quem formar o conjunto com mais dados iguais (maior Largura) age primeiro — podendo acertar, defender ou interromper o inimigo antes que o golpe dele aconteça."
+        }
+      ],
+      "exampleTitle": "Exemplo Prático em Mesa",
+      "exampleText": "Você declara um contra-ataque rápido enquanto um vilão declara um golpe pesado. Na rolagem, você tira três 6 (3x6) e o vilão tira dois 9 (2x9). Mesmo o 9 sendo um número maior, o seu conjunto tem 3 dados iguais contra 2 — então o seu golpe é mais rápido, entra primeiro e pode até quebrar a concentração e cancelar o ataque dele!"
+    }
+  }
 }

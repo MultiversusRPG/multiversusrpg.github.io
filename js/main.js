@@ -232,4 +232,41 @@
     item.querySelector(".faq-q").addEventListener("click", () => item.classList.toggle("open"));
     faqRoot.appendChild(item);
   });
+
+  // 1.5 Sistema Wild Talents (ORE)
+  if (data.system) {
+    const sys = data.system;
+    document.getElementById("sys-kicker").textContent = sys.kicker;
+    document.getElementById("sys-title").textContent = sys.title;
+    document.getElementById("sys-intro").textContent = sys.intro;
+    document.getElementById("sys-dice-grid").innerHTML = sys.dice.map((d) => `
+      <article class="sys-die-card">
+        <span class="sys-die-badge">${d.badge}</span>
+        <h3>${d.title}</h3>
+        <p>${d.desc}</p>
+      </article>
+    `).join("");
+    document.getElementById("sys-sets-note").textContent = sys.setsNote;
+    const cb = sys.combat;
+    document.getElementById("sys-combat-box").innerHTML = `
+      <div class="sys-combat-head">
+        <span class="kicker">${cb.kicker}</span>
+        <h3>${cb.title}</h3>
+        <p>${cb.desc}</p>
+      </div>
+      <div class="sys-phases">
+        ${cb.phases.map((p) => `
+          <div class="sys-phase">
+            <span class="sys-phase-num">${p.num}</span>
+            <h4>${p.title}</h4>
+            <p>${p.desc}</p>
+          </div>
+        `).join("")}
+      </div>
+      <div class="sys-example">
+        <strong>⚡ ${cb.exampleTitle}</strong>
+        ${cb.exampleText}
+      </div>
+    `;
+  }
 })();

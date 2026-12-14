@@ -401,3 +401,50 @@ body {
   .steps-grid, .layers-track, .staff-stats { grid-template-columns: 1fr; }
   .hero { padding-top: 100px; }
 }
+
+/* Sistema Wild Talents (ORE) */
+.sys-section {
+  background: radial-gradient(circle at top center, rgba(0, 212, 255, 0.08), rgba(5, 9, 20, 0.98) 65%);
+  border-top: 1px solid var(--border);
+}
+.sys-dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 18px; }
+.sys-die-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; transition: border-color .2s, transform .2s;
+}
+.sys-die-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.sys-die-badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-family: "Orbitron", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  color: #020617; background: linear-gradient(135deg, var(--primary), #60a5fa); margin-bottom: 12px;
+}
+.sys-die-card h3 { color: #fff; font-size: 17px; margin-bottom: 6px; }
+.sys-die-card p { color: var(--muted); font-size: 13.8px; }
+.sys-sets-note {
+  padding: 14px 18px; border-radius: 10px; margin-bottom: 24px; text-align: center;
+  background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.32);
+  color: #bae6fd; font-size: 13.8px;
+}
+.sys-combat-box {
+  background: linear-gradient(145deg, rgba(11, 18, 36, 0.96), rgba(20, 14, 40, 0.86));
+  border: 1px solid rgba(168, 85, 247, 0.45); border-radius: var(--radius); padding: 26px;
+}
+.sys-combat-head { margin-bottom: 20px; }
+.sys-combat-head h3 { font-family: "Orbitron", sans-serif; color: #fff; font-size: 21px; margin-bottom: 6px; }
+.sys-combat-head p { color: #cbd5e1; font-size: 14.5px; }
+.sys-phases { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+.sys-phase {
+  background: rgba(5, 9, 20, 0.65); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px;
+}
+.sys-phase-num { font-family: "Orbitron", sans-serif; font-size: 11px; color: #c084fc; letter-spacing: 1.4px; }
+.sys-phase h4 { color: #fff; font-size: 16px; margin: 4px 0 6px; }
+.sys-phase p { color: var(--muted); font-size: 13.5px; }
+.sys-example {
+  background: rgba(0, 212, 255, 0.07); border-left: 3px solid var(--primary);
+  border-radius: 8px; padding: 14px 18px; font-size: 13.8px; color: #e2e8f0;
+}
+.sys-example strong { color: var(--primary); display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; }
+@media (max-width: 960px) {
+  .sys-dice-grid, .sys-phases { grid-template-columns: 1fr; }
+}
