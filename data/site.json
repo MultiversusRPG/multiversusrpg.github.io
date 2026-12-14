@@ -1,0 +1,115 @@
+{
+  "brand": {
+    "name": "MULTIVERSUS RPG",
+    "subtitle": "DIMENSÃO X",
+    "tagline": "Um multiverso vivo onde qualquer universo colide — jogado em um Foundry VTT transformado em um jogo próprio.",
+    "heroImage": "https://i.imgur.com/uz5R26H.jpeg",
+    "discordUrl": "https://discord.gg/2BGhr9nwTz",
+    "foundryUrl": "https://multiversusrpg.forge-vtt.com/game"
+  },
+  "pillars": [
+    {
+      "icon": "🌌",
+      "title": "Multiverso Sem Limites",
+      "desc": "Anime, cyberpunk, fantasia sombria, artes marciais e horror gótico convivem no mesmo mapa vivo e interconectado."
+    },
+    {
+      "icon": "🎲",
+      "title": "Sistema D10 Tático",
+      "desc": "Baseado em conjuntos de dados D10 rápidos e cinematográficos. Você aprende jogando já na primeira sessão."
+    },
+    {
+      "icon": "👁️",
+      "title": "100% Grátis + Modo Espectador",
+      "desc": "Não precisa comprar o Foundry nem instalar nada. Você pode entrar agora mesmo como Espectador sem senha para explorar!"
+    }
+  ],
+  "themeCompare": {
+    "title": "Temas Globais (Transcendem a Ficha)",
+    "desc": "Cada jogador escolhe o próprio tema e transforma toda a interface do Foundry — chat, rolagens, menus e tela — sem afetar os outros.",
+    "themeA": { "label": "Tema 01", "img": "https://i.imgur.com/G3S3kF0.png" },
+    "themeB": { "label": "Tema 02", "img": "https://i.imgur.com/Ex8HkJ2.png" }
+  },
+  "showcase": [
+    {
+      "tag": "CENTRAL MV • 3D",
+      "title": "Globo 3D Interativo da Dimensão X",
+      "desc": "Explore continentes, rotas e territórios desbloqueados direto em um globo holográfico 3D dentro da mesa.",
+      "img": "https://i.imgur.com/VIpdEG0.png"
+    },
+    {
+      "tag": "CENTRAL MV • 2D",
+      "title": "Mapa Tático & Database Viva",
+      "desc": "Fronteiras políticas, 50+ locais, facções e dossiês de NPCs atualizados em tempo real conforme os grupos investigam.",
+      "img": "https://i.imgur.com/QJdMd6b.png"
+    },
+    {
+      "tag": "PERSONALIZAÇÃO",
+      "title": "Dados D10 3D Customizáveis",
+      "desc": "Escolha materiais, cores, texturas e efeitos físicos para que cada rolagem carregue a assinatura visual do seu personagem.",
+      "img": "https://i.imgur.com/AxiCyGf.png"
+    },
+    {
+      "tag": "INTERFACE & ÁUDIO",
+      "title": "Chat Reformulado, SFX & Música Tema",
+      "desc": "Chat estilizado com rolagens ricas, perfis de RP alternáveis, música tema pessoal e efeitos sonoros na barra rápida.",
+      "img": "https://i.imgur.com/2I25nlq.png"
+    },
+    {
+      "tag": "IDENTIDADE",
+      "title": "Perfil Profissional Customizável",
+      "desc": "Monte seu próprio perfil na Central com visual exclusivo, música tema, vínculos com NPCs e histórico na Dimensão X.",
+      "img": "https://i.imgur.com/mcapDo2.png"
+    }
+  ],
+  "worlds": [
+    {
+      "name": "Império de Roma",
+      "genre": "Épico • Esporte • Tecno-Arcano",
+      "img": "https://i.imgur.com/OZENBFE.jpeg",
+      "summary": "Uma metrópole colossal de mármore branco, ouro imperial e engenharia tecno-arcana. Governada pelo Imperador Amarelo e pela Deusa Máquina, Roma é a capital mundial do esporte, das arenas e das legiões modernas — mas esconde segredos mecânicos sob suas avenidas impecáveis."
+    },
+    {
+      "name": "Cidade do Progresso",
+      "genre": "Arcanopunk • Megacorporações",
+      "img": "https://i.imgur.com/fBAjzSB.jpeg",
+      "summary": "Potência movida a Cristais Nexus, megacorporações e ciência arcana avançada. Um centro vibrante onde inventores, mercenários de elite e hackers da Barreira Negra disputam poder sob arranha-céus iluminados."
+    },
+    {
+      "name": "Base da D.R.A.G.O.N.",
+      "genre": "Operações • Fissura Multiversal",
+      "img": "https://i.imgur.com/cFrR53R.png",
+      "summary": "Quartel-general do Departamento de Regulação de Agentes Globais e Operários do Nexus. Criada para acolher e organizar viajantes arrancados de outras realidades, é o ponto de partida para expedições, contratos e investigações pela Dimensão X."
+    },
+    {
+      "name": "Castelo Invertido",
+      "genre": "Gótico Noir • Continente Negro",
+      "img": "https://i.imgur.com/WOmQE6P.png",
+      "summary": "Suspensa de cabeça para baixo sobre um oásis carmesim no temido Continente Negro, esta fortaleza gótica desafia a gravidade e o próprio tempo sob o comando implacável da corte vampírica de 'Só o Tempo Dirá'."
+    }
+  ],
+  "steps": [
+    { "num": "01", "title": "Teste ao Vivo", "desc": "Clique no link do Foundry e entre como Espectador (sem senha) para ver o sistema funcionando na prática." },
+    { "num": "02", "title": "Entre no Discord", "desc": "Acesse o servidor oficial, apresente-se e conheça os grupos e mesas abertas." },
+    { "num": "03", "title": "Crie Seu Personagem", "desc": "Monte sua ficha com ajuda da Staff e personalize seu Tema Global, Dados 3D e Música Tema." },
+    { "num": "04", "title": "Entre na Dimensão X", "desc": "Jogue direto pelo navegador em um mundo vivo onde suas escolhas alteram o mapa e as facções." }
+  ],
+  "faq": [
+    {
+      "q": "Posso entrar no Foundry agora só para olhar?",
+      "a": "Sim! Basta acessar o link do Foundry aqui no site, selecionar o usuário Espectador e entrar sem precisar digitar nenhuma senha. Você consegue ver o visual e a interface direto pelo navegador."
+    },
+    {
+      "q": "Preciso comprar o Foundry VTT ou instalar algum programa?",
+      "a": "Não! O Foundry roda 100% gratuito para os jogadores direto no navegador (Chrome, Edge, Brave ou Opera), sem precisar baixar nada."
+    },
+    {
+      "q": "Preciso conhecer o sistema ou a história antes de entrar?",
+      "a": "De forma alguma. Nosso sistema D10 é ensinado passo a passo na prática, e a própria Central Multiversus dentro do jogo funciona como um guia visual para você descobrir o mundo no seu ritmo."
+    },
+    {
+      "q": "Como faço para participar de uma mesa ou criar meu personagem?",
+      "a": "Entre no nosso servidor do Discord pelo botão aqui da página. Lá temos os canais de boas-vindas, horários e a equipe pronta para te ajudar a criar seu personagem."
+    }
+  ]
+}
