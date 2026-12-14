@@ -34,11 +34,26 @@
     "title": "As Camadas do Multiverso & A Dimensão X",
     "lead": "A existência opera em um ciclo de camadas — e todas elas convergem em um único plano instável e disputado: a Dimensão X.",
     "layers": [
-      { "name": "Realidade", "desc": "O plano físico original de onde nascem ideias, mitos e histórias." },
-      { "name": "Hellânia", "desc": "A fronteira onírica onde conceitos ganham forma simbólica e entidades extremas despertam." },
-      { "name": "Dimensão X", "desc": "O palco jogável: um mundo limitado, marcado por Resets que apagam impérios mas preservam memórias." },
-      { "name": "Universo Nexus", "desc": "Ponto de colisão entre realidades, de onde emergem magias, raças e artefatos impossíveis." },
-      { "name": "Multiverso", "desc": "A fonte infinita de universos de animes, jogos e obras que alimentam todo o ciclo." }
+      {
+        "name": "Realidade",
+        "desc": "O plano físico original de onde nascem ideias, mitos e histórias."
+      },
+      {
+        "name": "Hellânia",
+        "desc": "A fronteira onírica onde conceitos ganham forma simbólica e entidades extremas despertam."
+      },
+      {
+        "name": "Dimensão X",
+        "desc": "O palco jogável: um mundo limitado, marcado por Resets que apagam impérios mas preservam memórias."
+      },
+      {
+        "name": "Universo Nexus",
+        "desc": "Ponto de colisão entre realidades, de onde emergem magias, raças e artefatos impossíveis."
+      },
+      {
+        "name": "Multiverso",
+        "desc": "A fonte infinita de universos de animes, jogos e obras que alimentam todo o ciclo."
+      }
     ],
     "pillars": [
       {
@@ -90,8 +105,14 @@
   "themeCompare": {
     "title": "Temas Globais (Transcendem a Ficha)",
     "desc": "Cada jogador escolhe o próprio tema e transforma toda a interface do Foundry — chat, rolagens, menus e tela — sem afetar a tela dos outros.",
-    "themeA": { "label": "Tema 01", "img": "https://i.imgur.com/G3S3kF0.png" },
-    "themeB": { "label": "Tema 02", "img": "https://i.imgur.com/Ex8HkJ2.png" }
+    "themeA": {
+      "label": "Tema 01",
+      "img": "https://i.imgur.com/G3S3kF0.png"
+    },
+    "themeB": {
+      "label": "Tema 02",
+      "img": "https://i.imgur.com/Ex8HkJ2.png"
+    }
   },
   "showcase": [
     {
@@ -160,10 +181,22 @@
       "Nosso objetivo é elevar o RPG de mesa a uma nova escala — com qualidade profissional, tecnologia própria e um universo moldado principalmente pelas ações dos jogadores, onde cada decisão ecoa por toda a Dimensão X."
     ],
     "stats": [
-      { "val": "03/02/2025", "label": "Fundação do Projeto" },
-      { "val": "3+ / Sem", "label": "Sessões Semanais Ativas" },
-      { "val": "Mestres Pro", "label": "Equipe em Expansão" },
-      { "val": "100% Vivo", "label": "Moldado pelos Jogadores" }
+      {
+        "val": "03/02/2025",
+        "label": "Fundação do Projeto"
+      },
+      {
+        "val": "3+ / Sem",
+        "label": "Sessões Semanais Ativas"
+      },
+      {
+        "val": "Mestres Pro",
+        "label": "Equipe em Expansão"
+      },
+      {
+        "val": "100% Vivo",
+        "label": "Moldado pelos Jogadores"
+      }
     ]
   },
   "store": {
@@ -196,12 +229,32 @@
     ]
   },
   "steps": [
-    { "num": "01", "title": "Teste ao Vivo", "desc": "Clique no link do Foundry e entre como Espectador (sem senha) para ver o sistema funcionando na prática." },
-    { "num": "02", "title": "Entre no Discord", "desc": "Acesse o servidor oficial, apresente-se e conheça os grupos e mesas abertas." },
-    { "num": "03", "title": "Crie Seu Personagem", "desc": "Monte sua ficha com ajuda da Staff e personalize seu Tema Global, Dados 3D e Música Tema." },
-    { "num": "04", "title": "Entre na Dimensão X", "desc": "Jogue direto pelo navegador em um mundo vivo onde suas escolhas alteram o mapa e as facções." }
+    {
+      "num": "01",
+      "title": "Teste ao Vivo",
+      "desc": "Clique no link do Foundry e entre como Espectador (sem senha) para ver o sistema funcionando na prática."
+    },
+    {
+      "num": "02",
+      "title": "Entre no Discord",
+      "desc": "Acesse o servidor oficial, apresente-se e conheça os grupos e mesas abertas."
+    },
+    {
+      "num": "03",
+      "title": "Crie Seu Personagem",
+      "desc": "Monte sua ficha com ajuda da Staff e personalize seu Tema Global, Dados 3D e Música Tema."
+    },
+    {
+      "num": "04",
+      "title": "Entre na Dimensão X",
+      "desc": "Jogue direto pelo navegador em um mundo vivo onde suas escolhas alteram o mapa e as facções."
+    }
   ],
   "faq": [
+    {
+      "q": "Como acontecem as sessões? Aceita novatos? Posso jogar pelo celular?",
+      "a": "As sessões acontecem por VOZ (ligações pelo Discord) enquanto jogamos juntos no Foundry VTT — e aceitamos totalmente novatos que querem começar no RPG! O sistema foi feito principalmente para ser jogado pelo Computador; no Celular, a possibilidade de jogar varia conforme o modelo e desempenho do dispositivo."
+    },
     {
       "q": "Posso entrar no Foundry agora só para olhar?",
       "a": "Sim! Basta acessar o link do Foundry aqui no site, selecionar o usuário Espectador e entrar sem precisar digitar nenhuma senha. Você consegue ver o visual e a interface direto pelo navegador."
@@ -217,6 +270,18 @@
     {
       "q": "Como funcionam as comissões de Temas, Artes e Músicas?",
       "a": "Todo jogador já tem acesso gratuito aos recursos base do sistema. Quem quiser elevar ainda mais a identidade do personagem pode solicitar no Discord comissões opcionais de Temas HTML/CSS exclusivos, Músicas Tema autorais e artes personalizadas."
+    },
+    {
+      "q": "Como funciona o Passe de Batalha?",
+      "a": "O Passe de Batalha possui uma versão gratuita e opções pagas em diferentes níveis. Cada Season dura 3 meses e oferece recompensas semanais fixas. Além disso, as recompensas são retroativas: ao adquirir um passe maior, você recebe automaticamente todas as recompensas dos níveis anteriores."
+    },
+    {
+      "q": "Quais são as formas de pagamento?",
+      "a": "Os pagamentos são feitos principalmente via Pix, mas também aceitamos Cartão de Crédito. Em geral, o pagamento é realizado na hora; porém, após algumas compras com a gente, liberamos a opção de parcelamento no Pix ou agendamento para o dia do seu recebimento."
+    },
+    {
+      "q": "Por que o RPG tem opções pagas?",
+      "a": "Todo valor arrecadado é reinvestido diretamente no projeto: remunera e garante tempo de dedicação para a Staff manter a qualidade das sessões, além de custear aplicações externas, hospedagem, site, serviços digitais e os sistemas que mantêm nossa experiência audiovisual sempre atualizada."
     }
   ]
 }
