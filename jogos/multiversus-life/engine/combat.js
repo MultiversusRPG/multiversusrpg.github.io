@@ -308,6 +308,17 @@ window.MVLife.Combat = (() => {
     }
 
     const aiChoice = aiChoiceOverride || pickAiAction(e, p);
+    if (aiChoice?.spMode && e.systemPoints > 0) {
+      if (aiChoice.spMode === "cura_hp") {
+        e.systemPoints -= 1;
+        e.hp = Math.min(e.hpMax, e.hp + Math.round(e.hpMax * 0.40));
+      } else if (aiChoice.spMode === "cura_nx") {
+        e.systemPoints -= 1;
+        e.nexus = Math.min(e.nexusMax, e.nexus + Math.round(e.nexusMax * 0.40));
+      } else if (aiChoice.spMode === "vencer") {
+        e.systemPoints -= 1;
+      }
+    }
 
     // Fuga normal (sem SP)
     if (playerChoice.action === "fuga") {
@@ -418,7 +429,8 @@ window.MVLife.Combat = (() => {
           spMode: (a.hp < a.hpMax * 0.4 && a.systemPoints > 0) ? "cura_hp" : ""
         }, {
           ...chB,
-          useWeakpoint: b.infoKnown >= 70 && Math.random() < 0.4
+          useWeakpoint: b.infoKnown >= 70 && Math.random() < 0.4,
+          spMode: (b.hp < b.hpMax * 0.4 && b.systemPoints > 0) ? "cura_hp" : ""
         });
         const pct = ((prevB - b.hp) / b.hpMax) * 100;
         if (pct > 0) { sumDmgA += pct; hitsA += 1; if (pct > maxDmgPct) maxDmgPct = pct; }
@@ -481,12 +493,44 @@ window.MVLife.Combat = (() => {
       lines.push(`• ${st.name.padEnd(13)} | WR: ${wr.padStart(5)}% | Méd: ${(st.turns / st.fights).toFixed(1)}t | Espelho: ${Math.round((st.mirrorW / st.mirrorF) * 100)}%${flag}`);
     });
 
-    onProgress?.(85, "Testando Origens e Potenciais...");
+    onProgress?.(72, "Testando Origens 4x4...");
     await yieldUI();
-    lines.push("\n[2. ESCADA DE POTENCIAIS — 60 lutas cada]");
-    for (const [p1, p2] of [["C", "B"], ["B", "A"], ["A", "S"], ["S", "SS"], ["SS", "MV"]]) {
+    lines.push("\n[2. TORNEIO DE ORIGENS 4x4 — Vanguarda / Potencial A]");
+    const oriStats = {};
+    rules.origins.forEach((o) => { oriStats[o.id] = { name: o.name, w: 0, f: 0 }; });
+    for (const oA of rules.origins) {
+      for (const oB of rules.origins) {
+        if (oA.id === oB.id) continue;
+        const r = runBatchSimulation(mk(oA.name, "A", "vanguarda", oA.id), mk(oB.name, "A", "vanguarda", oB.id), "1v1", 40, rules);
+        oriStats[oA.id].w += r.winsA; oriStats[oA.id].f += 40;
+      }
+    }
+    Object.values(oriStats).sort((a, b) => (b.w / b.f) - (a.w / a.f)).forEach((o) => {
+      const wr = ((o.w / o.f) * 100).toFixed(1);
+      const flag = Number(wr) >= 60 ? " ⚠ OVER" : (Number(wr) <= 40 ? " ⚠ FRACA" : " ✔ OK");
+      lines.push(`• ${o.name.padEnd(11)} | WR: ${wr.padStart(5)}% (${o.w}/${o.f})${flag}`);
+    });
+
+    onProgress?.(82, "Testando Escada de Potenciais...");
+    await yieldUI();
+    lines.push("\n[3. ESCADA DE POTENCIAIS — Menor (A) vs Maior (B) | 60 lutas]");
+    for (const [p1, p2] of [["C", "B"], ["B", "A"], ["A", "S"], ["S", "SS"], ["SS", "MV"], ["B", "S"]]) {
       const r = runBatchSimulation(mk(p1, p1, "vanguarda"), mk(p2, p2, "vanguarda"), "1v1", 60, rules);
-      lines.push(`• ${p1.padEnd(2)} vs ${p2.padEnd(2)} | Menor: ${((r.winsA / 60) * 100).toFixed(1)}% | Maior: ${((r.winsB / 60) * 100).toFixed(1)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
+      lines.push(`• ${p1.padEnd(2)} vs ${p2.padEnd(2)} | Menor: ${((r.winsA / 60) * 100).toFixed(1)}% | Maior: ${((r.winsB / 60) * 100).toFixed(1)}% | Méd: ${r.avgTurns}t | HitMéd: ${r.avgHitA}% | Máx: ${r.maxDmgPct}%`);
+    }
+
+    onProgress?.(92, "Testando Habilidades Ativas & Cenários...");
+    await yieldUI();
+    lines.push("\n[4. HABILIDADES ATIVAS — Arcanista (Ativa) vs Vanguarda (Aleatória) | 50 lutas]");
+    for (const sk of rules.actives) {
+      const r = runBatchSimulation(mk(sk.name, "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), "1v1", 50, rules, sk.id, "");
+      lines.push(`• ${sk.name.padEnd(22)} (${sk.scale.padEnd(14)}) | WR: ${((r.winsA / 50) * 100).toFixed(1).padStart(5)}% | Méd: ${r.avgTurns}t | MáxHit: ${r.maxDmgPct}%`);
+    }
+
+    lines.push("\n[5. CENÁRIOS — Arcanista vs Vanguarda (Pot A | 50 lutas)]");
+    for (const sc of ["1v1", "fortaleza", "exercito"]) {
+      const r = runBatchSimulation(mk("Arcanista", "A", "arcanista"), mk("Vanguarda", "A", "vanguarda"), sc, 50, rules);
+      lines.push(`• ${sc.padEnd(9)} | Arcanista: ${((r.winsA / 50) * 100).toFixed(1)}% | Vanguarda: ${((r.winsB / 50) * 100).toFixed(1)}% | Empates: ${r.draws} | Méd: ${r.avgTurns}t`);
     }
 
     onProgress?.(100, "Concluído!");

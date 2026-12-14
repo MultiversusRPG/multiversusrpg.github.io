@@ -99,10 +99,12 @@ window.MVLife.Run = (() => {
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === state.locationId) || rules.locations[0];
 
-    if (focus === "arcanismo") { const g = rnd(6, 12); state.stats.arcanismo += g; pushChron(state, "Você dedicou o ciclo a expandir seus circuitos de Arcanismo.", [`Arcanismo +${g}`]); }
-    else if (focus === "atletismo") { const g = rnd(6, 12); state.stats.atletismo += g; pushChron(state, "Treino físico pesado sob o clima de " + loc.name + ".", [`Atletismo +${g}`]); }
-    else if (focus === "experiencia") { const g = rnd(6, 12); state.stats.experiencia += g; pushChron(state, "Você estudou registros, livros e rumores da Dimensão X.", [`Experiência +${g}`]); }
-    else if (focus === "social") { const g1 = rnd(6, 11), g2 = rnd(4, 8); state.stats.amizade += g1; state.stats.vontade += g2; pushChron(state, "Passou o ciclo fortalecendo laços e firmeza mental.", [`Amizade +${g1}`, `Vontade +${g2}`]); }
+    const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 140 };
+    const capStat = (k) => { state.stats[k] = Math.min(potObj.maxPct, state.stats[k]); };
+    if (focus === "arcanismo") { const g = rnd(6, 12); state.stats.arcanismo += g; capStat("arcanismo"); pushChron(state, "Você dedicou o ciclo a expandir seus circuitos de Arcanismo.", [`Arcanismo +${g}`]); }
+    else if (focus === "atletismo") { const g = rnd(6, 12); state.stats.atletismo += g; capStat("atletismo"); pushChron(state, "Treino físico pesado sob o clima de " + loc.name + ".", [`Atletismo +${g}`]); }
+    else if (focus === "experiencia") { const g = rnd(6, 12); state.stats.experiencia += g; capStat("experiencia"); pushChron(state, "Você estudou registros, livros e rumores da Dimensão X.", [`Experiência +${g}`]); }
+    else if (focus === "social") { const g1 = rnd(6, 11), g2 = rnd(4, 8); state.stats.amizade += g1; state.stats.vontade += g2; capStat("amizade"); capStat("vontade"); pushChron(state, "Passou o ciclo fortalecendo laços e firmeza mental.", [`Amizade +${g1}`, `Vontade +${g2}`]); }
     else if (focus === "tecnica") {
       const t = state.techniques[0];
       t.xp += 1;
@@ -378,6 +380,11 @@ window.MVLife.Run = (() => {
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
     f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator));
     f.nexus = Math.min(f.nexusMax, f.nexus + Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator));
+    state.rivals.forEach((r) => {
+      if (!r.alive) return;
+      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.35));
+      r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.30));
+    });
 
     if (state.zones.length > 1) {
       const closed = state.zones.pop();
@@ -422,6 +429,7 @@ window.MVLife.Run = (() => {
       `Ser: ${state.name} | Origem: ${state.originId} | Classe: ${state.classId} | Potencial: ${state.potential} | Local: ${state.locationId}`,
       `Ciclos: ${state.cycle - 1}/${state.totalCycles} (Idade ${state.age}a) | Aventura: Dia ${Math.min(state.day, state.totalDays)}/${state.totalDays}`,
       `Stats Finais: Arc ${state.stats.arcanismo} | Atl ${state.stats.atletismo} | Exp ${state.stats.experiencia} | Von ${state.stats.vontade} | Ami ${state.stats.amizade} | Saúde ${state.stats.saude}% | Uni ${state.stats.unidades}`,
+      state.fighter ? `Atributos Combate: Corpo ${state.fighter.attrs.corpo} | Coord ${state.fighter.attrs.coordenacao} | Sent ${state.fighter.attrs.sentidos} | Mente ${state.fighter.attrs.mente} | Charme ${state.fighter.attrs.charme} | Cmd ${state.fighter.attrs.comando} | Poder ${state.fighter.attrs.poder} (HP ${state.fighter.hpMax} / NX ${state.fighter.nexusMax})` : "Atributos Combate: (Pré-Aventura)",
       `Temperamento: ${Object.entries(state.temperament).map(([k, v]) => `${k}:${v}`).join(", ")}`,
       `System Points: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`,
       `\n[RIVAIS SORTEADOS (6 SERES)]`,
@@ -473,8 +481,27 @@ window.MVLife.Run = (() => {
     }
 
     if (st.phase === "feast") {
-      const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
-      st = resolveFeast(st, hasAlly ? "split" : "claim");
+      const hostiles = st.rivals.filter((r) => r.alive && (r.affinity || 0) < 3);
+      if (hostiles.length) {
+        const boss = hostiles.sort((a, b) => b.hpMax - a.hpMax)[0];
+        const fc = { player: st.fighter, enemy: boss, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player", history: [] };
+        let fg = 0;
+        while (!fc.ended && fg++ < 25) {
+          const ch = window.MVLife.Combat.pickAiAction(fc.player, fc.enemy);
+          window.MVLife.Combat.resolveTurn(fc, { action: ch.action, activeSkill: ch.activeSkill });
+        }
+        st.combatHistory.push(`FEAST FINAL: vs ${boss.name} (Pot ${boss.potential.code}) → ${fc.winner.toUpperCase()} em ${fc.turn}t`);
+        if (fc.winner === "enemy") {
+          st.phase = "ended";
+          st.epilogue = { title: "💀 DERROTA NO FEAST", text: `${boss.name} reivindicou os System Points finais e realizou o próprio Desejo.` };
+        } else {
+          const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
+          st = resolveFeast(st, hasAlly ? "split" : "claim");
+        }
+      } else {
+        const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
+        st = resolveFeast(st, hasAlly ? "split" : "claim");
+      }
     }
 
     // Restaura o save real do jogador
