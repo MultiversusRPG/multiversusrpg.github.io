@@ -511,3 +511,17 @@ body {
   .exp-audio-head { flex-direction: column; text-align: center; }
   .ost-vol-wrap { display: none; }
 }
+
+/* Botões do topo sem quebra de linha */
+.topbar-right { flex-shrink: 0; }
+.topbar-right .btn { white-space: nowrap; }
+.btn-login-dc {
+  background: rgba(88, 101, 242, 0.2);
+  color: #e0e7ff;
+  border: 1px solid rgba(88, 101, 242, 0.65);
+}
+.btn-login-dc:hover { background: #5865f2; color: #fff; border-color: #5865f2; }
+@media (max-width: 1120px) {
+  .nav-links { gap: 11px; }
+  .nav-links a { font-size: 12px; }
+}
