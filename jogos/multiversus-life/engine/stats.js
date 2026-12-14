@@ -1,0 +1,102 @@
+window.MVLife = window.MVLife || {};
+
+window.MVLife.Stats = (() => {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function getRankFromPct(pct, rules) {
+    let cur = rules.ranks[0];
+    for (const r of rules.ranks) {
+      if (pct >= r.minPct) cur = r;
+    }
+    return cur;
+  }
+
+  function buildFighter(config, rules) {
+    const origin = rules.origins.find((o) => o.id === config.originId) || rules.origins[0];
+    const cls = rules.classes.find((c) => c.id === config.classId) || rules.classes[0];
+    const pot = rules.potentials.find((p) => p.code === config.potential) || rules.potentials[2];
+    const loc = rules.locations.find((l) => l.id === config.locationId) || rules.locations[0];
+
+    // 7 Estatísticas Contínuas (0 a 220, limitadas pelo teto do Potencial)
+    const s = config.stats || {
+      arcanismo: 50, atletismo: 50, experiencia: 50,
+      vontade: 50, amizade: 50, saude: 65, unidades: 40
+    };
+    const cap = (v) => clamp(Number(v) || 0, 0, pot.maxPct);
+
+    const cont = {
+      arcanismo: cap(s.arcanismo),
+      atletismo: cap(s.atletismo),
+      experiencia: cap(s.experiencia),
+      vontade: cap(s.vontade),
+      amizade: cap(s.amizade),
+      saude: clamp(Number(s.saude) || 60, 10, 100),
+      unidades: Math.max(0, Number(s.unidades) || 0)
+    };
+
+    // Conversão das 7 Estatísticas Contínuas -> 6 Atributos de Combate + Poder
+    const scaleAttr = (base, pct) => Math.round(base + (pct / 15));
+    const m = origin.mods || {};
+
+    const attrs = {
+      corpo:       scaleAttr(cls.base.corpo,       cont.atletismo * 0.75 + cont.vontade * 0.25) + (m.corpo || 0),
+      coordenacao: scaleAttr(cls.base.coordenacao, cont.saude * 0.6 + cont.atletismo * 0.4)     + (m.coordenacao || 0),
+      sentidos:    scaleAttr(cls.base.sentidos,    cont.experiencia * 0.7 + cont.saude * 0.3)   + (m.sentidos || 0),
+      mente:       scaleAttr(cls.base.mente,       cont.experiencia * 0.6 + cont.arcanismo * 0.4) + (m.mente || 0),
+      charme:      scaleAttr(cls.base.charme,      cont.amizade * 0.8 + cont.experiencia * 0.2) + (m.charme || 0),
+      comando:     scaleAttr(cls.base.comando,     cont.vontade * 0.65 + cont.amizade * 0.35)   + (m.comando || 0),
+      poder:       scaleAttr(cls.base.poder,       cont.arcanismo * 0.8 + cont.vontade * 0.2)   + (m.poder || 0)
+    };
+
+    // Média percentual geral para Rank consolidado
+    const avgPct = Math.round((cont.arcanismo + cont.atletismo + cont.experiencia + cont.vontade + cont.amizade) / 5);
+    const rank = getRankFromPct(avgPct, rules);
+
+    // Fórmulas oficiais do roteiro:
+    // HP_Max = 100 + (Corpo * 12) + (Saúde * 2) + Bônus_Rank_Kit
+    const hpMax = Math.round(100 + (attrs.corpo * 12) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
+
+    // Nexus_Max = 60 + (Poder * 4) + (Arcanismo_Mod * 10) + Bônus_Nexus
+    const arcanismoMod = Math.floor(cont.arcanismo / 25);
+    const nexusMax = Math.round(60 + (attrs.poder * 4) + (arcanismoMod * 10) + (m.nexusFlat || 0));
+
+    return {
+      name: config.name || "Ser Experimental",
+      origin,
+      cls,
+      potential: pot,
+      location: loc,
+      cont,
+      attrs,
+      rank,
+      avgPct,
+      hpMax,
+      hp: hpMax,
+      nexusMax,
+      nexus: nexusMax,
+      systemPoints: Number(config.systemPoints ?? 2),
+      infoKnown: clamp(Number(config.infoKnown ?? 45), 0, 100),
+      affinity: clamp(Number(config.affinity ?? 0), -5, 5),
+      passives: rules.passives.slice(0, Math.min(rules.passives.length, pot.kitSlots)),
+      actives: rules.actives,
+      buffs: []
+    };
+  }
+
+  function makePresetByPotential(name, potCode, classId, originId, rules) {
+    const lvlMap = { C: 25, B: 55, A: 95, S: 135, SS: 170, MV: 210 };
+    const v = lvlMap[potCode] || 60;
+    return buildFighter({
+      name,
+      originId: originId || "humano",
+      classId: classId || "vanguarda",
+      potential: potCode,
+      locationId: "cidade_progresso",
+      stats: { arcanismo: v, atletismo: v, experiencia: v, vontade: v, amizade: v, saude: Math.min(95, 55 + Math.floor(v / 5)), unidades: 50 },
+      systemPoints: 2,
+      infoKnown: 45
+    }, rules);
+  }
+
+  return { buildFighter, makePresetByPotential, getRankFromPct, clamp };
+})();

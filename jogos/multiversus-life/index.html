@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiversus Life (BETA) — Motor & Simulador Fase 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+
+  <!-- TRAVA DE ACESSO BETA -->
+  <div id="beta-gate" class="beta-gate">
+    <div class="gate-card">
+      <span class="beta-badge">⚠ ACESSO BETA FECHADO • STAFF</span>
+      <h1>MULTIVERSUS // LIFE</h1>
+      <p>Ambiente de testes da <strong>Fase 1</strong> (Motor de Estatísticas, Globo 3D de Origem e Simulador de Combate). Digite a senha de teste dos Mestres:</p>
+      <form id="gate-form">
+        <input type="password" id="gate-pass" placeholder="Senha de acesso beta..." autocomplete="off" required />
+        <button type="submit" class="btn btn-cyan" style="width:100%;">Desbloquear Beta</button>
+      </form>
+      <p id="gate-msg" style="color:#f43f5e;margin-top:10px;font-size:12px;"></p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <a href="../../central/" class="back-link">← Central</a>
+      <h2>MULTIVERSUS // LIFE</h2>
+      <span class="beta-badge">BETA • FASE 1</span>
+    </div>
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="builder">🌐 Origem & Mapa 3D</button>
+      <button type="button" class="tab-btn" data-tab="duel">⚔️ Duelo Tático</button>
+      <button type="button" class="tab-btn" data-tab="sim">📊 Simulador (100 Lutas)</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="beta-banner">
+      🧪 <strong>Versão Beta de Balanceamento (Fase 1):</strong> Zero dados gravados no Supabase. Use os botões <strong>Copiar Log / Relatório</strong> nas abas de Duelo e Simulador para calibrarmos as fórmulas antes da Fase 2 (Ciclos 12–50 &amp; Feast).
+    </div>
+
+    <!-- ABA 1: CONSTRUTOR + GLOBO 3D -->
+    <section id="pane-builder" class="tab-pane active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. IDENTIDADE, POTENCIAL &amp; 7 ESTATÍSTICAS</h3>
+          <div class="form-row">
+            <label class="fld">Nome do Ser<input type="text" id="b-name" value="Viajante Beta" /></label>
+            <label class="fld">Potencial (Teto)<select id="b-pot"></select></label>
+          </div>
+          <div class="form-row">
+            <label class="fld">Origem<select id="b-origin"></select></label>
+            <label class="fld">Classe de Aventura<select id="b-class"></select></label>
+          </div>
+          <button type="button" id="btn-roll-origin" class="btn" style="margin-bottom:10px;">🎲 Sortear Origem + Classe</button>
+
+          <div class="sliders">
+            <div class="sl-item"><div class="sl-head"><span>Arcanismo</span><b id="val-arcanismo">60</b></div><input type="range" id="sl-arcanismo" min="0" max="220" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Atletismo</span><b id="val-atletismo">70</b></div><input type="range" id="sl-atletismo" min="0" max="220" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Experiência</span><b id="val-experiencia">65</b></div><input type="range" id="sl-experiencia" min="0" max="220" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Força de Vontade</span><b id="val-vontade">60</b></div><input type="range" id="sl-vontade" min="0" max="220" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Poder da Amizade</span><b id="val-amizade">50</b></div><input type="range" id="sl-amizade" min="0" max="220" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Saúde (0–100)</span><b id="val-saude">75</b></div><input type="range" id="sl-saude" min="10" max="100" /></div>
+            <div class="sl-item"><div class="sl-head"><span>Unidades</span><b id="val-unidades">50</b></div><input type="range" id="sl-unidades" min="0" max="200" /></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <h3>FICHA CONSOLIDADA DE CONFRONTO</h3>
+          <div id="sheet-summary"></div>
+        </div>
+
+        <div class="card">
+          <h3>2. LOCAL DE NASCIMENTO (GLOBO 3D INTERATIVO)</h3>
+          <div id="globe-stage"></div>
+          <p id="loc-desc-box" style="font-size:12px;color:var(--cyan);margin-top:8px;"></p>
+          <div id="loc-grid" class="loc-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: DUELO INTERATIVO -->
+    <section id="pane-duel" class="tab-pane">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px;">
+          <label class="fld">Potencial do Rival<select id="duel-enemy-pot"></select></label>
+          <label class="fld">Cenário / Escala
+            <select id="duel-scenario">
+              <option value="1v1">1v1 Alvo Isolado (+Anti-Unidade)</option>
+              <option value="fortaleza">Base / Barreira (+Anti-Fortaleza)</option>
+              <option value="exercito">Múltiplos Alvos (+Anti-Exército)</option>
+            </select>
+          </label>
+          <button type="button" id="btn-start-duel" class="btn btn-cyan">🔄 Novo Duelo</button>
+          <button type="button" id="btn-copy-duel" class="btn" style="margin-left:auto;">📋 Copiar Log do Duelo</button>
+        </div>
+
+        <div id="duel-bars" class="arena-bars"></div>
+
+        <!-- ALERTA DAS 3 REAÇÕES CONTRA HABILIDADE ATIVA -->
+        <div id="react-alert" class="react-alert">
+          <strong id="react-title" style="display:block;margin-bottom:8px;color:#fecdd3;"></strong>
+          <div class="action-grid">
+            <button type="button" class="btn btn-rose" data-react="frente">1. Tomar de Frente e Fazer Minha Ação</button>
+            <button type="button" class="btn btn-cyan" data-react="recuar">2. Recuar e Reduzir Dano</button>
+            <button type="button" class="btn btn-purple" data-react="ativa">3. Responder com Habilidade Ativa</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin-bottom:8px;">
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-wp" /> 🎯 Mirar no Ponto Fraco (requer Info ≥ 70% ou SP)</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-sp" /> ⚡ Gastar 1 System Point nesta troca</label>
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="btn btn-rose" data-act="ataque">⚔️ Ataque (3 NX)</button>
+          <button type="button" class="btn btn-cyan" data-act="defesa">🛡️ Defesa (3 NX)</button>
+          <button type="button" class="btn btn-green" data-act="contra">↩️ Contra-Ataque (3 NX)</button>
+          <button type="button" class="btn" data-act="conversar">💬 Conversar (Charme)</button>
+          <button type="button" class="btn" data-act="fuga">💨 Fuga</button>
+          <button type="button" class="btn" id="btn-support-heal">🩺 Apoio: Estabilizar (1 SP)</button>
+        </div>
+
+        <p style="font-size:11.5px;color:var(--muted);margin-top:12px;">Habilidades Ativas (gastam Energia Nexus):</p>
+        <div id="active-skills-bar" class="action-grid"></div>
+
+        <div id="duel-log" class="battle-log"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: SIMULADOR DE BALANCEAMENTO -->
+    <section id="pane-sim" class="tab-pane">
+      <div class="card">
+        <h3>SIMULADOR EM LOTE (TESTE DE EQUILÍBRIO)</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+          <label class="fld">Lutador A (Potencial)<select id="sim-pot-a"></select></label>
+          <label class="fld">Classe A<select id="sim-cls-a"></select></label>
+          <label class="fld">Lutador B (Potencial)<select id="sim-pot-b"></select></label>
+          <label class="fld">Classe B<select id="sim-cls-b"></select></label>
+          <label class="fld">Cenário
+            <select id="sim-scenario">
+              <option value="1v1">1v1</option>
+              <option value="fortaleza">Fortaleza</option>
+              <option value="exercito">Exército</option>
+            </select>
+          </label>
+          <label class="fld">Lutas<input type="number" id="sim-count" value="100" min="10" max="500" style="width:85px;" /></label>
+          <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Rodar Simulação</button>
+          <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
+        </div>
+        <textarea id="sim-report" class="sim-report" readonly placeholder="Clique em 'Rodar Simulação' para gerar o relatório de balanceamento..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script src="./engine/stats.js"></script>
+  <script src="./engine/combat.js"></script>
+  <script src="./engine/globe-picker.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

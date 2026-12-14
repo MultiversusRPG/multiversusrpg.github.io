@@ -1,0 +1,323 @@
+(async () => {
+  const PASS = "bythepower";
+  const gate = document.getElementById("beta-gate");
+  const gateForm = document.getElementById("gate-form");
+  const gateMsg = document.getElementById("gate-msg");
+
+  if (sessionStorage.getItem("mv_life_beta_ok") === "1") gate.classList.add("hidden");
+  gateForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = document.getElementById("gate-pass").value.trim().toLowerCase();
+    if (val === PASS) {
+      sessionStorage.setItem("mv_life_beta_ok", "1");
+      gate.classList.add("hidden");
+      setTimeout(() => globeCtrl?.resize?.(), 100);
+    } else {
+      gateMsg.textContent = "Senha incorreta. Acesso restrito aos Mestres em fase Beta.";
+    }
+  });
+
+  // Carrega regras + mapa do live-sync.json (sem usar Supabase)
+  const rules = await (await fetch("./data/rules.json?v=" + Date.now())).json();
+  let mapImg = "https://i.imgur.com/QJdMd6b.png";
+  try {
+    const sync = await (await fetch("../../data/live-sync.json?v=" + Date.now())).json();
+    if (sync?.atlas?.mapImage) mapImg = sync.atlas.mapImage;
+  } catch (_) {}
+
+  // Abas
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${b.dataset.tab}`));
+      if (b.dataset.tab === "builder") setTimeout(() => globeCtrl?.resize?.(), 60);
+    });
+  });
+
+  // Estado do Construtor
+  const builderCfg = {
+    name: "Viajante Beta",
+    originId: "humano",
+    classId: "vanguarda",
+    potential: "A",
+    locationId: "cidade_progresso",
+    stats: { arcanismo: 60, atletismo: 70, experiencia: 65, vontade: 60, amizade: 50, saude: 75, unidades: 50 },
+    systemPoints: 2,
+    infoKnown: 55
+  };
+
+  // Popula selects
+  const fillSelect = (id, list, valKey, lblKey) => {
+    const el = document.getElementById(id);
+    el.innerHTML = list.map((x) => `<option value="${x[valKey]}">${x[lblKey]}</option>`).join("");
+  };
+  fillSelect("b-origin", rules.origins, "id", "name");
+  fillSelect("b-class", rules.classes, "id", "name");
+  fillSelect("b-pot", rules.potentials, "code", "code");
+  fillSelect("sim-pot-a", rules.potentials, "code", "code");
+  fillSelect("sim-pot-b", rules.potentials, "code", "code");
+  fillSelect("sim-cls-a", rules.classes, "id", "name");
+  fillSelect("sim-cls-b", rules.classes, "id", "name");
+  fillSelect("duel-enemy-pot", rules.potentials, "code", "code");
+
+  document.getElementById("b-pot").value = builderCfg.potential;
+  document.getElementById("sim-pot-a").value = "A";
+  document.getElementById("sim-pot-b").value = "A";
+  document.getElementById("sim-cls-b").value = "arcanista";
+  document.getElementById("duel-enemy-pot").value = "A";
+
+  // Globo 3D
+  let globeCtrl = window.MVLife.GlobePicker.init({
+    containerId: "globe-stage",
+    mapImage: mapImg,
+    locations: rules.locations,
+    onSelect: (loc) => selectLocation(loc.id)
+  });
+
+  function isLocationUnlocked(loc) {
+    if (!loc.restricted) return true;
+    const ori = rules.origins.find((o) => o.id === builderCfg.originId);
+    return ori?.restrictedUnlock?.includes(loc.id);
+  }
+
+  function selectLocation(locId) {
+    const loc = rules.locations.find((l) => l.id === locId);
+    if (!loc) return;
+    if (!isLocationUnlocked(loc)) {
+      alert(`Local restrito: ${loc.reqText || "Exige outra Origem."}`);
+      return;
+    }
+    builderCfg.locationId = loc.id;
+    globeCtrl?.focusLocation?.(loc.id);
+    renderLocations();
+    renderSheetPreview();
+  }
+
+  function renderLocations() {
+    const root = document.getElementById("loc-grid");
+    root.innerHTML = "";
+    rules.locations.forEach((loc) => {
+      const ok = isLocationUnlocked(loc);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `loc-btn${builderCfg.locationId === loc.id ? " active" : ""}${!ok ? " locked" : ""}`;
+      b.innerHTML = `<strong>${ok ? "📍" : "🔒"} ${loc.name}</strong><small>${loc.tag} • ${ok ? loc.desc.slice(0, 46) + "..." : loc.reqText}</small>`;
+      b.addEventListener("click", () => selectLocation(loc.id));
+      root.appendChild(b);
+    });
+    const cur = rules.locations.find((l) => l.id === builderCfg.locationId);
+    document.getElementById("loc-desc-box").textContent = cur ? `${cur.name}: ${cur.desc}` : "";
+  }
+
+  function renderSheetPreview() {
+    const f = window.MVLife.Stats.buildFighter(builderCfg, rules);
+    document.getElementById("sheet-summary").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <div><strong style="color:#fff;font-size:15px;">${f.name}</strong> • <span style="color:var(--cyan);">${f.origin.name} / ${f.cls.name}</span></div>
+        <span class="beta-badge">Rank ${f.rank.code} (${f.avgPct}%) • Potencial ${f.potential.code}</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:6px;"><b>Passiva Origem:</b> ${f.origin.passive}</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;"><b>Skill Fixa Classe:</b> ${f.cls.fixedSkill}</p>
+      <div class="stat-pills">
+        <div class="pill"><span>HP Máx</span><strong style="color:#4ade80;">${f.hpMax}</strong></div>
+        <div class="pill"><span>Nexus Máx</span><strong style="color:#38bdf8;">${f.nexusMax}</strong></div>
+        <div class="pill"><span>Poder</span><strong style="color:#c084fc;">${f.attrs.poder}</strong></div>
+        <div class="pill"><span>Corpo</span><strong>${f.attrs.corpo}</strong></div>
+        <div class="pill"><span>Coord.</span><strong>${f.attrs.coordenacao}</strong></div>
+        <div class="pill"><span>Sentidos</span><strong>${f.attrs.sentidos}</strong></div>
+        <div class="pill"><span>Mente</span><strong>${f.attrs.mente}</strong></div>
+        <div class="pill"><span>Charme/Cmd</span><strong>${f.attrs.charme}/${f.attrs.comando}</strong></div>
+      </div>
+    `;
+  }
+
+  // Bindings do Construtor
+  document.getElementById("b-name").addEventListener("input", (e) => { builderCfg.name = e.target.value || "Viajante"; renderSheetPreview(); });
+  document.getElementById("b-origin").addEventListener("change", (e) => {
+    builderCfg.originId = e.target.value;
+    const curLoc = rules.locations.find((l) => l.id === builderCfg.locationId);
+    if (curLoc && !isLocationUnlocked(curLoc)) builderCfg.locationId = "cidade_progresso";
+    renderLocations(); renderSheetPreview();
+  });
+  document.getElementById("b-class").addEventListener("change", (e) => { builderCfg.classId = e.target.value; renderSheetPreview(); });
+  document.getElementById("b-pot").addEventListener("change", (e) => { builderCfg.potential = e.target.value; renderSheetPreview(); });
+
+  document.getElementById("btn-roll-origin").addEventListener("click", () => {
+    const o = rules.origins[Math.floor(Math.random() * rules.origins.length)];
+    const c = rules.classes[Math.floor(Math.random() * rules.classes.length)];
+    builderCfg.originId = o.id; builderCfg.classId = c.id;
+    document.getElementById("b-origin").value = o.id;
+    document.getElementById("b-class").value = c.id;
+    renderLocations(); renderSheetPreview();
+  });
+
+  ["arcanismo", "atletismo", "experiencia", "vontade", "amizade", "saude", "unidades"].forEach((k) => {
+    const sl = document.getElementById(`sl-${k}`);
+    const out = document.getElementById(`val-${k}`);
+    sl.value = builderCfg.stats[k];
+    out.textContent = builderCfg.stats[k];
+    sl.addEventListener("input", () => {
+      builderCfg.stats[k] = Number(sl.value);
+      out.textContent = sl.value;
+      renderSheetPreview();
+    });
+  });
+
+  renderLocations();
+  renderSheetPreview();
+  setTimeout(() => globeCtrl?.focusLocation?.(builderCfg.locationId), 300);
+
+  // ======================== ABA 2: DUELO INTERATIVO ========================
+  let duel = null;
+  let pendingEnemyActive = null;
+  const duelLogEl = document.getElementById("duel-log");
+
+  function startDuel() {
+    const ePot = document.getElementById("duel-enemy-pot").value;
+    const scenario = document.getElementById("duel-scenario").value;
+    const randCls = rules.classes[Math.floor(Math.random() * rules.classes.length)].id;
+    const randOri = rules.origins[Math.floor(Math.random() * rules.origins.length)].id;
+
+    const player = window.MVLife.Stats.buildFighter(builderCfg, rules);
+    const enemy = window.MVLife.Stats.makePresetByPotential(`Rival (${ePot})`, ePot, randCls, randOri, rules);
+    duel = { player, enemy, scenario, turn: 0, ended: false, winner: null, history: [] };
+    pendingEnemyActive = null;
+    document.getElementById("react-alert").classList.remove("open");
+
+    duel.history.push(`=== DUELO INICIADO (${scenario.toUpperCase()}) ===`);
+    duel.history.push(`${player.name} (${player.rank.code} | HP ${player.hpMax} | Nexus ${player.nexusMax}) VS ${enemy.name} (${enemy.cls.name} | HP ${enemy.hpMax} | Nexus ${enemy.nexusMax})`);
+    renderDuelUI();
+  }
+
+  function renderDuelUI() {
+    if (!duel) return;
+    const { player: p, enemy: e } = duel;
+    const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
+
+    document.getElementById("duel-bars").innerHTML = `
+      <div class="fighter-box">
+        <div style="display:flex;justify-content:space-between;"><strong>${p.name} (${p.rank.code})</strong><span>SP: ${p.systemPoints} • Turno ${duel.turn}</span></div>
+        <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax})</small>
+        <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
+        <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})</small>
+        <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(p.nexus, p.nexusMax)}%"></div></div>
+        <small>Informação sobre o Rival: ${p.infoKnown}% ${p.infoKnown >= 70 ? "🎯 (Ponto Fraco Liberado!)" : ""}</small>
+        <div class="bar-track"><div class="bar-fill bar-info" style="width:${p.infoKnown}%"></div></div>
+      </div>
+      <div class="fighter-box">
+        <div style="display:flex;justify-content:space-between;"><strong style="color:#fda4af;">${e.name}</strong><span>Afinidade: ${e.affinity > 0 ? "+" : ""}${e.affinity}</span></div>
+        <small>HP: ${pct(e.hp, e.hpMax)}% (${e.hp}/${e.hpMax})</small>
+        <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(e.hp, e.hpMax)}%"></div></div>
+        <small>Energia Nexus: ${pct(e.nexus, e.nexusMax)}% (${e.nexus}/${e.nexusMax})</small>
+        <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(e.nexus, e.nexusMax)}%"></div></div>
+        <small style="color:var(--muted);">Classe: ${e.cls.name} • Origem: ${e.origin.name}</small>
+      </div>
+    `;
+    duelLogEl.textContent = duel.history.join("\n");
+    duelLogEl.scrollTop = duelLogEl.scrollHeight;
+  }
+
+  function submitPlayerTurn(choice) {
+    if (!duel || duel.ended) return;
+
+    // Se ainda não checamos se o inimigo vai soltar Habilidade Ativa nesta rodada:
+    if (!pendingEnemyActive && !["fuga", "conversar"].includes(choice.action)) {
+      const aiRoll = window.MVLife.Combat.pickAiAction(duel.enemy, duel.player);
+      if (aiRoll.activeSkill) {
+        pendingEnemyActive = { playerBaseChoice: choice, aiChoice: aiRoll };
+        const box = document.getElementById("react-alert");
+        document.getElementById("react-title").textContent =
+          `⚡ ${duel.enemy.name} ativou "${aiRoll.activeSkill.name}" (${aiRoll.activeSkill.scale.toUpperCase()})! Escolha sua reação:`;
+        box.classList.add("open");
+        return;
+      }
+      const res = window.MVLife.Combat.resolveTurn(duel, choice, aiRoll);
+      duel.history.push(`\n--- Turno ${duel.turn} ---`, ...res.log);
+      renderDuelUI();
+      return;
+    }
+
+    const res = window.MVLife.Combat.resolveTurn(duel, choice);
+    duel.history.push(`\n--- Turno ${duel.turn} ---`, ...res.log);
+    renderDuelUI();
+  }
+
+  // Botões das 3 Reações a Habilidade Ativa Inimiga
+  document.querySelectorAll("[data-react]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!pendingEnemyActive) return;
+      const mode = btn.dataset.react;
+      const { playerBaseChoice, aiChoice } = pendingEnemyActive;
+      pendingEnemyActive = null;
+      document.getElementById("react-alert").classList.remove("open");
+
+      const finalChoice = { ...playerBaseChoice, reactionMode: mode };
+      if (mode === "ativa") finalChoice.activeSkill = rules.actives[0];
+
+      const res = window.MVLife.Combat.resolveTurn(duel, finalChoice, aiChoice);
+      duel.history.push(`\n--- Turno ${duel.turn} (Reação: ${mode.toUpperCase()}) ---`, ...res.log);
+      renderDuelUI();
+    });
+  });
+
+  document.getElementById("btn-start-duel").addEventListener("click", startDuel);
+  document.querySelectorAll("[data-act]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const act = b.dataset.act;
+      const useWp = document.getElementById("chk-wp").checked;
+      const useSp = document.getElementById("chk-sp").checked;
+      document.getElementById("chk-wp").checked = false;
+      document.getElementById("chk-sp").checked = false;
+      submitPlayerTurn({ action: act, useWeakpoint: useWp, useSp });
+    });
+  });
+
+  // Botões das Habilidades Ativas do jogador
+  const actSkillsRoot = document.getElementById("active-skills-bar");
+  rules.actives.forEach((sk) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-purple";
+    b.textContent = `⚡ ${sk.name} (${sk.nexusCost} NX • ${sk.scale})`;
+    b.title = sk.desc;
+    b.addEventListener("click", () => submitPlayerTurn({ action: "ataque", activeSkill: sk }));
+    actSkillsRoot.appendChild(b);
+  });
+
+  document.getElementById("btn-support-heal").addEventListener("click", () => {
+    submitPlayerTurn({ action: "defesa", support: "estabilizar" });
+  });
+
+  document.getElementById("btn-copy-duel").addEventListener("click", () => {
+    if (!duel) return;
+    navigator.clipboard?.writeText(duel.history.join("\n")).then(() => alert("📋 Log do duelo copiado! Pode colar no chat."));
+  });
+
+  startDuel();
+
+  // ======================== ABA 3: SIMULADOR 100 LUTAS ========================
+  document.getElementById("btn-run-sim").addEventListener("click", () => {
+    const potA = document.getElementById("sim-pot-a").value;
+    const potB = document.getElementById("sim-pot-b").value;
+    const clsA = document.getElementById("sim-cls-a").value;
+    const clsB = document.getElementById("sim-cls-b").value;
+    const scen = document.getElementById("sim-scenario").value;
+    const count = Math.min(500, Math.max(10, Number(document.getElementById("sim-count").value) || 100));
+
+    const lvl = { C: 25, B: 55, A: 95, S: 135, SS: 170, MV: 210 };
+    const mk = (name, pot, cls) => ({
+      name, originId: "humano", classId: cls, potential: pot, locationId: "cidade_progresso",
+      stats: { arcanismo: lvl[pot], atletismo: lvl[pot], experiencia: lvl[pot], vontade: lvl[pot], amizade: lvl[pot], saude: 75, unidades: 50 },
+      systemPoints: 2, infoKnown: 55
+    });
+
+    const out = window.MVLife.Combat.runBatchSimulation(mk(`Build A (${potA})`, potA, clsA), mk(`Build B (${potB})`, potB, clsB), scen, count, rules);
+    document.getElementById("sim-report").value = out.reportText;
+  });
+
+  document.getElementById("btn-copy-sim").addEventListener("click", () => {
+    const txt = document.getElementById("sim-report").value;
+    if (!txt) return;
+    navigator.clipboard?.writeText(txt).then(() => alert("📋 Relatório de balanceamento copiado! Cole no chat para ajustarmos as fórmulas."));
+  });
+})();

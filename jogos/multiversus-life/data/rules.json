@@ -1,0 +1,130 @@
+{
+  "ranks": [
+    { "code": "C",   "minPct": 0,   "bonusPct": 0.00, "tier": 1, "label": "Comum" },
+    { "code": "C+",  "minPct": 20,  "bonusPct": 0.05, "tier": 1, "label": "Comum+" },
+    { "code": "B",   "minPct": 40,  "bonusPct": 0.12, "tier": 2, "label": "Raro" },
+    { "code": "B+",  "minPct": 60,  "bonusPct": 0.20, "tier": 2, "label": "Raro+" },
+    { "code": "A",   "minPct": 80,  "bonusPct": 0.30, "tier": 3, "label": "Lendário" },
+    { "code": "A+",  "minPct": 100, "bonusPct": 0.42, "tier": 3, "label": "Lendário+" },
+    { "code": "S",   "minPct": 120, "bonusPct": 0.55, "tier": 4, "label": "Mítico" },
+    { "code": "S+",  "minPct": 140, "bonusPct": 0.70, "tier": 4, "label": "Mítico+" },
+    { "code": "SS",  "minPct": 160, "bonusPct": 0.88, "tier": 5, "label": "Universal" },
+    { "code": "SS+", "minPct": 180, "bonusPct": 1.08, "tier": 5, "label": "Universal+" },
+    { "code": "MV",  "minPct": 200, "bonusPct": 1.30, "tier": 6, "label": "Multiversal" }
+  ],
+  "potentials": [
+    { "code": "C",  "maxPct": 59,  "memSlots": 1, "kitSlots": 2, "rankHpBonus": 0 },
+    { "code": "B",  "maxPct": 99,  "memSlots": 2, "kitSlots": 3, "rankHpBonus": 15 },
+    { "code": "A",  "maxPct": 139, "memSlots": 3, "kitSlots": 4, "rankHpBonus": 30 },
+    { "code": "S",  "maxPct": 179, "memSlots": 4, "kitSlots": 5, "rankHpBonus": 50 },
+    { "code": "SS", "maxPct": 199, "memSlots": 5, "kitSlots": 6, "rankHpBonus": 75 },
+    { "code": "MV", "maxPct": 240, "memSlots": 6, "kitSlots": 7, "rankHpBonus": 110 }
+  ],
+  "origins": [
+    {
+      "id": "humano", "name": "Humano", "ageRate": 1.0,
+      "passive": "Adaptação Rápida (+10% ganho de Experiência e +1 Coordenação)",
+      "mods": { "coordenacao": 1, "sentidos": 1, "charme": 1 },
+      "restrictedUnlock": []
+    },
+    {
+      "id": "mago", "name": "Mago", "ageRate": 0.85,
+      "passive": "Circuitos Arcanos (+18 Nexus Máximo e +2 Mente)",
+      "mods": { "mente": 2, "poder": 1, "nexusFlat": 18 },
+      "restrictedUnlock": ["eltoriel"]
+    },
+    {
+      "id": "monstro", "name": "Monstro", "ageRate": 0.7,
+      "passive": "Vigor Predatório (+35 HP Máximo e +2 Corpo)",
+      "mods": { "corpo": 2, "poder": 1, "hpFlat": 35 },
+      "restrictedUnlock": ["continente_negro", "fissuras"]
+    },
+    {
+      "id": "divindade", "name": "Divindade", "ageRate": 0.45,
+      "passive": "Centelha Superior (+2 Poder, +1 Comando, +15 Nexus Máximo)",
+      "mods": { "poder": 2, "comando": 1, "charme": 1, "nexusFlat": 15 },
+      "restrictedUnlock": ["eltoriel", "grecia", "fissuras"]
+    }
+  ],
+  "classes": [
+    {
+      "id": "vanguarda", "name": "Vanguarda", "focus": "corpo",
+      "fixedSkill": "Muralha de Impacto (Reduz dano recebido em +12% quando defende)",
+      "base": { "corpo": 4, "coordenacao": 2, "sentidos": 2, "mente": 1, "charme": 1, "comando": 3, "poder": 2 }
+    },
+    {
+      "id": "cacador", "name": "Caçador", "focus": "coordenacao",
+      "fixedSkill": "Olho Frio (+10% eficácia em Ataques Anti-Unidade e Fuga)",
+      "base": { "corpo": 2, "coordenacao": 4, "sentidos": 4, "mente": 2, "charme": 1, "comando": 1, "poder": 1 }
+    },
+    {
+      "id": "arcanista", "name": "Arcanista", "focus": "poder",
+      "fixedSkill": "Sobrecarga de Circuito (+15% PG em Habilidades Ativas)",
+      "base": { "corpo": 1, "coordenacao": 2, "sentidos": 2, "mente": 4, "charme": 2, "comando": 1, "poder": 4 }
+    },
+    {
+      "id": "estrategista", "name": "Estrategista", "focus": "mente",
+      "fixedSkill": "Leitura Antecipada (Libera Ponto Fraco com 15% menos Informação)",
+      "base": { "corpo": 1, "coordenacao": 2, "sentidos": 3, "mente": 4, "charme": 2, "comando": 3, "poder": 1 }
+    },
+    {
+      "id": "diplomata", "name": "Diplomata", "focus": "charme",
+      "fixedSkill": "Voz de Trégua (+20% chance em Conversar e ganho extra de Afinidade)",
+      "base": { "corpo": 1, "coordenacao": 2, "sentidos": 2, "mente": 3, "charme": 4, "comando": 3, "poder": 1 }
+    },
+    {
+      "id": "berserker", "name": "Berserker", "focus": "corpo",
+      "fixedSkill": "Fúria Incontida (+12% PG em Ataque direto, mas -8% em Defesa)",
+      "base": { "corpo": 4, "coordenacao": 3, "sentidos": 1, "mente": 1, "charme": 1, "comando": 1, "poder": 4 }
+    },
+    {
+      "id": "sombra", "name": "Sombra", "focus": "coordenacao",
+      "fixedSkill": "Passo Fantasma (+15% em Contra-Ataque e Fuga noturna)",
+      "base": { "corpo": 2, "coordenacao": 4, "sentidos": 3, "mente": 2, "charme": 2, "comando": 1, "poder": 2 }
+    }
+  ],
+  "locations": [
+    { "id": "fissuras", "name": "Fissuras", "x": 18, "y": 32, "restricted": false, "tag": "Anomalia", "desc": "Fendas instáveis entre realidades. Alto risco, eventos raros de Energia Nexus e fragmentos dimensionais." },
+    { "id": "italia", "name": "Itália", "x": 49, "y": 38, "restricted": false, "tag": "Tradição", "desc": "Famílias antigas, relíquias e disputas políticas. Forte em Charme, Unidades e Técnicas de Memória." },
+    { "id": "cidade_progresso", "name": "Cidade do Progresso", "x": 31, "y": 46, "restricted": false, "tag": "Tecnologia", "desc": "Metrópole de inovação e vigilância. Ideal para Experiência, equipamentos táticos e dossiês." },
+    { "id": "grecia", "name": "Grécia", "x": 56, "y": 43, "restricted": false, "tag": "Mitologia", "desc": "Ruínas de antigos campeões e ecos divinos. Favorece Atletismo, Força de Vontade e duelos." },
+    { "id": "kurushimu", "name": "Kurushimu", "x": 79, "y": 42, "restricted": false, "tag": "Conflito", "desc": "Território hostil marcado por facções e técnicas marciais. Acelera sobrevivência e combate real." },
+    { "id": "continente_negro", "name": "Continente Negro", "x": 54, "y": 68, "restricted": false, "tag": "Extremo", "desc": "Selvas e ruínas letais. Altíssima exigência de Saúde e Corpo, com recompensas brutais." },
+    { "id": "inglaterra", "name": "Inglaterra", "x": 43, "y": 29, "restricted": false, "tag": "Ocultismo", "desc": "Sociedades secretas, contratos e investigação. Ótimo equilíbrio entre Arcanismo e Experiência." },
+    { "id": "eltoriel", "name": "Eltoriel & Cidade dos Magos", "x": 66, "y": 28, "restricted": true, "reqText": "Exige Origem Mago ou Divindade", "tag": "Restrito", "desc": "Cidadela arcana de acesso restrito. Pool superior de Arcanismo, barreiras e habilidades ativas." }
+  ],
+  "passives": [
+    { "id": "p_pele", "name": "Pele Endurecida", "tag": "fisica", "pgBonus": 4, "defBonus": 8, "desc": "+8 Redução Real e +4 PG em trocas físicas." },
+    { "id": "p_passo", "name": "Reflexo Predatório", "tag": "evasiva", "pgBonus": 6, "defBonus": 4, "desc": "+6 PG em Contra-Ataque/Coordenação e +4 Redução." },
+    { "id": "p_circ", "name": "Fluxo Nexus Otimizado", "tag": "magica", "pgBonus": 8, "defBonus": 2, "desc": "+8 PG em golpes de Poder/Arcanismo." },
+    { "id": "p_olho", "name": "Leitura de Brecha", "tag": "tatica", "pgBonus": 7, "defBonus": 3, "desc": "+7 PG e ajuda na penetração de defesa." },
+    { "id": "p_aura", "name": "Presença Dominante", "tag": "social", "pgBonus": 5, "defBonus": 5, "desc": "+5 PG e +5 Redução por pressão psicológica." }
+  ],
+  "actives": [
+    {
+      "id": "a_perfurar", "name": "Estocada Dimensional", "scale": "anti-unidade", "nexusCost": 8,
+      "kind": "instant", "attr": "coordenacao", "bonusPg": 18, "penetration": 0.20,
+      "desc": "Golpe focado Anti-Unidade. Perfura 20% da redução do alvo."
+    },
+    {
+      "id": "a_ruptura", "name": "Canhão de Ruptura", "scale": "anti-fortaleza", "nexusCost": 12,
+      "kind": "instant", "attr": "poder", "bonusPg": 26, "penetration": 0.30,
+      "desc": "Impacto Anti-Fortaleza pesado. Estilhaça barreiras e guardas."
+    },
+    {
+      "id": "a_varredura", "name": "Tempestade Nexus", "scale": "anti-exercito", "nexusCost": 11,
+      "kind": "instant", "attr": "poder", "bonusPg": 22, "penetration": 0.10,
+      "desc": "Onda Anti-Exército em área. Excelente contra múltiplos alvos."
+    },
+    {
+      "id": "a_sobreguarda", "name": "Barreira de Éter (3t)", "scale": "anti-unidade", "nexusCost": 9,
+      "kind": "duration", "duration": 3, "effectType": "buff_def", "value": 16, "attr": "mente",
+      "desc": "Duradoura (3 turnos): +16 Redução Real e regenera +4% HP por turno."
+    },
+    {
+      "id": "a_corrosao", "name": "Chama Corrosiva (3t)", "scale": "anti-unidade", "nexusCost": 9,
+      "kind": "duration", "duration": 3, "effectType": "dot", "value": 6, "attr": "poder",
+      "desc": "Duradoura (3 turnos): causa 6% de HP em queimadura por turno no alvo."
+    }
+  ]
+}
