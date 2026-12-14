@@ -124,7 +124,15 @@
     localStorage.setItem(STORAGE_KEY, k);
     accMsg.style.color = "#22c55e";
     accMsg.textContent = `✔ Conta "${SYNC.players[k].name}" vinculada!`;
+    window.mvApplyLinkedUsername = (name) => {
+    linkedKey = String(name || "").trim().toLowerCase();
+    if (linkedKey) localStorage.setItem(STORAGE_KEY, linkedKey);
+    else localStorage.removeItem(STORAGE_KEY);
     syncAccountUI();
+    renderMarket();
+    renderBattlePass();
+  };
+  syncAccountUI();
     renderMarket();
     renderBattlePass();
     setTimeout(() => accModal.classList.remove("open"), 600);
@@ -142,7 +150,7 @@
   function syncAccountUI() {
     const p = getLinkedPlayer();
     document.getElementById("nx-val").textContent = `${p ? p.coins : 0} NX`;
-    document.getElementById("open-link-btn").textContent = p ? `👤 ${p.name}` : "🔗 Vincular Conta";
+    if (!window.mvSupabase) document.getElementById("open-link-btn").textContent = p ? `👤 ${p.name}` : "🔗 Vincular Conta";
     document.getElementById("market-user-label").textContent = p ? p.name.toUpperCase() : "GUEST_MODE (VINCULE SUA CONTA)";
   }
 

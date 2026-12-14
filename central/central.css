@@ -345,3 +345,22 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12); background: #07090f;
 }
 .rich-html-box img { max-width: 100%; height: auto; }
+
+/* Auth Discord Supabase */
+.btn-discord-full {
+  width: 100%; padding: 13px; border-radius: 10px; border: none;
+  background: #5865f2; color: #fff; font-weight: 800; font-size: 14.5px; cursor: pointer;
+}
+.btn-discord-full:hover { filter: brightness(1.08); }
+.auth-user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.auth-avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--cyan); object-fit: cover; }
+.auth-status { padding: 11px 13px; border-radius: 9px; font-size: 13px; margin-bottom: 14px; }
+.auth-status.ok { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.45); color: #bbf7d0; }
+.auth-status.warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+.auth-status.err { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; }
+.auth-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.am-tab {
+  padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: #040814; color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer;
+}
+.am-tab.active { background: var(--cyan); color: #020617; border-color: var(--cyan); }
