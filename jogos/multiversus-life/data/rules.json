@@ -127,7 +127,7 @@
       "id": "humano",
       "name": "Humano",
       "ageRate": 1,
-      "passive": "Adaptação Rápida (+10% ganho de Experiência e +1 Coordenação)",
+      "passive": "Adaptação Rápida (+1 Coordenação, +1 Sentidos, +1 Charme)",
       "mods": {
         "coordenacao": 1,
         "sentidos": 1,
@@ -139,12 +139,12 @@
       "id": "mago",
       "name": "Mago",
       "ageRate": 0.85,
-      "passive": "Circuitos Arcanos (+18 Nexus Máx, +2 Mente, +2 Poder, +8% PG Mágico)",
+      "passive": "Circuitos Arcanos (+18 Nexus Máx, +2 Mente, +2 Poder, +10% PG)",
       "mods": {
         "mente": 2,
         "poder": 2,
         "nexusFlat": 18,
-        "pgPct": 0.08
+        "pgPct": 0.1
       },
       "restrictedUnlock": [
         "eltoriel"
@@ -154,11 +154,10 @@
       "id": "monstro",
       "name": "Monstro",
       "ageRate": 0.7,
-      "passive": "Vigor Predatório (+15 HP Máximo, +1 Corpo, +1 Poder)",
+      "passive": "Vigor Predatório (+10 HP Máximo, +1 Corpo)",
       "mods": {
         "corpo": 1,
-        "poder": 1,
-        "hpFlat": 15
+        "hpFlat": 10
       },
       "restrictedUnlock": [
         "continente_negro",
@@ -169,14 +168,14 @@
       "id": "divindade",
       "name": "Divindade",
       "ageRate": 0.45,
-      "passive": "Centelha Superior (+2 Poder, +1 Corpo, +1 Comando, +15 HP, +6% PG)",
+      "passive": "Centelha Superior (+2 Poder, +1 Corpo, +1 Comando, +12 HP, +10% PG)",
       "mods": {
         "poder": 2,
         "corpo": 1,
         "comando": 1,
-        "hpFlat": 15,
+        "hpFlat": 12,
         "nexusFlat": 12,
-        "pgPct": 0.06
+        "pgPct": 0.1
       },
       "restrictedUnlock": [
         "eltoriel",

@@ -141,10 +141,10 @@ window.MVLife.Combat = (() => {
       // Impacto imediato para não perder o turno inteiro de tempo
       let instantDmg = 0;
       if (activeSkill.effectType === "dot") {
-        instantDmg = Math.round(defender.hpMax * 0.12);
+        instantDmg = Math.round(defender.hpMax * 0.16);
       } else if (activeSkill.effectType === "buff_def") {
-        attacker.hp = Math.min(attacker.hpMax, attacker.hp + Math.round(attacker.hpMax * 0.08));
-        instantDmg = Math.round(defender.hpMax * 0.06);
+        attacker.hp = Math.min(attacker.hpMax, attacker.hp + Math.round(attacker.hpMax * 0.14));
+        instantDmg = Math.round(defender.hpMax * 0.10);
       }
       return {
         dmgReal: instantDmg, dmgPct: Number(((instantDmg / defender.hpMax) * 100).toFixed(1)), exhausted, pg: 0,
@@ -169,17 +169,17 @@ window.MVLife.Combat = (() => {
     if (spMode === "vencer") notes.push("⚡ SP Vencer (+3 Atrib" + (activeSkill ? " +▲ Ativa" : "") + ")");
 
     const atribAtac = (attacker.attrs[attrKey] || 10) + spBoost;
-    const atribReat = (defender.attrs[reactKey] || 10);
+    const atribReat = Math.max(defender.attrs[reactKey] || 8, defender.attrs.mente || 8, defender.attrs.coordenacao || 8);
 
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
     let defClassBonus = 0;
-    if (clsId === "berserker" && action === "ataque") { classMult *= 1.08; notes.push("Fúria +8%"); }
-    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.07; }
-    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.24 : 1.08); if (activeSkill) notes.push("Sobrecarga +24%"); }
-    if (clsId === "sombra" && action === "contra") { classMult *= 1.12; notes.push("Passo Fantasma +12%"); }
-    if (clsId === "estrategista") { classMult *= 1.14; notes.push("Tática +14%"); }
-    if (clsId === "diplomata") { classMult *= 1.13; notes.push("Pressão +13%"); }
+    if (clsId === "berserker" && action === "ataque") { classMult *= 1.04; notes.push("Fúria +4%"); }
+    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.03; }
+    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.28 : 1.14); if (activeSkill) notes.push("Sobrecarga +28%"); }
+    if (clsId === "sombra" && action === "contra") { classMult *= 1.06; notes.push("Passo Fantasma +6%"); }
+    if (clsId === "estrategista") { classMult *= 1.22; notes.push("Tática +22%"); }
+    if (clsId === "diplomata") { classMult *= 1.20; notes.push("Pressão +20%"); }
     if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
     if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
@@ -236,6 +236,7 @@ window.MVLife.Combat = (() => {
     const p = state.player;
     const e = state.enemy;
     const log = [];
+    const snap = { pHp: p.hp, pNx: p.nexus, eHp: e.hp, eNx: e.nexus };
     state.turn += 1;
 
     // Iniciativa nas 2 primeiras rodadas (Coordenação + Sentidos + bônus de quem decidiu atacar)
@@ -336,18 +337,26 @@ window.MVLife.Combat = (() => {
       }
     }
 
-    // Fuga normal (sem SP)
+    // Fuga normal (sem SP): se esquivar foge cedendo +15% Exposição; se falhar sofre golpe de oportunidade
     if (playerChoice.action === "fuga") {
-      const pScore = p.attrs.coordenacao + p.attrs.sentidos + (p.cls.id === "sombra" || p.cls.id === "cacador" ? 3 : 0) + Math.random() * 10;
+      const pScore = p.attrs.coordenacao + p.attrs.sentidos + (p.cls.id === "sombra" || p.cls.id === "cacador" ? 4 : 0) + Math.random() * 12;
       const eScore = e.attrs.sentidos + e.attrs.coordenacao + Math.random() * 10;
       if (pScore >= eScore) {
         state.ended = true;
         state.winner = "fuga";
+        state.exposure = clamp((state.exposure || 0) + 15, 0, 100);
         e.affinity = clamp(e.affinity - 1, -5, 5);
-        log.push(`💨 ${p.name} escapou do confronto! (Afinidade com ${e.name}: ${e.affinity}).`);
+        log.push(`💨 ${p.name} esquivou e escapou sem gastar Selo! (Cedeu +15% Exposição ao rival).`);
         return { log, aiChoice };
       } else {
-        log.push(`⚠️ ${p.name} tentou fugir, mas ${e.name} fechou a passagem!`);
+        const oppDmg = Math.round(p.hpMax * 0.12);
+        p.hp = Math.max(0, p.hp - oppDmg);
+        log.push(`⚠️ ${p.name} não conseguiu esquivar na fuga e sofreu golpe de oportunidade (-12% HP / -${oppDmg})!`);
+        if (p.hp <= 0) {
+          state.ended = true; state.winner = "enemy";
+          log.push(`💀 ${p.name} caiu durante a tentativa de fuga!`);
+          return { log, aiChoice };
+        }
         playerChoice.action = "defesa";
       }
     }
@@ -406,6 +415,15 @@ window.MVLife.Combat = (() => {
     }
 
     p.infoKnown = clamp(p.infoKnown + 8, 0, 100);
+    e.infoKnown = p.infoKnown;
+    const expGain = playerChoice.activeSkill ? 14 : 6;
+    state.exposure = clamp((state.exposure || 0) + expGain, 0, 100);
+    state.lastDeltas = {
+      pHp: Math.round(((p.hp - snap.pHp) / p.hpMax) * 100),
+      pNx: p.nexus - snap.pNx,
+      eHp: Math.round(((e.hp - snap.eHp) / e.hpMax) * 100),
+      eNx: e.nexus - snap.eNx
+    };
 
     if (e.hp <= 0 || p.hp <= 0) {
       state.ended = true;
@@ -418,8 +436,13 @@ window.MVLife.Combat = (() => {
 
   function pickAiAction(ai, opp, preferredSkillId = '') {
     const r = Math.random();
-    if (ai.nexus >= 10 && r < 0.32 && ai.actives?.length) {
-      const skill = (preferredSkillId && ai.actives.find((x) => x.id === preferredSkillId)) || ai.actives[Math.floor(Math.random() * ai.actives.length)];
+    if (ai.nexus >= 10 && r < 0.34 && ai.actives?.length) {
+      let skill = (preferredSkillId && ai.actives.find((x) => x.id === preferredSkillId)) || ai.actives[Math.floor(Math.random() * ai.actives.length)];
+      if (skill.kind === "duration" && (ai.buffs || []).some((b) => b.name === skill.name)) {
+        const inst = ai.actives.filter((x) => x.kind !== "duration");
+        if (inst.length) skill = inst[Math.floor(Math.random() * inst.length)];
+        else return { action: "ataque", activeSkill: null };
+      }
       return { action: "ataque", activeSkill: skill };
     }
     const opts = ["ataque", "defesa", "contra"];

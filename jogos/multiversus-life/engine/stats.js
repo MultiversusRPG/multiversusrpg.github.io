@@ -54,7 +54,7 @@ window.MVLife.Stats = (() => {
 
     // Fórmulas oficiais do roteiro:
     // HP_Max = 100 + (Corpo * 12) + (Saúde * 2) + Bônus_Rank_Kit
-    const hpMax = Math.round(130 + (attrs.corpo * 8) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
+    const hpMax = Math.round(150 + (attrs.corpo * 6) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
 
     // Nexus_Max = 60 + (Poder * 4) + (Arcanismo_Mod * 10) + Bônus_Nexus
     const arcanismoMod = Math.floor(cont.arcanismo / 25);

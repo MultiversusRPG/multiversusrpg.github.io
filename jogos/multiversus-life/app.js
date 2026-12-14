@@ -614,7 +614,8 @@
         <div class="dossier-lbl">Classe</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? r.cls.name : "Desconhecido (requer 50% Info)"}</div>
         <div class="dossier-lbl">Potencial</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? "Rank " + r.potential.code : "Desconhecido (requer 50% Info)"}</div>
         <div class="dossier-lbl">Desejo</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? (r.wish || "—") : "Desconhecido (requer 50% Info)"}</div>
-        <div class="dossier-lbl">Parâmetros</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `HP ${r.hp}/${r.hpMax} • NX ${r.nexus}/${r.nexusMax} • Corpo ${r.attrs.corpo} • Poder ${r.attrs.poder}` : "Desconhecido (requer 75% Info)"}</div>
+        <div class="dossier-lbl">Parâmetros</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `HP ${r.hp}/${r.hpMax} • NX ${r.nexus}/${r.nexusMax} | Corpo ${attrToRank(r.attrs.corpo)} • Coord ${attrToRank(r.attrs.coordenacao)} • Sent ${attrToRank(r.attrs.sentidos)} • Mente ${attrToRank(r.attrs.mente)} • Poder ${attrToRank(r.attrs.poder)}` : "Desconhecido (requer 75% Info)"}</div>
+        <div class="dossier-lbl">Habilidades</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `${r.cls.fixedSkill}<br/><small style="color:var(--cyan);">Ativas: ${(r.actives||[]).slice(0,3).map(x => x.name).join(", ") || "Nenhuma"}</small>` : "Desconhecido (requer 75% Info)"}</div>
         <div class="dossier-lbl">Ponto Fraco</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? "🎯 Liberado em Combate!" : "Bloqueado (requer 70%+ Info)"}</div>
       </div>
       <button type="button" id="btn-close-dos" class="btn btn-cyan" style="width:100%;margin-top:10px;">Fechar Dossiê</button>
@@ -803,11 +804,12 @@ ${RUN.classId ? `<div class="skill-list-item">
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--cyan);">
           <h4>🚨 CONVOCAÇÃO DA CPJAUR</h4>
-          <p style="font-size:13.5px;margin-bottom:10px;">Sua preparação terminou (Idade: ${RUN.age} anos). Escolha sua <strong>Classe de Aventura</strong> antes de entrar no Lobby:</p>
-          <select id="lobby-class-pick" style="width:100%;margin-bottom:10px;">
-            ${rules.classes.map((c) => `<option value="${c.id}">${c.name} — ${c.fixedSkill}</option>`).join("")}
-          </select>
-          <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Confirmar Classe &amp; Entrar na Aventura (${RUN.totalDays} Dias)</button>
+          <p style="font-size:13.5px;margin-bottom:10px;">Sua preparação terminou (Idade: ${RUN.age} anos). Com base nas suas 7 estatísticas, o sistema do Lobby definiu sua classe automaticamente:</p>
+          <div class="fighter-box" style="margin-bottom:10px;border-color:var(--amber);">
+            <strong style="color:#fde68a;">🛡️ ${window.MVLife.Run.determineClassFromStats(RUN.stats, rules).name}</strong><br/>
+            <small style="color:var(--muted);">${window.MVLife.Run.determineClassFromStats(RUN.stats, rules).fixedSkill}</small>
+          </div>
+          <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
         </div>
       `;
     } else if (RUN.phase === "adventure_day") {
@@ -885,6 +887,12 @@ ${RUN.classId ? `<div class="skill-list-item">
         <div class="side-card" style="border-color:var(--rose);">
           <h4>⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
 
+          <div class="cb-split">
+            <div>
+              <div style="font-size:11px;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">◆ Histórico do Combate (Exposição: ${c.exposure || 0}%)</div>
+              <div class="cb-log-sticky" id="run-combat-log">${c.history.join("\n")}</div>
+            </div>
+            <div>
           <div class="cb-top-grid">
             <!-- CARD JOGADOR -->
             <div class="cb-card">
@@ -902,9 +910,9 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="cb-pbox"><span>Mente</span><strong>${attrToRank(p.attrs.mente)}</strong></div>
                 <div class="cb-pbox"><span>Poder</span><strong>${attrToRank(p.attrs.poder)}</strong></div>
               </div>
-              <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax}) • Saúde: ${RUN.stats.saude}%</small>
+              <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax})${c.lastDeltas?.pHp ? `<span class="delta-pill ${c.lastDeltas.pHp < 0 ? "loss" : "gain"}">${c.lastDeltas.pHp > 0 ? "+" : ""}${c.lastDeltas.pHp}%</span>` : ""}</small>
               <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
-              <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})</small>
+              <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})${c.lastDeltas?.pNx ? `<span class="delta-pill ${c.lastDeltas.pNx < 0 ? "loss" : "gain"}">${c.lastDeltas.pNx > 0 ? "+" : ""}${c.lastDeltas.pNx} NX</span>` : ""}</small>
               <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(p.nexus, p.nexusMax)}%"></div></div>
               <div class="cb-badges">${pBadges || '<span class="cb-sub">Sem modificadores ativos</span>'}</div>
             </div>
@@ -925,7 +933,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="cb-pbox"><span>Mente</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.mente) : "?"}</strong></div>
                 <div class="cb-pbox"><span>Poder</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.poder) : "?"}</strong></div>
               </div>
-              <small>HP: ${pct(e.hp, e.hpMax)}% • Saúde: ${e.saude ?? 100}% • Afinidade: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
+              <small>HP: ${pct(e.hp, e.hpMax)}%${c.lastDeltas?.eHp ? `<span class="delta-pill ${c.lastDeltas.eHp < 0 ? "loss" : "gain"}">${c.lastDeltas.eHp > 0 ? "+" : ""}${c.lastDeltas.eHp}%</span>` : ""} • Afin: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
               <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(e.hp, e.hpMax)}%"></div></div>
               <small>Energia Nexus: ${showClassPot ? pct(e.nexus, e.nexusMax) + "%" : "???"}</small>
               <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? pct(e.nexus, e.nexusMax) : 50}%"></div></div>
@@ -935,7 +943,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           </div>
 
           ${c.ended
-            ? `<button type="button" id="btn-run-end-combat" class="btn btn-green" style="width:100%;margin-bottom:10px;">✔ Encerrar Combate e Voltar à Aventura</button>`
+            ? `<button type="button" id="btn-run-end-combat" class="btn ${c.winner === "enemy" ? "btn-rose" : "btn-green"}" style="width:100%;margin-bottom:10px;">${c.winner === "enemy" ? "💀 Ver Resultado Final (Você Caiu em Combate)" : "✔ Encerrar Combate e Voltar à Aventura"}</button>`
             : `
               <!-- 1. AÇÃO LIVRE (INSTANTÂNEA — NÃO PASSA O TURNO) -->
               <div class="cb-section">
@@ -1024,7 +1032,8 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
             `
           }
-          <div class="battle-log" id="run-combat-log" style="height:175px;margin-top:10px;">${c.history.join("\n")}</div>
+            </div>
+          </div>
         </div>
       `;
     } else if (RUN.phase === "feast") {
@@ -1082,6 +1091,14 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
             </div>
             ${paramBoxes}
+            ${RUN.fighter ? `
+              <div style="margin:8px 0;padding:8px;border-radius:8px;background:#040814;border:1px solid rgba(0,212,255,0.2);">
+                <small>HP Combate: <b>${Math.round((RUN.fighter.hp/RUN.fighter.hpMax)*100)}%</b> (${RUN.fighter.hp}/${RUN.fighter.hpMax})</small>
+                <div class="bar-track" style="height:9px;"><div class="bar-fill bar-hp" style="width:${Math.round((RUN.fighter.hp/RUN.fighter.hpMax)*100)}%"></div></div>
+                <small>Energia Nexus: <b>${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%</b> (${RUN.fighter.nexus}/${RUN.fighter.nexusMax})</small>
+                <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%"></div></div>
+              </div>
+            ` : ""}
             ${barRow("Arcanismo", s.arcanismo, 140, "#a855f7")}
             ${barRow("Atletismo", s.atletismo, 140, "#ef4444")}
             ${barRow("Experiência", s.experiencia, 140, "#38bdf8")}
@@ -1154,8 +1171,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     // Bindings da Aventura & Combate
     runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => openRivalDossier(RUN.rivals[Number(b.dataset.dos)])));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
-      const pickedCls = document.getElementById("lobby-class-pick")?.value || null;
-      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, pickedCls);
+      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, null);
       renderRunStage();
     });
     runStage.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {

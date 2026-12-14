@@ -187,6 +187,27 @@ window.MVLife.Run = (() => {
       state.temperament[k] = (state.temperament[k] || 0) + v;
     });
     const chips = Object.entries(ch.effects || {}).map(([k, v]) => `${k} ${v > 0 ? "+" + v : v}`);
+    const potObj = rules.potentials.find((p) => p.code === state.potential) || { kitSlots: 3 };
+    const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
+    if (totalKit < potObj.kitSlots && Math.random() < 0.30) {
+      if (Math.random() < 0.5) {
+        const availA = rules.actives.filter((a) => !(state.acquiredActives || []).some((x) => x.id === a.id));
+        if (availA.length) {
+          const got = pick(availA);
+          state.acquiredActives = state.acquiredActives || [];
+          state.acquiredActives.push(got);
+          chips.push("⚡ Ativa: " + got.name);
+        }
+      } else {
+        const availP = rules.passives.filter((p) => !(state.acquiredPassives || []).some((x) => x.id === p.id));
+        if (availP.length) {
+          const got = pick(availP);
+          state.acquiredPassives = state.acquiredPassives || [];
+          state.acquiredPassives.push(got);
+          chips.push("Passiva: " + got.name);
+        }
+      }
+    }
     pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips);
     state.pendingEvent = null;
 
@@ -231,8 +252,23 @@ window.MVLife.Run = (() => {
     }
   }
 
+
+  function determineClassFromStats(stats, rules) {
+    const s = stats || {};
+    const scores = [
+      { id: "arcanista",    val: (s.arcanismo || 0) * 1.25 + (s.experiencia || 0) * 0.4 },
+      { id: "berserker",    val: (s.atletismo || 0) * 1.15 + (s.arcanismo || 0) * 0.5 },
+      { id: "vanguarda",    val: (s.atletismo || 0) * 0.85 + (s.vontade || 0) * 0.85 + (s.saude || 0) * 0.3 },
+      { id: "estrategista", val: (s.experiencia || 0) * 1.2 + (s.vontade || 0) * 0.5 },
+      { id: "diplomata",    val: (s.amizade || 0) * 1.25 + (s.vontade || 0) * 0.45 },
+      { id: "cacador",      val: (s.experiencia || 0) * 0.75 + (s.atletismo || 0) * 0.75 + (s.saude || 0) * 0.35 },
+      { id: "sombra",       val: (s.atletismo || 0) * 0.7 + (s.experiencia || 0) * 0.7 + (s.amizade || 0) * 0.4 }
+    ].sort((a, b) => b.val - a.val);
+    return rules.classes.find((c) => c.id === scores[0].id) || rules.classes[0];
+  }
+
   function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null) {
-    state.classId = chosenClassId || state.classId || pick(rules.classes).id;
+    state.classId = chosenClassId || determineClassFromStats(state.stats, rules).id;
     const clsObj = rules.classes.find((c) => c.id === state.classId) || rules.classes[0];
     // Garante pelo menos 1 habilidade ativa básica ao entrar na aventura se não achou nenhuma
     const finalActives = state.acquiredActives?.length ? state.acquiredActives : [rules.actives[0]];
@@ -388,17 +424,16 @@ window.MVLife.Run = (() => {
       state.fighter.systemPoints += 1;
       state.log.push(`🏆 Derrotou ${c.enemy.name} (+1 System Point).`);
     } else if (c.winner === "enemy") {
-      state.stats.saude = Math.max(0, state.stats.saude - 35);
-      state.fighter.hp = Math.round(state.fighter.hpMax * 0.25);
-      c.enemy.affinity = Math.max(-5, (c.enemy.affinity || 0) - 2);
-      state.log.push(`🩸 Perdeu para ${c.enemy.name} (-35 Saúde → ${state.stats.saude}%).`);
-      if (state.stats.saude <= 0) {
-        state.phase = "ended";
-        state.epilogue = { title: "💀 MORTE DEFINITIVA", text: `Saúde zerou no Dia ${state.day} contra ${c.enemy.name}.` };
-        state.activeCombat = null;
-        saveRun(state);
-        return state;
-      }
+      state.stats.saude = 0;
+      state.phase = "ended";
+      state.epilogue = {
+        title: "💀 DERROTA FATAL NA ARENA",
+        text: `Seu HP chegou a 0% no Dia ${state.day} contra ${c.enemy.name}. Na Aventura do Lobby, cair em combate encerra sua run definitivamente.`
+      };
+      pushChron(state, `💀 Você caiu em combate contra ${c.enemy.name} no Dia ${state.day}. Fim da Run.`, ["HP 0%", "Fim da Run"]);
+      state.activeCombat = null;
+      saveRun(state);
+      return state;
     } else if (c.winner === "alianca") {
       state.log.push(`🤝 Aliança com ${c.enemy.name}!`);
     }
@@ -545,7 +580,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    createNewRun, saveRun, loadRun, clearRun,
+    determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, resolveFeast, buildRunReport, simulateFullRun
