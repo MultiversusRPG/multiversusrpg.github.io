@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multiversus RPG — Dimensão X | Portal Oficial</title>
-  <meta name="description" content="RPG West Marches com experiência audiovisual de jogo próprio: Battle Maps, Light Novel, Globo 3D, Temas Globais, Dados D10 3D e Trilha Autoral. Teste como Espectador sem senha!" />
+  <meta name="description" content="RPG West Marches gratuito com produção audiovisual de jogo próprio: Battle Maps, Tokens, Light Novel, Globo 3D, Temas Globais e Trilha Autoral. Teste como Espectador sem senha!" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Multiversus RPG — Dimensão X" />
-  <meta property="og:description" content="RPG West Marches com Battle Maps, Light Novel, Globo 3D, Temas Globais e Trilhas Autorais. Entre no Discord ou teste no Foundry como Espectador sem senha!" />
+  <meta property="og:description" content="RPG West Marches gratuito com Battle Maps, Light Novel, Globo 3D, Temas Globais e Trilhas Autorais. Entre no Discord ou teste no Foundry como Espectador sem senha!" />
   <meta property="og:image" content="https://i.imgur.com/uz5R26H.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#00d4ff" />
@@ -32,6 +32,7 @@
         <a href="#vitrine">Central</a>
         <a href="#mundos">Mundos</a>
         <a href="#staff">Staff</a>
+        <a href="#loja">Loja & Apoio</a>
         <a href="#faq">FAQ</a>
         <a href="./jogos/" class="nav-pill">Minigames</a>
       </div>
@@ -89,14 +90,15 @@
       </div>
     </section>
 
-    <!-- 3. Experiência Audiovisual -->
+    <!-- 3. Experiência Audiovisual (Com Imagens) -->
     <section id="experiencia" class="section container">
       <div class="section-head">
         <span class="kicker" id="exp-kicker"></span>
         <h2 id="exp-title"></h2>
         <p id="exp-intro"></p>
       </div>
-      <div class="exp-grid" id="exp-grid"></div>
+      <div class="exp-media-grid" id="exp-grid"></div>
+      <div class="exp-audio-bar" id="exp-audio-bar"></div>
     </section>
 
     <!-- 4. Vitrine da Central & Comparador Compacto -->
@@ -137,16 +139,38 @@
       </div>
     </section>
 
-    <!-- 7. Como Começar -->
-    <section id="comecar" class="section container">
+    <!-- 7. Loja, Passes & Termos de Uso -->
+    <section id="loja" class="section container">
       <div class="section-head">
-        <span class="kicker">GUIA PARA NOVOS JOGADORES</span>
-        <h2>Comece em 4 Passos Simples</h2>
+        <span class="kicker" id="store-kicker"></span>
+        <h2 id="store-title"></h2>
+        <p id="store-lead"></p>
       </div>
-      <div class="steps-grid" id="steps-grid"></div>
+      <div class="store-badge" id="store-badge"></div>
+      <div class="store-grid" id="store-grid"></div>
+
+      <!-- Termos de Uso & Serviço -->
+      <div id="termos" class="terms-box">
+        <button class="terms-toggle" id="terms-toggle" type="button">
+          <span>📜 <strong id="terms-title">Termos de Uso & Serviço</strong> <small>(Clique para ler na íntegra)</small></span>
+          <span class="terms-arrow" id="terms-arrow">▼</span>
+        </button>
+        <div class="terms-body" id="terms-body"></div>
+      </div>
     </section>
 
-    <!-- 8. FAQ -->
+    <!-- 8. Como Começar -->
+    <section id="comecar" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">GUIA PARA NOVOS JOGADORES</span>
+          <h2>Comece em 4 Passos Simples</h2>
+        </div>
+        <div class="steps-grid" id="steps-grid"></div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
     <section id="faq" class="section container">
       <div class="section-head">
         <span class="kicker">DÚVIDAS FREQUENTES</span>
@@ -178,15 +202,14 @@
       <div class="footer-links">
         <a href="https://discord.gg/2BGhr9nwTz" target="_blank" rel="noopener">Discord</a>
         <a href="https://multiversusrpg.forge-vtt.com/game" target="_blank" rel="noopener">Foundry (Espectador)</a>
+        <a href="#termos" id="footer-terms-link">Termos de Uso</a>
         <a href="./jogos/">Minigames</a>
       </div>
     </div>
   </footer>
 
-  <!-- Botão Flutuante Rápido -->
   <a href="#topo" class="float-top" id="float-top" aria-label="Voltar ao topo" title="Voltar ao topo">↑</a>
 
-  <!-- Lightbox / Modal Universal -->
   <div id="mv-modal" class="modal" aria-hidden="true">
     <div class="modal-backdrop" data-close="1"></div>
     <div class="modal-box">

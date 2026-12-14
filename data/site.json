@@ -54,29 +54,38 @@
   "experience": {
     "kicker": "EXPERIÊNCIA AUDIOVISUAL IMERSIVA",
     "title": "RPG de Mesa com Produção de Jogo Próprio",
-    "intro": "A Multiversus RPG foi construída para ir além do texto e da voz, combinando direção visual e sonora em cada cena da sessão:",
+    "intro": "A Multiversus RPG foca em experiências audiovisuais imersivas em cada cena. Clique em qualquer card para ampliar a prévia:",
     "cards": [
       {
-        "icon": "🗺️",
-        "title": "Battle Maps & Tokens Personalizados",
-        "desc": "Combates táticos em mapas detalhados com tokens exclusivos feitos sob medida para cada personagem, anatomia e ferimentos integrados."
+        "tag": "COMBATE TÁTICO",
+        "title": "Sistema de Battle Maps",
+        "desc": "Mapas de batalha detalhados e dinâmicos para confrontos estratégicos, exploração de dungeons e encontros de grande escala.",
+        "img": "https://i.imgur.com/b7yv3HH.jpeg"
       },
       {
-        "icon": "🖼️",
+        "tag": "REPRESENTAÇÃO EM MAPA",
+        "title": "Tokens Personalizados",
+        "desc": "Tokens exclusivos feitos para representar cada personagem, aliados e chefes com identidade própria dentro dos battle maps.",
+        "img": "https://i.imgur.com/bX45gfx.jpeg"
+      },
+      {
+        "tag": "MODO NARRATIVO",
         "title": "Sistema Light Novel em Tela",
-        "desc": "Durante o roleplay e exploração, cenários de fundo cinematográficos (16:9) aparecem na perspectiva dos personagens, elevando a imersão narrativa."
+        "desc": "Cenários de fundo em 16:9 exibidos na perspectiva dos personagens durante diálogos, investigações e momentos de roleplay.",
+        "img": "https://i.imgur.com/ebfCUeW.png"
       },
       {
-        "icon": "🎨",
-        "title": "Artes & Temas Sob Medida",
-        "desc": "Cada jogador pode personalizar a arte do seu personagem e tem opção de comissão para criar Temas HTML/CSS únicos para a própria interface."
-      },
-      {
-        "icon": "🎵",
-        "title": "Trilha Sonora & Musicais Autorais",
-        "desc": "Contamos com trilhas sonoras e músicas autorais criadas para regiões e arcos do RPG, além de opção de comissão para Músicas Tema exclusivas de personagem."
+        "tag": "IDENTIDADE ÚNICA",
+        "title": "Artes Personalizáveis de Personagem",
+        "desc": "Jogadores contam com artes personalizáveis para fichas, perfis e cenas — elevando cada personagem ao nível de protagonista.",
+        "img": "https://i.imgur.com/uQpbxMz.png"
       }
-    ]
+    ],
+    "audioBanner": {
+      "icon": "🎵",
+      "title": "Trilha Sonora Autoral & Comissões Exclusivas",
+      "desc": "O servidor conta com trilhas sonoras e musicais autorais criados especialmente para o universo do RPG, além de opções de comissão para Temas HTML/CSS e Músicas Tema únicas para o seu personagem."
+    }
   },
   "themeCompare": {
     "title": "Temas Globais (Transcendem a Ficha)",
@@ -157,6 +166,35 @@
       { "val": "100% Vivo", "label": "Moldado pelos Jogadores" }
     ]
   },
+  "store": {
+    "kicker": "LOJA, PASSES & SUSTENTAÇÃO DO PROJETO",
+    "title": "100% Gratuito para Jogar — Apoio Totalmente Opcional",
+    "lead": "O Multiversus RPG é gratuito para entrar e jogar. Porém, manter servidores pagos, hospedagem, ferramentas e o tempo direto da equipe envolvida demanda recursos — por isso oferecemos opções totalmente opcionais na Loja e Passes de Batalha para quem quiser apoiar o projeto.",
+    "badge": "💚 Transparência total: nenhuma compra é obrigatória para jogar ou participar das sessões. Cada apoio ajuda diretamente a sustentar os custos do RPG e financiar novas melhorias, sistemas e avanços para toda a comunidade.",
+    "cards": [
+      {
+        "tag": "LOJA DO SERVIDOR",
+        "title": "Itens, Customizações & Encomendas",
+        "desc": "Sistema de loja integrado com itens digitais, cosméticos, pacotes sazonais e encomendas exclusivas de Temas, Artes e Músicas Tema para quem deseja apoiar e personalizar ainda mais sua experiência.",
+        "img": "https://i.imgur.com/6jlYs1G.png"
+      },
+      {
+        "tag": "PASSES & APOIO DIRETO",
+        "title": "Passes de Batalha & Formas de Pagamento",
+        "desc": "Passes de Batalha por temporada e opções de compra direta em dinheiro real de forma simples e transparente — revertidos para manter o Foundry, servidores e a evolução constante do RPG.",
+        "img": "https://i.imgur.com/RPx02eg.png"
+      }
+    ]
+  },
+  "terms": {
+    "title": "Termos de Uso & Serviço — Multiversus RPG",
+    "paragraphs": [
+      "Os materiais e serviços fornecidos pelo Multiversus RPG, incluindo Itens, Poderes, Passes de Batalha, Loot Box, Encomendas e qualquer outro conteúdo digital disponibilizado no servidor, são de propriedade intelectual exclusiva do Multiversus RPG e são fornecidos \"no estado em que se encontram\". O Multiversus RPG não oferece garantias, expressas ou implícitas, e isenta-se de qualquer responsabilidade por eventuais problemas, falhas ou imprecisões nos serviços prestados.",
+      "Todos os Conteúdos Digitais adquiridos pelos usuários são propriedade intelectual do Multiversus RPG, estando sujeitos a alterações, modificações ou remoções a qualquer momento, com o objetivo de manter o equilíbrio do jogo e a experiência dos jogadores. A proposta de um Role Playing Game (RPG) envolve constante evolução e ajustes para garantir a jogabilidade e balanceamento, e, como tal, todos os Itens, Poderes, Passes de Batalha, Loot Box, Encomendas & Qualquer outro conteúdo digital fornecido pela Multiversus RPG estão passíveis de mudanças a critério da administração do servidor.",
+      "O Multiversus RPG não garante que os materiais ou serviços atendam a qualquer expectativa ou necessidade específica do usuário, e não se responsabiliza por quaisquer danos diretos, indiretos, incidentais ou consequenciais que possam resultar da utilização de qualquer Item, Poder ou conteúdo digital adquirido dentro do servidor, incluindo, sem limitação, falhas no jogo, problemas técnicos ou erros de funcionamento. Além disso, o Multiversus RPG não faz qualquer representação ou garantia quanto à precisão, à adequação, aos resultados ou à confiabilidade do uso dos materiais ou serviços fornecidos.",
+      "O usuário concorda que o uso dos Itens, Poderes, Equipamentos, e quaisquer outros conteúdos digitais adquiridos é de sua total responsabilidade, e que, uma vez utilizados, não será possível solicitar reembolso ou devolução, independentemente de arrependimento ou insatisfação. O Multiversus RPG não assume qualquer responsabilidade por problemas técnicos, falhas de sistemas, ou outros eventos fora de seu controle que possam interferir na experiência do usuário. O usuário declara estar ciente de que os Itens, Poderes, Passes de Batalha, Loot Box, Encomendas e Qualquer outro conteúdo digital adquiridos são intangíveis e de natureza digital, e que a compra é final."
+    ]
+  },
   "steps": [
     { "num": "01", "title": "Teste ao Vivo", "desc": "Clique no link do Foundry e entre como Espectador (sem senha) para ver o sistema funcionando na prática." },
     { "num": "02", "title": "Entre no Discord", "desc": "Acesse o servidor oficial, apresente-se e conheça os grupos e mesas abertas." },
@@ -169,8 +207,8 @@
       "a": "Sim! Basta acessar o link do Foundry aqui no site, selecionar o usuário Espectador e entrar sem precisar digitar nenhuma senha. Você consegue ver o visual e a interface direto pelo navegador."
     },
     {
-      "q": "Preciso comprar o Foundry VTT ou instalar algum programa?",
-      "a": "Não! O Foundry roda 100% gratuito para os jogadores direto no navegador (Chrome, Edge, Brave ou Opera), sem precisar baixar nada."
+      "q": "Preciso comprar o Foundry VTT ou pagar para jogar?",
+      "a": "Não! O Foundry roda 100% gratuito para os jogadores direto no navegador, e você pode participar do RPG sem gastar nada. A Loja, Passes de Batalha e encomendas são totalmente opcionais para quem quiser apoiar o servidor."
     },
     {
       "q": "Preciso conhecer o sistema ou a história antes de entrar?",

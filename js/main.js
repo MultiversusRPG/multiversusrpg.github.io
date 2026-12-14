@@ -20,7 +20,7 @@
   document.getElementById("cta-discord").href = data.brand.discordUrl;
   document.getElementById("cta-foundry").href = data.brand.foundryUrl;
 
-  // Modal helper
+  // Modal / Lightbox
   const modal = document.getElementById("mv-modal");
   const openModal = ({ img, tag, title, desc }) => {
     document.getElementById("modal-img").src = img;
@@ -69,22 +69,39 @@
     </article>
   `).join("");
 
-  // 3. Experiência Audiovisual
+  // 3. Experiência Audiovisual (Com Imagens + Lightbox)
   const exp = data.experience;
   document.getElementById("exp-kicker").textContent = exp.kicker;
   document.getElementById("exp-title").textContent = exp.title;
   document.getElementById("exp-intro").textContent = exp.intro;
-  document.getElementById("exp-grid").innerHTML = exp.cards.map((c) => `
-    <article class="exp-card">
-      <div class="exp-ico">${c.icon}</div>
-      <div>
+  const expRoot = document.getElementById("exp-grid");
+  exp.cards.forEach((c) => {
+    const isChar = /personagem|token/i.test(c.title);
+    const el = document.createElement("article");
+    el.className = "exp-media-card";
+    el.innerHTML = `
+      <div class="exp-thumb${isChar ? " is-contain" : ""}">
+        <img src="${c.img}" alt="${c.title}" loading="lazy" />
+      </div>
+      <div class="exp-body">
+        <span class="shot-tag">${c.tag}</span>
         <h3>${c.title}</h3>
         <p>${c.desc}</p>
       </div>
-    </article>
-  `).join("");
+    `;
+    el.addEventListener("click", () => openModal(c));
+    expRoot.appendChild(el);
+  });
+  const ab = exp.audioBanner;
+  document.getElementById("exp-audio-bar").innerHTML = `
+    <div class="exp-audio-ico">${ab.icon}</div>
+    <div>
+      <h3>${ab.title}</h3>
+      <p>${ab.desc}</p>
+    </div>
+  `;
 
-  // 4. Comparador de Temas (Compacto)
+  // 4. Comparador de Temas
   const tc = data.themeCompare;
   let activeTheme = "A";
   const tcRoot = document.getElementById("theme-compare-card");
@@ -163,7 +180,38 @@
     </div>
   `).join("");
 
-  // 7. Passos
+  // 7. Loja, Passes & Termos
+  const store = data.store;
+  document.getElementById("store-kicker").textContent = store.kicker;
+  document.getElementById("store-title").textContent = store.title;
+  document.getElementById("store-lead").textContent = store.lead;
+  document.getElementById("store-badge").textContent = store.badge;
+
+  const storeRoot = document.getElementById("store-grid");
+  store.cards.forEach((c) => {
+    const el = document.createElement("article");
+    el.className = "shot-card";
+    el.innerHTML = `
+      <div class="shot-thumb"><img src="${c.img}" alt="${c.title}" loading="lazy" /></div>
+      <div class="shot-body">
+        <span class="shot-tag">${c.tag}</span>
+        <h3>${c.title}</h3>
+        <p>${c.desc}</p>
+      </div>
+    `;
+    el.addEventListener("click", () => openModal(c));
+    storeRoot.appendChild(el);
+  });
+
+  const terms = data.terms;
+  const termsBox = document.getElementById("termos");
+  document.getElementById("terms-title").textContent = terms.title;
+  document.getElementById("terms-body").innerHTML = terms.paragraphs.map((p) => `<p>${p}</p>`).join("");
+  document.getElementById("terms-toggle").addEventListener("click", () => termsBox.classList.toggle("open"));
+  document.getElementById("footer-terms-link")?.addEventListener("click", () => termsBox.classList.add("open"));
+  if (window.location.hash === "#termos") termsBox.classList.add("open");
+
+  // 8. Passos
   document.getElementById("steps-grid").innerHTML = data.steps.map((s) => `
     <article class="step-card">
       <div class="step-num">${s.num}</div>
@@ -172,7 +220,7 @@
     </article>
   `).join("");
 
-  // 8. FAQ
+  // 9. FAQ
   const faqRoot = document.getElementById("faq-list");
   data.faq.forEach((f, idx) => {
     const item = document.createElement("div");
