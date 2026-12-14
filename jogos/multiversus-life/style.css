@@ -407,3 +407,15 @@ select, input[type="text"], input[type="number"] {
   width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
   border: 2px solid var(--amber); background: #040814; flex-shrink: 0;
 }
+
+/* Tooltips explicativos ao passar o mouse em Status e Atributos */
+[data-tip] { position: relative; cursor: help; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 8px;
+  background: #020617; color: #f8fafc; border: 1px solid var(--cyan);
+  font-size: 11px; line-height: 1.4; font-family: "Inter", sans-serif; font-weight: 500;
+  white-space: normal; text-align: left; z-index: 950; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}

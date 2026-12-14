@@ -138,9 +138,17 @@ window.MVLife.Combat = (() => {
         value: activeSkill.value,
         turns: activeSkill.duration
       });
+      // Impacto imediato para não perder o turno inteiro de tempo
+      let instantDmg = 0;
+      if (activeSkill.effectType === "dot") {
+        instantDmg = Math.round(defender.hpMax * 0.12);
+      } else if (activeSkill.effectType === "buff_def") {
+        attacker.hp = Math.min(attacker.hpMax, attacker.hp + Math.round(attacker.hpMax * 0.08));
+        instantDmg = Math.round(defender.hpMax * 0.06);
+      }
       return {
-        dmgReal: 0, dmgPct: 0, exhausted, pg: 0,
-        summary: `🌀 ${attacker.name} ativou ${activeSkill.name} (-${nexusCost} NX).`
+        dmgReal: instantDmg, dmgPct: Number(((instantDmg / defender.hpMax) * 100).toFixed(1)), exhausted, pg: 0,
+        summary: `🌀 ${attacker.name} ativou ${activeSkill.name} (-${nexusCost} NX) e já pressionou (-${Math.round((instantDmg/defender.hpMax)*100)}% HP)!`
       };
     }
 
@@ -166,12 +174,13 @@ window.MVLife.Combat = (() => {
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
     let defClassBonus = 0;
-    if (clsId === "berserker" && action === "ataque") { classMult *= 1.12; notes.push("Fúria +12%"); }
-    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.10; }
-    if (clsId === "arcanista" && activeSkill) { classMult *= 1.15; notes.push("Sobrecarga +15%"); }
-    if (clsId === "sombra" && action === "contra") { classMult *= 1.15; notes.push("Passo Fantasma +15%"); }
-    if (clsId === "estrategista") { classMult *= 1.06; }
-    if (clsId === "diplomata") { classMult *= 1.05; }
+    if (clsId === "berserker" && action === "ataque") { classMult *= 1.08; notes.push("Fúria +8%"); }
+    if (clsId === "cacador" && (!activeSkill || activeSkill.scale === "anti-unidade")) { classMult *= 1.07; }
+    if (clsId === "arcanista") { classMult *= (activeSkill ? 1.24 : 1.08); if (activeSkill) notes.push("Sobrecarga +24%"); }
+    if (clsId === "sombra" && action === "contra") { classMult *= 1.12; notes.push("Passo Fantasma +12%"); }
+    if (clsId === "estrategista") { classMult *= 1.14; notes.push("Tática +14%"); }
+    if (clsId === "diplomata") { classMult *= 1.13; notes.push("Pressão +13%"); }
+    if (attacker.origin?.mods?.pgPct) { classMult *= (1 + attacker.origin.mods.pgPct); }
 
     if (defender.cls?.id === "vanguarda" && oppAction === "defesa") defClassBonus += 14;
     if (defender.cls?.id === "berserker" && oppAction === "defesa") defClassBonus -= 8;
@@ -206,7 +215,7 @@ window.MVLife.Combat = (() => {
 
     const defBuff = (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
     const defPostura = (oppAction === "defesa" ? 16 : 6) + (reactionMode === "recuar" ? 22 : 0) + defClassBonus;
-    const defAtrib = (defender.attrs.corpo * 0.6 + defender.attrs.poder * 0.3);
+    const defAtrib = (Math.max(defender.attrs.corpo, defender.attrs.coordenacao, defender.attrs.mente) * 0.45 + defender.attrs.poder * 0.25);
     const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0));
 
     const danoMin = Math.round(defender.hpMax * 0.03);

@@ -54,7 +54,7 @@ window.MVLife.Stats = (() => {
 
     // Fórmulas oficiais do roteiro:
     // HP_Max = 100 + (Corpo * 12) + (Saúde * 2) + Bônus_Rank_Kit
-    const hpMax = Math.round(100 + (attrs.corpo * 12) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
+    const hpMax = Math.round(130 + (attrs.corpo * 8) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0));
 
     // Nexus_Max = 60 + (Poder * 4) + (Arcanismo_Mod * 10) + Bônus_Nexus
     const arcanismoMod = Math.floor(cont.arcanismo / 25);
@@ -77,8 +77,8 @@ window.MVLife.Stats = (() => {
       systemPoints: Number(config.systemPoints ?? 2),
       infoKnown: clamp(Number(config.infoKnown ?? 45), 0, 100),
       affinity: clamp(Number(config.affinity ?? 0), -5, 5),
-      passives: rules.passives.slice(0, Math.min(rules.passives.length, pot.kitSlots)),
-      actives: rules.actives,
+      passives: Array.isArray(config.passives) ? config.passives : rules.passives.slice(0, Math.min(rules.passives.length, pot.kitSlots)),
+      actives: Array.isArray(config.actives) ? config.actives : rules.actives,
       buffs: []
     };
   }

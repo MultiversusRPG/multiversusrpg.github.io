@@ -415,6 +415,7 @@
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tabName));
     if (tabName === "builder") setTimeout(() => globeCtrl?.resize?.(), 80);
     if (tabName === "gm") renderGmPanel();
+    if (tabName === "run" && RUN?.phase === "cycles" && !RUN?.pendingEvent && !userPaused && !tlPlaying) startTimeline();
   }
 
   document.querySelectorAll("[data-go]").forEach((el) => {
@@ -624,6 +625,7 @@
 
   let tlTimer = null;
   let tlPlaying = false;
+  let userPaused = false;
   let tlSpeed = 1; // 1x = 1400ms, 2x = 750ms, 4x = 380ms
 
   function stopTimeline() {
@@ -674,8 +676,17 @@
       : RUN.log.slice().reverse().map((t) => ({ meta: "Registro", text: t, chips: [] }));
     const latest = chron[0] || { meta: "Ano 1", text: "Início da jornada." };
 
+    const STAT_TIPS = {
+      Arcanismo: "Energia arcana e circuitos. Alimenta Poder (PL), Mente e Energia Nexus Máxima.",
+      Atletismo: "Vigor físico e fôlego. Alimenta Corpo (HP/Defesa) e Coordenação.",
+      Experiência: "Conhecimento e leitura. Revela seu Potencial (>=30), alimenta Sentidos, Mente e Informação.",
+      Vontade: "Firmeza mental contra pressão. Alimenta Comando, Corpo e Poder.",
+      Amizade: "Vínculos e relações. Alimenta Charme, Comando e facilita alianças.",
+      Saúde: "Integridade vital real. Se chegar a 0 na Aventura, você morre definitivamente.",
+      Unidades: "Recursos e créditos usados em eventos, compras e preparo."
+    };
     const barRow = (lbl, val, max, col) => `
-      <div class="stat-bar-row">
+      <div class="stat-bar-row" data-tip="${STAT_TIPS[lbl] || ""}">
         <span style="color:var(--muted);">${lbl}</span>
         <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.min(100, Math.round((val / max) * 100))}%;background:${col};"></div></div>
         <strong style="text-align:right;color:#fff;">${val}</strong>
@@ -691,13 +702,13 @@
     const a = previewF.attrs;
     const paramBoxes = `
       <div class="param-grid">
-        <div class="param-box" title="Influenciado por Atletismo + Vontade"><span class="p-lbl">Corpo</span><span class="p-rank">${attrToRank(a.corpo)}</span><span class="p-src">Atl/Von (${a.corpo})</span></div>
-        <div class="param-box" title="Influenciado por Saúde + Atletismo"><span class="p-lbl">Coord.</span><span class="p-rank">${attrToRank(a.coordenacao)}</span><span class="p-src">Saú/Atl (${a.coordenacao})</span></div>
-        <div class="param-box" title="Influenciado por Experiência + Saúde"><span class="p-lbl">Sentidos</span><span class="p-rank">${attrToRank(a.sentidos)}</span><span class="p-src">Exp/Saú (${a.sentidos})</span></div>
-        <div class="param-box" title="Influenciado por Experiência + Arcanismo"><span class="p-lbl">Mente</span><span class="p-rank">${attrToRank(a.mente)}</span><span class="p-src">Exp/Arc (${a.mente})</span></div>
-        <div class="param-box" title="Influenciado por Amizade + Experiência"><span class="p-lbl">Charme</span><span class="p-rank">${attrToRank(a.charme)}</span><span class="p-src">Ami/Exp (${a.charme})</span></div>
-        <div class="param-box" title="Influenciado por Vontade + Amizade"><span class="p-lbl">Comando</span><span class="p-rank">${attrToRank(a.comando)}</span><span class="p-src">Von/Ami (${a.comando})</span></div>
-        <div class="param-box" style="grid-column:span 2;border-color:rgba(168,85,247,0.45);" title="Influenciado por Arcanismo + Vontade"><span class="p-lbl">Poder (PL)</span><span class="p-rank" style="color:#c084fc;">${attrToRank(a.poder)}</span><span class="p-src">Arcanismo/Vontade (${a.poder})</span></div>
+        <div class="param-box" data-tip="Influenciado por Atletismo + Vontade"><span class="p-lbl">Corpo</span><span class="p-rank">${attrToRank(a.corpo)}</span><span class="p-src">Atl/Von (${a.corpo})</span></div>
+        <div class="param-box" data-tip="Influenciado por Saúde + Atletismo"><span class="p-lbl">Coord.</span><span class="p-rank">${attrToRank(a.coordenacao)}</span><span class="p-src">Saú/Atl (${a.coordenacao})</span></div>
+        <div class="param-box" data-tip="Influenciado por Experiência + Saúde"><span class="p-lbl">Sentidos</span><span class="p-rank">${attrToRank(a.sentidos)}</span><span class="p-src">Exp/Saú (${a.sentidos})</span></div>
+        <div class="param-box" data-tip="Influenciado por Experiência + Arcanismo"><span class="p-lbl">Mente</span><span class="p-rank">${attrToRank(a.mente)}</span><span class="p-src">Exp/Arc (${a.mente})</span></div>
+        <div class="param-box" data-tip="Influenciado por Amizade + Experiência"><span class="p-lbl">Charme</span><span class="p-rank">${attrToRank(a.charme)}</span><span class="p-src">Ami/Exp (${a.charme})</span></div>
+        <div class="param-box" data-tip="Influenciado por Vontade + Amizade"><span class="p-lbl">Comando</span><span class="p-rank">${attrToRank(a.comando)}</span><span class="p-src">Von/Ami (${a.comando})</span></div>
+        <div class="param-box" style="grid-column:span 2;border-color:rgba(168,85,247,0.45);" data-tip="Influenciado por Arcanismo + Vontade"><span class="p-lbl">Poder (PL)</span><span class="p-rank" style="color:#c084fc;">${attrToRank(a.poder)}</span><span class="p-src">Arcanismo/Vontade (${a.poder})</span></div>
       </div>
     `;
 
@@ -705,10 +716,10 @@
     const skillsCard = `
       <div class="side-card">
         <h4>◆ Habilidades <span>Classe • Passivas</span></h4>
-        <div class="skill-list-item">
+${RUN.classId ? `<div class="skill-list-item">
           <div class="skill-list-head"><strong>${previewF.cls.name} (Fixa)</strong><span class="skill-rank-tag">CLASSE</span></div>
           <p>${previewF.cls.fixedSkill}</p>
-        </div>
+        </div>` : `<div class="skill-list-item"><div class="skill-list-head"><strong>Classe de Aventura</strong><span class="skill-rank-tag">BLOQUEADA</span></div><p>Definida ao ser convocado pela CPJAUR no Lobby.</p></div>`}
         <div class="skill-list-item">
           <div class="skill-list-head"><strong>Origem: ${previewF.origin.name}</strong><span class="skill-rank-tag">ORIGEM</span></div>
           <p>${previewF.origin.passive}</p>
@@ -719,14 +730,14 @@
             <p>Técnica de Memória treinada durante os ciclos.</p>
           </div>
         `).join("")}
-        ${(previewF.passives || []).slice(0, 3).map((p) => `
+        ${(RUN.acquiredPassives || []).map((p) => `
           <div class="skill-list-item">
             <div class="skill-list-head"><strong>${p.name}</strong><span class="skill-rank-tag">${p.tag.toUpperCase()}</span></div>
             <p>${p.desc}</p>
           </div>
         `).join("")}
         <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
-        ${(previewF.actives || []).slice(0, 3).map((act) => `
+        ${(RUN.acquiredActives || []).map((act) => `
           <div class="skill-list-item">
             <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">${act.nexusCost} NX • ${act.scale}</span></div>
             <p>${act.desc}</p>
@@ -792,8 +803,11 @@
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--cyan);">
           <h4>🚨 CONVOCAÇÃO DA CPJAUR</h4>
-          <p style="font-size:13.5px;margin-bottom:12px;">Sua preparação terminou (Idade: ${RUN.age} anos). Hora de entrar no Lobby.</p>
-          <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
+          <p style="font-size:13.5px;margin-bottom:10px;">Sua preparação terminou (Idade: ${RUN.age} anos). Escolha sua <strong>Classe de Aventura</strong> antes de entrar no Lobby:</p>
+          <select id="lobby-class-pick" style="width:100%;margin-bottom:10px;">
+            ${rules.classes.map((c) => `<option value="${c.id}">${c.name} — ${c.fixedSkill}</option>`).join("")}
+          </select>
+          <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Confirmar Classe &amp; Entrar na Aventura (${RUN.totalDays} Dias)</button>
         </div>
       `;
     } else if (RUN.phase === "adventure_day") {
@@ -917,7 +931,7 @@
               ${avHtml}
               <div>
                 <strong style="color:#fff;font-size:14.5px;">${RUN.name}</strong><br/>
-                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${previewF.cls.name.toUpperCase()} • ${potText}</small>
+                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${RUN.classId ? previewF.cls.name.toUpperCase() : "SEM CLASSE (LOBBY)"} • ${potText}</small>
               </div>
             </div>
             ${paramBoxes}
@@ -963,6 +977,7 @@
           ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules)
           : window.MVLife.Run.resolveDayEvent(RUN, Number(b.dataset.evch));
         renderRunStage();
+        if (RUN.phase === "cycles" && !RUN.pendingEvent && !userPaused) startTimeline();
       }));
     } else if (popupEl && !popupBody?.querySelector("#btn-close-dos")) {
       popupEl.classList.add("hidden");
@@ -970,8 +985,8 @@
 
     // Bindings da Timeline + Trava de Foco
     runStage.querySelector("#btn-tl-toggle")?.addEventListener("click", () => {
-      if (tlPlaying) { stopTimeline(); renderRunStage(); }
-      else startTimeline();
+      if (tlPlaying) { userPaused = true; stopTimeline(); renderRunStage(); }
+      else { userPaused = false; startTimeline(); }
     });
     runStage.querySelector("#btn-tl-step")?.addEventListener("click", () => {
       stopTimeline();
@@ -992,7 +1007,8 @@
     // Bindings da Aventura & Combate
     runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => openRivalDossier(RUN.rivals[Number(b.dataset.dos)])));
     runStage.querySelector("#btn-enter-adv")?.addEventListener("click", () => {
-      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC);
+      const pickedCls = document.getElementById("lobby-class-pick")?.value || null;
+      RUN = window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, pickedCls);
       renderRunStage();
     });
     runStage.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {
@@ -1109,4 +1125,24 @@
     }
   }
   renderRealTest();
+
+  // Atalhos de teclado (1-9 para escolhas em popups, Espaço para Play/Pause na Run)
+  const mvKeyShortcuts = true;
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    const isRunActive = document.getElementById("pane-run")?.classList.contains("active");
+    if (!isRunActive) return;
+
+    if (popupEl && !popupEl.classList.contains("hidden") && /^[1-9]$/.test(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btn = popupBody?.querySelector(`[data-evch="${idx}"]`);
+      if (btn) { e.preventDefault(); btn.click(); }
+      return;
+    }
+    if (e.code === "Space" && RUN?.phase === "cycles" && !RUN?.pendingEvent) {
+      e.preventDefault();
+      if (tlPlaying) { userPaused = true; stopTimeline(); renderRunStage(); }
+      else { userPaused = false; startTimeline(); }
+    }
+  });
 })();

@@ -53,7 +53,9 @@ window.MVLife.Run = (() => {
       name: name || "Viajante",
       avatarUrl: (avatarUrl || "").trim(),
       originId: ori.id,
-      classId: classId || rules.classes[0].id,
+      classId: null,
+      acquiredPassives: [],
+      acquiredActives: [],
       potential: potential || "A",
       locationId: loc.id,
       usedNames,
@@ -112,7 +114,31 @@ window.MVLife.Run = (() => {
       else pushChron(state, `Praticou os fundamentos de "${t.name}".`, [`Progresso ${t.xp}/2`]);
     } else if (focus === "procurar") {
       const u = rnd(8, 18), e = rnd(3, 7); state.stats.unidades += u; state.stats.experiencia += e;
-      pushChron(state, `Explorou mercados e becos de ${loc.name} em busca de suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
+      const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
+      const maxKit = potObj.kitSlots || 3;
+      if (totalKit < maxKit && Math.random() < 0.55) {
+        if (Math.random() < 0.5) {
+          const availP = rules.passives.filter((p) => !state.acquiredPassives.some((x) => x.id === p.id));
+          if (availP.length) {
+            const got = pick(availP);
+            state.acquiredPassives.push(got);
+            pushChron(state, `🎒 [Descoberta] Explorando ${loc.name}, você desenvolveu a passiva "${got.name}"!`, [`Passiva: ${got.name}`, `Unidades +${u}`]);
+          } else {
+            pushChron(state, `Explorou ${loc.name} e coletou suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
+          }
+        } else {
+          const availA = rules.actives.filter((a) => !state.acquiredActives.some((x) => x.id === a.id));
+          if (availA.length) {
+            const got = pick(availA);
+            state.acquiredActives.push(got);
+            pushChron(state, `⚡ [Descoberta] Em ${loc.name}, você obteve a habilidade ativa "${got.name}"!`, [`Ativa: ${got.name}`, `Unidades +${u}`]);
+          } else {
+            pushChron(state, `Explorou ${loc.name} e coletou suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
+          }
+        }
+      } else {
+        pushChron(state, `Explorou mercados e becos de ${loc.name} em busca de suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
+      }
     } else if (focus === "descansar") {
       const s = rnd(10, 18); state.stats.saude = Math.min(100, state.stats.saude + s);
       pushChron(state, "Tirou o ciclo para recuperar o fôlego e cuidar do corpo.", [`Saúde +${s}`]);
@@ -205,12 +231,19 @@ window.MVLife.Run = (() => {
     }
   }
 
-  function enterAdventure(state, rules, eventsData, namesData, liveSync) {
+  function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null) {
+    state.classId = chosenClassId || state.classId || pick(rules.classes).id;
+    const clsObj = rules.classes.find((c) => c.id === state.classId) || rules.classes[0];
+    // Garante pelo menos 1 habilidade ativa básica ao entrar na aventura se não achou nenhuma
+    const finalActives = state.acquiredActives?.length ? state.acquiredActives : [rules.actives[0]];
     state.fighter = window.MVLife.Stats.buildFighter({
       name: state.name, originId: state.originId, classId: state.classId,
       potential: state.potential, locationId: state.locationId,
-      stats: state.stats, systemPoints: state.systemPoints, infoKnown: 20
+      stats: state.stats, systemPoints: state.systemPoints, infoKnown: 20,
+      passives: state.acquiredPassives || [],
+      actives: finalActives
     }, rules);
+    pushChron(state, `🛡️ Classe de Aventura definida no Lobby: ${clsObj.name} (${clsObj.fixedSkill}).`, [`Classe: ${clsObj.name}`]);
 
     const canonPool = (liveSync?.atlas?.npcs || []).slice();
     const rivals = [];
