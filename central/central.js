@@ -3,7 +3,8 @@
   const STORAGE_KEY = "mv_linked_foundry_user";
   const RAR_COLORS = {
     comum: "#94a3b8", incomum: "#22c55e", raro: "#38bdf8",
-    épico: "#a855f7", epico: "#a855f7", lendário: "#f59e0b", lendario: "#f59e0b", mítico: "#f43f5e", mitico: "#f43f5e"
+    épico: "#a855f7", epico: "#a855f7", lendário: "#f59e0b", lendario: "#f59e0b",
+    mítico: "#f43f5e", mitico: "#f43f5e", universal: "#22c55e"
   };
 
   let SYNC = null;
@@ -11,54 +12,19 @@
   let currentMarketTab = "net";
   let currentTag = "";
 
-  const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
 
   const renderRichContent = (raw = "") => {
     const str = String(raw || "").trim();
     if (!str) return "";
-    // Se tiver HTML (como cards da loja), sanitiza scripts/eventos e renderiza o visual
     if (/<(div|header|section|main|style|h[1-6]|p|span|table|ul|ol|img|article|footer)\b/i.test(str)) {
       const safe = str
         .replace(/<script[\s\S]*?<\/script>/gi, "")
         .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
       return `<div class="rich-html-box">${safe}</div>`;
     }
-    // Senão, converte Markdown (###, **negrito**, listas) em HTML limpo
-    const lines = esc(str).split(/\r?\n/);
-    let out = "", inList = false;
-    for (const line of lines) {
-      const t = line.trim();
-      if (/^#{1,3}\s+/.test(t)) {
-        if (inList) { out += "</ul>"; inList = false; }
-        out += `<h4 class="md-h">${t.replace(/^#{1,3}\s+/, "")}</h4>`;
-      } else if (/^[-•*]\s+/.test(t)) {
-        if (!inList) { out += "<ul class='md-ul'>"; inList = true; }
-        out += `<li>${t.replace(/^[-•*]\s+/, "")}</li>`;
-      } else if (!t) {
-        if (inList) { out += "</ul>"; inList = false; }
-      } else {
-        if (inList) { out += "</ul>"; inList = false; }
-        out += `<p class="md-p">${t}</p>`;
-      }
-    }
-    if (inList) out += "</ul>";
-    return out
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g, "<em>$1</em>");
-  };
-
-
-  const renderRichContent = (raw = "") => {
-    const str = String(raw || "").trim();
-    if (!str) return "";
-    // Se tiver HTML (como cards da loja), sanitiza scripts/eventos e renderiza o visual
-    if (/<(div|header|section|main|style|h[1-6]|p|span|table|ul|ol|img|article|footer)\b/i.test(str)) {
-      const safe = str
-        .replace(/<script[\s\S]*?<\/script>/gi, "")
-        .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-      return `<div class="rich-html-box">${safe}</div>`;
-    }
-    // Senão, converte Markdown (###, **negrito**, listas) em HTML limpo
     const lines = esc(str).split(/\r?\n/);
     let out = "", inList = false;
     for (const line of lines) {
@@ -92,39 +58,27 @@
     });
   });
 
-  // Modal dossiê
+  // Modal de dossiê / item
   const modal = document.getElementById("c-modal");
   const openModal = (html) => {
     document.getElementById("c-modal-body").innerHTML = html;
     modal.classList.add("open");
   };
-  modal.addEventListener("click", (e) => { if (e.target.dataset.close) modal.classList.remove("open"); });
+  modal?.addEventListener("click", (e) => { if (e.target.dataset.close) modal.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal?.classList.remove("open"); });
 
-  // Modal conta Foundry
-  const accModal = document.getElementById("acc-modal");
-  const accInput = document.getElementById("acc-input");
-  const accMsg = document.getElementById("acc-msg");
-  document.getElementById("open-link-btn").addEventListener("click", () => {
+  function syncAccountUI() {
     const p = getLinkedPlayer();
-    accInput.value = p ? p.name : "";
-    accMsg.textContent = "";
-    accModal.classList.add("open");
-  });
-  accModal.addEventListener("click", (e) => { if (e.target.dataset.closeAcc) accModal.classList.remove("open"); });
+    const nxEl = document.getElementById("nx-val");
+    const mUser = document.getElementById("market-user-label");
+    if (nxEl) nxEl.textContent = `${p ? p.coins : 0} NX`;
+    if (mUser) mUser.textContent = p ? p.name.toUpperCase() : "GUEST_MODE (ENTRE COM DISCORD)";
+  }
 
-  document.getElementById("acc-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const k = accInput.value.trim().toLowerCase();
-    if (!SYNC?.players?.[k]) {
-      accMsg.style.color = "#f43f5e";
-      accMsg.textContent = "Usuário não encontrado no último sync. Confira a grafia exata do Foundry.";
-      return;
-    }
-    linkedKey = k;
-    localStorage.setItem(STORAGE_KEY, k);
-    accMsg.style.color = "#22c55e";
-    accMsg.textContent = `✔ Conta "${SYNC.players[k].name}" vinculada!`;
-    window.mvApplyLinkedUsername = (name) => {
+  // Função chamada pelo auth-supabase.js assim que o Discord logar
+  let renderMarket = () => {};
+  let renderBattlePass = () => {};
+  window.mvApplyLinkedUsername = (name) => {
     linkedKey = String(name || "").trim().toLowerCase();
     if (linkedKey) localStorage.setItem(STORAGE_KEY, linkedKey);
     else localStorage.removeItem(STORAGE_KEY);
@@ -132,36 +86,15 @@
     renderMarket();
     renderBattlePass();
   };
-  syncAccountUI();
-    renderMarket();
-    renderBattlePass();
-    setTimeout(() => accModal.classList.remove("open"), 600);
-  });
 
-  document.getElementById("acc-unlink").addEventListener("click", () => {
-    linkedKey = "";
-    localStorage.removeItem(STORAGE_KEY);
-    syncAccountUI();
-    renderMarket();
-    renderBattlePass();
-    accModal.classList.remove("open");
-  });
-
-  function syncAccountUI() {
-    const p = getLinkedPlayer();
-    document.getElementById("nx-val").textContent = `${p ? p.coins : 0} NX`;
-    if (!window.mvSupabase) document.getElementById("open-link-btn").textContent = p ? `👤 ${p.name}` : "🔗 Vincular Conta";
-    document.getElementById("market-user-label").textContent = p ? p.name.toUpperCase() : "GUEST_MODE (VINCULE SUA CONTA)";
-  }
-
-  // Carrega live-sync.json
+  // Carrega data/live-sync.json
   try {
     const res = await fetch("../data/live-sync.json?v=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error("Arquivo live-sync.json ainda não foi enviado.");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     SYNC = await res.json();
   } catch (err) {
     document.getElementById("sync-strip").innerHTML =
-      `<span style="color:#f59e0b;">⚠ Aguardando primeiro sync: rode a Macro Exportadora no Foundry e suba o arquivo <code>data/live-sync.json</code> no repositório.</span>`;
+      `<span style="color:#f59e0b;">⚠ Não foi possível carregar <code>data/live-sync.json</code> (${esc(err.message)}). Rode a macro 🔄 Sync Site Web no Foundry.</span>`;
     return;
   }
 
@@ -170,19 +103,22 @@
     `<span>✔ Sincronizado com o Foundry em <strong>${esc(SYNC.meta?.exportedLabel || "")}</strong></span>` +
     `<span>${c.locations || 0} Locais • ${c.factions || 0} Facções • ${c.npcs || 0} NPCs Públicos • ${c.storeItems || 0} Itens</span>`;
 
-  // Preenche datalist de contas para autocompletar
   const dl = document.getElementById("players-datalist");
-  Object.values(SYNC.players || {}).forEach((p) => {
-    const opt = document.createElement("option");
-    opt.value = p.name;
-    dl.appendChild(opt);
-  });
+  if (dl) {
+    dl.innerHTML = "";
+    Object.values(SYNC.players || {}).forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.name;
+      dl.appendChild(opt);
+    });
+  }
 
   syncAccountUI();
 
-  // ======================== 1. MAPA 2D ========================
+  // ======================== 1. MAPA 3D & 2D ========================
   const locs = SYNC.atlas?.locations || [];
-  document.getElementById("map-img").src = SYNC.atlas?.mapImage || "https://i.imgur.com/QJdMd6b.png";
+  const mapImgUrl = SYNC.atlas?.mapImage || "https://i.imgur.com/QJdMd6b.png";
+  document.getElementById("map-img").src = mapImgUrl;
 
   const svg = document.getElementById("map-borders");
   const pinsRoot = document.getElementById("map-pins");
@@ -200,11 +136,10 @@
         ${loc.lastActivityLabel ? `<span>🕒 ${esc(loc.lastActivityLabel)}</span>` : ""}
       </div>
       <div class="modal-rich">${renderRichContent(loc.publicDesc || "Sem descrição pública registrada.")}</div>
-      ${loc.history ? `<h4 style="color:#00d4ff;margin:16px 0 6px;font-size:13px;">HISTÓRIA</h4><div class="modal-rich">${renderRichContent(loc.history)}</div>` : ""}
+      ${loc.history ? `<h4 class="md-h" style="margin-top:16px;">HISTÓRIA</h4><div class="modal-rich">${renderRichContent(loc.history)}</div>` : ""}
     `);
   }
 
-  // Fronteiras SVG + Pins
   const svgParts = [];
   locs.forEach((loc) => {
     if (Array.isArray(loc.border) && loc.border.length >= 3) {
@@ -237,11 +172,11 @@
       });
   }
   renderLocList();
+  document.getElementById("map-search")?.addEventListener("input", (e) => renderLocList(e.target.value));
 
-  // Inicia Globo 3D como visualização padrão + botão alternar 3D / 2D
   const globeCtrl = window.initMvGlobe3D?.({
     containerId: "globe-3d-wrap",
-    mapImage: SYNC.atlas?.mapImage || "https://i.imgur.com/QJdMd6b.png",
+    mapImage: mapImgUrl,
     locations: locs,
     onSelectLocation: openLocationModal
   });
@@ -254,8 +189,6 @@
       if (mode === "3d") setTimeout(() => globeCtrl?.resize?.(), 40);
     });
   });
-
-  document.getElementById("map-search").addEventListener("input", (e) => renderLocList(e.target.value));
 
   // ======================== 2. DATABASE D.R.A.G.O.N. ========================
   const factions = SYNC.atlas?.factions || [];
@@ -386,6 +319,7 @@
   // ======================== 3. LOJA (NET_MARKET) ========================
   const catalog = SYNC.store?.catalog || [];
   const tagChipsRoot = document.getElementById("market-tag-chips");
+  tagChipsRoot.innerHTML = "";
   const allTags = ["", ...new Set(catalog.map((i) => i.systemTag).filter(Boolean))];
   allTags.forEach((t) => {
     const b = document.createElement("button");
@@ -407,10 +341,10 @@
       renderMarket();
     });
   });
-  document.getElementById("filter-rarity").addEventListener("change", renderMarket);
-  document.getElementById("market-search").addEventListener("input", renderMarket);
+  document.getElementById("filter-rarity").addEventListener("change", () => renderMarket());
+  document.getElementById("market-search").addEventListener("input", () => renderMarket());
 
-  function renderMarket() {
+  renderMarket = function () {
     const grid = document.getElementById("market-grid");
     const banner = document.getElementById("market-banner");
     const rar = document.getElementById("filter-rarity").value.toLowerCase();
@@ -432,7 +366,7 @@
     } else if (currentMarketTab === "exclusive") {
       if (!player) {
         banner.style.display = "block";
-        banner.innerHTML = `🔗 <strong>Vincule sua conta do Foundry</strong> no topo da tela para visualizar os itens da sua <strong>Loja Exclusiva</strong> pessoal.`;
+        banner.innerHTML = `💬 <strong>Entre com Discord</strong> no topo da tela e vincule sua conta Foundry para ver sua <strong>Loja Exclusiva</strong>.`;
       } else {
         items = player.exclusiveStore?.items || [];
         banner.style.display = "block";
@@ -442,7 +376,7 @@
     } else if (currentMarketTab === "storage") {
       if (!player) {
         banner.style.display = "block";
-        banner.innerHTML = `🔗 <strong>Vincule sua conta do Foundry</strong> para ver os itens salvos no seu <strong>LOCAL_STORAGE</strong>.`;
+        banner.innerHTML = `💬 <strong>Entre com Discord</strong> para ver os itens salvos no seu <strong>LOCAL_STORAGE</strong>.`;
       } else {
         items = player.storageItems || [];
         banner.style.display = "block";
@@ -493,11 +427,11 @@
       });
       grid.appendChild(card);
     });
-  }
+  };
   renderMarket();
 
   // ======================== 4. PASSE DE BATALHA ========================
-  function renderBattlePass() {
+  renderBattlePass = function () {
     const bp = SYNC.store?.battlePass;
     const head = document.getElementById("bp-header");
     const weeksRoot = document.getElementById("bp-weeks");
@@ -515,7 +449,7 @@
         <span class="kicker">TEMPORADA ATIVA • 12 SEMANAS</span>
         <h2>${esc(bp.name || bp.id)}</h2>
       </div>
-      <div class="bp-tier-badge">${player ? `SEU PASSE: ${esc(player.passTier)}` : "VINCULE SUA CONTA PARA VER SEU TIER"}</div>
+      <div class="bp-tier-badge">${player ? `SEU PASSE: ${esc(player.passTier)}` : "ENTRE COM DISCORD PARA VER SEU TIER"}</div>
     `;
 
     weeksRoot.innerHTML = "";
@@ -547,6 +481,6 @@
       });
       weeksRoot.appendChild(card);
     });
-  }
+  };
   renderBattlePass();
 })();

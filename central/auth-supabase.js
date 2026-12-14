@@ -6,11 +6,25 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
   window.mvSupabase = sb;
 
-  const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
 
   const accModal = document.getElementById("acc-modal");
   const accCard = accModal?.querySelector(".acc-card");
   const linkBtn = document.getElementById("open-link-btn");
+
+  // Controle próprio do modal (não depende de central.js)
+  linkBtn?.addEventListener("click", () => {
+    renderAuthModal();
+    accModal?.classList.add("open");
+  });
+  accModal?.addEventListener("click", (e) => {
+    if (e.target.dataset.closeAcc) accModal.classList.remove("open");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") accModal?.classList.remove("open");
+  });
 
   let currentUser = null;
   let currentProfile = null;
@@ -34,17 +48,19 @@
         .limit(1);
       lastRequest = reqs?.[0] || null;
 
-      if (currentProfile?.foundry_username) {
-        window.mvApplyLinkedUsername?.(currentProfile.foundry_username);
-      } else {
-        window.mvApplyLinkedUsername?.("");
-      }
+      window.mvApplyLinkedUsername?.(currentProfile?.foundry_username || "");
     } else {
       window.mvApplyLinkedUsername?.("");
     }
 
     updateTopButton();
     renderAuthModal();
+
+    // Se veio da página principal com ?login=1 e ainda não está logado, abre o modal automaticamente
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("login") && !currentUser) {
+      accModal?.classList.add("open");
+    }
   }
 
   function updateTopButton() {
@@ -188,6 +204,5 @@
   }
 
   sb.auth.onAuthStateChange(() => { loadUserState(); });
-  // Aguarda central.js registrar mvApplyLinkedUsername
-  setTimeout(loadUserState, 150);
+  setTimeout(loadUserState, 180);
 })();
