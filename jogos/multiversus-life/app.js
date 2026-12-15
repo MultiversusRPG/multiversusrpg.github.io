@@ -3164,8 +3164,10 @@ ${RUN.classId ? `<div class="skill-list-item">
         const res = window.MVLife.PvE.startPveEncounter(RUN, mode, { withTeam: false });
         if (!res.ok) alert(res.msg);
       } else if (mode === "jewel") {
+        window.MVLife.Endgame.initWarJewels?.(RUN);
         const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
         const jm = (eg.jewelsMap || [])[0];
+        if (!jm) { alert("Nenhuma joia inicializada."); return; }
         if (jm) { jm.zone = RUN.currentZone; jm.discovered = true; jm.claimed = false; jm.lost = false; jm.despawned = false; }
         window.MVLife.Endgame.startJewelMicroStep(RUN, jm.id);
       }

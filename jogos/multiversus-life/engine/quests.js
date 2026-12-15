@@ -543,3 +543,13 @@ window.MVLife.Quests.applyQuestPerksToWarFighter = function applyQuestPerksToWar
     if (pk.id === "pacto_draconico")  { f.pg = (f.pg || 55) + 10; f.hpMax += 25; f.hp += 25; f.nexusMax += 18; f.nexus += 18; }
   });
 };
+
+window.MVLife.Quests.buildWebQuestEvent = function buildWebQuestEventExport(qId, stage = 1, state = null) {
+  const dq = window.MVLife?._PACK_A?.deepQuests?.[qId];
+  if (dq && Array.isArray(dq.stages)) {
+    const stg = dq.stages[(Number(stage) || 1) - 1];
+    if (stg) return JSON.parse(JSON.stringify(stg));
+  }
+  const all = window.MVLife?.Quests?.inspectWebQuestStages ? window.MVLife.Quests.inspectWebQuestStages(qId, state || { stats: {}, temperament: {} }) : [];
+  return all[(Number(stage) || 1) - 1] ? JSON.parse(JSON.stringify(all[(Number(stage) || 1) - 1])) : null;
+};
