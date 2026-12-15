@@ -616,7 +616,7 @@
 
     const dbNpc = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === r.name);
     const rImg = r.avatarImg || dbNpc?.img || dbNpc?.iconImg || "";
-    const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.style.display="none"" />` : "";
+    const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.remove()" />` : "";
     popupBody.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span class="beta-badge">DOSSIÊ DO RIVAL • INFO ${info}%</span>
@@ -783,7 +783,7 @@
 
     const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
     const avHtml = RUN.avatarUrl
-      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.style.display="none"" />`
+      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.remove()" />`
       : "";
 
     // Caixas de Atributos em Rank com indicação de influência (Print 2)
@@ -1043,7 +1043,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                   ${(() => {
     const dbN = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === e.name);
     const eImg = e.avatarImg || dbN?.img || dbN?.iconImg || "";
-    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.style.display="none"" />` : "";
+    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.remove()" />` : "";
   })()}<div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
                   <div class="cb-sub">${showName ? e.origin.name : "Origem ???"} • ${showClassPot ? e.cls.name : "Classe ???"} • ${showClassPot ? "Pot " + e.potential.code : "Pot ???"}</div>
                 </div>
@@ -1142,6 +1142,13 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
 
               <!-- 3. SELOS DE COMANDO (SP) & PARAR DE LUTAR -->
+              <div class="cb-guide-strip">
+                <div class="cb-guide-step"><span>1</span><b>Preparo (Opcional)</b><small>Ação de Mestre ou Selo não passa o turno</small></div>
+                <div class="cb-guide-arrow">→</div>
+                <div class="cb-guide-step"><span>2</span><b>Jogada da Rodada</b><small>Ataque &gt; Contra &gt; Defesa &gt; Ataque</small></div>
+                <div class="cb-guide-arrow">→</div>
+                <div class="cb-guide-step"><span>3</span><b>Choque Simultâneo</b><small>Os dois agem juntos — leia o rival!</small></div>
+              </div>
               <div class="cb-top-grid">
                 <div class="cb-section" style="margin:0;">
                   <div class="cb-sec-title">
@@ -1301,7 +1308,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
       const npcImgHtml = RUN.pendingEvent.npcImg
-        ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.style.display="none"" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
+        ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.remove()" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
         : "";
       popupBody.innerHTML = `
         <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
@@ -1486,6 +1493,7 @@ ${RUN.classId ? `<div class="skill-list-item">
 
   // ======================== MODO TESTE REAL (VISÃO DO JOGADOR) ========================
   const realStage = document.getElementById("real-stage");
+  function safeImgUrl(u) { const s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; }
   const LS_PLAYER_PROFILE = "mv_life_player_profile_v1";
   let realDraft = { step: 1, name: "", avatarUrl: "", origin: null, cls: null, pot: null };
 
@@ -1567,7 +1575,7 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     } else if (realDraft.step === 2) {
       const initName = realDraft.name || savedProf.name || "";
-      const initAv = realDraft.avatarUrl || savedProf.avatarUrl || "";
+      const initAv = safeImgUrl(realDraft.avatarUrl || savedProf.avatarUrl);
       const fbImg = "https://placehold.co/120x120/081226/e8b95a?text=SER";
 
       realStage.innerHTML =
@@ -1592,7 +1600,7 @@ ${RUN.classId ? `<div class="skill-list-item">
 
       realStage.querySelector("#real-av").addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        realStage.querySelector("#real-av-prev").src = val || fbImg;
+        realStage.querySelector("#real-av-prev").src = safeImgUrl(val) || fbImg;
       });
       realStage.querySelector("#btn-birth-back1").addEventListener("click", () => {
         realDraft.step = 1;
@@ -1601,7 +1609,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       realStage.querySelector("#real-form").addEventListener("submit", (e) => {
         e.preventDefault();
         realDraft.name = realStage.querySelector("#real-name").value.trim() || "Viajante";
-        realDraft.avatarUrl = realStage.querySelector("#real-av").value.trim();
+        realDraft.avatarUrl = safeImgUrl(realStage.querySelector("#real-av").value);
         localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify({ name: realDraft.name, avatarUrl: realDraft.avatarUrl }));
 
         // Sorteia Origem (em Eltoriel prioriza Mago/Divindade pela lore)
@@ -1714,8 +1722,8 @@ ${RUN.classId ? `<div class="skill-list-item">
     const hallHtml = hall.length
       ? '<div class="journey-grid">' + hall.map((h, idx) =>
         '<button type="button" class="journey-card" data-open-journey="' + idx + '">' +
-          (h.avatarUrl
-            ? '<img src="' + h.avatarUrl + '" class="journey-avatar" data-fb="" onerror="this.style.display=\'none\'" />'
+          (safeImgUrl(h.avatarUrl)
+            ? '<img src="' + safeImgUrl(h.avatarUrl) + '" class="journey-avatar" data-fb="" onerror="this.remove()" />'
             : '<div class="journey-avatar">✦</div>') +
           '<div style="min-width:0;flex:1;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
@@ -1729,22 +1737,6 @@ ${RUN.classId ? `<div class="skill-list-item">
         '</button>'
       ).join("") + '</div>'
       : '<p style="font-size:12.5px;color:var(--muted);">Nenhuma jornada salva ainda. Ao finalizar uma run, clique em <b>💾 Salvar Run nas Memórias</b> para guardá-la aqui!</p>';
-    const _unusedOldHall = false ? hall.map((h) =>
-        '<div class="hall-card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
-            '<div style="display:flex;align-items:center;gap:10px;">' +
-              (h.avatarUrl ? '<img src="' + h.avatarUrl + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--amber);" onerror="this.style.display="none"" />' : '') +
-              '<div><strong style="color:#fde68a;font-size:15px;">' + h.name + '</strong> <small style="color:var(--cyan);">(' + h.origin.toUpperCase() + ' / ' + h.cls.toUpperCase() + ' • Pot ' + h.potential + ')</small><br/><small style="color:var(--muted);">' + h.title + ' • Viveu ' + h.ageFinal + ' anos • Guerra: ' + h.daysWar + '/' + h.totalDays + 'd • ' + h.combatCount + ' combate(s)</small></div>' +
-            '</div>' +
-            '<span class="beta-badge">' + h.wish + '</span>' +
-          '</div>' +
-          (h.bondSummary ? '<div style="font-size:12px;color:#f9a8d4;margin-bottom:6px;">' + h.bondSummary + '</div>' : '') +
-          '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:6px;"><b>Stats:</b> Arc ' + h.stats.arcanismo + ' • Atl ' + h.stats.atletismo + ' • Exp ' + h.stats.experiencia + ' • Von ' + h.stats.vontade + ' • Ami ' + h.stats.amizade + ' • Uni ' + h.stats.unidades + '</div>' +
-          (h.timeline?.length ? '<div class="ep-timeline" style="margin:6px 0;">' + h.timeline.map((t) => '<div class="ep-step" style="margin-bottom:6px;"><small style="color:var(--cyan);">' + t.age + 'a • ' + t.chapter + ':</small> <span style="font-size:12px;color:#e2e8f0;">' + t.text + '</span></div>').join("") + '</div>' : '') +
-        '</div>'
-      ).join("")
-      : '<p style="font-size:12.5px;color:var(--muted);">Nenhuma run salva ainda. Ao finalizar uma run, clique em <b>💾 Salvar Run nas Memórias</b> para guardá-la aqui!</p>';
-
     root.innerHTML =
       '<div class="stat-pills" style="margin-bottom:16px;">' +
         '<div class="pill"><span>Conquistas</span><strong style="color:#4ade80;">' + unlockedCount + '/' + Meta.ACHIEVEMENTS.length + '</strong></div>' +
@@ -1799,7 +1791,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     ).join("");
     popupBody.innerHTML =
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">' +
-        (entry.avatarUrl ? '<img src="' + entry.avatarUrl + '" class="dossier-avatar" />' : '<div class="journey-avatar" style="width:60px;height:60px;">✦</div>') +
+        (safeImgUrl(entry.avatarUrl) ? '<img src="' + safeImgUrl(entry.avatarUrl) + '" class="dossier-avatar" />' : '<div class="journey-avatar" style="width:60px;height:60px;">✦</div>') +
         '<div>' +
           '<span class="beta-badge">HISTÓRICO DE JORNADA • ' + (entry.savedAt || "") + '</span>' +
           '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:4px 0 2px;">' + entry.name + '</h3>' +
@@ -1857,7 +1849,10 @@ ${RUN.classId ? `<div class="skill-list-item">
     if (on) {
       renderGmPanel();
       document.getElementById("gm-modal")?.classList.remove("hidden");
+    } else {
+      document.getElementById("gm-modal")?.classList.add("hidden");
     }
+    window.MVLife?.Backdrop?.resize?.();
   }
 
   // Botões do Menu Principal
