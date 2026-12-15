@@ -341,7 +341,7 @@ window.MVLife.Endgame = (() => {
   function initWarJewels(state) {
     const eg = ensureEndgameState(state);
     if (eg.jewelsMap) return state;
-    const map = state.adventureMap || [];
+    const map = state.adventureMap || state.mapAreas || [];
     const zoneNames = map.map((z) => z.name);
     const shuffled = zoneNames.slice().sort(() => Math.random() - 0.5);
     eg.jewelsMap = JEWEL_DEFS.map((j, idx) => ({
@@ -362,7 +362,7 @@ window.MVLife.Endgame = (() => {
   function syncLostJewels(state) {
     const eg = ensureEndgameState(state);
     if (!eg?.jewelsMap) return;
-    const collapsedNames = new Set((state.adventureMap || []).filter((z) => z.collapsed).map((z) => z.name));
+    const collapsedNames = new Set((state.adventureMap || state.mapAreas || []).filter((z) => z.collapsed).map((z) => z.name));
     eg.jewelsMap.forEach((jm) => {
       if (!jm.claimed && !jm.lost && collapsedNames.has(jm.zone)) {
         jm.lost = true;

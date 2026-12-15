@@ -168,9 +168,7 @@ window.MVLife.Bonds = (() => {
         originId: cd.originId || "monstro", classId: cd.classId || "berserker", potential: pot,
         stats: cd.stats || { arcanismo: 100, atletismo: 110, experiencia: 95, vontade: 105, amizade: 30, saude: 100, unidades: 99 },
         passives: (rules.passives || []).slice(0, 3),
-        actives: (rules.actives || []).slice(0, 2),
-        rules
-      });
+        actives: (rules.actives || []).slice(0, 2)}, rules);
       return {
         id: "boss_sys_destroyer",
         name: cd.name + " (Destruidor)",
@@ -199,9 +197,7 @@ window.MVLife.Bonds = (() => {
       name: "Destruidor de Sistemas",
       originId: ori.id, classId: cls.id, potential: pot, stats,
       passives: (rules.passives || []).slice(0, 3),
-      actives: (rules.actives || []).slice(0, 2),
-      rules
-    });
+      actives: (rules.actives || []).slice(0, 2)}, rules);
     return {
       id: "boss_sys_destroyer",
       name: "Destruidor de Sistemas",

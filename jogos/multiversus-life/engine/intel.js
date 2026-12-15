@@ -84,7 +84,7 @@ window.MVLife.Intel = (() => {
     // Mais demorado para descobrir: perto +11~15%, longe +6~10%
     const expBonus = Math.floor((state.stats?.experiencia || 20) / 35);
     const gain = isNear ? (rnd(11, 15) + expBonus) : (rnd(6, 9) + Math.floor(expBonus * 0.6));
-    rv.info = Math.min(100, (rv.info || 0) + gain);
+    rv.info = Math.min(100, Math.max(rv.info || 0, rv.infoKnown || 0) + gain); rv.infoKnown = rv.info;
     if (rv.info >= 25) rv.metPlayer = true;
     if (rv.info >= 50) {
       rv.hideoutFound = true;
@@ -199,11 +199,11 @@ window.MVLife.Intel = (() => {
 
     if (mode === "spy") {
       const gain = rnd(16, 22);
-      rv.info = Math.min(100, (rv.info || 0) + gain);
+      rv.info = Math.min(100, Math.max(rv.info || 0, rv.infoKnown || 0) + gain); rv.infoKnown = rv.info;
       rv.exposureOnPlayer = Math.min(100, (rv.exposureOnPlayer || 0) + 8);
       state.chronicle.unshift({
         meta: `Dia ${state.day || 1}`,
-        text: `👁️ [Infiltração de Base] Você espionou o esconderijo de ${lbl} em ${rv.base.zone} (+${gain}% Dossiê → ${rv.info}%). Desejo suspeito: "${rv.wish?.label || "Oculto"}".`,
+        text: `👁️ [Infiltração de Base] Você espionou o esconderijo de ${lbl} em ${rv.base.zone} (+${gain}% Dossiê → ${rv.info}%). Desejo suspeito: "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto')) || "Oculto"}".`,
         chips: [`Dossiê ${rv.info}%`, "Espionagem"]
       });
       return { ok: true };
@@ -218,9 +218,9 @@ window.MVLife.Intel = (() => {
       rv.base.fort = Math.max(0, (rv.base.fort || 1) - 1);
       rv.base.hp = Math.max(0, (rv.base.hp || 100) - 45);
       let dmg = 0;
-      if (rv.fighter) {
-        dmg = Math.max(12, Math.round(rv.fighter.hpMax * 0.20));
-        rv.fighter.hp = Math.max(5, rv.fighter.hp - dmg);
+      if (rv.fighter || rv.hpMax) {
+        dmg = Math.max(12, Math.round((rv.fighter || rv).hpMax * 0.20));
+        (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
       }
       state.chronicle.unshift({
         meta: `Dia ${state.day || 1}`,
@@ -235,9 +235,9 @@ window.MVLife.Intel = (() => {
     rv.base.hp = Math.max(0, (rv.base.hp || 100) - 65);
     rv.exposureOnPlayer = Math.min(100, (rv.exposureOnPlayer || 0) + 18);
     let dmg = 0;
-    if (rv.fighter) {
-      dmg = Math.max(16, Math.round(rv.fighter.hpMax * 0.26));
-      rv.fighter.hp = Math.max(5, rv.fighter.hp - dmg);
+    if (rv.fighter || rv.hpMax) {
+      dmg = Math.max(16, Math.round((rv.fighter || rv).hpMax * 0.26));
+      (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
     }
     if (state.fighter) {
       state.fighter.hp = Math.max(10, state.fighter.hp - Math.round(state.fighter.hpMax * 0.09));
@@ -272,8 +272,8 @@ window.MVLife.Intel = (() => {
           temp: { compaixao: 1 },
           intelBoost: { rivalId: rv.id, info: 16, aff: wishMatch ? 2 : 0, revealWish: true },
           log: wishMatch
-            ? `Os desejos de vocês ressoaram! ${lbl} revelou buscar "${rv.wish?.label}" (+16% Dossiê, +Afinidade).`
-            : `${lbl} ouviu com cautela e deixou escapar seu foco: "${rv.wish?.label}" (+16% Dossiê).`
+            ? `Os desejos de vocês ressoaram! ${lbl} revelou buscar "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto'))}" (+16% Dossiê, +Afinidade).`
+            : `${lbl} ouviu com cautela e deixou escapar seu foco: "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto'))}" (+16% Dossiê).`
         },
         {
           label: "📂 Propor troca mútua de informações sobre outros competidores",
@@ -306,12 +306,12 @@ window.MVLife.Intel = (() => {
 
   // Checa se um NPC se rende no combate (limiar 2%, 15% ou 0% nunca — e se o hit zerou direto, morre antes de se render!)
   function checkNpcSurrender(rival, prevHp, newHp) {
-    if (!rival || rival.isSystemDestroyer || !rival.fighter) return { surrendered: false };
+    if (!rival || rival.isSystemDestroyer || !(rival.fighter || rival)) return { surrendered: false };
     const thr = rival.surrenderAt ?? 0;
     if (thr <= 0) return { surrendered: false };
     // Se o dano levou direto para <= 0, morreu antes de conseguir se render!
     if (newHp <= 0) return { surrendered: false, diedBeforeSurrender: true };
-    const ratio = newHp / Math.max(1, rival.fighter.hpMax || 100);
+    const ratio = newHp / Math.max(1, (rival.fighter || rival).hpMax || 100);
     if (ratio <= thr) {
       rival.surrendered = true;
       rival.alive = false; // Sai da disputa pelo Feast, mas sobrevive!
@@ -338,9 +338,7 @@ window.MVLife.Intel = (() => {
       name: name || "Sequestrado",
       originId: ori.id, classId: cls.id, potential: pot, stats,
       passives: (rules.passives || []).slice(0, 1),
-      actives: (rules.actives || []).slice(0, 1),
-      rules
-    });
+      actives: (rules.actives || []).slice(0, 1)}, rules);
     fighter.systemPoints = 0; // Sem System Points!
     return {
       name: name || "Kael (Sequestrado)",
@@ -362,11 +360,11 @@ window.MVLife.Intel = (() => {
     const ally = state.kidnappedAlly;
     if (!ally || !ally.alive || !ally.fighter) return { ok: false, msg: "Você não possui um Sequestrado vivo para enviar." };
     const rv = (state.rivals || []).find((r) => r.id === rivalId && r.alive && !r.surrendered);
-    if (!rv || !rv.fighter) return { ok: false, msg: "Selecione um competidor vivo." };
+    if (!rv) return { ok: false, msg: "Selecione um competidor vivo." };
 
     const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
     const af = ally.fighter;
-    const rf = rv.fighter;
+    const rf = rv.fighter || rv;
     const aPow = (af.pg || 40) + rnd(-10, 14);
     const rPow = (rf.pg || 45) + rnd(-10, 14);
 
@@ -399,9 +397,9 @@ window.MVLife.Intel = (() => {
   // Modal do Dossiê Real e Completo do NPC (ficha real revelada por faixas de % + skills repetidas em combate)
   function buildFullDossierHtml(state, rv) {
     ensureIntelState(state);
-    const info = rv.info || 0;
+    const info = Math.max(rv.info || 0, rv.infoKnown || 0);
     const p = window.MVLife?.Bonds?.getPersonality ? window.MVLife.Bonds.getPersonality(rv.personalityId) : { name: "Desconhecida", icon: "🎭" };
-    const f = rv.fighter || {};
+    const f = rv.fighter || rv;
     const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
     const seenEntries = Object.entries(rv.seenSkills || {});
     const confirmedSkills = seenEntries.filter(([, c]) => c >= 2).map(([n, c]) => `<span class="ar-pill spec">✔ ${n} (${c}x vista)</span>`);
@@ -415,8 +413,8 @@ window.MVLife.Intel = (() => {
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;">
         <div class="ca-box"><small style="color:#94a3b8;">Personalidade (25%+)</small><strong>${info >= 25 ? `${p.icon} ${p.name}` : "🔒 Desconhecida"}</strong></div>
-        <div class="ca-box"><small style="color:#94a3b8;">Origem &amp; Classe (50%+)</small><strong>${info >= 50 ? `${String(rv.originId || "?").toUpperCase()} / ${String(rv.classId || "?").toUpperCase()}` : "🔒 Bloqueado"}</strong></div>
-        <div class="ca-box"><small style="color:#94a3b8;">Potencial &amp; Rendição (75%+)</small><strong>${info >= 75 ? `Potencial ${rv.potential} • ${surrenderLbl}` : "🔒 Bloqueado"}</strong></div>
+        <div class="ca-box"><small style="color:#94a3b8;">Origem &amp; Classe (50%+)</small><strong>${info >= 50 ? `${String(rv.origin?.name || rv.originId || '?').toUpperCase()} / ${String(rv.cls?.name || rv.classId || '?').toUpperCase()}` : "🔒 Bloqueado"}</strong></div>
+        <div class="ca-box"><small style="color:#94a3b8;">Potencial &amp; Rendição (75%+)</small><strong>${info >= 75 ? `Potencial ${typeof rv.potential === 'object' ? rv.potential.code : (rv.potential || '?')} • ${surrenderLbl}` : "🔒 Bloqueado"}</strong></div>
         <div class="ca-box"><small style="color:#94a3b8;">Base / Esconderijo (50%+)</small><strong>${info >= 50 || rv.base?.discovered ? `🏕️ ${rv.base?.zone || rv.zone} (Fort Nv.${rv.base?.fort ?? 1})` : "🔒 Não localizado"}</strong></div>
       </div>
 
@@ -424,7 +422,7 @@ window.MVLife.Intel = (() => {
         <small style="color:var(--gold);">Histórico &amp; Origem (50%+)</small>
         <p>${info >= 50 ? rv.historyBg : "🔒 Continue investigando este competidor para reconstruir seu passado antes do Lobby."}</p>
         <small style="color:#7dd3fc;margin-top:4px;">Desejo Declarado (75%+)</small>
-        <p>${info >= 75 || rv.wishRevealed ? `✨ "${rv.wish?.label}" — ${rv.wish?.desc}` : "🔒 Desejo ainda oculto. Converse com ele no Lobby ou chegue a 75% de Info."}</p>
+        <p>${info >= 75 || rv.wishRevealed ? `✨ "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto'))}" — ${(typeof rv.wish === 'string' ? '' : (rv.wish?.desc || ''))}` : "🔒 Desejo ainda oculto. Converse com ele no Lobby ou chegue a 75% de Info."}</p>
       </div>
 
       <div class="ca-box" style="margin-bottom:10px;">

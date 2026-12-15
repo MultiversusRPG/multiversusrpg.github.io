@@ -863,18 +863,6 @@ window.MVLife.Run = (() => {
     }
   }
 
-  function pushChron(state, text, chips = []) {
-    if (!Array.isArray(state.chronicle)) state.chronicle = [];
-    const meta = state.phase === "cycles" ? `${state.age}a • C${state.cycle}` : `Dia ${state.day}`;
-    state.chronicle.unshift({ meta, text, chips });
-    state.log.push(text);
-    if (!state.potentialRevealed && (state.stats?.experiencia || 0) >= 30) {
-      state.potentialRevealed = true;
-      const rev = `✨ [Descoberta] Após muito estudo e autoconhecimento, você compreendeu seu teto: Potencial ${state.potential}!`;
-      state.chronicle.unshift({ meta, text: rev, chips: ["Potencial " + state.potential] });
-      state.log.push(rev);
-    }
-  }
 
   function advanceCycleCounter(state, ori) {
     state.cycle += 1;
@@ -971,6 +959,15 @@ window.MVLife.Run = (() => {
       rivals.push(f);
     }
 
+    rivals.forEach((rv, i) => {
+      rv.id = rv.id || ("rv_" + i);
+      rv.classId = rv.classId || rv.cls?.id || "vanguarda";
+      rv.originId = rv.originId || rv.origin?.id || "humano";
+      rv.info = rv.infoKnown || 0;
+      rv.pg = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(rv, rv.classId) : Math.round(((rv.attrs?.corpo || 10) + (rv.attrs?.poder || 10) + (rv.attrs?.coordenacao || 10)) * 2.1); rv._pgBalanced = true;
+    });
+    if (state.fighter) { state.fighter.pg = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(state.fighter, state.classId) : 60; state.fighter._pgBalanced = true; }
+    state.adventureMap = state.mapAreas || state.adventureMap || [];
     state.rivals = rivals;
     state.day = 1;
     state.phase = "adventure_day";
@@ -1679,6 +1676,11 @@ window.MVLife.Run = (() => {
   }
 
   function travelToAdjacentZone(state, targetZoneName, rules) {
+    if (state.phase !== "adventure_day" || (state.warPeriod === "dia0" && !state.warTutorialDone)) return state;
+    if (state.movedOnDay === state.day) return state;
+    state.movedOnDay = state.day;
+    const zMatch = (state.mapAreas || state.adventureMap || []).find((a) => a.name === targetZoneName);
+    if (zMatch) state.currentAreaId = zMatch.id;
     const prevZone = state.currentZone;
     state.currentZone = targetZoneName;
     state.traveledToday = true;
@@ -1705,7 +1707,8 @@ window.MVLife.Run = (() => {
     } else {
       state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
     }
-    state.warPeriod = "tarde";
+    state.warPeriod = "noite";
+    state.phase = "adventure_night";
     saveRun(state);
     return state;
   }
@@ -1860,7 +1863,7 @@ window.MVLife.Run = (() => {
   function _advanceToLobbyAlias(state, rules, eventsData, namesData, liveSync, areasData, expansionData) {
     if (rules) window.MVLife._RULES = rules;
     if (expansionData) window.MVLife._EXPANSION = expansionData;
-    return enterAdventure(state, rules, eventsData, namesData, liveSync, areasData, expansionData);
+    return enterAdventure(state, rules, eventsData, namesData, liveSync, null, areasData);
   }
 
   return {

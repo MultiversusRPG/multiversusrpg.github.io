@@ -19,13 +19,13 @@ window.MVLife.WarV2 = (() => {
   function getCompetitorLabel(rival) {
     if (!rival) return "Competidor Desconhecido";
     const num = rival.compNum || "?";
-    const knowsName = (rival.info || 0) >= 25 || rival.metPlayer;
+    const knowsName = Math.max(rival.info || 0, rival.infoKnown || 0) >= 25 || rival.metPlayer;
     return knowsName ? `Competidor #${num}: ${rival.name}` : `Competidor #${num}`;
   }
 
   // Inicializa metadados da Guerra v2 ao entrar na Aventura (7 spawns separados, #1-#7, explorações finitas, 2 áreas finais sem Shamium)
   function initWarV2State(state) {
-    const map = state.adventureMap || [];
+    const map = state.adventureMap || state.mapAreas || [];
     // Garante que os 7 competidores (Jogador + 6 Rivais) nasçam em áreas SEPARADAS
     const areaNames = map.map((z) => z.name);
     const shuffled = areaNames.slice().sort(() => Math.random() - 0.5);

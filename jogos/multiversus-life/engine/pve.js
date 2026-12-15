@@ -20,7 +20,7 @@ window.MVLife.PvE = (() => {
     const data = packH || window.MVLife._PACK_H;
     if (!state || !data || state.pveWorld) return state;
 
-    const map = state.adventureMap || [];
+    const map = state.adventureMap || state.mapAreas || [];
     const zoneNames = map.map((z) => z.name);
     const creaturesByZone = {};
     zoneNames.forEach((z) => { creaturesByZone[z] = []; });
@@ -103,7 +103,7 @@ window.MVLife.PvE = (() => {
   function getRadarAlerts(state) {
     const pw = ensurePveState(state);
     if (!pw) return { miniDist: 99, bossDist: 99, alerts: [] };
-    const map = state.adventureMap || [];
+    const map = state.adventureMap || state.mapAreas || [];
     const myIdx = map.findIndex((z) => z.name === state.currentZone);
     const alerts = [];
 
@@ -264,13 +264,13 @@ window.MVLife.PvE = (() => {
     }
     const pactAllies = (state.rivals || []).filter((r) => r.alive && !r.surrendered && (r.allied || r.relationType === "amante" || r.relationType === "camarada"));
     pactAllies.slice(0, 2).forEach((r) => {
-      if (r.fighter) {
+      if (r.fighter || r.hpMax) {
         allies.push({
           id: r.id,
           name: r.name + (r.allied ? " (Aliado)" : " (Vínculo)"),
-          hp: r.fighter.hp,
-          hpMax: r.fighter.hpMax,
-          pg: r.fighter.pg || 48,
+          hp: (r.fighter || r).hp,
+          hpMax: (r.fighter || r).hpMax,
+          pg: (r.fighter || r).pg || 48,
           ref: r.fighter,
           rivalObj: r
         });
@@ -279,13 +279,13 @@ window.MVLife.PvE = (() => {
     if (includeCoalition) {
       const extra = (state.rivals || []).filter((r) => r.alive && !r.surrendered && !allies.some((a) => a.id === r.id)).slice(0, 2);
       extra.forEach((r) => {
-        if (r.fighter) {
+        if (r.fighter || r.hpMax) {
           allies.push({
             id: r.id,
             name: (window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(r) : r.name) + " (Coalizão)",
-            hp: r.fighter.hp,
-            hpMax: r.fighter.hpMax,
-            pg: r.fighter.pg || 50,
+            hp: (r.fighter || r).hp,
+            hpMax: (r.fighter || r).hpMax,
+            pg: (r.fighter || r).pg || 50,
             ref: r.fighter,
             rivalObj: r
           });
@@ -322,7 +322,7 @@ window.MVLife.PvE = (() => {
       sourceRef = pw.boss;
       title = `BOSS DO LOBBY: ${pw.boss.icon} ${pw.boss.name}`;
     } else if (mode === "passage") {
-      const zObj = (state.adventureMap || []).find((z) => z.name === state.currentZone);
+      const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === state.currentZone);
       const pool = window.MVLife._PACK_H?.minionsByUniverse?.[zObj?.universe] || window.MVLife._PACK_H?.minionsByUniverse?.["Lobby Original"] || [];
       const count = rnd(1, 2);
       for (let i = 0; i < count; i++) {
@@ -732,8 +732,7 @@ window.MVLife.PvE = (() => {
         name: state.name, originId: state.originId, classId: state.classId || "vanguarda",
         potential: state.potential, stats: state.stats,
         passives: state.acquiredPassives || [], actives: state.acquiredActives || [],
-        items: state.acquiredItems || [], originTrait: state.originTrait || null, rules
-      });
+        items: state.acquiredItems || [], originTrait: state.originTrait || null}, rules);
     }
     const en = questCombatCfg.enemy;
     state.activePve = {

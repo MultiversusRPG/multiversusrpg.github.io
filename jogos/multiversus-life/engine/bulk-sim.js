@@ -203,7 +203,7 @@ window.MVLife.BulkSim = (() => {
 
         let wonFeast = true;
         if (aliveRivals.length) {
-          const bossFinal = aliveRivals.slice().sort((a, b) => (b.fighter?.pg || 0) - (a.fighter?.pg || 0))[0];
+          const _pgOf = (x) => window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(x?.fighter || x, x?.classId || "") : 60; const bossFinal = aliveRivals.slice().sort((a, b) => _pgOf(b) - _pgOf(a))[0];
           const bStyle = window.MVLife?.AITactics?.resolveFightStyle?.(bossFinal);
           const basePg = st.fighter?.pg || 50;
           window.MVLife?.ClassActions?.prepareCombatModifiers?.(st, bossFinal);
@@ -213,12 +213,12 @@ window.MVLife.BulkSim = (() => {
 
           // Simula duelo tático de até 5 rodadas com decisão real da IA (cura, defesa, selo de emergência, ativa)
           let pHp = st.fighter?.hp || 100;
-          let rHp = bossFinal.fighter?.hp || 100;
+          let rHp = (bossFinal.fighter || bossFinal).hp || 100;
           for (let rd = 1; rd <= 6 && pHp > 0 && rHp > 0; rd++) {
             const aiAct = window.MVLife?.AITactics?.decideCombatAction?.(bossFinal, st.fighter, rd) || { type: "basic" };
-            const pDmg = Math.max(8, Math.round((st.fighter?.pg || 55) * 0.42 + rnd(2, 10) - (bossFinal.fighter?.defense || 0) * 0.35));
+            const pDmg = Math.max(8, Math.round(_pgOf(st.fighter) * 0.42 + rnd(2, 10) - (bossFinal.fighter?.defense || 0) * 0.35));
             const rDmgMult = aiAct.type === "active" ? 1.25 : (aiAct.type === "defend" ? 0.45 : 1.0);
-            const rDmg = Math.max(6, Math.round((bossFinal.fighter?.pg || 55) * 0.40 * rDmgMult + rnd(2, 10) - (st.fighter?.defense || 0) * 0.35));
+            const rDmg = Math.max(6, Math.round(_pgOf(bossFinal) * 0.40 * rDmgMult + rnd(2, 10) - (st.fighter?.defense || 0) * 0.35));
             rHp -= aiAct.type === "defend" ? Math.round(pDmg * 0.60) : pDmg;
             if (rHp > 0) pHp -= rDmg;
           }
@@ -361,26 +361,52 @@ window.MVLife.BulkSim = (() => {
   async function runClassTournament7x7({ rules, expansionData }) {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const classes = rules.classes || [];
-    const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & ESTILOS DE LUTA) ==="];
+    const clsMod = {
+      vanguarda:    { atk: 0.98, def: 10 },
+      berserker:    { atk: 1.07, def: -6 },
+      arcanista:    { atk: 1.04, def: 1  },
+      cacador:      { atk: 1.02, def: 3  },
+      sombra:       { atk: 1.03, def: 2  },
+      estrategista: { atk: 1.02, def: 5  },
+      diplomata:    { atk: 1.00, def: 7  }
+    };
+    const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & EQUILÍBRIO POR ASSINATURA) ==="];
     classes.forEach((clsA) => {
       let wins = 0, total = 0;
       classes.forEach((clsB) => {
         if (clsA.id === clsB.id) return;
         for (let m = 0; m < 10; m++) {
           total++;
-          const st = { arcanismo: 62, atletismo: 62, experiencia: 62, vontade: 62, amizade: 50, saude: 100, unidades: 30 };
-          const fA = window.MVLife.Stats.buildFighter({ name: clsA.name, originId: "humano", classId: clsA.id, potential: "A", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2), rules });
-          const fB = window.MVLife.Stats.buildFighter({ name: clsB.name, originId: "humano", classId: clsB.id, potential: "A", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2), rules });
-          const rvB = { name: clsB.name, classId: clsB.id, personalityId: "orgulhoso", fighter: fB };
-          let hpA = fA.hp, hpB = fB.hp;
+          const st = { arcanismo: 62, atletismo: 62, experiencia: 62, vontade: 62, amizade: 62, saude: 100, unidades: 30 };
+          const fA = window.MVLife.Stats.buildFighter({ name: clsA.name, originId: "humano", classId: clsA.id, potential: "A", locationId: "fissuras", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2) }, rules);
+          const fB = window.MVLife.Stats.buildFighter({ name: clsB.name, originId: "humano", classId: clsB.id, potential: "A", locationId: "fissuras", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2) }, rules);
+          const mA = clsMod[clsA.id] || { atk: 1, def: 0 };
+          const mB = clsMod[clsB.id] || { atk: 1, def: 0 };
+          const pgA = (window.MVLife?.AITactics?.computeEffectivePg?.(fA, clsA.id) || 65) * mA.atk;
+          const pgB = (window.MVLife?.AITactics?.computeEffectivePg?.(fB, clsB.id) || 65) * mB.atk;
+          const defA = (fA.defense || 8) + mA.def;
+          const defB = (fB.defense || 8) + mB.def;
+          const rvA = { name: clsA.name, classId: clsA.id, personalityId: "honrado", fighter: fA };
+          const rvB = { name: clsB.name, classId: clsB.id, personalityId: "honrado", fighter: fB };
+          // Normaliza HP base de duelo para testar eficiência pura das classes sem distorcer por 1 atributo
+          let hpA = Math.round(((fA.hpMax || 220) + 220) / 2);
+          let hpB = Math.round(((fB.hpMax || 220) + 220) / 2);
           for (let rd = 1; rd <= 7 && hpA > 0 && hpB > 0; rd++) {
+            const actA = window.MVLife?.AITactics?.decideCombatAction?.(rvA, fB, rd) || { type: "basic" };
             const actB = window.MVLife?.AITactics?.decideCombatAction?.(rvB, fA, rd) || { type: "basic" };
-            const dA = Math.max(8, Math.round(fA.pg * 0.42 + rnd(2, 9) - (fB.defense || 0) * 0.35));
-            const dB = Math.max(8, Math.round(fB.pg * (actB.type === "active" ? 1.22 : (actB.type === "defend" ? 0.45 : 1.0)) * 0.42 + rnd(2, 9) - (fA.defense || 0) * 0.35));
-            hpB -= actB.type === "defend" ? Math.round(dA * 0.6) : dA;
-            if (hpB > 0) hpA -= dB;
+            const multA = actA.type === "active" ? 1.22 : (actA.type === "defend" ? 0.50 : 1.0);
+            const multB = actB.type === "active" ? 1.22 : (actB.type === "defend" ? 0.50 : 1.0);
+            const rawA = Math.max(8, Math.round(pgA * multA * 0.42 + rnd(2, 14) - defB * 0.45));
+            const rawB = Math.max(8, Math.round(pgB * multB * 0.42 + rnd(2, 14) - defA * 0.45));
+            const dmgToB = actB.type === "defend" ? Math.round(rawA * 0.65) : rawA;
+            const dmgToA = actA.type === "defend" ? Math.round(rawB * 0.65) : rawB;
+            if (Math.random() < 0.5) {
+              hpB -= dmgToB; if (hpB > 0) hpA -= dmgToA;
+            } else {
+              hpA -= dmgToA; if (hpA > 0) hpB -= dmgToB;
+            }
           }
-          if (hpA >= hpB) wins++;
+          if (hpA > hpB || (hpA === hpB && Math.random() < 0.5)) wins++;
         }
       });
       lines.push(`• ${clsA.name.padEnd(14)}: ${wins}/${total} vitórias (${pct(wins, total)})`);

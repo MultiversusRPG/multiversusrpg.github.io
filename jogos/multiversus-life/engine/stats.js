@@ -12,11 +12,11 @@ window.MVLife.Stats = (() => {
   }
 
   function buildFighter(config, rules) {
-    if (typeof rules === "undefined" || !rules) { rules = window.MVLife?._RULES || { origins: [], classes: [], potentials: [] }; }
+    if (typeof rules === "undefined" || !rules) { rules = config?.rules || window.MVLife?._RULES || { origins: [], classes: [], potentials: [], locations: [], ranks: [] }; }
     const origin = rules.origins.find((o) => o.id === config.originId) || rules.origins[0];
     const cls = rules.classes.find((c) => c.id === config.classId) || rules.classes[0];
     const pot = rules.potentials.find((p) => p.code === config.potential) || rules.potentials[2];
-    const loc = rules.locations.find((l) => l.id === config.locationId) || rules.locations[0];
+    const loc = (rules.locations || []).find((l) => l.id === config.locationId) || (rules.locations || [])[0] || { id: "fissuras", name: "Fissuras" };
 
     // 7 Estatísticas Contínuas (0 a 220, limitadas pelo teto do Potencial)
     const s = config.stats || {

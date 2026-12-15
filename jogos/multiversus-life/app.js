@@ -625,33 +625,10 @@
     const dbNpc = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === r.name);
     const rImg = r.avatarImg || dbNpc?.img || dbNpc?.iconImg || "";
     const dosAv = (showName && rImg) ? `<img src="${rImg}" class="dossier-avatar" onerror="this.remove()" />` : "";
-    popupBody.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="beta-badge">DOSSIÊ DO RIVAL • INFO ${info}%</span>
-        <span class="info-dots">${dots(lvl)}</span>
-      </div>
-      <div class="dossier-head">
-        ${dosAv}
-        <div>
-          <h3 style="font-family:'Orbitron',sans-serif;color:#fde68a;margin:0;">${showName ? r.name : "Ser Desconhecido (" + r.zone + ")"}</h3>
-          ${showName && r.isCanon ? '<small style="color:var(--cyan);">★ Personagem Canônico da Database</small>' : ""}
-        </div>
-      </div>
-      <div class="dossier-grid">
-        <div class="dossier-lbl">Status</div><div class="dossier-val">${r.alive ? (r.affinity >= 3 ? "🤝 Aliado" : "⚔️ Ativo") : "💀 Derrotado"} (Afinidade: ${r.affinity > 0 ? "+" : ""}${r.affinity})</div>
-        <div class="dossier-lbl">Zona Atual</div><div class="dossier-val">${r.zone}</div>
-        <div class="dossier-lbl">Origem</div><div class="dossier-val ${showName ? "" : "unknown"}">${showName ? r.origin.name : "Desconhecido (requer 25% Info)"}</div>
-        <div class="dossier-lbl">Classe</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? r.cls.name : "Desconhecido (requer 50% Info)"}</div>
-        <div class="dossier-lbl">Potencial</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? "Rank " + r.potential.code : "Desconhecido (requer 50% Info)"}</div>
-        <div class="dossier-lbl">Desejo</div><div class="dossier-val ${showMid ? "" : "unknown"}">${showMid ? (r.wish || "—") : "Desconhecido (requer 50% Info)"}</div>
-        <div class="dossier-lbl">Parâmetros</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `HP ${r.hp}/${r.hpMax} • NX ${r.nexus}/${r.nexusMax} | Corpo ${attrToRank(r.attrs.corpo)} • Coord ${attrToRank(r.attrs.coordenacao)} • Sent ${attrToRank(r.attrs.sentidos)} • Mente ${attrToRank(r.attrs.mente)} • Poder ${attrToRank(r.attrs.poder)}` : "Desconhecido (requer 75% Info)"}</div>
-        <div class="dossier-lbl">Habilidades</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? `${r.cls.fixedSkill}<br/><small style="color:var(--cyan);">Ativas: ${(r.actives||[]).slice(0,3).map(x => x.name).join(", ") || "Nenhuma"}</small>` : "Desconhecido (requer 75% Info)"}</div>
-        <div class="dossier-lbl">Ponto Fraco</div><div class="dossier-val ${showFull ? "" : "unknown"}">${showFull ? "🎯 Liberado em Combate!" : "Bloqueado (requer 70%+ Info)"}</div>
-      </div>
-      <button type="button" id="btn-close-dos" class="btn btn-cyan" style="width:100%;margin-top:10px;">Fechar Dossiê</button>
-    `;
-    popupEl.classList.remove("hidden");
-    popupBody.querySelector("#btn-close-dos").addEventListener("click", () => popupEl.classList.add("hidden"));
+    if (window.MVLife?.Intel?.buildFullDossierHtml) {
+      popupBody.innerHTML = window.MVLife.Intel.buildFullDossierHtml(RUN, r);
+      popupEl.classList.remove("hidden");
+    }
   }
 
   let tlTimer = null;
@@ -828,7 +805,7 @@
           { k: "HP", v: Math.round((run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100) + "%", p: (run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100, c: "#4ade80" },
           { k: "Nexus", v: Math.round((run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100) + "%", p: (run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100, c: "#38bdf8" },
           { k: "Mana Dia", v: (run.activeCombat.masterMana ?? 100), p: ((run.activeCombat.masterMana ?? 100) / Math.max(1, run.activeCombat.masterManaMax || 100)) * 100, c: "#c084fc" },
-          { k: "Selos", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
+          { k: "SP", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
         ]
       : [
           { k: "Arc", v: s.arcanismo || 0, p: Math.min(100, ((s.arcanismo || 0) / capHud) * 100), c: "#c084fc" },
@@ -847,12 +824,12 @@
 
     const playControls = isCycles
       ? '<div class="hud-ctrl-group">' +
-          '<button type="button" class="tl-btn ' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "active" : "") + '" data-hud-play="1">' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "⏸" : "▶") + '</button>' +
+          '<button type="button" class="tl-btn ' + (Boolean(tlPlaying) ? "active" : "") + '" data-hud-play="1">' + (Boolean(tlPlaying) ? "⏸" : "▶") + '</button>' +
           '<button type="button" class="tl-btn" data-hud-step="1">+1</button>' +
-          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
-          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
-          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
-          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 8 ? "active" : "") + '" data-hud-spd="8">8x</button>' +
+          '<button type="button" class="tl-btn ' + ((tlSpeed || 1) === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
+          '<button type="button" class="tl-btn ' + ((tlSpeed || 1) === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
+          '<button type="button" class="tl-btn ' + ((tlSpeed || 1) === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
+          '<button type="button" class="tl-btn ' + ((tlSpeed || 1) === 8 ? "active" : "") + '" data-hud-spd="8">8x</button>' +
         '</div>'
       : '';
 
@@ -907,65 +884,77 @@
   }
 
   function buildAdvMapHtml(run) {
-    if ((!run.adventureMap || !run.adventureMap.length) && areasData?.areas?.length) {
-      run.adventureMap = areasData.areas.slice(0, 9).map((a) => ({ ...a, collapsed: false }));
-      if (!run.currentZone) run.currentZone = run.adventureMap[0].name;
+    // NUNCA exibir o Mapa do Lobby durante Prólogo, Ciclos, Transição ou Tutorial Dia 0!
+    if (!run || run.phase === "cycles" || run.phase === "lobby_transition" || (run.warPeriod === "dia0" && !run.warTutorialDone)) {
+      return "";
     }
-    const map = run.adventureMap || [];
+    const map = (run.mapAreas && run.mapAreas.length) ? run.mapAreas : ((run.adventureMap && run.adventureMap.length) ? run.adventureMap : (areasData?.areas?.slice(0, 9) || []));
+    run.adventureMap = map;
+    if (!run.currentZone && map[0]) run.currentZone = map[0].name;
+
     const curIdx = map.findIndex((z) => z.name === run.currentZone);
     const daysLeft = Math.max(0, (run.totalDays || 9) - (run.day || 1));
     const showFeastWarn = daysLeft <= 4 && Array.isArray(run.feastZones) && run.feastZones.length;
+    const isMorning = run.phase === "adventure_day" && run.movedOnDay !== run.day;
+    const mapMin = Boolean(window._mvMapMinimized);
 
     const cells = map.map((z, idx) => {
       const isHere = z.name === run.currentZone;
       const isAdj = !z.collapsed && Math.abs(idx - curIdx) === 1;
       const isFeastFinal = showFeastWarn && run.feastZones.includes(z.name);
-      const th = window.MVLife?.WarV2?.getZoneTheme ? window.MVLife.WarV2.getZoneTheme(z.universe) : { icon: "📍", cls: "" };
-      // Só exibe ícones de rivais cuja localização/esconderijo o jogador já investigou!
-      const knownRivalsHere = (run.rivals || []).filter((r) => r.alive && r.zone === z.name && (r.hideoutFound || (r.info || 0) >= 35));
+      const th = window.MVLife?.WarV2?.getZoneTheme ? window.MVLife.WarV2.getZoneTheme(z.universe) : { icon: "🏛️", color: "#38bdf8", cls: "zt-lobby" };
+      const knownRivalsHere = (run.rivals || []).filter((r) => r.alive && !r.surrendered && r.zone === z.name && (r.hideoutFound || Math.max(r.info || 0, r.infoKnown || 0) >= 50));
       const remExp = run.zoneExplorations?.[z.name] ?? 2;
       const hasBase = run.playerBase?.zone === z.name;
+      const hasJewel = (run.endgame?.jewelsMap || []).some((j) => j.zone === z.name && !j.claimed && !j.lost && !j.despawned && !j.claimedBy);
 
-      return '<div class="adv-zone-card ' + th.cls + (isHere ? " current" : "") + (isAdj ? " adj" : "") + (z.collapsed ? " collapsed" : "") + (isFeastFinal ? " feast-final-zone" : "") + '">' +
-        '<div style="font-size:9.5px;color:var(--tech);">' + (idx + 1) + ' • ' + th.icon + ' ' + (z.universe || "Lobby") + '</div>' +
-        '<strong style="font-size:11.5px;display:block;margin:2px 0;">' + z.name + '</strong>' +
-        '<div style="font-size:10px;color:#cbd5e1;">' +
-          (isHere ? '📍 VOCÊ' : (z.collapsed ? '🌪️ Colapsada' : (isAdj ? '⇄ Adjacente' : '—'))) +
-          (hasBase ? ' • 🏕️ Base' : '') +
-          (knownRivalsHere.length ? ' • 👁️ ' + knownRivalsHere.length : '') +
+      return '<div class="adv-zone-card-v3 ' + th.cls + (isHere ? " current" : "") + (isAdj ? " adj" : "") + (z.collapsed ? " collapsed" : "") + (isFeastFinal ? " feast-final-zone" : "") + '">' +
+        '<div class="az-top"><span class="az-num">#' + (idx + 1) + '</span><span class="az-ico">' + th.icon + '</span></div>' +
+        '<strong class="az-name">' + z.name + '</strong>' +
+        '<div class="az-uni">' + (z.universe || "Lobby") + '</div>' +
+        '<div class="az-status">' +
+          (isHere ? '<span class="az-pill here">📍 VOCÊ</span>' : (z.collapsed ? '<span class="az-pill dead">🌪️ Colapsou</span>' : (isAdj ? '<span class="az-pill adj">⇄ Adjacente</span>' : '<span class="az-pill">—</span>'))) +
+          (hasBase ? '<span class="az-pill base">🏕️ Base</span>' : '') +
+          (knownRivalsHere.length ? '<span class="az-pill warn">👁️ ' + knownRivalsHere.length + '</span>' : '') +
+          (hasJewel ? '<span class="az-pill jewel">💎</span>' : '') +
         '</div>' +
         '<div class="adv-zone-tip">' +
           '<b style="color:var(--gold);">' + th.icon + ' ' + z.name + '</b><br/>' +
-          '<span>' + (z.bonus || "Setor tático do Lobby") + '</span><br/>' +
+          '<span>' + (z.bonus || z.desc || "Setor tático do Lobby") + '</span><br/>' +
           '<small style="color:#86efac;">Explorações restantes: ' + remExp + '</small>' +
           (isFeastFinal ? '<br/><small style="color:#fde047;">🔥 ÁREA FINAL DO FEAST!</small>' : '') +
         '</div>' +
       '</div>';
     }).join("");
 
-    const adjZones = map.filter((z, idx) => !z.collapsed && Math.abs(idx - curIdx) === 1);
+    const adjZones = isMorning ? map.filter((z, idx) => !z.collapsed && Math.abs(idx - curIdx) === 1) : [];
     const moveBtns = adjZones.map((z) =>
-      '<button type="button" class="btn" data-travel-zone="' + z.name + '" title="Viagem leva 1 dia, reduz recuperação na madrugada e pode cruzar com rivais em 2 rodadas sem recuo">🚶 Viajar p/ ' + z.name + ' (1 Dia • Regen ▼)</button>'
+      '<button type="button" class="btn" data-travel-zone="' + z.name + '" title="Só na Manhã: viaja para este setor, consome o turno da manhã e reduz regen na madrugada">🚶 Viajar p/ ' + z.name + ' (Manhã • Regen ▼)</button>'
     ).join("");
 
     const feastBanner = showFeastWarn
-      ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid var(--gold);font-size:11.5px;color:#fef3c7;">🔥 <b>AVISO DO FEAST (' + daysLeft + 'd):</b> As 2 áreas finais serão <b>' + run.feastZones.join(" + ") + '</b>! Domine uma delas para ganhar +2 passos de vantagem.</div>'
+      ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid var(--gold);font-size:11.5px;color:#fef3c7;">🔥 <b>AVISO DO FEAST (' + daysLeft + 'd):</b> As 2 áreas finais serão <b>' + run.feastZones.join(" + ") + '</b>! Domine uma delas para +2 passos de vantagem.</div>'
       : '';
 
     const destAlert = (run.rivals || []).some((r) => r.alive && r.isSystemDestroyer)
       ? '<div class="destroyer-alert">⚠️ <b>ANOMALIA #8 DETECTADA:</b> O <b>Destruidor de Sistemas</b> invadiu a Guerra do Lobby! Poder acima da escala normal (S–MV).</div>'
       : '';
-    return destAlert + '<div class="adv-map-box">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">' +
-        '<strong style="font-size:12px;color:var(--tech);">🗺️ MAPA DO LOBBY (9 ÁREAS • PERÍODO: ' + String(run.warPeriod || "manhã").toUpperCase() + ')</strong>' +
-        '<small style="color:var(--gold);">Você é o Competidor #' + (run.playerCompNum || 1) + (run.playerBase ? (' • 🏕️ Base em ' + run.playerBase.zone) : '') + '</small>' +
+
+    return destAlert + '<div class="adv-map-box-v3">' +
+      '<div class="adv-map-head-v3">' +
+        '<div><strong style="font-size:12px;color:var(--tech);">🗺️ MAPA DO LOBBY (' + map.length + ' ÁREAS • ' + (run.phase === "adventure_night" ? "🌙 NOITE" : "☀️ MANHÃ") + ' • DIA ' + run.day + '/' + run.totalDays + ')</strong>' +
+        '<div style="font-size:11px;color:var(--gold);">Você é o Competidor #' + (run.playerCompNum || 1) + ' • Local: <b>' + run.currentZone + '</b>' + (run.playerBase ? (' • 🏕️ Base em ' + run.playerBase.zone) : '') + '</div></div>' +
+        '<button type="button" id="btn-toggle-map" class="cb-collapse-btn">' + (mapMin ? 'Expandir Mapa ▾' : 'Minimizar Mapa ▴') + '</button>' +
       '</div>' +
-      '<div class="adv-map-line">' + cells + '</div>' +
-      feastBanner +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' + moveBtns +
-        '<button type="button" class="btn btn-green" id="btn-build-base" title="Constrói/Fortifica base neste local (forte defesa e cura; só vai ao Feast se fechar aqui)">🏕️ Construir Base</button>' +
-        (showFeastWarn && run.feastZones.includes(run.currentZone) && !run.feastDominated ? '<button type="button" class="btn btn-purple" id="btn-dom-feast">👑 Dominar Área do Feast (+2 Vantagem)</button>' : '') +
-      '</div>' +
+      (mapMin ? '' : (
+        '<div class="adv-map-grid-v3">' + cells + '</div>' +
+        feastBanner +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+          (isMorning ? moveBtns : '<small style="color:#94a3b8;align-self:center;">🚶 Viagem disponível apenas durante a <b>Manhã</b> (1x por dia).</small>') +
+          (run.phase === "adventure_day" ? '<button type="button" class="btn btn-green" id="btn-build-base">🏕️ Construir/Reforçar Base</button>' : '') +
+          (showFeastWarn && run.feastZones.includes(run.currentZone) && !run.feastDominated ? '<button type="button" class="btn btn-purple" id="btn-dom-feast">👑 Dominar Área do Feast (+2 Vantagem)</button>' : '') +
+        '</div>'
+      )) +
     '</div>';
   }
 
@@ -974,6 +963,28 @@
     const rows = list.map((a) => '<tr><td><b>' + a.name + '</b></td><td>' + a.universe + '</td><td>' + a.tag + '</td><td>' + a.ruleLabel + '</td></tr>').join("");
     return '<h4 style="color:#fff;margin-bottom:8px;">Mapa da Aventura — ' + list.length + ' Áreas Icônicas (' + (list.length * 3) + ' Eventos)</h4>' +
       '<table class="gm-table" style="margin-bottom:18px;"><thead><tr><th>Área</th><th>Universo</th><th>Tema</th><th>Regra Especial</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+
+  function buildWarHubTabsHtml(run) {
+    if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night") || (run.warPeriod === "dia0" && !run.warTutorialDone)) return "";
+    const curTab = window._mvWarHubTab || "class";
+    const tabs = [
+      { id: "class",   label: "⚡ Origem, Classe & SP" },
+      { id: "intel",   label: "🕵️ Intel, Bases & Exposição" },
+      { id: "pve",     label: "👾 PvE, Bosses & Nv." + (run.lobbyLevel || 1) + ((run.pendingLevelUps || 0) > 0 ? " 🌟" : "") },
+      { id: "endgame", label: "💎 4 Joias (" + (run.endgame?.jewelsOwned?.length || 0) + "/4) & Cadáveres" }
+    ];
+    let panel = "";
+    if (curTab === "class")   panel = window.MVLife?.ClassActions?.buildWarSpecialsHtml ? window.MVLife.ClassActions.buildWarSpecialsHtml(run) : "";
+    if (curTab === "intel")   panel = window.MVLife?.Intel?.buildIntelDashboardHtml ? window.MVLife.Intel.buildIntelDashboardHtml(run) : "";
+    if (curTab === "pve")     panel = window.MVLife?.PvE?.buildPveDashboardHtml ? window.MVLife.PvE.buildPveDashboardHtml(run) : "";
+    if (curTab === "endgame") panel = window.MVLife?.Endgame?.buildWarEndgameDashboardHtml ? window.MVLife.Endgame.buildWarEndgameDashboardHtml(run) : "";
+
+    return '<div class="war-hub-wrap">' +
+      '<div class="gm-tab-strip" style="margin:10px 0 6px;">' +
+        tabs.map((t) => '<button type="button" class="gm-tab-pill ' + (curTab === t.id ? "active" : "") + '" data-war-hub="' + t.id + '">' + t.label + '</button>').join("") +
+      '</div>' + panel + '</div>';
   }
 
   function renderRunStage() {
@@ -1076,12 +1087,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           </div>
         `).join("")}
         <h4 style="margin-top:12px;">◆ Itens Equipados <span>${(RUN.acquiredItems || []).length}</span></h4>
-        ${(RUN.acquiredItems || []).length ? (RUN.acquiredItems || []).map((it) => `
-          <div class="skill-list-item">
-            <div class="skill-list-head"><strong>🎒 ${it.name}</strong><span class="skill-rank-tag">RANK ${it.rarity || "B"}</span></div>
-            <p>${it.desc}</p>
-          </div>
-        `).join("") : '<p style="font-size:11.5px;color:var(--muted);">Nenhum item equipado.</p>'}
+        ${window.MVLife?.Arsenal?.buildItemsSectionHtml ? window.MVLife.Arsenal.buildItemsSectionHtml(RUN) : ""}
         <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
         ${(RUN.acquiredActives || []).map((act) => `
           <div class="skill-list-item">
@@ -1109,9 +1115,9 @@ ${RUN.classId ? `<div class="skill-list-item">
           <h4>◆ 6 Seres na Arena <span>Clique p/ Dossiê</span></h4>
           ${RUN.rivals.map((r, i) => {
             const dots = "●".repeat(Math.min(5, Math.floor((r.infoKnown || 0) / 20))) + "○".repeat(Math.max(0, 5 - Math.floor((r.infoKnown || 0) / 20)));
-            const label = (r.infoKnown || 0) >= 25 ? r.name : `Ser Desconhecido #${i + 1}`;
+            const label = (r.infoKnown || 0) >= 25 ? r.name : `Competidor #${i + 1}`;
             return `<button type="button" class="rival-row-btn" data-dos="${i}">
-              <span>${r.alive ? "◈" : "💀"} ${label}<br/><small style="color:var(--muted);">${r.zone}</small></span>
+              <span>${r.alive ? "◈" : "💀"} ${label}<br/><small style="color:var(--muted);">${(r.hideoutFound || Math.max(r.info || 0, r.infoKnown || 0) >= 50) ? r.zone : "📍 Local Desconhecido"}</small></span>
               <span class="info-dots">${dots}</span>
             </button>`;
           }).join("")}
@@ -1128,13 +1134,7 @@ ${RUN.classId ? `<div class="skill-list-item">
             <strong style="color:#fde68a;font-size:13px;">⏳ Linha do Tempo — Ciclo ${RUN.cycle} (${RUN.age} anos)</strong><br/>
             <small style="color:var(--muted);">Foco ativo: <b style="color:var(--cyan);">${curFoc.toUpperCase()}</b> • ${tlPlaying ? "Rodando..." : "Pausado"}</small>
           </div>
-          <div class="tl-controls">
-            <button type="button" id="btn-tl-toggle" class="tl-btn ${tlPlaying ? "active" : ""}">${tlPlaying ? "⏸ Pausar" : "▶ Play"}</button>
-            <button type="button" id="btn-tl-step" class="tl-btn" title="Avançar 1 ciclo manual">⏭ +1</button>
-            <button type="button" class="tl-btn ${tlSpeed === 1 ? "active" : ""}" data-spd="1">1x</button>
-            <button type="button" class="tl-btn ${tlSpeed === 2 ? "active" : ""}" data-spd="2">2x</button>
-            <button type="button" class="tl-btn ${tlSpeed === 4 ? "active" : ""}" data-spd="4">4x</button>
-          </div>
+          <small style="color:var(--gold);font-size:11px;">Controles na barra superior • <b>Espaço</b> pausa/continua</small>
           <div class="tl-progress-wrap"><div id="tl-progress-bar" class="tl-progress-fill"></div></div>
         </div>
       `;
@@ -1161,10 +1161,11 @@ ${RUN.classId ? `<div class="skill-list-item">
             <button type="button" class="btn btn-cyan" data-day="procurar_base" title="Descobre o esconderijo de um rival para poder atacá-lo à noite">🗺️ Procurar Esconderijo</button>
             <button type="button" class="btn btn-cyan" data-day="investigar" title="Sobe +25% Info sobre um rival">🔍 Investigar Rival (+25% Info)</button>
             <button type="button" class="btn btn-green" data-day="conversar" title="Tenta melhorar afinidade e construir aliança">💬 Conversar (+Afinidade)</button>
-            <button type="button" class="btn btn-purple" data-day="explorar" title="Explora a zona atual atrás de eventos">🧭 Explorar Zona (Evento)</button>
+            <button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome 1 cena de exploração finita deste universo">🧭 Explorar Zona (${RUN.zoneExplorations?.[RUN.currentZone] ?? 2} restantes)</button>
             <button type="button" class="btn" data-day="preparar" title="Recupera +22% HP e +25% Nexus na base">⛺ Reforçar Base (+HP/+NX)</button>
           </div>
         </div>
+        ${buildWarHubTabsHtml(RUN)}
       `;
     } else if (RUN.phase === "adventure_night") {
       const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
@@ -1181,6 +1182,7 @@ ${RUN.classId ? `<div class="skill-list-item">
             <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>
           </div>
         </div>
+        ${buildWarHubTabsHtml(RUN)}
       `;
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
       const c = RUN.activeCombat;
@@ -1369,17 +1371,10 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
 
               <!-- 3. SELOS DE COMANDO (SP) & PARAR DE LUTAR -->
-              <div class="cb-guide-strip">
-                <div class="cb-guide-step"><span>1</span><b>Preparo (Opcional)</b><small>Ação de Mestre ou Selo não passa o turno</small></div>
-                <div class="cb-guide-arrow">→</div>
-                <div class="cb-guide-step"><span>2</span><b>Jogada da Rodada</b><small>Ataque &gt; Contra &gt; Defesa &gt; Ataque</small></div>
-                <div class="cb-guide-arrow">→</div>
-                <div class="cb-guide-step"><span>3</span><b>Choque Simultâneo</b><small>Os dois agem juntos — leia o rival!</small></div>
-              </div>
               <div class="cb-top-grid">
                 <div class="cb-section" style="margin:0;">
                   <div class="cb-sec-title">
-                    <span>⚡ Selos de Comando (${p.systemPoints})</span>
+                    <span>⚡ System Points (${p.systemPoints})</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="sp">${combatCollapsed.sp ? "Expandir ▾" : "Recolher ▴"}</button>
                   </div>
                   <div class="cb-sec-body ${combatCollapsed.sp ? "collapsed" : ""}">
@@ -1393,13 +1388,14 @@ ${RUN.classId ? `<div class="skill-list-item">
                 </div>
                 <div class="cb-section" style="margin:0;">
                   <div class="cb-sec-title">
-                    <span>🚪 Parar de Lutar (Sem Selo)</span>
+                    <span>🚪 Parar de Lutar (Sem System Point)</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="stop">${combatCollapsed.stop ? "Expandir ▾" : "Recolher ▴"}</button>
                   </div>
                   <div class="cb-sec-body ${combatCollapsed.stop ? "collapsed" : ""}">
                   <div class="action-grid" style="margin:0;">
                     <button type="button" class="btn btn-cyan" data-rc="conversar" title="Usa Charme para pausar a luta e ganhar Afinidade">💬 Conversar (Charme ${p.attrs.charme})</button>
-                    <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem Selo)</button>
+                    <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem System Point)</button>
+                    ${!c.enemy?.isSystemDestroyer ? '<button type="button" id="btn-cb-surrender" class="btn btn-rose" title="Rende-se para sobreviver à guerra">🏳️ Render-se</button>' : ''}
                   </div>
                   </div>
                 </div>
@@ -1546,12 +1542,12 @@ ${RUN.classId ? `<div class="skill-list-item">
             ${barRow("Amizade", s.amizade, 140, "#ec4899")}
             ${barRow("Saúde", s.saude, 100, "#22c55e")}
             ${barRow("Unidades", s.unidades, 140, "#eab308")}
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.12);font-size:11.5px;color:var(--muted);">
-              <b>Temperamento:</b> ${Object.entries(RUN.temperament).map(([k, v]) => `${k}:${v}`).join(" • ")}
-            </div>
+            ${window.MVLife?.WarV2?.buildAlignmentHtml ? window.MVLife.WarV2.buildAlignmentHtml(RUN.temperament) : ""}
           </div>
           ${sideBottom}
           ${skillsCard}
+          ${window.MVLife?.Endgame?.buildSidebarReputationHtml ? window.MVLife.Endgame.buildSidebarReputationHtml(RUN) : ""}
+          ${window.MVLife?.Bonds?.buildBondsPanelHtml ? window.MVLife.Bonds.buildBondsPanelHtml(RUN) : ""}
         </div>
       </div>
     `;
@@ -2752,6 +2748,52 @@ ${RUN.classId ? `<div class="skill-list-item">
         .then(() => alert("💀 '" + entry.name + "' salvo localmente como Destruidor de Sistemas E JSON copiado! Mande no Discord para o Mestre adicionar ao site da mesa!"))
         .catch(() => alert("Salvo localmente! Copie este JSON para mandar ao Mestre:\n" + json));
       return;
+    }
+  });
+
+  /* MASTER_HUD_WIRED */
+  document.addEventListener("click", (e) => {
+    const hudPlay = e.target.closest("[data-hud-play]");
+    if (hudPlay && RUN?.phase === "cycles") {
+      if (tlPlaying) stopTimeline(); else startTimeline();
+      renderRunStage();
+      return;
+    }
+    const hudStep = e.target.closest("[data-hud-step]");
+    if (hudStep && RUN?.phase === "cycles" && !RUN.pendingEvent) {
+      stopTimeline();
+      RUN = window.MVLife.Run.stepCycle(RUN, RUN.activeFocus || "equilibrado", rules, eventsData, namesData, LIVE_SYNC, expansionData);
+      renderRunStage();
+      return;
+    }
+    const hudSpd = e.target.closest("[data-hud-spd]");
+    if (hudSpd) {
+      tlSpeed = Number(hudSpd.dataset.hudSpd) || 1;
+      if (tlPlaying) { stopTimeline(); startTimeline(); }
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-toggle-map")) {
+      window._mvMapMinimized = !window._mvMapMinimized;
+      renderRunStage();
+      return;
+    }
+    const whTab = e.target.closest("[data-war-hub]");
+    if (whTab) {
+      window._mvWarHubTab = whTab.dataset.warHub;
+      renderRunStage();
+      return;
+    }
+  });
+
+  // Corrige tecla Espaço para usar tlPlaying/startTimeline/stopTimeline direto!
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(document.activeElement?.tagName)) {
+      if (document.getElementById("pane-run")?.classList.contains("active") && RUN?.phase === "cycles" && !RUN.pendingEvent) {
+        e.preventDefault();
+        if (tlPlaying) stopTimeline(); else startTimeline();
+        renderRunStage();
+      }
     }
   });
 })();

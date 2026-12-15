@@ -112,10 +112,10 @@ window.MVLife.ClassActions = (() => {
 
   function teleportWithSelo(state, targetZoneName) {
     if (!targetZoneName || targetZoneName === state.currentZone) return { ok: false, msg: "Escolha um setor diferente do atual." };
-    const zObj = (state.adventureMap || []).find((z) => z.name === targetZoneName && !z.collapsed);
+    const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === targetZoneName && !z.collapsed);
     if (!zObj) return { ok: false, msg: "Setor indisponível ou colapsado." };
     if (!spendSelo(state, `Teleporte Instantâneo → ${targetZoneName}`)) {
-      return { ok: false, msg: "Sem Selos (System Points) disponíveis!" };
+      return { ok: false, msg: "Sem System Points (SP) disponíveis!" };
     }
     state.currentZone = targetZoneName;
     state.traveledToday = false;
@@ -126,10 +126,10 @@ window.MVLife.ClassActions = (() => {
     if (!state.playerBase?.zone) return { ok: false, msg: "Você ainda não construiu uma Base." };
     const baseZone = state.playerBase.zone;
     if (baseZone === state.currentZone) return { ok: false, msg: "Você já está na sua Base." };
-    const zObj = (state.adventureMap || []).find((z) => z.name === baseZone && !z.collapsed);
+    const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === baseZone && !z.collapsed);
     if (!zObj) return { ok: false, msg: "Sua Base foi engolida pelo colapso da zona." };
     if (!spendSelo(state, `Retorno à Base (${baseZone})`)) {
-      return { ok: false, msg: "Sem Selos (System Points) disponíveis!" };
+      return { ok: false, msg: "Sem System Points (SP) disponíveis!" };
     }
     state.currentZone = baseZone;
     state.traveledToday = false;
@@ -150,12 +150,12 @@ window.MVLife.ClassActions = (() => {
       if (!alive.length) return { ok: false, msg: "Nenhum alvo vivo para caçar." };
       const sameZone = alive.find((r) => r.zone === state.currentZone);
       const target = sameZone || pick(alive);
-      target.info = Math.min(100, (target.info || 0) + 28);
+      target.info = Math.min(100, Math.max(target.info || 0, target.infoKnown || 0) + 28); target.infoKnown = target.info;
       target.hideoutFound = true;
       let extra = "";
-      if (sameZone && target.fighter) {
-        const dmg = Math.max(8, Math.round(target.fighter.hpMax * 0.10));
-        target.fighter.hp = Math.max(5, target.fighter.hp - dmg);
+      if (sameZone) {
+        const dmg = Math.max(8, Math.round((target.fighter || target).hpMax * 0.10));
+        (target.fighter || target).hp = Math.max(5, (target.fighter || target).hp - dmg);
         extra = ` Você surpreendeu o rastro na mesma zona (-${dmg} HP no alvo)!`;
       }
       const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(target) : target.name;
@@ -225,9 +225,9 @@ window.MVLife.ClassActions = (() => {
       } else if (miracleChoice === "smite") {
         const alive = (state.rivals || []).filter((r) => r.alive);
         const rv = alive.find((r) => r.zone === state.currentZone) || alive[0];
-        if (rv && rv.fighter) {
-          const dmg = Math.max(20, Math.round(rv.fighter.hpMax * 0.42));
-          rv.fighter.hp = Math.max(5, rv.fighter.hp - dmg);
+        if (rv) {
+          const dmg = Math.max(20, Math.round((rv.fighter || rv).hpMax * 0.42));
+          (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
           const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
           addLog(`✨ [MILAGRE MANIFESTO MV • Julgamento] Um pilar divino atingiu ${lbl} (-${dmg} HP)! (Fadiga Divina ▼ até descansar 100%).`, ["Milagre MV", "Fadiga ▼"]);
         }
@@ -282,12 +282,12 @@ window.MVLife.ClassActions = (() => {
     } else if (cls === "cacador") {
       const rv = pickTarget();
       if (!rv) return { ok: false, msg: "Sem alvos vivos." };
-      rv.info = Math.min(100, (rv.info || 0) + 20);
+      rv.info = Math.min(100, Math.max(rv.info || 0, rv.infoKnown || 0) + 20); rv.infoKnown = rv.info;
       rv.hideoutFound = true;
       let dmgTxt = "";
-      if (rv.fighter) {
-        const dmg = Math.max(10, Math.round(rv.fighter.hpMax * 0.16));
-        rv.fighter.hp = Math.max(5, rv.fighter.hp - dmg);
+      if (rv.hpMax || rv.fighter) {
+        const dmg = Math.max(10, Math.round((rv.fighter || rv).hpMax * 0.16));
+        (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
         dmgTxt = ` Disparo certeiro à distância causou -${dmg} HP antes mesmo do confronto!`;
       }
       const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
@@ -298,8 +298,8 @@ window.MVLife.ClassActions = (() => {
       const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
       const stealthChance = 0.62 + ((state.stats?.experiencia || 30) / 300);
       if (Math.random() <= stealthChance && rv.fighter) {
-        const dmg = Math.max(14, Math.round(rv.fighter.hpMax * 0.22));
-        rv.fighter.hp = Math.max(5, rv.fighter.hp - dmg);
+        const dmg = Math.max(14, Math.round((rv.fighter || rv).hpMax * 0.22));
+        (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
         addLog(`🗡️ [Assassin • Infiltração Bem-Sucedida!] Você invadiu o abrigo de ${lbl} nas sombras e acertou um golpe crítico (-${dmg} HP) antes de sumir!`, ["Infiltração ✔", `-${dmg} HP`]);
       } else {
         if (state.fighter) state.fighter.hp = Math.max(10, state.fighter.hp - Math.round(state.fighter.hpMax * 0.08));
@@ -309,7 +309,7 @@ window.MVLife.ClassActions = (() => {
       const rv = pickTarget();
       if (!rv) return { ok: false, msg: "Sem alvos vivos." };
       rv.orderLockedDay = (state.day || 1) + 1;
-      rv.info = Math.min(100, (rv.info || 0) + 15);
+      rv.info = Math.min(100, Math.max(rv.info || 0, rv.infoKnown || 0) + 15); rv.infoKnown = rv.info;
       const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
       addLog(`📜 [Ruler • Selo de Ordem] Você gravou um comando restritivo em ${lbl}: movimento e emboscada travados no próximo ciclo!`, ["Selo de Ordem", "Alvo Travado"]);
     } else if (cls === "berserker") {
@@ -421,7 +421,7 @@ window.MVLife.ClassActions = (() => {
     const oriDef = ORIGIN_SPECIALS[state.originId] || ORIGIN_SPECIALS.humano;
     const clsDef = CLASS_SPECIALS[state.classId] || CLASS_SPECIALS.vanguarda;
     const selos = getSelos(state);
-    const openZones = (state.adventureMap || []).filter((z) => !z.collapsed && z.name !== state.currentZone);
+    const openZones = (state.adventureMap || state.mapAreas || []).filter((z) => !z.collapsed && z.name !== state.currentZone);
     const zoneOpts = openZones.map((z) => `<option value="${z.name}">${z.name}</option>`).join("");
 
     const badges = [];
@@ -438,7 +438,7 @@ window.MVLife.ClassActions = (() => {
       <div class="ca-panel">
         <div class="ca-head">
           <strong>⚡ AÇÕES ÚNICAS DE ORIGEM, CLASSE &amp; SELOS</strong>
-          <small style="color:var(--gold);">Selos (System Points): <b>${selos}</b></small>
+          <small style="color:var(--gold);">System Points (SP): <b>${selos}</b></small>
         </div>
         ${badges.length ? `<div class="ca-badges">${badges.join("")}</div>` : ""}
         <div class="ca-grid">
@@ -457,8 +457,8 @@ window.MVLife.ClassActions = (() => {
           <span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Movimento por System Point (Não gasta o dia • Avisa a arena):</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
             <select id="sel-selo-tp" class="ca-sel">${zoneOpts || '<option value="">Sem zonas</option>'}</select>
-            <button type="button" class="btn" id="btn-selo-tp" ${selos <= 0 || !openZones.length ? "disabled" : ""}>⚡ Teleportar (1 Selo)</button>
-            ${state.playerBase?.zone ? `<button type="button" class="btn btn-green" id="btn-selo-base" ${selos <= 0 || state.playerBase.zone === state.currentZone ? "disabled" : ""}>🏠 Voltar p/ Base em ${state.playerBase.zone} (1 Selo)</button>` : ""}
+            <button type="button" class="btn" id="btn-selo-tp" ${selos <= 0 || !openZones.length ? "disabled" : ""}>⚡ Teleportar (1 SP)</button>
+            ${state.playerBase?.zone ? `<button type="button" class="btn btn-green" id="btn-selo-base" ${selos <= 0 || state.playerBase.zone === state.currentZone ? "disabled" : ""}>🏠 Voltar p/ Base em ${state.playerBase.zone} (1 SP)</button>` : ""}
           </div>
         </div>
       </div>`;
