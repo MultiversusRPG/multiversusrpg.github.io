@@ -709,6 +709,105 @@
     }).join("");
   }
 
+
+  const LS_VISUAL_PREFS = "mv_life_visual_prefs_v1";
+  const MICRO_THEMES = [
+    { id: "cyber-gold",     name: "Cyber-Ouro",       c1: "#e8b95a", c2: "#38bdf8" },
+    { id: "neon-rift",      name: "Neon Fenda",       c1: "#c084fc", c2: "#38bdf8" },
+    { id: "crimson-dojo",   name: "Carmesim Dojo",    c1: "#fb7185", c2: "#f59e0b" },
+    { id: "emerald-wild",   name: "Esmeralda Selva",  c1: "#4ade80", c2: "#2dd4bf" },
+    { id: "obsidian-clean", name: "Obsidiana Clean",  c1: "#e2e8f0", c2: "#64748b" }
+  ];
+
+  function loadVisualPrefs() {
+    try { return JSON.parse(localStorage.getItem(LS_VISUAL_PREFS) || "null") || { theme: "cyber-gold", bgMode: "auto", bgUrl: "" }; }
+    catch { return { theme: "cyber-gold", bgMode: "auto", bgUrl: "" }; }
+  }
+
+  function applyVisualPrefs(runObj) {
+    const prefs = loadVisualPrefs();
+    MICRO_THEMES.forEach((t) => document.body.classList.remove("mtheme-" + t.id));
+    if (prefs.theme && prefs.theme !== "cyber-gold") document.body.classList.add("mtheme-" + prefs.theme);
+
+    const bg = document.getElementById("mv-ambient-bg");
+    if (!bg) return;
+    bg.className = "";
+    bg.style.backgroundImage = "";
+    if (prefs.bgMode === "custom" && safeImgUrl(prefs.bgUrl)) {
+      bg.classList.add("bg-custom-img");
+      bg.style.backgroundImage = 'url("' + safeImgUrl(prefs.bgUrl) + '")';
+    } else if (prefs.bgMode === "auto" && runObj?.locationId) {
+      bg.classList.add("spawn-bg-" + runObj.locationId);
+    }
+  }
+
+  function openVisualPrefsModal() {
+    if (!popupEl || !popupBody) return;
+    const prefs = loadVisualPrefs();
+    const swatches = MICRO_THEMES.map((t) =>
+      '<button type="button" class="theme-swatch ' + (prefs.theme === t.id ? "active" : "") + '" data-pick-mtheme="' + t.id + '">' +
+        '<div class="theme-dots"><span style="background:' + t.c1 + ';"></span><span style="background:' + t.c2 + ';"></span></div>' +
+        '<strong style="font-size:12px;">' + t.name + '</strong>' +
+      '</button>'
+    ).join("");
+    popupBody.innerHTML =
+      '<span class="beta-badge">CUSTOMIZAÇÃO VISUAL DA RUN</span>' +
+      '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:8px 0 4px;">🎨 Micro-Temas &amp; Fundo</h3>' +
+      '<p style="font-size:12px;color:var(--text-soft);margin-bottom:8px;">Personalize a atmosfera da sua jornada (salvo localmente no seu navegador).</p>' +
+      '<div class="theme-swatch-grid">' + swatches + '</div>' +
+      '<label class="fld" style="margin-bottom:10px;">Modo de Tela de Fundo' +
+        '<select id="vis-bg-mode">' +
+          '<option value="auto" ' + (prefs.bgMode === "auto" ? "selected" : "") + '>Automático (Cenário do Continente da Run)</option>' +
+          '<option value="theme" ' + (prefs.bgMode === "theme" ? "selected" : "") + '>Gradiente do Micro-Tema</option>' +
+          '<option value="custom" ' + (prefs.bgMode === "custom" ? "selected" : "") + '>Imagem Customizada (URL)</option>' +
+        '</select>' +
+      '</label>' +
+      '<label class="fld" style="margin-bottom:12px;">URL da Imagem de Fundo (opcional)<input type="text" id="vis-bg-url" value="' + (prefs.bgUrl || "") + '" placeholder="https://..." /></label>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" id="vis-close" class="btn">Fechar</button>' +
+        '<button type="button" id="vis-save" class="btn btn-green" style="flex:1;">✔ Aplicar Visual</button>' +
+      '</div>';
+    popupEl.classList.remove("hidden");
+
+    let chosenTheme = prefs.theme;
+    popupBody.querySelectorAll("[data-pick-mtheme]").forEach((b) => b.addEventListener("click", () => {
+      chosenTheme = b.dataset.pickMtheme;
+      popupBody.querySelectorAll("[data-pick-mtheme]").forEach((x) => x.classList.toggle("active", x.dataset.pickMtheme === chosenTheme));
+    }));
+    popupBody.querySelector("#vis-close").addEventListener("click", () => popupEl.classList.add("hidden"));
+    popupBody.querySelector("#vis-save").addEventListener("click", () => {
+      const nextPrefs = {
+        theme: chosenTheme,
+        bgMode: popupBody.querySelector("#vis-bg-mode").value,
+        bgUrl: safeImgUrl(popupBody.querySelector("#vis-bg-url").value)
+      };
+      localStorage.setItem(LS_VISUAL_PREFS, JSON.stringify(nextPrefs));
+      applyVisualPrefs(RUN);
+      popupEl.classList.add("hidden");
+    });
+  }
+
+  function buildFocusGridHtml(run) {
+    const defs = window.MVLife?.Run?.FOCUS_DEFS || [];
+    const cur = run?.currentFocus || "equilibrado";
+    const cards = defs.map((f, idx) => {
+      const isAct = cur === f.id;
+      const span = idx === defs.length - 1 && defs.length % 2 === 1 ? " span-2" : "";
+      return '<div class="focus-wrap' + span + '">' +
+        '<button type="button" class="focus-btn-v2 ' + (isAct ? "locked-focus" : "") + '" data-focus="' + f.id + '">' +
+          '<strong>' + (isAct ? "✦ " : "") + f.icon + ' ' + f.label + '</strong>' +
+          '<small>' + f.short + '</small>' +
+        '</button>' +
+        '<div class="focus-tooltip">' +
+          '<b>' + f.icon + ' ' + f.label + '</b>' +
+          '<p>' + f.desc + '</p>' +
+          '<div class="ft-gain">' + f.gain + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+    return '<div class="focus-grid-v2">' + cards + '</div>';
+  }
+
   function buildAdvMapHtml(run) {
     if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night")) return "";
     if (!run.mapAreas || !run.mapAreas.length || !window.MVLife || !window.MVLife.Map) return "";
@@ -832,7 +931,7 @@ ${RUN.classId ? `<div class="skill-list-item">
               ${t.mastery < 3 ? `
                 <span class="${curVal >= reqVal ? "req-ok" : "req-no"}">${curVal >= reqVal ? "✔" : "✕"} ${t.statLabel || t.stat} ${reqVal} ou mais • agora ${curVal}</span><br/>
                 <span class="${cycPass >= 2 ? "req-ok" : "req-no"}">${cycPass >= 2 ? "✔" : "✕"} 2+ ciclos desde que aprendeu • agora ${cycPass}</span><br/>
-                <span class="${prof >= profMax ? "req-ok" : "req-no"}">${prof >= profMax ? "✔" : "•"} Proficiência ${prof} / ${profMax} (sobe no foco Técnica)</span><br/>
+                <span class="${prof >= profMax ? "req-ok" : "req-no"}">${prof >= profMax ? "✔" : "•"} Proficiência ${prof} / ${profMax} (sobe no ${t.stat === "arcanismo" ? "Treino Mágico" : (t.stat === "atletismo" || t.stat === "vontade" ? "Treino Físico" : "Estudar & Investigar")})</span><br/>
               ` : "<span class='req-ok'>✔ Técnica dominada no potencial máximo.</span><br/>"}
               <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.2);color:#94a3b8;">
                 <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Livre"} — ${t.desc || ""}
@@ -871,16 +970,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       sideBottom = `
         <div class="side-card">
           <h4>◆ Foco Travado <span>Pause p/ trocar</span></h4>
-          <div class="focus-grid">
-            ${fBtn("arcanismo", "🔮 Arcanismo")}
-            ${fBtn("atletismo", "💪 Atletismo")}
-            ${fBtn("experiencia", "📚 Estudar (Exp)")}
-            ${fBtn("social", "🤝 Vínculos")}
-            ${fBtn("tecnica", "📘 Técnica")}
-            ${fBtn("procurar", "🎒 Procurar")}
-            <button type="button" class="focus-btn ${curFoc === "descansar" ? "locked-focus" : ""}" data-lock="descansar" style="grid-column:1/-1;text-align:center;">${curFoc === "descansar" ? "🔒 " : ""}🩺 Descansar (+Saúde)</button>
-          </div>
-        </div>
+          ${buildFocusGridHtml(RUN)}
+      </div>
       `;
     } else if (RUN.rivals?.length) {
       sideBottom = `

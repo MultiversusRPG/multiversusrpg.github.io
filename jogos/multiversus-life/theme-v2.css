@@ -515,3 +515,119 @@ body:not(.gm-mode).in-title-menu .wrap { max-width: 100% !important; padding: 0 
 .title-gm-secret:hover, body.gm-mode .title-gm-secret {
   border-color: var(--gold); color: var(--gold); background: rgba(232, 185, 90, 0.15); opacity: 1;
 }
+
+/* ======================== FUNDO AMBIENTE ANIMADO DA RUN & 5 MICRO-TEMAS ======================== */
+#mv-ambient-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 48%),
+              radial-gradient(circle at 82% 85%, rgba(232, 185, 90, 0.11), transparent 45%),
+              linear-gradient(160deg, #030712 0%, #071226 55%, #02050d 100%);
+  transition: background 0.6s ease, filter 0.4s ease;
+}
+#mv-ambient-bg::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.45;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 85%);
+}
+#mv-ambient-bg.bg-custom-img {
+  background-size: cover !important; background-position: center !important;
+}
+#mv-ambient-bg.bg-custom-img::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(4, 7, 17, 0.72), rgba(4, 7, 17, 0.86));
+}
+
+/* 5 Micro-Temas Customizáveis */
+body.mtheme-neon-rift {
+  --gold: #c084fc; --gold-dim: rgba(192, 132, 252, 0.42); --tech: #38bdf8;
+}
+body.mtheme-neon-rift #mv-ambient-bg {
+  background: radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.22), transparent 50%),
+              radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.16), transparent 50%),
+              linear-gradient(155deg, #090418, #060d20, #03040c);
+}
+body.mtheme-crimson-dojo {
+  --gold: #fb7185; --gold-dim: rgba(251, 113, 133, 0.42); --tech: #f59e0b;
+}
+body.mtheme-crimson-dojo #mv-ambient-bg {
+  background: radial-gradient(circle at 75% 18%, rgba(244, 63, 94, 0.20), transparent 50%),
+              radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.12), transparent 50%),
+              linear-gradient(160deg, #16060d, #0a0918, #04040a);
+}
+body.mtheme-emerald-wild {
+  --gold: #4ade80; --gold-dim: rgba(74, 222, 128, 0.40); --tech: #2dd4bf;
+}
+body.mtheme-emerald-wild #mv-ambient-bg {
+  background: radial-gradient(circle at 30% 20%, rgba(34, 197, 94, 0.18), transparent 52%),
+              radial-gradient(circle at 80% 80%, rgba(45, 212, 191, 0.14), transparent 48%),
+              linear-gradient(155deg, #041611, #07131d, #03070b);
+}
+body.mtheme-obsidian-clean {
+  --gold: #e2e8f0; --gold-dim: rgba(226, 232, 240, 0.30); --tech: #94a3b8;
+}
+body.mtheme-obsidian-clean #mv-ambient-bg {
+  background: radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.12), transparent 55%),
+              linear-gradient(180deg, #090b10, #040508);
+}
+
+/* ======================== POLIMENTO AVANÇADO DA RUN & TOOLTIPS DE FOCO ======================== */
+.side-card, .chronicle-box, .run-featured, .timeline-bar, .run-header-clean {
+  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+.stat-row {
+  padding: 3px 4px; border-radius: 6px; transition: background 0.15s;
+  font-variant-numeric: tabular-nums;
+}
+.stat-row:hover { background: rgba(255, 255, 255, 0.035); }
+.stat-bar-fill {
+  box-shadow: 0 0 10px currentColor; transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Grid de 9 Focos com Tooltip elegante ao passar o mouse */
+.focus-grid-v2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+}
+.focus-wrap { position: relative; }
+.focus-wrap.span-2 { grid-column: 1 / -1; }
+.focus-btn-v2 {
+  width: 100%; text-align: left; padding: 9px 11px; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(14, 24, 46, 0.88), rgba(7, 13, 28, 0.94));
+  border: 1px solid var(--hairline); color: #e2e8f0;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  transition: all 0.16s ease;
+}
+.focus-btn-v2:hover {
+  border-color: var(--tech); background: rgba(56, 189, 248, 0.12); transform: translateY(-1px);
+}
+.focus-btn-v2.locked-focus {
+  border-color: var(--gold); background: linear-gradient(135deg, rgba(232, 185, 90, 0.22), rgba(15, 23, 42, 0.95));
+  color: #fef3c7; box-shadow: 0 0 16px rgba(232, 185, 90, 0.16);
+}
+.focus-btn-v2 strong { font-size: 11.8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.focus-btn-v2 small { font-size: 9.5px; color: var(--text-soft); white-space: nowrap; }
+.focus-btn-v2.locked-focus small { color: var(--gold); }
+
+.focus-tooltip {
+  display: none; position: absolute; right: 0; bottom: calc(100% + 8px); width: 265px; z-index: 970;
+  background: rgba(6, 11, 24, 0.98); border: 1px solid var(--gold); border-radius: 10px; padding: 11px 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85); pointer-events: none;
+}
+.focus-wrap:hover .focus-tooltip { display: block; animation: mvSlideIn 0.14s ease; }
+.focus-tooltip b { display: block; color: var(--gold); font-size: 12px; margin-bottom: 4px; }
+.focus-tooltip p { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; margin: 0 0 6px; }
+.focus-tooltip .ft-gain {
+  font-size: 11px; color: #86efac; padding-top: 6px; border-top: 1px solid var(--hairline);
+}
+
+/* Seletor de Micro-Temas no modal Visual */
+.theme-swatch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.theme-swatch {
+  padding: 10px; border-radius: 10px; border: 1px solid var(--hairline); background: #071024;
+  color: #f8fafc; cursor: pointer; text-align: left; transition: all 0.15s;
+}
+.theme-swatch:hover, .theme-swatch.active { border-color: var(--gold); background: rgba(232, 185, 90, 0.14); }
+.theme-dots { display: flex; gap: 5px; margin-bottom: 6px; }
+.theme-dots span { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }

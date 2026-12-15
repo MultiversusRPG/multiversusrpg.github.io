@@ -2,6 +2,161 @@ window.MVLife = window.MVLife || {};
 
 window.MVLife.Run = (() => {
 
+
+  const FOCUS_DEFS = [
+    { id: "equilibrado",     icon: "⚖️", label: "Equilibrado",          short: "Todos os stats",     desc: "Divide a rotina entre corpo, mente, espírito e laços.", gain: "+Arc, +Atl, +Exp, +Von, +Ami (moderado) e +Saúde leve." },
+    { id: "treino_magico",   icon: "🔮", label: "Treino Mágico",        short: "Arc + Téc. Mágicas", desc: "Canaliza circuitos arcanos e aperfeiçoa técnicas mágicas/espirituais.", gain: "++Arcanismo, +Vontade | +1 Prof em Técnicas Mágicas e Evento de Evolução." },
+    { id: "treino_fisico",   icon: "💪", label: "Treino Físico",        short: "Atl + Téc. Físicas", desc: "Treino corporal pesado focado em combate e técnicas marciais.", gain: "++Atletismo, +Vontade (-Saúde leve) | +1 Prof em Técnicas Físicas e Evolução." },
+    { id: "experiencia",     icon: "📚", label: "Estudar & Investigar", short: "Exp + Téc. Táticas", desc: "Estuda registros da Dimensão X, revela seu Potencial e treina tática.", gain: "++Experiência, +Vontade | Revela Potencial Oculto + Prof em Técnicas Táticas." },
+    { id: "social",          icon: "🤝", label: "Vínculos & Social",    short: "Ami + Laços",        desc: "Constrói amizades e conexões duradouras fora do Lobby.", gain: "++Amizade, +Saúde | Fortalece Vínculos do Mundo (Camaradas e Romance)." },
+    { id: "trabalho",        icon: "💰", label: "Fazer Trabalhos",      short: "Riqueza (Uni)",      desc: "Cumpre contratos, serviços e bicos para acumular Unidades.", gain: "++Unidades (Riqueza), +Experiência leve (-Saúde leve)." },
+    { id: "procurar_mestre", icon: "🥋", label: "Procurar Mestre",      short: "Skills & Técnicas",  desc: "Procura mentores para aprender novas habilidades e técnicas de memória.", gain: "Alta chance de Passiva/Ativa (Rank C..MV) ou nova Técnica + Exp leve." },
+    { id: "procurar_itens",  icon: "🎒", label: "Procurar Itens",       short: "Relíquias & Itens",  desc: "Explora mercados clandestinos e ruínas atrás de equipamentos.", gain: "Chance de achar Item Equipável (Base/Big 4) ou Unidades extras." },
+    { id: "descansar",       icon: "🩺", label: "Descansar",            short: "+Saúde",             desc: "Recupera o vigor físico e mental acumulado entre os ciclos.", gain: "++Saúde (+14 a +20) e +Vontade leve." }
+  ];
+
+  function getTechCategory(t) {
+    const st = t?.stat || "";
+    if (st === "arcanismo") return "magica";
+    if (st === "atletismo" || st === "vontade") return "fisica";
+    return "tatica";
+  }
+
+  function trainMatchingTechnique(state, category, labelFocus, rules) {
+    const list = (state.techniques || []).filter((t) => getTechCategory(t) === category);
+    const target = list.find((t) => t.mastery < 3) || list[0];
+    if (!target) return { eventTriggered: false, chip: null };
+
+    target.prof = Math.min(target.profMax || 4, (target.prof || 0) + 1);
+    const reqStat = target.mastery === 1 ? (target.reqVal2 || 35) : (target.reqVal3 || 65);
+    const cyclesPassed = (state.cycle || 1) - (target.learnedCycle || 1);
+    const canEvolve = target.mastery < 3 && (state.stats[target.stat] || 0) >= reqStat && cyclesPassed >= 2 && target.prof >= (target.profMax || 4);
+
+    if (canEvolve) {
+      const nextName = target.mastery === 1 ? "Perícia" : "Maestria";
+      state.pendingEvent = {
+        id: "ev_tech_up_" + target.id,
+        npcName: "Treinamento",
+        techUpgradeId: target.id,
+        renderedText: `📘 [Evento de Treinamento • ${labelFocus}] Todos os requisitos de ${target.name} foram cumpridos (${target.statLabel} ${state.stats[target.stat]}/${reqStat}, Proficiência completa). Deseja consolidar o avanço para ${nextName}?`,
+        choices: [
+          { label: `Consolidar ${target.name} → ${nextName} (Melhora ${target.battleLabel})`, upgradeTechId: target.id, log: `${target.name} evoluiu para ${nextName}!` },
+          { label: "Focar em recuperar fôlego (+8 Saúde)", effects: { saude: 8 }, log: "Você descansou antes de tentar o avanço (+8 Saúde)." }
+        ]
+      };
+      saveRun(state);
+      return { eventTriggered: true, chip: null };
+    }
+    return { eventTriggered: false, chip: `${target.name} (${target.prof}/${target.profMax || 4})` };
+  }
+
+  function applyCycleFocusAction(state, rawFocus, rules, eventsData, namesData, liveSync, expansionData) {
+    const legacyMap = { arcanismo: "treino_magico", atletismo: "treino_fisico", tecnica: "procurar_mestre", procurar: "procurar_itens" };
+    const focus = legacyMap[rawFocus] || rawFocus || "equilibrado";
+    state.currentFocus = focus;
+
+    const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99, kitSlots: 3, memSlots: 2 };
+    const cap = potObj.maxPct;
+    const addStat = (k, v) => { state.stats[k] = Math.min(cap, Math.max(0, (state.stats[k] || 0) + v)); };
+    const addHealth = (v) => { state.stats.saude = Math.min(100, Math.max(5, (state.stats.saude || 50) + v)); };
+    const locName = (rules.locations.find((l) => l.id === state.locationId)?.name) || "Dimensão X";
+
+    if (focus === "equilibrado") {
+      const a1 = rnd(3, 5), a2 = rnd(3, 5), a3 = rnd(3, 5), a4 = rnd(2, 4), a5 = rnd(2, 4);
+      addStat("arcanismo", a1); addStat("atletismo", a2); addStat("experiencia", a3); addStat("vontade", a4); addStat("amizade", a5);
+      addHealth(2);
+      pushChron(state, `Manteve uma rotina equilibrada em ${locName}, evoluindo corpo, mente e vínculos de forma constante.`, [`Arc +${a1}`, `Atl +${a2}`, `Exp +${a3}`, `Von +${a4}`, `Ami +${a5}`]);
+    } else if (focus === "treino_magico") {
+      const gA = rnd(7, 12), gV = rnd(3, 5);
+      addStat("arcanismo", gA); addStat("vontade", gV); addHealth(-2);
+      const tr = trainMatchingTechnique(state, "magica", "Treino Mágico", rules);
+      if (tr.eventTriggered) return true;
+      const chips = [`Arcanismo +${gA}`, `Vontade +${gV}`];
+      if (tr.chip) chips.push(tr.chip);
+      pushChron(state, `Dedicou o ciclo ao Treino Mágico em ${locName}, refinando circuitos arcanos e técnicas espirituais.`, chips);
+    } else if (focus === "treino_fisico") {
+      const gAt = rnd(7, 12), gV = rnd(3, 5);
+      addStat("atletismo", gAt); addStat("vontade", gV); addHealth(-3);
+      const tr = trainMatchingTechnique(state, "fisica", "Treino Físico", rules);
+      if (tr.eventTriggered) return true;
+      const chips = [`Atletismo +${gAt}`, `Vontade +${gV}`];
+      if (tr.chip) chips.push(tr.chip);
+      pushChron(state, `Realizou Treino Físico intenso em ${locName}, fortalecendo o corpo e o domínio marcial.`, chips);
+    } else if (focus === "experiencia") {
+      const gE = rnd(7, 12), gV = rnd(2, 4);
+      addStat("experiencia", gE); addStat("vontade", gV);
+      if (!state.potentialRevealed && (state.stats.experiencia >= 30 || Math.random() < 0.35)) {
+        state.potentialRevealed = true;
+        pushChron(state, `✨ [Descoberta] Após muito estudo e autoconhecimento, você compreendeu seu teto: Potencial ${state.potential}!`, [`Potencial ${state.potential}`]);
+      }
+      const tr = trainMatchingTechnique(state, "tatica", "Estudo Tático", rules);
+      if (tr.eventTriggered) return true;
+      const chips = [`Experiência +${gE}`, `Vontade +${gV}`];
+      if (tr.chip) chips.push(tr.chip);
+      pushChron(state, `Estudou arquivos, táticas e segredos da Dimensão X em ${locName}.`, chips);
+    } else if (focus === "social") {
+      const gAm = rnd(7, 12);
+      addStat("amizade", gAm); addHealth(3);
+      const npc = pickCycleNpc(state.locationId, namesData, liveSync);
+      state.worldBonds = state.worldBonds || [];
+      let wb = state.worldBonds.find((x) => x.name === npc.name);
+      if (!wb) { wb = { name: npc.name, img: npc.img || "", affinity: 0 }; state.worldBonds.push(wb); }
+      wb.affinity = Math.min(5, wb.affinity + 1);
+      pushChron(state, `Fortaleceu laços com ${npc.name} em ${locName}, expandindo sua rede de aliados.`, [`Amizade +${gAm}`, `Vínculo: ${npc.name} (${wb.affinity}/5)`]);
+    } else if (focus === "trabalho") {
+      const gU = rnd(14, 24), gE = rnd(2, 4);
+      state.stats.unidades = (state.stats.unidades || 0) + gU;
+      addStat("experiencia", gE); addHealth(-3);
+      pushChron(state, `Cumpriu contratos e trabalhos remunerados em ${locName}, acumulando recursos.`, [`Unidades +${gU}`, `Exp +${gE}`]);
+    } else if (focus === "procurar_mestre") {
+      const gE = rnd(3, 5);
+      addStat("experiencia", gE);
+      const allTechDefs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])];
+      const unlearnedTech = allTechDefs.filter((d) => !(state.techniques || []).some((x) => x.id === d.id));
+      const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
+      const availP = (rules.passives || []).filter((p) => !(state.acquiredPassives || []).some((x) => x.id === p.id));
+      const availA = (rules.actives || []).filter((a) => !(state.acquiredActives || []).some((x) => x.id === a.id));
+
+      if (unlearnedTech.length && (state.techniques?.length || 0) < Math.min(5, potObj.memSlots + 1) && Math.random() < 0.38) {
+        const nd = pick(unlearnedTech);
+        state.techniques = state.techniques || [];
+        state.techniques.push(makeTechInstance(nd, state.cycle));
+        pushChron(state, `🥋 Um mestre em ${locName} ensinou uma nova Técnica de Memória: ${nd.name} (libera "${nd.battleLabel}")!`, [`Técnica: ${nd.name}`, `Exp +${gE}`]);
+      } else if (totalKit < potObj.kitSlots && (availA.length || availP.length) && Math.random() < 0.52) {
+        if (availA.length && Math.random() < 0.5) {
+          const got = { ...pick(availA), rank: rollSkillRank(state, rules) };
+          state.acquiredActives = state.acquiredActives || []; state.acquiredActives.push(got);
+          pushChron(state, `🥋 Sob tutela de um mestre em ${locName}, você despertou a Habilidade Ativa: ${got.name} (Rank ${got.rank})!`, [`⚡ ${got.name} (${got.rank})`]);
+        } else if (availP.length) {
+          const got = { ...pick(availP), rank: rollSkillRank(state, rules) };
+          state.acquiredPassives = state.acquiredPassives || []; state.acquiredPassives.push(got);
+          pushChron(state, `🥋 Um mestre em ${locName} aprimorou seu estilo com a Passiva: ${got.name} (Rank ${got.rank})!`, [`Passiva: ${got.name} (${got.rank})`]);
+        }
+      } else {
+        addStat("vontade", 4);
+        pushChron(state, `Seguiu pistas de mestres reclusos em ${locName}, absorvendo lições práticas no caminho.`, [`Exp +${gE}`, `Vontade +4`]);
+      }
+    } else if (focus === "procurar_itens") {
+      const itemPool = (expansionData?.items || []).filter((it) => !(state.acquiredItems || []).some((x) => x.id === it.id));
+      if (itemPool.length && (state.acquiredItems?.length || 0) < 4 && Math.random() < 0.36) {
+        const got = pick(itemPool);
+        state.acquiredItems = state.acquiredItems || [];
+        state.acquiredItems.push(got);
+        pushChron(state, `🎒 Explorando mercados ocultos de ${locName}, você encontrou um item raro: ${got.name} (Rank ${got.rarity})!`, [`Item: ${got.name}`]);
+      } else {
+        const gU = rnd(10, 18), gE = rnd(2, 4);
+        state.stats.unidades = (state.stats.unidades || 0) + gU;
+        addStat("experiencia", gE);
+        pushChron(state, `Garimpou relíquias e suprimentos pelos becos de ${locName}.`, [`Unidades +${gU}`, `Exp +${gE}`]);
+      }
+    } else {
+      const gS = rnd(14, 20);
+      addHealth(gS); addStat("vontade", 2);
+      pushChron(state, `Tirou o ciclo para descansar e recuperar as forças em ${locName}.`, [`Saúde +${gS}`, `Vontade +2`]);
+    }
+    return false;
+  }
+
   const MEMORY_TECH_DEFS = [
     { id: "alquimia",     name: "Alquimia",     freeAction: "heal_emerg",   battleLabel: "Cura de Emergência", stat: "arcanismo",   statLabel: "Arcanismo",   reqVal2: 35, reqVal3: 65, desc: "Prepara tónicos e selos vitais para curar ferimentos em combate." },
     { id: "investigacao", name: "Investigação", freeAction: "scan",         battleLabel: "Análise Rápida",     stat: "experiencia", statLabel: "Experiência", reqVal2: 35, reqVal3: 65, desc: "Lê padrões do inimigo para revelar dossiê e recomendações táticas." },
@@ -99,7 +254,7 @@ window.MVLife.Run = (() => {
         makeTechInstance(pick(MEMORY_TECH_DEFS), 1)
       ],
       systemPoints: 2,
-      currentFocus: "experiencia",
+      currentFocus: "equilibrado",
       hadEvent: false,
       potentialRevealed: false,
       chronicle: [{
@@ -139,75 +294,8 @@ window.MVLife.Run = (() => {
 
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 140 };
     const capStat = (k) => { state.stats[k] = Math.min(potObj.maxPct, state.stats[k]); };
-    if (focus === "arcanismo") { const g = rnd(6, 12); state.stats.arcanismo += g; capStat("arcanismo"); pushChron(state, "Você dedicou o ciclo a expandir seus circuitos de Arcanismo.", [`Arcanismo +${g}`]); }
-    else if (focus === "atletismo") { const g = rnd(6, 12); state.stats.atletismo += g; capStat("atletismo"); pushChron(state, "Treino físico pesado sob o clima de " + loc.name + ".", [`Atletismo +${g}`]); }
-    else if (focus === "experiencia") { const g = rnd(6, 12); state.stats.experiencia += g; capStat("experiencia"); pushChron(state, "Você estudou registros, livros e rumores da Dimensão X.", [`Experiência +${g}`]); }
-    else if (focus === "social") { const g1 = rnd(6, 11), g2 = rnd(4, 8); state.stats.amizade += g1; state.stats.vontade += g2; capStat("amizade"); capStat("vontade"); pushChron(state, "Passou o ciclo fortalecendo laços e firmeza mental.", [`Amizade +${g1}`, `Vontade +${g2}`]); }
-    else if (focus === "tecnica") {
-      if (!Array.isArray(state.techniques) || !state.techniques.length) state.techniques = [makeTechInstance(pick(MEMORY_TECH_DEFS), state.cycle)];
-      const potObjT = rules.potentials.find((p) => p.code === state.potential) || { memSlots: 2 };
-      const allTechDefs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])];
-      const unlearned = allTechDefs.filter((d) => !state.techniques.some((x) => x.id === d.id));
-      // Chance de aprender uma nova Técnica de Memória (até o limite de slots do Potencial)
-      if (unlearned.length && state.techniques.length < Math.min(4, potObjT.memSlots) && Math.random() < 0.32) {
-        const nd = pick(unlearned);
-        state.techniques.push(makeTechInstance(nd, state.cycle));
-        pushChron(state, `📘 Você aprendeu uma nova Técnica de Memória: ${nd.name} (Iniciação) — libera "${nd.battleLabel}"!`, [`Técnica: ${nd.name}`]);
-      } else {
-        const trainable = state.techniques.find((t) => t.mastery < 3) || state.techniques[0];
-        trainable.prof = Math.min(trainable.profMax || 4, (trainable.prof || 0) + 1);
-        const reqStat = trainable.mastery === 1 ? (trainable.reqVal2 || 35) : (trainable.reqVal3 || 65);
-        const cyclesPassed = state.cycle - (trainable.learnedCycle || 1);
-        const canEvolve = trainable.mastery < 3 && (state.stats[trainable.stat] || 0) >= reqStat && cyclesPassed >= 2 && trainable.prof >= (trainable.profMax || 4);
-        if (canEvolve) {
-          const nextName = trainable.mastery === 1 ? "Perícia" : "Maestria";
-          state.pendingEvent = {
-            id: "ev_tech_up_" + trainable.id,
-            npcName: "Treinamento",
-            techUpgradeId: trainable.id,
-            renderedText: `📘 [Evento de Treinamento] Todos os requisitos de ${trainable.name} foram cumpridos (${trainable.statLabel} ${state.stats[trainable.stat]}/${reqStat}, Proficiência completa). Deseja consolidar o avanço para ${nextName}?`,
-            choices: [
-              { label: `Consolidar ${trainable.name} → ${nextName} (Melhora ${trainable.battleLabel})`, upgradeTechId: trainable.id, log: `${trainable.name} evoluiu para ${nextName}!` },
-              { label: "Focar em recuperar fôlego (+8 Saúde)", effects: { saude: 8 }, log: "Você descansou antes de tentar o avanço (+8 Saúde)." }
-            ]
-          };
-          saveRun(state);
-          return state;
-        } else {
-          pushChron(state, `Praticou os fundamentos de ${trainable.name} (${trainable.prof}/${trainable.profMax || 4} Proficiência).`, [`${trainable.name} +1 Prof`]);
-        }
-      }
-    } else if (focus === "procurar") {
-      const u = rnd(8, 18), e = rnd(3, 7); state.stats.unidades += u; state.stats.experiencia += e;
-      const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
-      const maxKit = potObj.kitSlots || 3;
-      if (totalKit < maxKit && Math.random() < 0.55) {
-        if (Math.random() < 0.5) {
-          const availP = rules.passives.filter((p) => !state.acquiredPassives.some((x) => x.id === p.id));
-          if (availP.length) {
-            const got = { ...pick(availP), rank: rollSkillRank(state, rules) };
-            state.acquiredPassives.push(got);
-            pushChron(state, `🎒 [Descoberta] Explorando ${loc.name}, você desenvolveu a passiva "${got.name}"!`, [`Passiva: ${got.name}`, `Unidades +${u}`]);
-          } else {
-            pushChron(state, `Explorou ${loc.name} e coletou suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
-          }
-        } else {
-          const availA = rules.actives.filter((a) => !state.acquiredActives.some((x) => x.id === a.id));
-          if (availA.length) {
-            const got = { ...pick(availA), rank: rollSkillRank(state, rules) };
-            state.acquiredActives.push(got);
-            pushChron(state, `⚡ [Descoberta] Em ${loc.name}, você obteve a habilidade ativa "${got.name}"!`, [`Ativa: ${got.name}`, `Unidades +${u}`]);
-          } else {
-            pushChron(state, `Explorou ${loc.name} e coletou suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
-          }
-        }
-      } else {
-        pushChron(state, `Explorou mercados e becos de ${loc.name} em busca de suprimentos.`, [`Unidades +${u}`, `Exp +${e}`]);
-      }
-    } else if (focus === "descansar") {
-      const s = rnd(10, 18); state.stats.saude = Math.min(100, state.stats.saude + s);
-      pushChron(state, "Tirou o ciclo para recuperar o fôlego e cuidar do corpo.", [`Saúde +${s}`]);
-    }
+    const focusEv = applyCycleFocusAction(state, focus, rules, eventsData, namesData, liveSync, expansionData);
+    if (focusEv) return state;
 
     // Pool combinado: eventos gerais + exclusivos do local + exclusivos da origem
     const animeEvs = (expansionData && Array.isArray(expansionData.animeCycleEvents)) ? expansionData.animeCycleEvents : [];
@@ -818,7 +906,7 @@ window.MVLife.Run = (() => {
     const prevSave = localStorage.getItem(SAVE_KEY);
     let st = createNewRun({ name: autoName, avatarUrl: "", originId: ori.id, classId: cls.id, potential: pot, locationId: loc.id, rules, eventsData, namesData, liveSync });
 
-    const focuses = ["arcanismo", "atletismo", "experiencia", "social", "tecnica", "procurar", "descansar"];
+    const focuses = ["equilibrado", "treino_magico", "treino_fisico", "experiencia", "social", "trabalho", "procurar_mestre", "procurar_itens", "descansar"];
     let guard = 0;
     while (st.phase === "cycles" && guard++ < 80) {
       if (st.pendingEvent) st = resolveCycleEvent(st, Math.floor(Math.random() * st.pendingEvent.choices.length), rules);
@@ -1092,7 +1180,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun
