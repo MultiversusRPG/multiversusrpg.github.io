@@ -631,3 +631,43 @@ body.mtheme-obsidian-clean #mv-ambient-bg {
 .theme-swatch:hover, .theme-swatch.active { border-color: var(--gold); background: rgba(232, 185, 90, 0.14); }
 .theme-dots { display: flex; gap: 5px; margin-bottom: 6px; }
 .theme-dots span { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+/* FIX_AMBIENT_LAYER_V2 */
+body { background: #03060f !important; }
+.wrap, .topbar { position: relative; z-index: 2; }
+#mv-ambient-bg { z-index: 0 !important; }
+#mv-ambient-bg.spawn-bg-cidade_progresso {
+  background: radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.28), transparent 52%),
+              radial-gradient(circle at 18% 82%, rgba(232, 185, 90, 0.14), transparent 45%),
+              linear-gradient(145deg, #040c1f, #091e3a 55%, #040814);
+}
+#mv-ambient-bg.spawn-bg-italia {
+  background: radial-gradient(circle at 22% 18%, rgba(232, 185, 90, 0.28), transparent 52%),
+              linear-gradient(160deg, #1a1207, #0c1020 55%, #040710);
+}
+#mv-ambient-bg.spawn-bg-grecia {
+  background: radial-gradient(circle at 50% 10%, rgba(125, 211, 252, 0.30), transparent 50%),
+              linear-gradient(180deg, #0c1f3a, #071226 55%, #03060f);
+}
+#mv-ambient-bg.spawn-bg-continente_negro {
+  background: radial-gradient(circle at 72% 22%, rgba(34, 197, 94, 0.26), transparent 54%),
+              linear-gradient(155deg, #051c14, #07141f 55%, #03070b);
+}
+#mv-ambient-bg.spawn-bg-fissuras {
+  background: radial-gradient(circle at 28% 24%, rgba(168, 85, 247, 0.30), transparent 50%),
+              radial-gradient(circle at 80% 76%, rgba(56, 189, 248, 0.22), transparent 50%),
+              linear-gradient(145deg, #130626, #070c1f 55%, #03050d);
+}
+#mv-ambient-bg.spawn-bg-kurushimu {
+  background: radial-gradient(circle at 74% 18%, rgba(244, 63, 94, 0.28), transparent 52%),
+              linear-gradient(160deg, #210710, #0d0a18 55%, #04050a);
+}
+#mv-ambient-bg.spawn-bg-inglaterra {
+  background: radial-gradient(circle at 50% 16%, rgba(148, 163, 184, 0.24), transparent 52%),
+              linear-gradient(180deg, #121a2b, #080d1a 55%, #03060f);
+}
+#mv-ambient-bg.spawn-bg-eltoriel {
+  background: radial-gradient(circle at 50% 22%, rgba(139, 92, 246, 0.32), transparent 54%),
+              radial-gradient(circle at 20% 80%, rgba(232, 185, 90, 0.16), transparent 45%),
+              linear-gradient(160deg, #120a2c, #071228 55%, #030612);
+}
