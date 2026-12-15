@@ -330,15 +330,51 @@ window.MVLife.GMInspector = (() => {
     `;
   }
 
-  function renderInto(container, deps) {
+  function resolveContainer(arg) {
+    if (arg && typeof arg === "object" && ("innerHTML" in arg || typeof arg.querySelector === "function")) return arg;
+    if (typeof arg === "string") return document.querySelector(arg) || document.getElementById(arg);
+    return document.getElementById("gm-inspector-root")
+      || document.getElementById("gm-db-body")
+      || document.getElementById("gm-db-content")
+      || document.querySelector("#pane-gm .gm-panel")
+      || document.getElementById("pane-gm");
+  }
+
+  function renderInto(a, b) {
+    let container = null;
+    let deps = {};
+    if (a && typeof a === "object" && ("innerHTML" in a || typeof a.querySelector === "function")) {
+      container = a;
+      deps = b || {};
+    } else if (b && typeof b === "object" && ("innerHTML" in b || typeof b.querySelector === "function")) {
+      container = b;
+      deps = a || {};
+    } else if (typeof a === "string") {
+      container = resolveContainer(a);
+      deps = b || {};
+    } else {
+      container = resolveContainer(null);
+      deps = a || b || {};
+    }
     if (!container) return;
+
+    // Fallback automático de deps caso o chamador não passe todos os objetos
+    deps = {
+      rules: deps.rules || window.MVLife?._RULES || {},
+      eventsData: deps.eventsData || window.MVLife?._EVENTS || {},
+      areasData: deps.areasData || window.MVLife?._AREAS || {},
+      expansionData: deps.expansionData || window.MVLife?._EXPANSION || {},
+      ...deps
+    };
+
+    // Renderiza IMEDIATAMENTE (síncrono) e depois atualiza o Patch Log quando o JSON chegar
+    mountUi(container, deps);
     ensurePatchNotes().then(() => {
-      // Atualiza também o banner de versão no topo do painel GM se existir
       const banner = document.querySelector("#pane-gm .beta-notice, #pane-gm [style*='Fase 1']");
       if (banner && _patchNotesCache?.version) {
         banner.innerHTML = "🧪 <b>" + esc(_patchNotesCache.version) + "</b>: Guerra de 14 dias, Fluxo Narrativo, Deep Quests (6 etapas) &amp; Sandbox do GM ativos.";
       }
-      mountUi(container, deps);
+      if (container._gmTab === "patches") mountUi(container, deps);
     });
   }
 
@@ -486,5 +522,5 @@ window.MVLife.GMInspector = (() => {
     draw();
   }
 
-  return { buildCatalog, renderInto, computeSystemSnapshot, saveCurrentSnapshot, ensurePatchNotes };
+  return { buildCatalog, computeSystemSnapshot, saveCurrentSnapshot, ensurePatchNotes, render: renderInto, renderInto: renderInto, mount: renderInto, renderInspector: renderInto, renderGmInspector: renderInto, renderDatabase: renderInto, renderGmDatabase: renderInto, renderPanel: renderInto, open: renderInto, init: renderInto };
 })();
