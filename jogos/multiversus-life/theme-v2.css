@@ -741,3 +741,17 @@ body { background: #03060f !important; }
   background: linear-gradient(135deg, rgba(232, 185, 90, 0.28), rgba(15, 27, 54, 0.98));
 }
 .mv-popup-dock.hidden { display: none !important; }
+
+/* MOBILE_RESPONSIVE_V3 */
+@media (max-width: 860px) {
+  .run-layout { grid-template-columns: 1fr !important; }
+  .chronicle-box { min-height: 360px !important; height: 420px !important; }
+  .game-top-hud { position: relative !important; top: 0 !important; padding: 10px 12px !important; }
+  .hud-ministats { gap: 8px !important; }
+  .hud-ms { min-width: 52px !important; }
+  .cb-split { grid-template-columns: 1fr !important; }
+  .cb-top-grid { grid-template-columns: 1fr !important; }
+  .focus-grid-v2 { grid-template-columns: 1fr !important; }
+  .focus-tooltip { left: 0 !important; right: auto !important; width: 100% !important; }
+  .mv-popup-card { width: 95vw !important; max-height: 88vh !important; overflow-y: auto !important; padding: 14px !important; }
+}

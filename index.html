@@ -26,6 +26,7 @@
       }
     })();
   </script>
+  <link rel="stylesheet" href="./css/mv-spotify.css?v=1797314486153" />
 </head>
 <body>
   <nav class="topbar">
@@ -252,5 +253,9 @@
 
   <script src="./js/ost-player.js?v=1797217489957"></script>
   <script src="./js/main.js?v=1797217489957"></script>
+
+  <section id="mv-spotify-central" class="mvs-shell" aria-label="Spotify Multiversal"></section>
+  <script src="./js/mv-spotify.js?v=1797314486153"></script>
+  <script>window.MVSpotify?.mountFull("mv-spotify-central"); window.MVSpotify?.mountMiniTracker();</script>
 </body>
 </html>
