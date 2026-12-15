@@ -339,7 +339,7 @@
     "q1_viego": {
       "id": "q1_viego",
       "name": "A Redenção de Viego",
-      "summary": "Alenys (Isobel), Milena Seishiro & O Aliado — 6 etapas, 2 combates reais e 4 finais com impacto no Lobby",
+      "summary": "Alenys (Isobel), Milena Seishiro & O Aliado — 6 etapas, 2+ combates reais, testes RPG e 6 desfechos",
       "stages": [
         {
           "id": "q1_s1",
@@ -411,7 +411,25 @@
                 "qId": "q1_viego",
                 "nextStage": 3
               },
-              "log": "Você localizou a casa discreta de Alenys e Milena minutos antes de o cerco se fechar."
+              "log": "Você localizou a casa discreta de Alenys e Milena minutos antes de o cerco se fechar.",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 54,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 5,
+                    "saude": -8
+                  },
+                  "temp": {
+                    "compaixao": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q1_viego",
+                    "nextStage": 3
+                  },
+                  "log": "Você escorregou numa telha úmida e alertou os batedores da CPJAUR antes de chegar (-8 Saúde) — o cerco se fechou mais rápido!"
+                }
+              }
             },
             {
               "label": "🎭 Plantar pistas falsas nos postos da CPJAUR para ganhar tempo (-10 Uni, +Exp)",
@@ -513,7 +531,61 @@
                 "qId": "q1_viego",
                 "nextStage": 4
               },
-              "log": "Sua distração arcana despistou o cerco e abriu uma rota limpa pelas galerias."
+              "log": "Sua distração arcana despistou o cerco e abriu uma rota limpa pelas galerias.",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 60,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Caçadores da Fissura (Divisão Ômega)",
+                      "icon": "🗡️",
+                      "hp": 155,
+                      "pg": 50,
+                      "def": 9,
+                      "xp": 90,
+                      "uni": 25,
+                      "skills": [
+                        {
+                          "name": "Cerco de Lâminas Ômega",
+                          "mult": 1.32,
+                          "aoe": false,
+                          "log": "Os agentes avançam em formação sincronizada!"
+                        },
+                        {
+                          "name": "Disparo de Contenção",
+                          "mult": 1.28,
+                          "aoe": false,
+                          "log": "Um projétil anti-anomalia estilhaça a barricada!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q1_viego",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 10,
+                        "vontade": 8,
+                        "amizade": 6
+                      },
+                      "temp": {
+                        "justica": 2,
+                        "compaixao": 2
+                      },
+                      "questRewards": {
+                        "bountyAdd": 120000
+                      },
+                      "log": "Você derrotou os Caçadores em combate real e tirou Alenys e Milena de Shamium em segurança!"
+                    }
+                  },
+                  "effects": {
+                    "saude": -6
+                  },
+                  "log": "A ilusão arcana rachou sob os sensores anti-anomalia da Divisão Ômega! Sem saída, os Caçadores avançaram para o combate!"
+                }
+              }
             },
             {
               "label": "🤝 Negociar passagem sob blefe usando credenciais falsas (-14 Uni)",
@@ -700,7 +772,30 @@
                 "label": "Redenção de Viego",
                 "endingId": "q1_viego_redeem"
               },
-              "log": "O Aliado recebeu a prova viva de Isobel e Milena. Pela primeira vez em eras, a Esperança superou a Ruína (+1 SP no Lobby + Relíquia S)!"
+              "log": "O Aliado recebeu a prova viva de Isobel e Milena. Pela primeira vez em eras, a Esperança superou a Ruína (+1 SP no Lobby + Relíquia S)!",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "vontade": 8,
+                    "saude": -10
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "questRewards": {
+                    "dragonAdd": 18
+                  },
+                  "questFinish": {
+                    "qId": "q1_viego",
+                    "route": "viego_partial",
+                    "label": "Centelha Incompleta",
+                    "endingId": "q1_partial"
+                  },
+                  "log": "Sua vontade vacilou diante da névoa primordial — o dossiê chegou ao Aliado incompleto, atrasando a redenção de Viego (-10 Saúde)."
+                }
+              }
             },
             {
               "label": "💞 Rota Romance: Ficar ao lado de Alenys e proteger Milena (Vínculo Amante + Voto de Shamium: +35 HP, +10 Def)",
@@ -729,7 +824,35 @@
                 "label": "Romance com Alenys",
                 "endingId": "q1_romance"
               },
-              "log": "Alenys jurou esperar seu retorno do Lobby ao lado de Milena. Seu vínculo fortaleceu sua resistência (+35 HP, +10 Def)!"
+              "log": "Alenys jurou esperar seu retorno do Lobby ao lado de Milena. Seu vínculo fortaleceu sua resistência (+35 HP, +10 Def)!",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "amizade": 8,
+                    "vontade": 6
+                  },
+                  "temp": {
+                    "compaixao": 2
+                  },
+                  "questRewards": {
+                    "grantBond": {
+                      "name": "Alenys Seishiro",
+                      "relationType": "conhecido",
+                      "affinity": 2,
+                      "origin": "Shamium"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q1_viego",
+                    "route": "parted_ways",
+                    "label": "Despedida em Shamium",
+                    "endingId": "q1_parted"
+                  },
+                  "log": "Alenys agradeceu com ternura, mas o trauma da perda de Viegon impediu que ela abrisse o coração agora — ela partiu com Milena para longe."
+                }
+              }
             },
             {
               "label": "⚔️ Rota Herdeiro da Névoa: Despertar o eco primordial em combate (+Ativa Exclusiva 'Lâmina do Rei Destruído' | +450K Cartaz CPJAUR)",
@@ -762,7 +885,30 @@
                 "label": "Herdeiro da Névoa",
                 "endingId": "q1_mist_heir"
               },
-              "log": "Você absorveu o eco residual da Névoa de Viego! Desbloqueou a Ativa 'Lâmina do Rei Destruído', mas virou alvo prioritário da CPJAUR (+450K Cartaz)!"
+              "log": "Você absorveu o eco residual da Névoa de Viego! Desbloqueou a Ativa 'Lâmina do Rei Destruído', mas virou alvo prioritário da CPJAUR (+450K Cartaz)!",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 68,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 8,
+                    "saude": -16
+                  },
+                  "temp": {
+                    "obsessao": 3
+                  },
+                  "questRewards": {
+                    "bountyAdd": 300000
+                  },
+                  "questFinish": {
+                    "qId": "q1_viego",
+                    "route": "mist_scar",
+                    "label": "Marcado pela Névoa",
+                    "endingId": "q1_mist_scar"
+                  },
+                  "log": "A Névoa Primordial rejeitou seu corpo e queimou seus circuitos arcanos (-16 Saúde, +300K Cartaz CPJAUR)!"
+                }
+              }
             },
             {
               "label": "🌑 Rota Divisão Ômega: Entregar as coordenadas à CPJAUR (Limpa Cartaz, +90 Uni, +1 SP + Selo Ômega)",
@@ -807,7 +953,7 @@
     "q2_dragon": {
       "id": "q2_dragon",
       "name": "O Dragão Verdadeiro de Delfos",
-      "summary": "Delfos, Roma & Tribo Fenrir — 6 etapas, até 3 combates reais e 4 finais com impacto no Lobby",
+      "summary": "Delfos, Roma & Tribo Fenrir — 6 etapas, até 3 combates reais, testes RPG e 6 desfechos",
       "stages": [
         {
           "id": "q2_s1",
@@ -971,7 +1117,58 @@
                 "qId": "q2_dragon",
                 "nextStage": 4
               },
-              "log": "Os mecanismos de disparo travaram na hora H — o Dragão percebeu sua intervenção lá do alto."
+              "log": "Os mecanismos de disparo travaram na hora H — o Dragão percebeu sua intervenção lá do alto.",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 58,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Vanguarda Legionária de Roma (Caça-Dragões)",
+                      "icon": "🏛️",
+                      "hp": 165,
+                      "pg": 52,
+                      "def": 11,
+                      "xp": 95,
+                      "uni": 28,
+                      "skills": [
+                        {
+                          "name": "Arpão Arcano de Sunna",
+                          "mult": 1.35,
+                          "aoe": false,
+                          "log": "Correntes rúnicas romanas voam em alta velocidade!"
+                        },
+                        {
+                          "name": "Formação Testudo",
+                          "mult": 1.25,
+                          "aoe": false,
+                          "log": "Escudos tecnomágicos avançam esmagando a trilha!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q2_dragon",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 10,
+                        "vontade": 8,
+                        "unidades": 24
+                      },
+                      "temp": {
+                        "justica": 2,
+                        "compaixao": 2
+                      },
+                      "log": "Você desbaratou a tropa clandestina de Roma e despedaçou as correntes anti-dragão!"
+                    }
+                  },
+                  "effects": {
+                    "saude": -6
+                  },
+                  "log": "Um sentinela romano ouviu o estalo dos arpões! A Vanguarda Legionária cercou você — combate imediato!"
+                }
+              }
             },
             {
               "label": "🤝 Negociar informações com o centurião romano em troca de ouro (+26 Uni)",
@@ -1155,7 +1352,28 @@
                 "label": "Montador de Dragão",
                 "endingId": "q2_rider"
               },
-              "log": "Você selou o Pacto da Esperança com o Dragão Verdadeiro! Tornou-se um Montador de Dragão e herdou o 'Sopro Dracônico de Delfos'!"
+              "log": "Você selou o Pacto da Esperança com o Dragão Verdadeiro! Tornou-se um Montador de Dragão e herdou o 'Sopro Dracônico de Delfos'!",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "amizade": 8,
+                    "vontade": 8,
+                    "saude": -10
+                  },
+                  "temp": {
+                    "compaixao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q2_dragon",
+                    "route": "truce_only",
+                    "label": "Trégua das Asas",
+                    "endingId": "q2_truce"
+                  },
+                  "log": "O Dragão ainda carrega traumas demais de Roma para aceitar um montador — ele poupou sua vida e voou para longe com o ovo."
+                }
+              }
             },
             {
               "label": "⚔️ Rota Caçador: Desafiar o Dragão Verdadeiro pelo tesouro (Combate Real de Boss! +Escama Rank S + 65 Uni)",
@@ -1243,7 +1461,73 @@
                 "label": "Ladrão do Ovo Ancestral",
                 "endingId": "q2_thief"
               },
-              "log": "Você desapareceu pelas ravinas carregando o Ovo Dracônico Pulsante (Rank S) — mas o rugido de fúria ecoou por toda a Grécia!"
+              "log": "Você desapareceu pelas ravinas carregando o Ovo Dracônico Pulsante (Rank S) — mas o rugido de fúria ecoou por toda a Grécia!",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 68,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Dragão Verdadeiro de Delfos",
+                      "icon": "🐉",
+                      "hp": 255,
+                      "pg": 68,
+                      "def": 14,
+                      "xp": 160,
+                      "uni": 65,
+                      "skills": [
+                        {
+                          "name": "Sopro Dracônico Ancestral",
+                          "mult": 1.44,
+                          "aoe": true,
+                          "log": "Chamas douradas do wyvern envolvem toda a caverna!"
+                        },
+                        {
+                          "name": "Investida de Asas Fundidas",
+                          "mult": 1.38,
+                          "aoe": false,
+                          "log": "O impacto das escamas ancestrais faz a montanha tremer!"
+                        }
+                      ],
+                      "dropItem": {
+                        "id": "it_dragon_scale_q2",
+                        "name": "Escama do Dragão Verdadeiro",
+                        "icon": "🐉",
+                        "rarity": "S",
+                        "universe": "Grécia • Delfos",
+                        "pg": 18,
+                        "hp": 30,
+                        "def": 10,
+                        "desc": "Troféu lendário conquistado ao derrotar o Dragão de Delfos (+18 PG, +30 HP, +10 Def)."
+                      }
+                    },
+                    "onWin": {
+                      "questFinish": {
+                        "qId": "q2_dragon",
+                        "route": "slayer",
+                        "label": "Caçador de Dragões",
+                        "endingId": "q2_slayer"
+                      },
+                      "effects": {
+                        "atletismo": 16,
+                        "arcanismo": 10,
+                        "unidades": 65
+                      },
+                      "temp": {
+                        "obsessao": 3
+                      },
+                      "log": "Batalha lendária! Você abateu o Dragão Verdadeiro de Delfos e tomou sua Escama Ancestral (Rank S) e tesouro (+65 Uni)!"
+                    }
+                  },
+                  "effects": {
+                    "saude": -10
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "log": "As escamas rasparam na pedra! O Dragão Verdadeiro despertou em fúria absoluta — agora você precisa lutar pela própria vida!"
+                }
+              }
             },
             {
               "label": "🏛️ Rota Tratado Roma-Delfos: Selar acordo diplomático de fronteira (+1 SP no Lobby, +60 Uni + Armadura da Legião)",
@@ -1276,7 +1560,1387 @@
                 "label": "Diplomata de Delfos",
                 "endingId": "q2_treaty"
               },
-              "log": "Delfos e Roma ratificaram a zona neutra do pico — você recebeu honrarias militares (+1 SP no Lobby + Armadura A+)!"
+              "log": "Delfos e Roma ratificaram a zona neutra do pico — você recebeu honrarias militares (+1 SP no Lobby + Armadura A+)!",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "unidades": 25,
+                    "experiencia": 6
+                  },
+                  "temp": {
+                    "ambicao": 1
+                  },
+                  "questFinish": {
+                    "qId": "q2_dragon",
+                    "route": "broken_treaty",
+                    "label": "Tratado Frágil",
+                    "endingId": "q2_broken"
+                  },
+                  "log": "Os emissários de Roma e Delfos não confiaram nos seus termos — o acordo caiu na burocracia e a fronteira seguiu em tensão (+25 Uni)."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "q3_fenrir": {
+      "id": "q3_fenrir",
+      "name": "Os Fenrir & Delfos",
+      "summary": "Generais Demetriou, Oráculo Starly & Tribo Fenrir — 6 etapas, 2+ combates reais, testes RPG e 5 finais",
+      "stages": [
+        {
+          "id": "q3_s1",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (1/6)",
+          "renderedText": "[Ato I • 1/6 — O Silêncio das Florestas Nortenhas] Ao norte de Delfos — a antiga cidade oracular que virou fortaleza militar — os lobos desapareceram e a fome ameaça derrubar a guarda contra as Terras das Sombras. Os generais Hector e Tadeu Demetriou convocam aventureiros, enquanto a jovem Oráculo Starly observa você do alto das muralhas.",
+          "choices": [
+            {
+              "label": "🔮 Consultar a Oráculo Starly antes da partida (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 52,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 5,
+                    "amizade": 4
+                  },
+                  "temp": {
+                    "justica": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 2
+                  },
+                  "log": "A visão de Starly veio fragmentada entre fumaça e sangue, mas ela conseguiu avisar: 'Nem todo lobo no norte é inimigo'."
+                }
+              },
+              "effects": {
+                "experiencia": 10,
+                "amizade": 8
+              },
+              "temp": {
+                "justica": 1,
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 2
+              },
+              "log": "Starly confiou sua profecia completa a você: o conflito no norte esconde refugiados fugidos da Ruína de Viego!"
+            },
+            {
+              "label": "🛡️ Alistar-se direto com os Generais Hector e Tadeu Demetriou (+Atl, +15 Uni)",
+              "effects": {
+                "atletismo": 8,
+                "unidades": 15
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 2
+              },
+              "log": "Você recebeu provisões militares da Guilda de Delfos e marchou com o grupo batedor."
+            },
+            {
+              "label": "🚶 Recusar o chamado militar (encerra a Quest)",
+              "effects": {
+                "saude": 5
+              },
+              "questAbort": "q3_fenrir",
+              "log": "Você deixou a fronteira nortenha sob responsabilidade das guildas gregas."
+            }
+          ]
+        },
+        {
+          "id": "q3_s2",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (2/6)",
+          "renderedText": "[Ato II • 2/6 — Pegadas na Névoa da Ruína] Adentrando a mata primordial impossível de mapear, soldados comuns começam a se perder em bolsas de névoa esverdeada deixadas pela Ruína de Viego. No solo úmido, você encontra pegadas gigantes de lobos cercadas por traços de magia de controle mental.",
+          "choices": [
+            {
+              "label": "✨ Analisar os traços da Ruína e dissipar a névoa dos soldados (Teste Arcanismo)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 56,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 5,
+                    "saude": -8
+                  },
+                  "temp": {
+                    "justica": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 3
+                  },
+                  "log": "A névoa residual corroeu seu fôlego (-8 Saúde), mas o grupo conseguiu reagrupar na trilha certa."
+                }
+              },
+              "effects": {
+                "arcanismo": 11,
+                "experiencia": 8
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 3
+              },
+              "log": "Você dissipou a névoa de Viego com precisão e descobriu que os lobos fugiam da Ruína — não atacavam Delfos!"
+            },
+            {
+              "label": "🏃 Avançar como batedor solitário seguindo as pegadas até a fonte (Teste Atletismo)",
+              "statCheck": {
+                "stat": "atletismo",
+                "target": 56,
+                "onFail": {
+                  "effects": {
+                    "atletismo": 5,
+                    "saude": -7
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 3
+                  },
+                  "log": "As raízes primordiais feriram sua perna na corrida (-7 Saúde), mas você alcançou a clareira antes da tropa."
+                }
+              },
+              "effects": {
+                "atletismo": 11,
+                "experiencia": 7
+              },
+              "temp": {
+                "obsessao": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 3
+              },
+              "log": "Você cruzou a floresta em velocidade máxima e encontrou uma pequena aldeia escondida entre os pinheiros."
+            },
+            {
+              "label": "🗺️ Mapear calmamente o terreno para montar vantagem militar",
+              "effects": {
+                "experiencia": 9,
+                "vontade": 5
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 3
+              },
+              "log": "Você marcou rotas de flanqueamento e gargalos naturais em torno da trilha lupina."
+            }
+          ]
+        },
+        {
+          "id": "q3_s3",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (3/6)",
+          "renderedText": "[Ato III • 3/6 — A Aldeia dos Exilados] Na clareira cercada por totens nórdicos, você encontra os lobos desaparecidos vivendo junto a lobisomens da Tribo Fenrir: um Ancião cicatrizado, um filhote assustado e um caçador feroz que bloqueia a entrada rosnando ao ver seu equipamento de Delfos!",
+          "choices": [
+            {
+              "label": "🤝 Abaixar a arma e pedir diálogo ao Lobisomem Ancião (Teste Amizade — falha gera Combate!)",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 58,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Caçador Alfa da Tribo Fenrir",
+                      "icon": "🐺",
+                      "hp": 155,
+                      "pg": 51,
+                      "def": 9,
+                      "xp": 85,
+                      "uni": 20,
+                      "skills": [
+                        {
+                          "name": "Investida das Sombras",
+                          "mult": 1.34,
+                          "aoe": false,
+                          "log": "O lobisomem salta da névoa com garras sombrias!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q3_fenrir",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 8,
+                        "vontade": 8
+                      },
+                      "log": "Você conteve o Caçador sem matá-lo — o Ancião ergueu a mão e enfim aceitou escutar você!"
+                    }
+                  },
+                  "log": "O Caçador Lupino não confiou nas suas palavras e saltou para defender o filhote — combate real!"
+                }
+              },
+              "effects": {
+                "amizade": 12,
+                "experiencia": 8
+              },
+              "temp": {
+                "compaixao": 2,
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 4
+              },
+              "log": "Sua calma convenceu a matilha: o Ancião abaixou as garras e contou que fugiram da Ruína de Viego nas Terras das Sombras."
+            },
+            {
+              "label": "⚔️ Intimidar e testar força contra o Caçador Lupino (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Caçador Alfa da Tribo Fenrir",
+                  "icon": "🐺",
+                  "hp": 155,
+                  "pg": 51,
+                  "def": 9,
+                  "xp": 90,
+                  "uni": 22,
+                  "skills": [
+                    {
+                      "name": "Investida das Sombras",
+                      "mult": 1.34,
+                      "aoe": false,
+                      "log": "O lobisomem salta da névoa com garras sombrias!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 8
+                  },
+                  "temp": {
+                    "obsessao": 2
+                  },
+                  "log": "Sua força impôs silêncio na aldeia — os guerreiros da Tribo Fenrir reconheceram seu poder em batalha."
+                }
+              },
+              "log": "O Caçador Lupino aceita o desafio de honra — combate iniciado!"
+            },
+            {
+              "label": "👁️ Espionar a vila nas sombras para entregar o mapa aos Generais (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 58,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "saude": -9
+                  },
+                  "temp": {
+                    "ambicao": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 4
+                  },
+                  "log": "Os lobos sentiram seu cheiro no vento e forçaram sua retirada sob mordidas de aviso (-9 Saúde)."
+                }
+              },
+              "effects": {
+                "experiencia": 12,
+                "unidades": 14
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 4
+              },
+              "log": "Você anotou cada vulnerabilidade da aldeia e descobriu que o guardião deles é o próprio deus lobo Fenrir."
+            }
+          ]
+        },
+        {
+          "id": "q3_s4",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (4/6)",
+          "renderedText": "[Ato IV • 4/6 — A Verdade de Fenrir & A Schrift] O Ancião revela o peso do norte: após escapar do cativeiro no Lobby e do leilão clandestino de Robzuum, o lobo primordial Fenrir acolheu a tribo exilada e trava guerra contra o Dragão Verdadeiro. Ao mesmo tempo, a Oráculo Starly sugere canalizar uma 'Schrift de Provisão' para acabar com a fome de Delfos sem precisar de massacre.",
+          "choices": [
+            {
+              "label": "📜 Canalizar a Schrift de Provisão junto à Oráculo Starly (Teste Arcanismo)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 62,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 6,
+                    "saude": -9
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 5
+                  },
+                  "log": "A Schrift ficou instável e cobrou parte do seu vigor (-9 Saúde), mas ainda pode servir de moeda de paz na hora H."
+                }
+              },
+              "effects": {
+                "arcanismo": 12,
+                "amizade": 10
+              },
+              "temp": {
+                "justica": 2,
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 5
+              },
+              "log": "A Schrift brilhou nas mãos de Starly! Delfos agora tem uma alternativa real para resolver a fome sem sangue."
+            },
+            {
+              "label": "🐺 Investigar o altar de Fenrir e os rastros da Ruína nas sombras (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 62,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "vontade": 4
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 5
+                  },
+                  "log": "A aura do deus lobo bloqueou parte da sua leitura, mas você sentiu o ódio visceral dele por qualquer corrente."
+                }
+              },
+              "effects": {
+                "experiencia": 12,
+                "vontade": 10
+              },
+              "temp": {
+                "obsessao": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 5
+              },
+              "log": "Você decifrou como Fenrir afasta a Ruína de Viego da fronteira — destruir a tribo abriria Delfos para maldições piores!"
+            },
+            {
+              "label": "💰 Negociar recompensas de guerra com os Generais antes do cerco (+24 Uni)",
+              "effects": {
+                "unidades": 24,
+                "vontade": 6
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 5
+              },
+              "log": "Hector e Tadeu prometeram ouro pesado da Guilda se a floresta for limpa até o pôr do sol (+24 Uni)."
+            }
+          ]
+        },
+        {
+          "id": "q3_s5",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (5/6)",
+          "renderedText": "[Ato V • 5/6 — O Cerco das Lanças] Tambores ecoam pela floresta! Quarenta soldados de Delfos e a elite das Guildas cercam a aldeia Fenrir com lanças encantadas em punho. Ao longe, um uivo divino rasga as nuvens — Fenrir sentiu o perigo sobre seu povo!",
+          "choices": [
+            {
+              "label": "🗣️ Impor uma trégua temporária diante dos Generais e da Matilha (Teste Vontade)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "vontade": 6,
+                    "saude": -10
+                  },
+                  "temp": {
+                    "justica": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 6
+                  },
+                  "log": "As lanças quase se chocaram e você levou um golpe de raspão contendo a primeira linha (-10 Saúde), mas ganhou segundos decisivos!"
+                }
+              },
+              "effects": {
+                "vontade": 12,
+                "amizade": 8
+              },
+              "temp": {
+                "justica": 2,
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q3_fenrir",
+                "nextStage": 6
+              },
+              "log": "Sua presença congelou ambos os lados! Hector, o Ancião e Starly olham para você aguardando a decisão final."
+            },
+            {
+              "label": "⚔️ Quebrar a vanguarda da emboscada para abrir espaço na clareira (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Batedores de Elite de Delfos",
+                  "icon": "🛡️",
+                  "hp": 175,
+                  "pg": 55,
+                  "def": 11,
+                  "xp": 105,
+                  "uni": 26,
+                  "skills": [
+                    {
+                      "name": "Falange de Lanças",
+                      "mult": 1.35,
+                      "aoe": false,
+                      "log": "A linha de escudos avança em formação fechada!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q3_fenrir",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 10
+                  },
+                  "log": "Você desarmou a vanguarda e forçou o conselho de guerra a ouvir o veredito final!"
+                }
+              },
+              "log": "Você saltou para o centro da clareira para impedir o primeiro sangue!"
+            }
+          ]
+        },
+        {
+          "id": "q3_s6",
+          "npcName": "Quest Teia • Os Fenrir & Delfos (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — O Veredito do Norte] O uivo de Fenrir faz o chão tremer enquanto as falanges de Delfos aguardam ordem de ataque. A Oráculo Starly segura o selo ao seu lado. Sua escolha — e a força da sua ficha — definirá o destino do norte da Grécia:",
+          "choices": [
+            {
+              "label": "⚖️ Rota Diplomática: Selar a Paz da Schrift com Starly (Teste Amizade 68 • Sucesso: +1 SP & Bênção da Oráculo | Falha: Marcado pelo Uivo!)",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 68,
+                "onFail": {
+                  "effects": {
+                    "amizade": 6,
+                    "saude": -14
+                  },
+                  "temp": {
+                    "compaixao": 1
+                  },
+                  "questRewards": {
+                    "grantPerk": {
+                      "id": "marcado_uivo",
+                      "label": "Marcado pelo Uivo (-4 Def no Lobby por falha diplomática)"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q3_fenrir",
+                    "route": "howl_scar",
+                    "label": "Marcado pelo Uivo",
+                    "endingId": "q3_howl_scar"
+                  },
+                  "log": "O pacto ruiu no último instante! O confronto estourou deixando Delfos vulnerável às Sombras — você escapou ferido carregando a marca 'Marcado pelo Uivo' (-14 Saúde)."
+                }
+              },
+              "effects": {
+                "amizade": 16,
+                "experiencia": 12,
+                "vontade": 8
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 3
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "grantBond": {
+                  "name": "Oráculo Starly",
+                  "relationType": "camarada",
+                  "affinity": 5,
+                  "origin": "Grécia"
+                },
+                "grantPerk": {
+                  "id": "bencao_oraculo",
+                  "label": "Bênção da Oráculo Starly (+10 PG, +25 HP, +22 NX no Lobby)"
+                }
+              },
+              "questFinish": {
+                "qId": "q3_fenrir",
+                "route": "diplomat",
+                "label": "Diplomata de Delfos & Fenrir",
+                "endingId": "q3_diplomat"
+              },
+              "log": "Acordo histórico! Starly recebeu a Schrift de Provisão, a fome de Delfos acabou e o Ancião Fenrir entregou o mapa secreto da aldeia (+1 SP + Bênção da Oráculo)!"
+            },
+            {
+              "label": "🐺 Rota Guardião de Fenrir: Defender a Tribo até o Deus Lobo chegar (Combate Real de Chefe! +Fragmento de Fenrir Rank S + Ativa Uivo)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Vanguarda das Guildas de Delfos (Generais)",
+                  "icon": "🛡️",
+                  "hp": 230,
+                  "pg": 63,
+                  "def": 13,
+                  "xp": 145,
+                  "uni": 38,
+                  "skills": [
+                    {
+                      "name": "Falange de Lanças Encantadas",
+                      "mult": 1.4,
+                      "aoe": false,
+                      "log": "Lanças rúnicas de Delfos avançam como muralha!"
+                    },
+                    {
+                      "name": "Chuva de Flechas da Muralha",
+                      "mult": 1.32,
+                      "aoe": true,
+                      "log": "Arqueiros cobrem toda a clareira!"
+                    }
+                  ],
+                  "dropItem": {
+                    "id": "it_q3_fenrir_shard",
+                    "name": "Fragmento Primordial de Fenrir",
+                    "icon": "🐺",
+                    "rarity": "S",
+                    "universe": "Grécia • Fenrir",
+                    "pg": 18,
+                    "hp": 28,
+                    "def": 8,
+                    "desc": "Concedido pela Encarnação de Fenrir aos defensores da tribo (+18 PG, +28 HP, +8 Def)."
+                  }
+                },
+                "onWin": {
+                  "questRewards": {
+                    "grantBond": {
+                      "name": "Ancião da Tribo Fenrir",
+                      "relationType": "camarada",
+                      "affinity": 5,
+                      "origin": "Grécia"
+                    },
+                    "grantActive": {
+                      "id": "act_fenrir_howl_q3",
+                      "name": "Uivo das Sombras de Fenrir",
+                      "icon": "🐺",
+                      "universe": "Grécia • Nórdico",
+                      "cost": 24,
+                      "bonusPg": 25,
+                      "mult": 1.4,
+                      "pierce": true,
+                      "desc": "Presas sombrias abençoadas por Fenrir que rasgam defesas (24 NX)."
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q3_fenrir",
+                    "route": "fenrir",
+                    "label": "Salvador dos Fenrir",
+                    "endingId": "q3_fenrir_hero"
+                  },
+                  "effects": {
+                    "atletismo": 16,
+                    "vontade": 12
+                  },
+                  "temp": {
+                    "compaixao": 3
+                  },
+                  "log": "Você segurou a linha até os olhos incandescentes de Fenrir surgirem na neblina! A tribo sobreviveu e você recebeu o Fragmento de Fenrir (Rank S)!"
+                }
+              },
+              "log": "Você ergueu sua arma diante das lanças de Delfos para proteger a Tribo Fenrir!"
+            },
+            {
+              "label": "🏹 Rota Caçador de Delfos: Expulsar a matilha com a Guilda (Teste Atletismo 65 • +85 Uni + Lança de Delfos A+)",
+              "statCheck": {
+                "stat": "atletismo",
+                "target": 65,
+                "onFail": {
+                  "effects": {
+                    "atletismo": 8,
+                    "unidades": 35,
+                    "saude": -18
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q3_fenrir",
+                    "route": "bloody_hunt",
+                    "label": "Caçada Sangrenta",
+                    "endingId": "q3_bloody_hunt"
+                  },
+                  "log": "A contra-ofensiva lupina dizimou metade da tropa — você sobreviveu gravemente ferido com apenas parte do pagamento (-18 Saúde, +35 Uni)."
+                }
+              },
+              "effects": {
+                "atletismo": 14,
+                "unidades": 85,
+                "saude": -8
+              },
+              "temp": {
+                "ambicao": 3
+              },
+              "questRewards": {
+                "grantItem": {
+                  "id": "it_q3_delphi_spear",
+                  "name": "Lança Rúnica de Delfos",
+                  "icon": "🏹",
+                  "rarity": "A+",
+                  "universe": "Grécia • Delfos",
+                  "pg": 15,
+                  "hp": 18,
+                  "def": 9,
+                  "desc": "Arma honorária da fortaleza militar de Delfos (+15 PG, +18 HP, +9 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q3_fenrir",
+                "route": "hunter",
+                "label": "Caçador de Lobisomens",
+                "endingId": "q3_wolf_hunter"
+              },
+              "log": "Delfos aclamou você como Campeão da Muralha Norte (+85 Uni + Lança Rúnica de Delfos A+)!"
+            },
+            {
+              "label": "🌑 Rota Sombra Oportunista: Saquear relíquias primordiais no caos (Teste Experiência 70 • +1 SP | +250K Cartaz)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 70,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "saude": -14
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questRewards": {
+                    "bountyAdd": 180000
+                  },
+                  "questFinish": {
+                    "qId": "q3_fenrir",
+                    "route": "howl_scar",
+                    "label": "Marcado pelo Uivo",
+                    "endingId": "q3_howl_scar"
+                  },
+                  "log": "Você foi descoberto saqueando o altar de Fenrir e caçado pelos dois lados (-14 Saúde, +180K Cartaz)!"
+                }
+              },
+              "effects": {
+                "experiencia": 16,
+                "unidades": 45
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "bountyAdd": 250000
+              },
+              "questFinish": {
+                "qId": "q3_fenrir",
+                "route": "shadow_looter",
+                "label": "Fantasma do Norte",
+                "endingId": "q3_shadow_looter"
+              },
+              "log": "Enquanto Delfos e Fenrir se chocavam, você extraiu um selo primordial intacto do altar (+1 SP, +45 Uni, +250K Cartaz)!"
+            }
+          ]
+        }
+      ]
+    },
+    "q4_maestro": {
+      "id": "q4_maestro",
+      "name": "A Ilusão do Maestro",
+      "summary": "Guilda Tártaro, Continente Negro, Vane, Veritas & Aizen — 6 etapas, 2+ combates reais, testes RPG e 5 finais",
+      "stages": [
+        {
+          "id": "q4_s1",
+          "npcName": "Quest Teia • A Ilusão do Maestro (1/6)",
+          "renderedText": "[Ato I • 1/6 — O Olho de Aizen] Na borda da selva do Continente Negro, você avista a fortaleza da Guilda Tártaro (Miwa, Bella Trix, Omellum e Sebastião) vigiada por Hollows silenciosos — o cão Gash e o colosso monolítico Babel. Estranhamente, os membros humanos parecem exaustos pela fome e sede sob uma bruma hipnótica.",
+          "choices": [
+            {
+              "label": "🕵️ Infiltrar-se na base durante a ronda de Babel (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 54,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 5,
+                    "saude": -7
+                  },
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 2
+                  },
+                  "log": "Gash farejou sua aproximação na mata! Você escapou com arranhões (-7 Saúde), mas já sabe o segredo da base."
+                }
+              },
+              "effects": {
+                "experiencia": 10,
+                "vontade": 5
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 2
+              },
+              "log": "Você cruzou o perímetro sem alertar Babel e descobriu que os Hollows negligenciam água e comida dos humanos de propósito."
+            },
+            {
+              "label": "🍞 Deixar suprimentos e uma mensagem cifrada para Miwa (-12 Uni, +Ami)",
+              "effects": {
+                "unidades": -12,
+                "amizade": 10,
+                "experiencia": 6
+              },
+              "temp": {
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 2
+              },
+              "log": "Miwa encontrou seus suprimentos — a centelha de Kian em sua mente sussurrou para encontrar você fora da base."
+            },
+            {
+              "label": "🚶 Afastar-se da selva amaldiçoada (encerra a Quest)",
+              "effects": {
+                "saude": 5
+              },
+              "questAbort": "q4_maestro",
+              "log": "Você deixou o Continente Negro e seus Hollows para trás."
+            }
+          ]
+        },
+        {
+          "id": "q4_s2",
+          "npcName": "Quest Teia • A Ilusão do Maestro (2/6)",
+          "renderedText": "[Ato II • 2/6 — A Floresta dos Rostos Brancos] Seguindo a expedição do Tártaro rumo ao Coração Negro, a vegetação começa a imitar e completar suas frases em coro. Frutos com cascas parecidas com dentes humanos pendem dos galhos enquanto sombras rondam fora dos círculos de pedras ancestrais.",
+          "choices": [
+            {
+              "label": "🪨 Identificar os círculos de pedras anti-espírito para acampar (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 58,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 5,
+                    "saude": -9
+                  },
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 3
+                  },
+                  "log": "Uma sombra imitadora invadiu seu acampamento à noite (-9 Saúde) antes que você alcançasse o círculo sagrado."
+                }
+              },
+              "effects": {
+                "experiencia": 11,
+                "vontade": 8
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 3
+              },
+              "log": "Dentro do círculo de pedras, a névoa hipnótica enfraqueceu — você conversou com Omellum e Miwa sem o Maestro ouvir!"
+            },
+            {
+              "label": "🔥 Calar as árvores imitadoras com pura Força de Vontade (Teste Vontade)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 60,
+                "onFail": {
+                  "effects": {
+                    "vontade": 6,
+                    "saude": -9
+                  },
+                  "temp": {
+                    "obsessao": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 3
+                  },
+                  "log": "As vozes penetraram sua cabeça causando enxaqueca brutal (-9 Saúde), mas sua mente não quebrou."
+                }
+              },
+              "effects": {
+                "vontade": 12,
+                "arcanismo": 8
+              },
+              "temp": {
+                "obsessao": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 3
+              },
+              "log": "Sua determinação silenciou a floresta inteira e abriu uma brecha clara na percepção."
+            },
+            {
+              "label": "🍎 Arriscar provar o fruto de dentes em busca de poder amaldiçoado (+14 Arc, -10 Saúde)",
+              "effects": {
+                "arcanismo": 14,
+                "saude": -10
+              },
+              "temp": {
+                "ambicao": 2,
+                "obsessao": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 3
+              },
+              "log": "Sabor de pera, ferrugem e arrependimento — sua sombra parou de seguir seus passos, mas seu Arcanismo disparou!"
+            }
+          ]
+        },
+        {
+          "id": "q4_s3",
+          "npcName": "Quest Teia • A Ilusão do Maestro (3/6)",
+          "renderedText": "[Ato III • 3/6 — A Caçada de Vane (Adjuchas)] O cão Hollow Gash dispara um uivo de alerta! Da copa das árvores cai Vane — um guerreiro Adjuchas de carapaça óssea branca e máscara de lobo-pantera — bloqueando a trilha para punir qualquer intruso fora do roteiro do Maestro!",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar o Guerreiro Adjuchas Vane de frente (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Vane (Guerreiro Adjuchas do Maestro)",
+                  "icon": "🦴",
+                  "hp": 185,
+                  "pg": 56,
+                  "def": 11,
+                  "xp": 110,
+                  "uni": 28,
+                  "skills": [
+                    {
+                      "name": "Garra Óssea Predatória",
+                      "mult": 1.36,
+                      "aoe": false,
+                      "log": "Vane rasga o ar com velocidade bestial!"
+                    },
+                    {
+                      "name": "Cero Carmesim",
+                      "mult": 1.38,
+                      "aoe": true,
+                      "log": "Uma descarga espiritual de Hueco Mundo devasta a clareira!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "arcanismo": 8,
+                    "vontade": 8
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "log": "Você despedaçou a máscara de Vane em combate real — o silêncio da vigilância do Maestro foi quebrado!"
+                }
+              },
+              "log": "Vane ruge sob a carapaça branca — o duelo espiritual começou!"
+            },
+            {
+              "label": "💨 Despistar Gash e Vane usando o terreno fechado da selva (Teste Experiência — falha força Combate!)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 64,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Vane (Guerreiro Adjuchas do Maestro)",
+                      "icon": "🦴",
+                      "hp": 185,
+                      "pg": 56,
+                      "def": 11,
+                      "xp": 110,
+                      "uni": 28,
+                      "skills": [
+                        {
+                          "name": "Garra Óssea Predatória",
+                          "mult": 1.36,
+                          "aoe": false,
+                          "log": "Vane interceptou sua fuga!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q4_maestro",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 9,
+                        "experiencia": 7
+                      },
+                      "log": "A emboscada falhou, mas você derrotou Vane na força bruta e avançou!"
+                    }
+                  },
+                  "log": "Vane cortou sua rota de fuga entre as árvores — sem escapatória, combate imediato!"
+                }
+              },
+              "effects": {
+                "experiencia": 12,
+                "atletismo": 8
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 4
+              },
+              "log": "Você usou iscas falsas para enganar Gash e atravessou a selva sem que Vane percebesse."
+            }
+          ]
+        },
+        {
+          "id": "q4_s4",
+          "npcName": "Quest Teia • A Ilusão do Maestro (4/6)",
+          "renderedText": "[Ato IV • 4/6 — Kyoka Suigetsu] Tudo congela. As folhas param no ar e uma voz impecavelmente calma ecoa direto no centro da sua mente: o Maestro (Sousuke Aizen) sorri através de um reflexo impossível. Ele admite usar o Tártaro como peça descartável na busca pelo Coração Negro — e pergunta se você é gênio o bastante para enxergar além da hipnose.",
+          "choices": [
+            {
+              "label": "🧠 Estilhaçar a ilusão com pura Força de Vontade (Teste Vontade)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "vontade": 6,
+                    "saude": -10
+                  },
+                  "temp": {
+                    "justica": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 5
+                  },
+                  "log": "A Kyoka Suigetsu dobrou seus sentidos (-10 Saúde) — você saiu cambaleando sem ter certeza do que ainda é real."
+                }
+              },
+              "effects": {
+                "vontade": 14,
+                "arcanismo": 10
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 5
+              },
+              "log": "Por um segundo raro, o sorriso de Aizen vacilou: você rachou a camada superficial da Kyoka Suigetsu!"
+            },
+            {
+              "label": "👁️ Debater friamente com o Maestro para extrair segredos de Hueco Mundo (Teste Arcanismo)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 6,
+                    "experiencia": 5
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 5
+                  },
+                  "log": "O Maestro leu suas intenções como um livro aberto, mas deixou escapar pistas sobre o general Veritas."
+                }
+              },
+              "effects": {
+                "arcanismo": 14,
+                "experiencia": 10
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 5
+              },
+              "log": "Sua astúcia intrigou o Maestro — ele revelou o ponto focal que sustenta a ilusão no Continente Negro."
+            },
+            {
+              "label": "🤝 Proteger a mente de Miwa e Bella Trix do colapso mental (+Ami, +Von)",
+              "effects": {
+                "amizade": 12,
+                "vontade": 8,
+                "saude": -5
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 5
+              },
+              "log": "Você ancorou a consciência da Guilda Tártaro — agora eles confiam em você para o ataque final."
+            }
+          ]
+        },
+        {
+          "id": "q4_s5",
+          "npcName": "Quest Teia • A Ilusão do Maestro (5/6)",
+          "renderedText": "[Ato V • 5/6 — A Coroa Esquelética de Veritas] Diante da câmara focal do Continente Negro, uma pressão roxo-escura esmaga o ar. Baraggan-Ex — o Vasto Lorde Veritas, de armadura óssea elegante e coroa esquelética — boceja friamente: 'O Maestro odeia peças barulhentas. Vou encerrar isso depressa.'",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar o Vasto Lorde Veritas (Combate Real de Chefe!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Veritas (Vasto Lorde do Maestro)",
+                  "icon": "💀",
+                  "hp": 235,
+                  "pg": 65,
+                  "def": 13,
+                  "xp": 150,
+                  "uni": 42,
+                  "skills": [
+                    {
+                      "name": "Reiatsu da Coroa Esquelética",
+                      "mult": 1.42,
+                      "aoe": true,
+                      "log": "A pressão espiritual roxo-escura envelhece tudo ao redor!"
+                    },
+                    {
+                      "name": "Execução Preguiçosa",
+                      "mult": 1.38,
+                      "aoe": false,
+                      "log": "Um único movimento seco corta o ar com precisão mortal!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q4_maestro",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 12,
+                    "arcanismo": 12,
+                    "vontade": 10
+                  },
+                  "log": "Você forçou o Vasto Lorde Veritas a recuar para a Garganta de Hueco Mundo! A câmara focal está aberta!"
+                }
+              },
+              "log": "A coroa esquelética de Veritas brilha em violeta — o duelo decisivo começou!"
+            },
+            {
+              "label": "🔮 Ativar um contra-selo espiritual com Omellum para isolar Veritas (Teste Arcanismo — falha força Combate!)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 68,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Veritas (Vasto Lorde do Maestro)",
+                      "icon": "💀",
+                      "hp": 235,
+                      "pg": 65,
+                      "def": 13,
+                      "xp": 150,
+                      "uni": 42,
+                      "skills": [
+                        {
+                          "name": "Reiatsu da Coroa Esquelética",
+                          "mult": 1.42,
+                          "aoe": true,
+                          "log": "Veritas despedaçou o contra-selo!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q4_maestro",
+                        "nextStage": 6
+                      },
+                      "effects": {
+                        "arcanismo": 10,
+                        "vontade": 10
+                      },
+                      "log": "O selo falhou, mas você resistiu e venceu Veritas em combate direto!"
+                    }
+                  },
+                  "log": "A Reiatsu de Veritas estilhaçou o contra-selo de Omellum — prepare-se para lutar!"
+                }
+              },
+              "effects": {
+                "arcanismo": 14,
+                "experiencia": 10,
+                "saude": -6
+              },
+              "temp": {
+                "justica": 1,
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q4_maestro",
+                "nextStage": 6
+              },
+              "log": "O selo prendeu Veritas fora da câmara por tempo suficiente — você chegou ao coração da ilusão!"
+            }
+          ]
+        },
+        {
+          "id": "q4_s6",
+          "npcName": "Quest Teia • A Ilusão do Maestro (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — O Espelho de Aizen & O Coração Negro] No centro da câmara pulsa o foco da Kyoka Suigetsu junto a uma fenda voltada para o Coração Negro. Os membros da Guilda Tártaro olham para você esperando o desfecho — enquanto a projeção do Maestro aguarda sua última jogada:",
+          "choices": [
+            {
+              "label": "🔓 Rota Libertador: Quebrar a Kyoka Suigetsu e libertar o Tártaro (Teste Vontade 72 • +1 SP + Mente Inquebrável | Falha: Peão da Ilusão!)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 72,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 10,
+                    "saude": -12
+                  },
+                  "temp": {
+                    "obsessao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q4_maestro",
+                    "route": "trapped_illusion",
+                    "label": "Peão da Kyoka Suigetsu",
+                    "endingId": "q4_trapped"
+                  },
+                  "log": "Você estilhaçou o espelho... ou apenas o que Aizen quis que você visse? O riso baixo ecoou atrás de você: 'Desde quando você acreditou que não estava sob minha ilusão?'"
+                }
+              },
+              "effects": {
+                "vontade": 16,
+                "amizade": 16,
+                "saude": -8
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 3
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "grantBond": {
+                  "name": "Miwa (Guilda Tártaro)",
+                  "relationType": "camarada",
+                  "affinity": 5,
+                  "origin": "Continente Negro"
+                },
+                "grantPerk": {
+                  "id": "mente_inquebravel",
+                  "label": "Mente Inquebrável (+14 PG, +30 HP, +10 Def no Lobby)"
+                }
+              },
+              "questFinish": {
+                "qId": "q4_maestro",
+                "route": "free",
+                "label": "Libertador do Tártaro",
+                "endingId": "q4_tartaro_free"
+              },
+              "log": "O domo hipnótico desabou de verdade! Miwa, Bella Trix, Omellum e Sebastião despertaram livres — você ganhou +1 SP e 'Mente Inquebrável'!"
+            },
+            {
+              "label": "👁️ Rota Discípulo: Selar pacto com o Maestro (Teste Arcanismo 68 • Ativa 'Kyoka Suigetsu (Eco)' + Cristal S | Falha: Descartado!)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 68,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 10,
+                    "saude": -16
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q4_maestro",
+                    "route": "discarded_pawn",
+                    "label": "Bucha de Canhão",
+                    "endingId": "q4_discarded"
+                  },
+                  "log": "Aizen julgou seu nível arcano insuficiente para ser discípulo e o descartou na selva ferido (-16 Saúde)."
+                }
+              },
+              "effects": {
+                "arcanismo": 20,
+                "experiencia": 12
+              },
+              "temp": {
+                "ambicao": 4,
+                "obsessao": 2
+              },
+              "questRewards": {
+                "bountyAdd": 380000,
+                "grantActive": {
+                  "id": "act_kyoka_echo_q4",
+                  "name": "Kyoka Suigetsu (Eco)",
+                  "icon": "👁️",
+                  "universe": "Hueco Mundo • Maestro",
+                  "cost": 25,
+                  "bonusPg": 27,
+                  "mult": 1.42,
+                  "pierce": true,
+                  "desc": "Ilusão hipnótica ensinada por Aizen que distorce a guarda rival (25 NX)."
+                },
+                "grantItem": {
+                  "id": "it_q4_hueco_crystal",
+                  "name": "Cristal do Hueco Mundo",
+                  "icon": "🟣",
+                  "rarity": "S",
+                  "universe": "Hueco Mundo • Maestro",
+                  "pg": 16,
+                  "nx": 26,
+                  "def": 6,
+                  "desc": "Concedido pelo Maestro aos poucos que conquistam seu respeito (+16 PG, +26 NX, +6 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q4_maestro",
+                "route": "pact",
+                "label": "Discípulo do Maestro",
+                "endingId": "q4_maestro_pact"
+              },
+              "log": "Aizen sorriu com respeito genuíno: você recebeu o Cristal do Hueco Mundo (Rank S) e a Ativa 'Kyoka Suigetsu (Eco)' (+380K Cartaz)!"
+            },
+            {
+              "label": "🖤 Rota Coração Negro: Enganar ambos e furtar fragmento da Amazônia (Teste Experiência 74 • Artefato S | Falha: Retaliação)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 74,
+                "onFail": {
+                  "effects": {
+                    "unidades": 30,
+                    "saude": -18
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q4_maestro",
+                    "route": "jungle_scar",
+                    "label": "Sobrevivente da Selva",
+                    "endingId": "q4_jungle_scar"
+                  },
+                  "log": "As raízes do Continente Negro reagiram ao roubo — você fugiu ferido sem o artefato (-18 Saúde, +30 Uni)."
+                }
+              },
+              "effects": {
+                "experiencia": 18,
+                "arcanismo": 12,
+                "unidades": 40
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "bountyAdd": 450000,
+                "grantItem": {
+                  "id": "it_q4_black_heart",
+                  "name": "Fragmento do Coração Negro",
+                  "icon": "🖤",
+                  "rarity": "S",
+                  "universe": "Continente Negro • Amazônia",
+                  "pg": 19,
+                  "hp": 20,
+                  "nx": 24,
+                  "def": 7,
+                  "desc": "Lasca pulsante roubada sob o nariz de Aizen (+19 PG, +20 HP, +24 NX, +7 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q4_maestro",
+                "route": "black_heart",
+                "label": "Ladrão do Coração Negro",
+                "endingId": "q4_black_heart"
+              },
+              "log": "Jogada magistral! Você driblou a ilusão do Maestro e escapou com o Fragmento do Coração Negro (Rank S)!"
+            },
+            {
+              "label": "⚔️ Rota Desafio ao Trono: Confrontar a Projeção do Maestro (Combate Real de Chefe! +1 SP + Perk Desafio ao Maestro)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Projeção Espiritual do Maestro (Aizen)",
+                  "icon": "👁️",
+                  "hp": 255,
+                  "pg": 68,
+                  "def": 14,
+                  "xp": 165,
+                  "uni": 55,
+                  "skills": [
+                    {
+                      "name": "Kurohitsugi (Caixão Negro)",
+                      "mult": 1.46,
+                      "aoe": true,
+                      "log": "Um monolito negro de gravidade esmaga o centro da câmara!"
+                    },
+                    {
+                      "name": "Corte Ilusório",
+                      "mult": 1.38,
+                      "aoe": false,
+                      "log": "Você só vê a lâmina quando o corte já cruzou o ar!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questRewards": {
+                    "grantSystemPoint": 1,
+                    "grantPerk": {
+                      "id": "desafio_maestro",
+                      "label": "Desafio ao Maestro (+16 PG, +22 NX no Lobby)"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q4_maestro",
+                    "route": "defy_aizen",
+                    "label": "Quebrador de Ilusões",
+                    "endingId": "q4_defy_aizen"
+                  },
+                  "effects": {
+                    "vontade": 16,
+                    "arcanismo": 14,
+                    "unidades": 55
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "obsessao": 2
+                  },
+                  "log": "A projeção de Aizen se desfez em estilhaços de luz enquanto ele aplaudia lentamente: 'Admirável. Nos veremos além do Lobby.' (+1 SP!)"
+                }
+              },
+              "log": "Você encarou a projeção do próprio Maestro de frente — o duelo começou!"
             }
           ]
         }
@@ -1301,6 +2965,84 @@
       "title": "Diplomata de Delfos",
       "category": "Quest Teia",
       "desc": "Selou o tratado de fronteira entre o Dragão, Delfos e Roma."
+    },
+    {
+      "id": "q1_partial",
+      "title": "Centelha Incompleta",
+      "category": "Quest Teia",
+      "desc": "O dossiê sobre Alenys chegou ao Aliado incompleto."
+    },
+    {
+      "id": "q1_parted",
+      "title": "Despedida em Shamium",
+      "category": "Quest Teia",
+      "desc": "Alenys e Milena partiram em segurança, mas por outro caminho."
+    },
+    {
+      "id": "q1_mist_scar",
+      "title": "Marcado pela Névoa",
+      "category": "Quest Teia",
+      "desc": "A Névoa Primordial rejeitou sua tentativa de absorção."
+    },
+    {
+      "id": "q2_truce",
+      "title": "Trégua das Asas",
+      "category": "Quest Teia",
+      "desc": "O Dragão Verdadeiro respeitou sua vida, mas partiu livre."
+    },
+    {
+      "id": "q2_broken",
+      "title": "Tratado Frágil",
+      "category": "Quest Teia",
+      "desc": "As negociações entre Delfos e Roma falharam na fronteira."
+    },
+    {
+      "id": "q3_howl_scar",
+      "title": "Marcado pelo Uivo",
+      "category": "Quest Teia",
+      "desc": "O massacre no norte abriu feridas e deixou a marca dos Fenrir."
+    },
+    {
+      "id": "q3_bloody_hunt",
+      "title": "Caçada Sangrenta",
+      "category": "Quest Teia",
+      "desc": "A caçada aos lobisomens cobrou preço alto em sangue."
+    },
+    {
+      "id": "q3_shadow_looter",
+      "title": "Fantasma do Norte",
+      "category": "Quest Teia",
+      "desc": "Extraiu um selo primordial em meio ao caos de Delfos e Fenrir."
+    },
+    {
+      "id": "q4_trapped",
+      "title": "Peão da Kyoka Suigetsu",
+      "category": "Quest Teia",
+      "desc": "Acreditou ter vencido, mas permaneceu sob a ilusão do Maestro."
+    },
+    {
+      "id": "q4_discarded",
+      "title": "Bucha de Canhão",
+      "category": "Quest Teia",
+      "desc": "Foi descartado pelo Maestro nas selvas do Continente Negro."
+    },
+    {
+      "id": "q4_jungle_scar",
+      "title": "Sobrevivente da Selva",
+      "category": "Quest Teia",
+      "desc": "A selva amaldiçoada retaliou o roubo do Coração Negro."
+    },
+    {
+      "id": "q4_black_heart",
+      "title": "Ladrão do Coração Negro",
+      "category": "Quest Teia",
+      "desc": "Furtou uma lasca do Coração Negro sob o nariz de Aizen."
+    },
+    {
+      "id": "q4_defy_aizen",
+      "title": "Quebrador de Ilusões",
+      "category": "Quest Teia",
+      "desc": "Derrubou a projeção do Maestro em duelo direto."
     }
   ]
 }

@@ -556,8 +556,17 @@ window.MVLife.Run = (() => {
   function resolveCycleEvent(state, choiceIdx, rules, expansionData = null) {
     const ev = state.pendingEvent;
     if (!ev) return state;
-    const ch = ev.choices[choiceIdx] || ev.choices[0];
-    const chips = [];
+    /* RPG_STAT_CHECK_RESOLVER */
+    let ch = ev.choices[choiceIdx] || ev.choices[0];
+    let _statCheckChip = null;
+    if (ch?.statCheck && window.MVLife?.Quests?.rollStatCheck) {
+      const _scRes = window.MVLife.Quests.rollStatCheck(state, ch.statCheck);
+      _statCheckChip = _scRes.chip;
+      if (!_scRes.passed && ch.statCheck.onFail) {
+        ch = { label: ch.label + " [FALHA NO TESTE]", ...ch.statCheck.onFail };
+      }
+    }
+    const chips = _statCheckChip ? [_statCheckChip] : [];
     if (ch.costUnidades && state.stats.unidades < ch.costUnidades) {
       state.log.push(`⚠ Unidades insuficientes (${state.stats.unidades}/${ch.costUnidades}).`);
       return state;

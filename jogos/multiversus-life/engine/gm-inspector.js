@@ -191,6 +191,20 @@ window.MVLife.GMInspector = (() => {
           if (ch.effects) tags.push("Stats " + JSON.stringify(ch.effects));
           if (ch.questAbort) tags.push("Encerra Quest");
           if (ch.questAdvance) tags.push(`→ Etapa ${ch.questAdvance.nextStage}`);
+          if (ch.statCheck) {
+            const pct = window.MVLife.Quests.calcStatCheckChance(run, ch.statCheck);
+            const fEnd = ch.statCheck.onFail?.questFinish?.label;
+            const fCb = ch.statCheck.onFail?.questCombat?.enemy?.name;
+            tags.push(`🎲 Teste ${ch.statCheck.stat} (${pct}% vs ${ch.statCheck.target}) | Se falhar: ${fCb ? ("⚔️ Combate c/ " + fCb) : (fEnd ? ("🏁 Final " + fEnd) : "Consequência/Dano")}`);
+            if (ch.statCheck.onFail?.questCombat) {
+              combatsTested++;
+              const fRun = makeDummyRun(d);
+              window.MVLife.PvE.startQuestCombat(fRun, ch.statCheck.onFail.questCombat, { returnPhase: "cycles" });
+              const fSim = runPveLoopSafe(fRun, 25);
+              if (!fSim.ok) { errors++; tags.push("❌ ERRO COMBATE ONFAIL"); }
+              else tags.push(`⚔️ Combate Falha OK (${fSim.rounds}t)`);
+            }
+          }
           if (ch.questFinish) tags.push(`🏁 Final: ${ch.questFinish.label}`);
           if (ch.questCombat) {
             combatsTested++;
@@ -566,6 +580,7 @@ window.MVLife.GMInspector = (() => {
               <div class="gm-choice-row">
                 <div><b>${ci + 1}. ${esc(c.label)}</b></div>
                 <div class="gm-eff-row">
+                  ${c.statCheck ? '<span class="gm-eff" style="border-color:#f59e0b;color:#fde68a;">🎲 Teste ' + esc(c.statCheck.stat) + ' (Meta ' + c.statCheck.target + ')</span>' : ""}
                   ${c.questCombat ? '<span class="gm-eff fight">⚔️ Combate Real: ' + esc(c.questCombat.enemy?.name || "") + '</span>' : ""}
                   ${c.questRewards ? '<span class="gm-eff reward">🎁 Impacto na Guerra</span>' : ""}
                   ${c.effects ? '<span class="gm-eff">' + esc(JSON.stringify(c.effects)) + '</span>' : ""}
@@ -656,8 +671,8 @@ window.MVLife.GMInspector = (() => {
             <select id="sb-quest-id" class="ca-sel">
               <option value="q1_viego:web">q1_viego — A Redenção de Viego (6 etapas)</option>
               <option value="q2_dragon:web">q2_dragon — O Dragão de Delfos (6 etapas)</option>
-              <option value="q3_fenrir:web">q3_fenrir — Os Fenrir &amp; Delfos</option>
-              <option value="q4_maestro:web">q4_maestro — A Ilusão do Maestro</option>
+              <option value="q3_fenrir:web">q3_fenrir — Os Fenrir &amp; Delfos (6 etapas)</option>
+              <option value="q4_maestro:web">q4_maestro — A Ilusão do Maestro (6 etapas)</option>
               <option value="q5_infernalis:web">q5_infernalis — Anomalias da Rua de Trás</option>
               <option value="q6_kidnapped:web">q6_kidnapped — Meu Sequestrado</option>
               <option value="g_baki:global">g_baki — Global: Torneio do Baki</option>

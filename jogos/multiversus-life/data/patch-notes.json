@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.4 — Guerra 14 Dias, Fluxo Narrativo & Deep Quests",
+  "version": "Beta v2.5 — Deep Quests Q1–Q4 (6 Etapas), Testes de Atributo RPG & Epílogos Extras",
   "updatedAt": "2026-12-15",
   "patches": [
+    {
+      "id": "v2.5",
+      "date": "15/12/2026",
+      "title": "Deep Quests Q3 (Fenrir) & Q4 (Maestro) + Testes de Atributo (statCheck) + Epílogos Extras",
+      "changes": [
+        "q3_fenrir (Os Fenrir & Delfos) e q4_maestro (A Ilusão do Maestro) expandidas para 6 etapas fiéis à lore com combates reais e 5+ finais cada.",
+        "Sistema de Testes de Atributo (statCheck) com probabilidade dinâmica (12%–95%) exibida nos botões e falhas reais (combates forçados ou finais trágicos) nas 4 Deep Quests — mantendo limite de 2 Quests/run.",
+        "Epílogos Extras das Quests Teia adicionados ao final de toda jornada (sem substituir o epílogo principal)."
+      ]
+    },
     {
       "id": "v2.4",
       "date": "15/12/2026",

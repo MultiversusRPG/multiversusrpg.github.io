@@ -541,6 +541,10 @@ window.MVLife.Quests.applyQuestPerksToWarFighter = function applyQuestPerksToWar
     if (pk.id === "voto_shamium")     { f.hpMax += 35; f.hp += 35; f.defense = (f.defense || 8) + 10; }
     if (pk.id === "selo_omega")       { f.pg = (f.pg || 55) + 12; f.defense = (f.defense || 8) + 10; }
     if (pk.id === "pacto_draconico")  { f.pg = (f.pg || 55) + 10; f.hpMax += 25; f.hp += 25; f.nexusMax += 18; f.nexus += 18; }
+    if (pk.id === "bencao_oraculo")   { f.pg = (f.pg || 55) + 10; f.hpMax += 25; f.hp += 25; f.nexusMax += 22; f.nexus += 22; }
+    if (pk.id === "mente_inquebravel"){ f.pg = (f.pg || 55) + 14; f.hpMax += 30; f.hp += 30; f.defense = (f.defense || 8) + 10; }
+    if (pk.id === "desafio_maestro")  { f.pg = (f.pg || 55) + 16; f.nexusMax += 22; f.nexus += 22; }
+    if (pk.id === "marcado_uivo")     { f.defense = Math.max(0, (f.defense || 8) - 4); }
   });
 };
 
@@ -552,4 +556,205 @@ window.MVLife.Quests.buildWebQuestEvent = function buildWebQuestEventExport(qId,
   }
   const all = window.MVLife?.Quests?.inspectWebQuestStages ? window.MVLife.Quests.inspectWebQuestStages(qId, state || { stats: {}, temperament: {} }) : [];
   return all[(Number(stage) || 1) - 1] ? JSON.parse(JSON.stringify(all[(Number(stage) || 1) - 1])) : null;
+};
+
+
+// ==================== SISTEMA RPG DE TESTES DE ATRIBUTO (statCheck) & EPÍLOGOS EXTRAS ====================
+window.MVLife.Quests.STAT_CHECK_LABELS = {
+  arcanismo: "Arcanismo",
+  atletismo: "Atletismo",
+  experiencia: "Experiência",
+  vontade: "Vontade",
+  amizade: "Amizade"
+};
+
+window.MVLife.Quests.calcStatCheckChance = function calcStatCheckChance(state, sc) {
+  if (!sc) return 100;
+  const myVal = Number(state?.stats?.[sc.stat] || 20);
+  const target = Number(sc.target || 55);
+  return Math.max(12, Math.min(95, Math.round(52 + (myVal - target) * 2.4)));
+};
+
+window.MVLife.Quests.rollStatCheck = function rollStatCheck(state, sc) {
+  const chance = window.MVLife.Quests.calcStatCheckChance(state, sc);
+  const myVal = Number(state?.stats?.[sc.stat] || 20);
+  const lbl = window.MVLife.Quests.STAT_CHECK_LABELS[sc.stat] || sc.stat;
+  const roll = Math.floor(Math.random() * 100) + 1;
+  const passed = roll <= chance;
+  return {
+    passed, chance, roll, myVal, target: sc.target, statLbl: lbl,
+    chip: passed
+      ? `🎲 Sucesso em ${lbl} (${chance}% • d100=${roll})`
+      : `🎲 Falha em ${lbl} (${chance}% • d100=${roll})`
+  };
+};
+
+window.MVLife.Quests.QUEST_EXTRA_EPILOGUES = {
+  // q1_viego
+  q1_viego_redeem: {
+    quest: "A Redenção de Viego", icon: "🕊️", tone: "gold",
+    title: "A Centelha que Deteve o Fim",
+    text: "Meses após sua passagem pelo Lobby, o Aliado retornou de Hellânia carregando a prova viva que você protegeu. Quando Viego enfim soube que a alma de Isobel respirava em Alenys — e que Milena carregava a herança da Esperança — a cicatriz verde no céu da Dimensão X parou de se expandir."
+  },
+  q1_romance: {
+    quest: "A Redenção de Viego", icon: "💞", tone: "cyan",
+    title: "O Lar Além das Montanhas de Shamium",
+    text: "Longe das divisões da CPJAUR e dos jogos dos Primordiais, Alenys e Milena mantiveram acesa a promessa feita antes da sua convocação. Nos arquivos secretos da D.R.A.G.O.N., seu nome ficou registrado como o único que colocou uma família acima da guerra."
+  },
+  q1_mist_heir: {
+    quest: "A Redenção de Viego", icon: "👑", tone: "rose",
+    title: "O Herdeiro da Névoa Negra",
+    text: "Sua lâmina carregava o mesmo frio sepulcral da Ruína. Caçadores da Divisão Ômega passaram a evitar seu rastro à noite, e rumores nos becos da Dimensão X diziam que um segundo Rei Destruído havia nascido dentro do Lobby."
+  },
+  q1_cpjaur: {
+    quest: "A Redenção de Viego", icon: "🛰️", tone: "purple",
+    title: "Dossiê Ômega #00-ISOBEL",
+    text: "Sua ficha criminal foi apagada com uma única assinatura da CPJAUR. Em troca, Alenys e Milena desapareceram dos registros públicos — e em cada madrugada fria, o som distante de uma névoa verde parecia sussurrar o seu nome."
+  },
+  q1_partial: {
+    quest: "A Redenção de Viego", icon: "🌫️", tone: "muted",
+    title: "Eco de uma Esperança Incompleta",
+    text: "Os fragmentos que você salvou atrasaram o avanço da Ruína, mas não bastaram para alcançar Viego a tempo. A busca por Alenys continuou como um dos maiores mistérios em aberto da D.R.A.G.O.N."
+  },
+  q1_parted: {
+    quest: "A Redenção de Viego", icon: "🍃", tone: "cyan",
+    title: "Dois Caminhos Sob a Neblina",
+    text: "Alenys seguiu para um refúgio anônimo com Milena levando a gratidão silenciosa pelo dia em que você as salvou em Shamium — uma história de amor que o multiverso não permitiu florescer, mas tampouco conseguiu apagar."
+  },
+  q1_mist_scar: {
+    quest: "A Redenção de Viego", icon: "🩸", tone: "rose",
+    title: "Cicatriz da Névoa",
+    text: "A energia primordial rejeitou seu corpo, deixando marcas pálidas nos seus braços e atraindo os olhares da CPJAUR. Você sobreviveu à experiência, mas jamais voltou a sentir calor completo nas mãos."
+  },
+
+  // q2_dragon
+  q2_rider: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "🐉", tone: "gold",
+    title: "Asas Livres Sobre Delfos",
+    text: "A linhagem dracônica sobreviveu no pico norte da Grécia. O ovo chocou sob céus livres e, quando os ventos sopravam de Delfos até Roma, as legiões ainda olhavam para o horizonte temendo o retorno do Montador de Dragão."
+  },
+  q2_slayer: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "⚔️", tone: "rose",
+    title: "A Lenda do Matador de Dragões",
+    text: "Sua vitória no pico de Delfos entrou para os cânticos das guildas gregas. Com o wyvern abatido, o norte caiu num silêncio sombrio — e os uivos da Tribo Fenrir logo ocuparam as montanhas vazias."
+  },
+  q2_thief: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "🥚", tone: "purple",
+    title: "O Roubo que Incendiou o Norte",
+    text: "O Ovo Dracônico Pulsante tornou-se um dos artefatos mais cobiçados do mercado clandestino. Pelos céus da Grécia, um dragão furioso passou meses queimando postos avançados em busca do filhote roubado."
+  },
+  q2_treaty: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "🏛️", tone: "cyan",
+    title: "O Pacto de Pedra e Escamas",
+    text: "Sob os termos do seu tratado, Delfos ganhou fôlego comercial e as legiões do Imperador Kaiser recuaram da serra grega. Pela primeira vez desde a queda de Sunna, humanos e um dragão dividiram uma fronteira sem fogo."
+  },
+  q2_truce: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "🌤️", tone: "muted",
+    title: "A Despedida do Sobrevivente",
+    text: "Sem correntes e sem mestre, o Dragão Verdadeiro desapareceu além das nuvens levando seu único ovo. Nunca mais foi visto por Roma — e nunca esqueceu quem abaixou a arma diante dele."
+  },
+  q2_broken: {
+    quest: "O Dragão Verdadeiro de Delfos", icon: "⚖️", tone: "muted",
+    title: "Fronteira Sem Acordo",
+    text: "Sem pacto firmado, Delfos e Roma voltaram a disputar o norte em escaramuças secretas, enquanto o Dragão recuava para picos cada vez mais inacessíveis."
+  },
+
+  // q3_fenrir
+  q3_diplomat: {
+    quest: "Os Fenrir & Delfos", icon: "⚖️", tone: "gold",
+    title: "A Paz da Oráculo Starly",
+    text: "Graças à Schrift confiada a Starly, Delfos venceu a fome e estabilizou suas muralhas. A Tribo Fenrir manteve a paz na floresta nortenha — e quando viajantes perdidos cruzavam a mata, lobos silenciosos os guiavam de volta à estrada."
+  },
+  q3_fenrir_hero: {
+    quest: "Os Fenrir & Delfos", icon: "🐺", tone: "cyan",
+    title: "O Irmão de Sangue da Matilha",
+    text: "Nos confins da Terra das Sombras, a Tribo Fenrir gravou seu nome nos totens de pedra. Sempre que o uivo do deus lobo ecoa no norte da Grécia, as forças da Ruína recuam — e sua linhagem é tratada como aliada sagrada."
+  },
+  q3_wolf_hunter: {
+    quest: "Os Fenrir & Delfos", icon: "🏹", tone: "purple",
+    title: "Campeão da Muralha de Delfos",
+    text: "Os generais Hector e Tadeu ergueram seu estandarte nos portões de Delfos. As rotas de caça voltaram ao controle humano, mas os sentinelas juram ainda ver olhos incandescentes espreitando na linha das árvores."
+  },
+  q3_shadow_looter: {
+    quest: "Os Fenrir & Delfos", icon: "🌑", tone: "rose",
+    title: "O Fantasma que Lucrou com a Guerra",
+    text: "Enquanto Delfos e os Fenrir sangravam pela floresta, você desapareceu com um selo primordial do norte. Seu rosto ganhou prioridade nos relatórios de fronteira da CPJAUR."
+  },
+  q3_howl_scar: {
+    quest: "Os Fenrir & Delfos", icon: "🩸", tone: "rose",
+    title: "Marcado pelo Uivo do Norte",
+    text: "O acordo fracassou e o massacre na clareira enfraqueceu a barreira de Delfos contra a Terra das Sombras. Até hoje, nenhum lobo ou criatura nórdica confia na sua palavra."
+  },
+  q3_bloody_hunt: {
+    quest: "Os Fenrir & Delfos", icon: "⚔️", tone: "muted",
+    title: "Vitória Amarga sob a Neve",
+    text: "A caçada terminou em perdas pesadas para ambos os lados. Delfos sobreviveu ao inverno, mas o preço pago em sangue marcou toda uma geração de soldados."
+  },
+
+  // q4_maestro
+  q4_tartaro_free: {
+    quest: "A Ilusão do Maestro", icon: "🔓", tone: "gold",
+    title: "O Despertar da Guilda Tártaro",
+    text: "Com a Kyoka Suigetsu estilhaçada na borda do Continente Negro, Miwa, Bella Trix, Omellum e Sebastião recuperaram o controle do próprio destino. A Guilda Tártaro jurou jamais esquecer quem quebrou a gaiola invisível de Aizen."
+  },
+  q4_maestro_pact: {
+    quest: "A Ilusão do Maestro", icon: "👁️", tone: "purple",
+    title: "Assento no Trono de Hueco Mundo",
+    text: "Poucos seres em toda a Dimensão X despertaram o interesse genuíno de Sousuke Aizen. Carregando um eco da Kyoka Suigetsu, seu nome passou a circular como o estrategista mais perigoso da geração."
+  },
+  q4_black_heart: {
+    quest: "A Ilusão do Maestro", icon: "🖤", tone: "rose",
+    title: "O Ladrão que Enganou o Maestro",
+    text: "Roubar uma lasca do Coração Negro sob o olhar de Veritas e Aizen tornou-se lenda no submundo. Tanto os Hollows do Hueco Mundo quanto a CPJAUR ainda rastreiam a assinatura pulsante que você levou."
+  },
+  q4_defy_aizen: {
+    quest: "A Ilusão do Maestro", icon: "⚔️", tone: "cyan",
+    title: "O Espelho Quebrado",
+    text: "Ao derrubar a projeção espiritual do Maestro diante da câmara do Continente Negro, você provou que nem a hipnose absoluta dobra uma vontade indomável. Aizen marcou seu nome para um reencontro futuro."
+  },
+  q4_trapped: {
+    quest: "A Ilusão do Maestro", icon: "🪞", tone: "rose",
+    title: "Ecos da Kyoka Suigetsu",
+    text: "Você saiu da selva convencido de que havia libertado o Tártaro — mas, de tempos em tempos, os espelhos devolvem um sorriso sereno que não é o seu. A ilusão nunca se desfez por completo."
+  },
+  q4_discarded: {
+    quest: "A Ilusão do Maestro", icon: "🦴", tone: "muted",
+    title: "Peça Descartada na Selva",
+    text: "Aizen virou as costas sem sequer sacar a lâmina. Você sobreviveu à selva amaldiçoada por puro instinto, levando consigo o amargo lembrete da distância até o topo do multiverso."
+  },
+  q4_jungle_scar: {
+    quest: "A Ilusão do Maestro", icon: "🌿", tone: "muted",
+    title: "Sobrevivente da Floresta dos Rostos Brancos",
+    text: "O Continente Negro cobrou caro pela sua ousadia. Sem o Coração Negro nas mãos, você escapou vivo apenas com a lição de que a Amazônia amaldiçoada devora quem hesita."
+  }
+};
+
+window.MVLife.Quests.buildQuestEpiloguesHtml = function buildQuestEpiloguesHtml(state) {
+  const comp = state?.quests?.completed || {};
+  const entries = Object.entries(comp);
+  if (!entries.length) return "";
+  const cards = entries.map(([qId, info]) => {
+    const endId = info?.endingId || "";
+    const def = window.MVLife.Quests.QUEST_EXTRA_EPILOGUES[endId];
+    const title = def?.title || info?.label || qId;
+    const questLbl = def?.quest || qId;
+    const icon = def?.icon || "🕸️";
+    const tone = def?.tone || "cyan";
+    const text = def?.text || `Sua trajetória na Quest Teia (${info?.label || info?.route || "Concluída"}) deixou marcas duradouras na Dimensão X.`;
+    return `
+      <div class="q-epilogue-card tone-${tone}">
+        <div class="qe-head">
+          <span class="qe-tag">${icon} ${questLbl}</span>
+          <span class="qe-route">${info?.label || ""}</span>
+        </div>
+        <strong class="qe-title">${title}</strong>
+        <p class="qe-text">${text}</p>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="q-epilogues-wrap">
+      <div class="qe-sec-title">📜 EPÍLOGOS DAS QUESTS TEIA (ECOS DA HISTÓRIA REAL)</div>
+      <div class="q-epilogues-grid">${cards}</div>
+    </div>`;
 };
