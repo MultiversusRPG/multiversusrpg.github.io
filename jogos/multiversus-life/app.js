@@ -785,6 +785,7 @@
     `;
 
     const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
+    const safeRunAv = safeImgUrl(RUN?.avatarUrl);
     const avHtml = RUN.avatarUrl
       ? `<img src="${safeRunAv}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.remove()" />`
       : "";
@@ -1453,7 +1454,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     runStage.querySelector("#btn-run-restart")?.addEventListener("click", startNewRunFromBuilder);
   }
 
-  renderRunStage();
+  try { renderRunStage(); } catch (err) { console.error("Erro ao renderizar Run no boot:", err); }
 
   // Popula selects de Ativa no Simulador
   const skOpts = '<option value="">Aleatória</option>' + rules.actives.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
@@ -1619,7 +1620,7 @@ ${RUN.classId ? `<div class="skill-list-item">
               '<label class="fld">Nome do Personagem<input type="text" id="real-name" value="' + initName + '" placeholder="Ex: Kaelen" required /></label>' +
               '<label class="fld">Link da Imagem (URL opcional — salvo só no navegador)<input type="text" id="real-av" value="' + initAv + '" placeholder="https://i.imgur.com/..." /></label>' +
               '<div style="display:flex;gap:8px;margin-top:6px;">' +
-                '<button type="button" id="btn-birth-back1" class="btn">← Voltar ao Mapa</button>' +
+                '<button type="button" class="btn" data-go="menu">← Menu</button><button type="button" id="btn-birth-back1" class="btn">← Mapa</button>' +
                 '<button type="submit" class="btn btn-cyan" style="flex:1;">🎲 Despertar Minha Origem →</button>' +
               '</div>' +
             '</form>' +
@@ -1679,7 +1680,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                 '<div style="margin-top:12px;font-size:11.5px;color:var(--tech);">Local: <b>' + curLoc.name + '</b> • Potencial Oculto Sorteado • Classe definida no Lobby</div>' +
               '</div>' +
             '</div>' +
-            '<button type="button" id="btn-real-start-life" class="title-birth-btn" style="margin:0;">✦ Iniciar Vida em ' + curLoc.name + ' ✦</button>' +
+            '<div style="display:flex;gap:8px;align-items:stretch;"><button type="button" class="btn" data-go="menu">← Menu</button><button type="button" id="btn-real-start-life" class="title-birth-btn" style="margin:0;flex:1;">✦ Iniciar Vida em ' + curLoc.name + ' ✦</button></div>' +
           '</div>' +
         '</div>';
 
@@ -2001,5 +2002,13 @@ ${RUN.classId ? `<div class="skill-list-item">
       e.preventDefault();
       openGmPasswordGate();
     }
+  });
+
+  // data-go-global-delegate: garante que qualquer botão ← Menu ou [data-go] funcione sempre
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-go]");
+    if (!btn) return;
+    const dest = btn.dataset.go;
+    if (dest) openTab(dest);
   });
 })();
