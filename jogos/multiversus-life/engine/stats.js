@@ -64,7 +64,7 @@ window.MVLife.Stats = (() => {
     const itemsList = Array.isArray(config.items) ? config.items : [];
     const itemHpBonus = itemsList.reduce((a, it) => a + (Number(it.hpFlat) || 0), 0);
     const itemNxBonus = itemsList.reduce((a, it) => a + (Number(it.nexusFlat) || 0), 0);
-    const hpMax = Math.round(150 + (attrs.corpo * 6) + (cont.saude * 2) + pot.rankHpBonus + (m.hpFlat || 0) + itemHpBonus);
+    const hpMax = Math.max(0, Math.round(150 + (attrs.corpo * 6) + (cont.saude * 2) + (Number(pot.rankHpBonus) || 0) + (Number(m.hpFlat) || 0) + itemHpBonus));
 
     // Nexus_Max = 60 + (Poder * 4) + (Arcanismo_Mod * 10) + Bônus_Nexus
     const arcanismoMod = Math.floor(cont.arcanismo / 25);

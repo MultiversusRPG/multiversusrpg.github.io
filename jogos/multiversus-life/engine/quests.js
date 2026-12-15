@@ -58,6 +58,13 @@ window.MVLife.Quests = (() => {
   }
 
   function buildWebQuestStage(state, qId, stage) {
+    const deepStages = window.MVLife?._PACK_A?.deepQuests?.[qId]?.stages;
+    if (Array.isArray(deepStages) && deepStages.length) {
+      const stageNumber = Math.max(1, Math.floor(Number(stage) || 1));
+      const deepStage = deepStages[stageNumber - 1];
+      return deepStage ? JSON.parse(JSON.stringify(deepStage)) : null;
+    }
+
     const t = state.temperament || {};
     const isDark = (t.obsessao || 0) >= 6 && (t.compaixao || 0) < 4;
 

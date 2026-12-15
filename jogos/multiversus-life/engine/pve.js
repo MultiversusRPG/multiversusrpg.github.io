@@ -752,17 +752,28 @@ window.MVLife.PvE = (() => {
   }
 
 
-  function startQuestCombat(state, questCombatCfg) {
+  function startQuestCombat(state, questCombatCfg, rules = null) {
     if (!state || !questCombatCfg?.enemy) return false;
-    const rules = window.MVLife._RULES || { origins: [], classes: [], potentials: [], locations: [], ranks: [] };
+    const combatRules = rules || window.MVLife._RULES || { origins: [], classes: [], potentials: [], locations: [], ranks: [] };
+    const buildFighter = window.MVLife?.Stats?.buildFighter;
+    if (typeof buildFighter !== "function") throw new Error("Stats.buildFighter é necessário para iniciar combate de quest.");
+    const buildPlayerFighter = () => buildFighter({
+      name: state.name, originId: state.originId, classId: state.classId || "vanguarda",
+      potential: state.potential, locationId: state.locationId, stats: state.stats,
+      systemPoints: state.systemPoints, infoKnown: 20,
+      passives: state.acquiredPassives || [], actives: state.acquiredActives || [],
+      items: state.acquiredItems || [], originTrait: state.originTrait || null
+    }, combatRules);
     // Garante ficha de combate temporária se o jogador ainda estiver na fase de ciclos!
-    if (!state.fighter && window.MVLife?.Stats?.buildFighter) {
-      state.fighter = window.MVLife.Stats.buildFighter({
-        name: state.name, originId: state.originId, classId: state.classId || "vanguarda",
-        potential: state.potential, stats: state.stats,
-        passives: state.acquiredPassives || [], actives: state.acquiredActives || [],
-        items: state.acquiredItems || [], originTrait: state.originTrait || null}, rules);
+    if (!state.fighter) {
+      state.fighter = buildPlayerFighter();
     }
+    let hpMax = state.fighter.hpMax == null ? NaN : Number(state.fighter.hpMax);
+    if (!Number.isFinite(hpMax) || hpMax < 0) hpMax = Number(buildPlayerFighter().hpMax);
+    if (!Number.isFinite(hpMax) || hpMax < 0) hpMax = 0;
+    const hp = state.fighter.hp == null ? NaN : Number(state.fighter.hp);
+    state.fighter.hpMax = hpMax;
+    state.fighter.hp = Number.isFinite(hp) ? Math.min(hpMax, Math.max(0, hp)) : hpMax;
     const en = questCombatCfg.enemy;
     state.activePve = {
       kind: "quest_combat",

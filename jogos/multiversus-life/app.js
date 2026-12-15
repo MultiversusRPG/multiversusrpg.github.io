@@ -41,6 +41,7 @@
   rules.passives = [...rules.passives, ...(expansionData.animePassives || [])];
   rules.actives = [...rules.actives, ...(expansionData.animeActives || [])];
   rules.items = [...(expansionData.items || []), ...Object.values(expansionData.regionalStarters || {}).map((x) => x.item)];
+  await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
   let mapImg = "https://i.imgur.com/QJdMd6b.png";
   let LIVE_SYNC = null;
   try {
@@ -884,10 +885,7 @@
   }
 
   function buildAdvMapHtml(run) {
-    // NUNCA exibir o Mapa do Lobby durante Prólogo, Ciclos, Transição ou Tutorial Dia 0!
-    if (!run || run.phase === "cycles" || run.phase === "lobby_transition" || (run.warPeriod === "dia0" && !run.warTutorialDone)) {
-      return "";
-    }
+    if (!window.MVLife.Run.isLobbyAdventurePhase(run)) return "";
     const map = (run.mapAreas && run.mapAreas.length) ? run.mapAreas : ((run.adventureMap && run.adventureMap.length) ? run.adventureMap : (areasData?.areas?.slice(0, 9) || []));
     run.adventureMap = map;
     if (!run.currentZone && map[0]) run.currentZone = map[0].name;

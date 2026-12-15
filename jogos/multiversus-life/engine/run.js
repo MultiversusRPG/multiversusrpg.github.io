@@ -24,6 +24,12 @@ window.MVLife.Run = (() => {
 
   const SEARCH_THEMES = ["Dragon Ball", "Naruto", "Bleach", "One Piece", "Kurushimu • Jujutsu", "Shamium", "Grécia", "Dimensão X"];
 
+  function isLobbyAdventurePhase(state) {
+    return Boolean(state &&
+      (state.phase === "adventure_day" || state.phase === "adventure_night") &&
+      !(state.warPeriod === "dia0" && !state.warTutorialDone));
+  }
+
   function buildPrologueEvent(state, rules, expansionData) {
     const locObj = rules.locations.find((l) => l.id === state.locationId) || { id: state.locationId, name: "Dimensão X" };
     const locName = locObj.name;
@@ -673,7 +679,7 @@ window.MVLife.Run = (() => {
       if (ch.questCombat && window.MVLife?.PvE?.startQuestCombat && !window.MVLife._SIM_MODE && !state._isSim) {
         pushChron(state, ch.log || "Combate iniciado!", ["Combate de Quest"], ev.renderedText || "", ch.label || "");
         state.pendingEvent = null;
-        window.MVLife.PvE.startQuestCombat(state, ch.questCombat);
+        window.MVLife.PvE.startQuestCombat(state, ch.questCombat, rules);
         saveRun(state);
         return state;
       } else if (ch.questCombat && ch.questCombat.onWin) {
@@ -684,7 +690,9 @@ window.MVLife.Run = (() => {
       if (ch.questAdvance) {
         qs.activeId = ch.questAdvance.qId;
         qs.stage = ch.questAdvance.nextStage;
-        chips.push("Quest Teia " + qs.stage + "/3");
+        const questStages = window.MVLife?._PACK_A?.deepQuests?.[qs.activeId]?.stages;
+        const stageCount = Array.isArray(questStages) ? questStages.length : 3;
+        chips.push("Quest Teia " + qs.stage + "/" + stageCount);
       }
       if (ch.questAbort) {
         qs.activeId = null; qs.stage = 0;
@@ -2071,7 +2079,7 @@ window.MVLife.Run = (() => {
     advanceWarPeriod, advanceToLobby: _advanceToLobbyAlias,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
-    stepCycle, resolveCycleEvent, enterAdventure,
+    stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun
   };
