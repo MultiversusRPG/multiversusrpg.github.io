@@ -2090,15 +2090,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     const prog = Meta.getMetaProgress();
     const unlockedCount = Object.keys(unlocked).length;
 
-    const achCards = Meta.ACHIEVEMENTS.map((a) => {
-      const u = unlocked[a.id];
-      return '<div class="ach-card ' + (u ? "unlocked" : "locked") + '">' +
-        '<div style="font-size:24px;">' + a.icon + '</div>' +
-        '<div><strong style="color:' + (u ? "#86efac" : "#94a3b8") + ';font-size:13px;">' + a.name + '</strong>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + a.desc + '</div>' +
-        (u ? '<small style="color:#4ade80;">✔ Desbloqueada em ' + u.unlockedAt + '</small>' : '<small style="color:#64748b;">🔒 Bloqueada</small>') +
-        '</div></div>';
-    }).join("");
+    const achCards = window.MVLife.Meta.renderAchievementsHtml({ achievements: unlocked });
 
     const bondsHtml = bonds.length
       ? '<table class="gm-table"><thead><tr><th>NPC / Personagem</th><th>Vínculo</th><th>Seu Personagem</th><th>Origem</th><th>Data</th></tr></thead><tbody>' +

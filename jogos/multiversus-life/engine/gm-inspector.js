@@ -138,16 +138,17 @@ window.MVLife.GMInspector = (() => {
 
   function runPveLoopSafe(run, maxRounds = 25) {
     if (!run?.activePve) return { ok: false, error: "activePve não foi inicializado pelo encontro." };
+    const getPlHp = () => Math.max(0, Math.round(run.activePve?.player?.hp ?? run.fighter?.hp ?? 0));
     const snap = {
       targetName: run.activePve.enemies?.[0]?.name || "Inimigo",
       enemyHpStart: (run.activePve.enemies || []).reduce((s, e) => s + (e.hpMax || e.hp || 0), 0),
       enemyHpEnd: (run.activePve.enemies || []).reduce((s, e) => s + Math.max(0, e.hp || 0), 0),
-      playerHpStart: run.activePve.player?.hp || run.fighter?.hp || 0,
-      playerHpEnd: run.activePve.player?.hp || run.fighter?.hp || 0,
+      playerHpStart: getPlHp(),
+      playerHpEnd: getPlHp(),
       rounds: 0,
       finished: Boolean(run.activePve.finished),
-      victory: Boolean(run.activePve.victory),
-      logs: (run.activePve.logs || []).slice(0, 8)
+      victory: Boolean(run.activePve.victory || run.activePve.won),
+      logs: []
     };
     while (run.activePve && !run.activePve.finished && snap.rounds < maxRounds) {
       snap.rounds++;
@@ -157,15 +158,17 @@ window.MVLife.GMInspector = (() => {
       window.MVLife.PvE.stepPveTurn(run, canAct ? "active" : "basic", canAct ? 0 : -1, 0);
       if (run.activePve) {
         snap.enemyHpEnd = (run.activePve.enemies || []).reduce((s, e) => s + Math.max(0, e.hp || 0), 0);
-        snap.playerHpEnd = Math.max(0, run.activePve.player?.hp || 0);
+        snap.playerHpEnd = getPlHp();
         snap.finished = Boolean(run.activePve.finished);
-        snap.victory = Boolean(run.activePve.victory);
-        snap.logs = (run.activePve.logs || []).slice(0, 8);
+        snap.victory = Boolean(run.activePve.victory || run.activePve.won || (snap.enemyHpEnd <= 0 && snap.playerHpEnd > 0));
+        // Inverte logs (que usam unshift) para ordem cronológica real!
+        snap.logs = (run.activePve.logs || []).slice().reverse().slice(-10);
       } else {
         snap.finished = true;
-        snap.playerHpEnd = Math.max(0, run.fighter?.hp || 0);
-        snap.victory = snap.playerHpEnd > 0 && run.phase !== "ended";
+        snap.playerHpEnd = Math.max(0, Math.round(run.fighter?.hp || 0));
+        snap.victory = snap.enemyHpEnd <= 0 || (snap.playerHpEnd > 0 && run.phase !== "ended");
       }
+      if (snap.enemyHpEnd <= 0) { snap.finished = true; snap.victory = true; break; }
     }
     return { ok: true, ...snap };
   }
@@ -368,7 +371,15 @@ window.MVLife.GMInspector = (() => {
         } else if (mode === "miniboss" || mode === "boss") {
           window.MVLife.PvE.ensurePveState(run);
           if (mode === "miniboss") { run.pveWorld.miniBoss.alive = true; run.pveWorld.miniBoss.zone = run.currentZone; }
-          if (mode === "boss") { run.pveWorld.boss.alive = true; run.pveWorld.boss.zone = run.currentZone; }
+          if (mode === "boss") {
+            run.pveWorld.boss.alive = true; run.pveWorld.boss.zone = run.currentZone;
+            // Simula jogador em fase avançada da Guerra (Nv.3) enfrentando Boss MV
+            run.fighter.pg = Math.max(run.fighter.pg || 65, 92);
+            run.fighter.hpMax = Math.max(run.fighter.hpMax || 360, 520);
+            run.fighter.hp = run.fighter.hpMax;
+            run.fighter.nexusMax = Math.max(run.fighter.nexusMax || 120, 180);
+            run.fighter.nexus = run.fighter.nexusMax;
+          }
           const res = window.MVLife.PvE.startPveEncounter(run, mode, { withTeam: false });
           if (!res.ok) throw new Error(res.msg);
           const simCb = runPveLoopSafe(run, 25);
@@ -673,8 +684,8 @@ window.MVLife.GMInspector = (() => {
               <option value="q2_dragon:web">q2_dragon — O Dragão de Delfos (6 etapas)</option>
               <option value="q3_fenrir:web">q3_fenrir — Os Fenrir &amp; Delfos (6 etapas)</option>
               <option value="q4_maestro:web">q4_maestro — A Ilusão do Maestro (6 etapas)</option>
-              <option value="q5_infernalis:web">q5_infernalis — Anomalias da Rua de Trás</option>
-              <option value="q6_kidnapped:web">q6_kidnapped — Meu Sequestrado</option>
+              <option value="q5_infernalis:web">q5_infernalis — Anomalias da Rua de Trás (6 etapas)</option>
+              <option value="q6_kidnapped:web">q6_kidnapped — Meu Sequestrado (6 etapas)</option>
               <option value="g_baki:global">g_baki — Global: Torneio do Baki</option>
               <option value="g_ruin:global">g_ruin — Global: A Ruína de Viego</option>
               <option value="g_shadows:global">g_shadows — Global: Terra das Sombras</option>

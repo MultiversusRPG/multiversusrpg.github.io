@@ -423,3 +423,36 @@ div:has(> div .old-dest6-marker) { display: none !important; }
 .qe-route { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(232, 185, 90, 0.16); color: #fde68a; }
 .qe-title { display: block; font-size: 13px; color: #fef3c7; margin-bottom: 5px; }
 .qe-text { margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.52; }
+
+/* ACH_ANTISPOILER_CSS */
+.ach-toolbar {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 10px; padding: 10px 12px; border-radius: 11px;
+  background: rgba(6, 12, 28, 0.92); border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.ach-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ach-grid-wrap {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px;
+}
+.ach-top-line {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.ach-cat-tag {
+  font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;
+}
+.ach-spoiler-box {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin: 5px 0 6px; padding: 6px 9px; border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85); border: 1px dashed rgba(192, 132, 252, 0.45);
+  font-size: 11px; color: #c4b5fd;
+}
+.ach-reveal-btn {
+  padding: 3px 8px; border-radius: 7px; border: 1px solid #c084fc;
+  background: rgba(192, 132, 252, 0.18); color: #f3e8ff; font-size: 10.5px;
+  font-weight: 700; cursor: pointer; flex-shrink: 0;
+}
+.ach-reveal-btn:hover { background: rgba(192, 132, 252, 0.35); }

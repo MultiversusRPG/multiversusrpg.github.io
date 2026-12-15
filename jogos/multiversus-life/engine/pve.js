@@ -507,6 +507,9 @@ window.MVLife.PvE = (() => {
         if (ow.questRewards && window.MVLife?.Quests?.applyQuestRewards) {
           rewards.push(...window.MVLife.Quests.applyQuestRewards(state, ow.questRewards));
         }
+        if (ow.questFinish && window.MVLife?.Quests?.unlockQuestEndingAchievement) {
+          window.MVLife.Quests.unlockQuestEndingAchievement(ow.questFinish.endingId, state.achievementsUnlocked);
+        }
         if (ow.questFinish && qs) { qs.activeId = null; qs.stage = 0; qs.completed[ow.questFinish.qId] = ow.questFinish; rewards.push(`✦ ${ow.questFinish.label}`); }
         for (const [k, v] of Object.entries(ow.effects || {})) {
           if (k === "unidades") state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + v);

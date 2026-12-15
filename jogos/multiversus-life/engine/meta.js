@@ -340,3 +340,133 @@ window.MVLife.Meta = (() => {
     saveRunMemory, generateLivingEpilogue, exportAllSaveData, importAllSaveData
   };
 })();
+
+
+// ==================== CONQUISTAS DAS 6 DEEP QUESTS + NORMALIZAÇÃO ANTI-UNDEFINED ====================
+(() => {
+  const list = window.MVLife?.Meta?.ACHIEVEMENTS;
+  if (!Array.isArray(list)) return;
+
+  const questAchs = [
+    { id: "ach_web_first",     icon: "🕸️", cat: "quests",   title: "Fio da História Real",      desc: "Conclua qualquer uma das 6 Quests Teia de 6 etapas." },
+    { id: "ach_q1_redeem",     icon: "🕊️", cat: "quests",   title: "A Esperança que Deteve o Fim", desc: "Alcance o final 'Redenção de Viego' entregando a prova de Alenys e Milena ao Aliado." },
+    { id: "ach_q1_romance",    icon: "💞", cat: "quests",   title: "Promessa de Shamium",       desc: "Alcance a rota Romance com Alenys Seishiro na Quest 'A Redenção de Viego'." },
+    { id: "ach_q1_dark",       icon: "👑", cat: "quests",   title: "Sombra da Névoa ou Ômega",  desc: "Desperte como Herdeiro da Névoa ou entregue Alenys à Divisão Ômega em 'A Redenção de Viego'." },
+    { id: "ach_q2_rider",      icon: "🐉", cat: "quests",   title: "Montador de Delfos",        desc: "Sele o Pacto de Delfos e torne-se Montador do Dragão Verdadeiro." },
+    { id: "ach_q2_slayer",     icon: "⚔️", cat: "quests",   title: "Matador de Dragões",        desc: "Derrote o Dragão Verdadeiro de Delfos em combate real e conquiste sua Escama Rank S." },
+    { id: "ach_q2_alt",        icon: "🥚", cat: "quests",   title: "Ouro, Ovo ou Tratado",      desc: "Furte o Ovo Dracônico ou sele o Tratado Roma-Delfos em 'O Dragão Verdadeiro'." },
+    { id: "ach_q3_diplomat",   icon: "⚖️", cat: "quests",   title: "A Paz da Oráculo Starly",   desc: "Passe no teste diplomático da Schrift e sele a paz entre Delfos e a Tribo Fenrir." },
+    { id: "ach_q3_fenrir",     icon: "🐺", cat: "quests",   title: "Irmão de Sangue da Matilha",desc: "Vença a Vanguarda de Delfos em combate real e proteja a Tribo Fenrir até o deus lobo chegar." },
+    { id: "ach_q3_alt",        icon: "🏹", cat: "quests",   title: "Lanças no Norte",           desc: "Conclua 'Os Fenrir & Delfos' como Caçador de Lobisomens ou Fantasma do Norte." },
+    { id: "ach_q4_free",       icon: "🔓", cat: "quests",   title: "Espelho Quebrado",          desc: "Quebre a Kyoka Suigetsu para libertar a Guilda Tártaro ou derrote a projeção de Aizen." },
+    { id: "ach_q4_maestro",    icon: "👁️", cat: "quests",   title: "Ecos de Hueco Mundo",       desc: "Torne-se Discípulo do Maestro ou roube o Fragmento do Coração Negro sob o olhar de Aizen." },
+    { id: "ach_q5_guard",      icon: "🛡️", cat: "quests",   title: "Guardião das Backstreets",  desc: "Destrua o Barril Anômalo da Death Corp e proteja o Distrito D junto ao Grupo Infernalis." },
+    { id: "ach_q5_death_hall", icon: "🗡️", cat: "quests",   title: "Herdeiro da Morte Branca",  desc: "Derrote o Executor Grau 1 da D Corp e herde a Katana Negra de Kaoru Hanayama." },
+    { id: "ach_q5_dark",       icon: "🧪", cat: "quests",   title: "Singularidade ou Ninho",    desc: "Desperte o E.G.O. da Distorção ou torne-se Sócio de Piltover na Quest 'Anomalias da Rua de Trás'." },
+    { id: "ach_q6_recruit",    icon: "🫂", cat: "quests",   title: "Meu Sequestrado",           desc: "Recrute Kael como sua 2ª Ficha Aliada (Amante ou Camarada) para lutar na Guerra do Lobby." },
+    { id: "ach_q6_zeta",       icon: "🗝️", cat: "quests",   title: "Fenda na Divisão Zeta",     desc: "Liberte Kael roubando a Chave Zeta-0 ou colabore com a triagem da Divisão Gama." },
+    { id: "ach_rpg_tragic",    icon: "🎲", cat: "segredos", title: "Marcado pelo Acaso",        desc: "Sofra uma falha crítica em um teste RPG de Quest Teia e alcance um final alternativo ou trágico." }
+  ];
+
+  questAchs.forEach((a) => {
+    if (!list.some((x) => x.id === a.id)) list.push({ ...a, name: a.title });
+  });
+
+  // Normaliza TODAS as conquistas (corrige qualquer 'undefined' de title/name e atribui categoria!)
+  const normalizeAll = () => {
+    list.forEach((a) => {
+      if (!a.title && a.name) a.title = a.name;
+      if (!a.name && a.title) a.name = a.title;
+      if (!a.title) a.title = a.id;
+      if (!a.cat) {
+        if (/boss|pve|destroyer|feast|corpse|jewel/i.test(a.id)) a.cat = "guerra";
+        else if (/qd|web|tragic/i.test(a.id)) a.cat = "quests";
+        else if (/tarot|rafael|bounty|dragon|card|synergy|viego|enforcada/i.test(a.id)) a.cat = "segredos";
+        else a.cat = "jornada";
+      }
+    });
+  };
+  normalizeAll();
+  window.MVLife.Meta.normalizeAchievements = normalizeAll;
+})();
+
+
+// ==================== RENDERIZADOR ANTI-SPOILER + CATEGORIAS (AUTO-CONTIDO) ====================
+window.MVLife.Meta.renderAchievementsHtml = function renderAchievementsHtml(metaArg) {
+  window.MVLife.Meta.normalizeAchievements?.();
+  const meta = metaArg || window.MVLife.Meta._lastMeta || { achievements: {} };
+  window.MVLife.Meta._lastMeta = meta;
+  const unlockedMap = meta.achievements || meta || {};
+
+  const antiSpoiler = window._mvAchAntiSpoiler !== false; // ATIVO por padrão
+  const revealedSet = window._mvAchRevealed || (window._mvAchRevealed = new Set());
+  const curCat = window._mvAchCat || "all";
+  const allAchs = window.MVLife.Meta.ACHIEVEMENTS || [];
+  const filtered = curCat === "all" ? allAchs : allAchs.filter((a) => (a.cat || "jornada") === curCat);
+
+  const cats = [
+    ["all", "🏆 Todas (" + allAchs.length + ")"],
+    ["jornada", "🌱 Jornada"],
+    ["guerra", "⚔️ Guerra & Bosses"],
+    ["quests", "🕸️ Quests Teia"],
+    ["segredos", "🔮 Segredos & Endgame"]
+  ];
+
+  const toolbar =
+    '<div class="ach-toolbar">' +
+      '<div class="ach-cat-pills">' +
+        cats.map(([cid, clbl]) =>
+          '<button type="button" class="gm-tab-pill ' + (curCat === cid ? "active" : "") + '" data-ach-cat="' + cid + '">' + clbl + "</button>"
+        ).join("") +
+      "</div>" +
+      '<button type="button" id="btn-ach-antisp" class="btn ' + (antiSpoiler ? "btn-purple" : "btn-cyan") + '" style="padding:6px 11px;font-size:11.5px;">' +
+        (antiSpoiler ? "🙈 Anti-Spoiler: ATIVO (Revelar Tudo)" : "👁️ Spoilers Visíveis (Ocultar)") +
+      "</button>" +
+    "</div>";
+
+  const cards = filtered.map((a) => {
+    const done = unlockedMap[a.id];
+    const ttl = a.title || a.name || a.id;
+    const isHidden = !done && antiSpoiler && !revealedSet.has(a.id);
+    const catBadge = a.cat === "quests" ? "🕸️ Quest Teia"
+      : (a.cat === "guerra" ? "⚔️ Guerra" : (a.cat === "segredos" ? "🔮 Segredo" : "🌱 Jornada"));
+    return '<div class="ach-card ' + (done ? "unlocked" : "locked") + '">' +
+      '<div class="ach-ico">' + (a.icon || "🏅") + "</div>" +
+      '<div style="flex:1;min-width:0;">' +
+        '<div class="ach-top-line"><strong>' + ttl + '</strong><span class="ach-cat-tag">' + catBadge + "</span></div>" +
+        (isHidden
+          ? '<div class="ach-spoiler-box"><span>🔒 Requisito oculto (Anti-Spoiler)</span><button type="button" class="ach-reveal-btn" data-ach-reveal="' + a.id + '">👁️ Revelar</button></div>'
+          : "<p>" + (a.desc || "") + "</p>") +
+        "<small>" + (done ? ("✔ Desbloqueada em " + (done.date || "OK")) : "🔒 Bloqueada") + "</small>" +
+      "</div>" +
+    "</div>";
+  }).join("");
+
+  return '<div id="mv-ach-dynamic-root" style="grid-column:1/-1;width:100%;">' + toolbar + '<div class="ach-grid-wrap">' + cards + "</div></div>";
+};
+
+if (typeof document !== "undefined" && !window._mvAchEventsBound) {
+  window._mvAchEventsBound = true;
+  document.addEventListener("click", (e) => {
+    let changed = false;
+    if (e.target.closest("#btn-ach-antisp")) {
+      window._mvAchAntiSpoiler = window._mvAchAntiSpoiler === false ? true : false;
+      changed = true;
+    }
+    const rev = e.target.closest("[data-ach-reveal]");
+    if (rev) {
+      window._mvAchRevealed = window._mvAchRevealed || new Set();
+      window._mvAchRevealed.add(rev.dataset.achReveal);
+      changed = true;
+    }
+    const cat = e.target.closest("[data-ach-cat]");
+    if (cat) {
+      window._mvAchCat = cat.dataset.achCat;
+      changed = true;
+    }
+    if (changed) {
+      const root = document.getElementById("mv-ach-dynamic-root");
+      if (root) root.outerHTML = window.MVLife.Meta.renderAchievementsHtml();
+    }
+  });
+}

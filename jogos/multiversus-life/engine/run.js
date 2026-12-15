@@ -764,6 +764,9 @@ window.MVLife.Run = (() => {
         const rwNotes = window.MVLife.Quests.applyQuestRewards(state, ch.questRewards);
         if (rwNotes.length) chips.push(...rwNotes.slice(0, 3));
       }
+      if (ch.questFinish && window.MVLife?.Quests?.unlockQuestEndingAchievement) {
+        window.MVLife.Quests.unlockQuestEndingAchievement(ch.questFinish.endingId, state.achievementsUnlocked);
+      }
       if (ch.questFinish) {
         qs.activeId = null; qs.stage = 0;
         qs.completed[ch.questFinish.qId] = ch.questFinish;

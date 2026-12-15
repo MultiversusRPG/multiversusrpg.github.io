@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.5 — Deep Quests Q1–Q4 (6 Etapas), Testes de Atributo RPG & Epílogos Extras",
+  "version": "Beta v2.6 — Todas as 6 Deep Quests (6 Etapas) + 42 Conquistas com Anti-Spoiler + Fix PvE Boss",
   "updatedAt": "2026-12-15",
   "patches": [
+    {
+      "id": "v2.6",
+      "date": "15/12/2026",
+      "title": "6/6 Deep Quests Concluídas (Q5 Infernalis & Q6 Meu Sequestrado) + Conquistas Anti-Spoiler + Fix PvE",
+      "changes": [
+        "q5_infernalis (Distrito D, Sweepers, Gangue do Machado, Death Hall & Drink Corp) e q6_kidnapped (Kael, Divisões Zeta/Épsilon/Delta/Gama) expandidas para 6 etapas com testes RPG e Epílogos Extras.",
+        "Aba de Conquistas reformulada: 0 títulos 'undefined', 18 novas conquistas das 6 Quests Teia (42 total), filtros por categoria e Botão Anti-Spoiler (global e individual por card).",
+        "Fix no simulador PvE (HP real de state.fighter, flag cb.victory, logs em ordem cronológica e drop MV do Boss validado)."
+      ]
+    },
     {
       "id": "v2.5",
       "date": "15/12/2026",

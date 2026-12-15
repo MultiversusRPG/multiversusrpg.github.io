@@ -39,74 +39,62 @@ window.MVLife.Endgame = (() => {
 
   // 12 Sinergias de Build (detectadas automaticamente pela ficha!)
   const SYNERGY_DEFS = [
-    {
-      id: "syn_saiyan", name: "Despertar Saiyajin", icon: "🟠", transform: "Super Despertar de Ki",
+    { id: "syn_saiyan", title: "Despertar Saiyajin", name: "Despertar Saiyajin", icon: "🟠", transform: "Super Despertar de Ki",
       reqDesc: "Eco/Skill Dragon Ball + Atl ≥ 52 + Obsessão ≥ 3",
       bonus: { pgPct: 0.20, pierce: 0.10 },
       check: (st, txt) => /dragon ball|kamehameha|genki|saiyajin|ki\b/i.test(txt) && (st.stats?.atletismo || 0) >= 52 && (st.temperament?.obsessao || 0) >= 3
     },
-    {
-      id: "syn_vasto", name: "Estado Vasto (Liberação)", icon: "⚔️", transform: "Liberação Espiritual Completa",
+    { id: "syn_vasto", title: "Estado Vasto (Liberação)", name: "Estado Vasto (Liberação)", icon: "⚔️", transform: "Liberação Espiritual Completa",
       reqDesc: "Skill/Téc Bleach + Vontade ≥ 52",
       bonus: { pgPct: 0.18, nx: 18 },
       check: (st, txt) => /bleach|bankai|getsuga|reiatsu|hollow|veritas|adjuchas/i.test(txt) && (st.stats?.vontade || 0) >= 52
     },
-    {
-      id: "syn_sage", name: "Modo Sábio Perfeito", icon: "🌀", transform: "Sintonia Natural",
+    { id: "syn_sage", title: "Modo Sábio Perfeito", name: "Modo Sábio Perfeito", icon: "🌀", transform: "Sintonia Natural",
       reqDesc: "Skill/Téc Naruto + Experiência ≥ 52",
       bonus: { pgPct: 0.14, def: 12 },
       check: (st, txt) => /naruto|rasengan|susanoo|chakra|sábio|shinobi/i.test(txt) && (st.stats?.experiencia || 0) >= 52
     },
-    {
-      id: "syn_conqueror", name: "Rei dos Conquistadores", icon: "🏴‍☠️", transform: "Aura do Conquistador",
+    { id: "syn_conqueror", title: "Rei dos Conquistadores", name: "Rei dos Conquistadores", icon: "🏴‍☠️", transform: "Aura do Conquistador",
       reqDesc: "Skill/Téc One Piece + Vontade ≥ 58",
       bonus: { pgPct: 0.18, pierce: 0.12 },
       check: (st, txt) => /one piece|haki|gear|corte do rei/i.test(txt) && (st.stats?.vontade || 0) >= 58
     },
-    {
-      id: "syn_blackflash", name: "Zona do Raio Negro", icon: "⚡", transform: "Feiticeiro de Grau Especial",
+    { id: "syn_blackflash", title: "Zona do Raio Negro", name: "Zona do Raio Negro", icon: "⚡", transform: "Feiticeiro de Grau Especial",
       reqDesc: "Jujutsu/Kurushimu + Arc ≥ 50 + Von ≥ 50",
       bonus: { pgPct: 0.16, nx: 20 },
       check: (st, txt) => /kokusen|reversa|domínio simples|amaldiçoado|aki|kurushimu/i.test(txt) && (st.stats?.arcanismo || 0) >= 50 && (st.stats?.vontade || 0) >= 50
     },
-    {
-      id: "syn_shamium", name: "Cria Suprema de Shamium", icon: "🏔️", transform: "Postura dos Três Pilares",
+    { id: "syn_shamium", title: "Cria Suprema de Shamium", name: "Cria Suprema de Shamium", icon: "🏔️", transform: "Postura dos Três Pilares",
       reqDesc: "Técnica/Skill de Shamium + Atl ≥ 48 + Exp ≥ 48",
       bonus: { pgPct: 0.14, def: 10, pierce: 0.08 },
       check: (st, txt) => /shamium|shaolin|cowboy|penumbra/i.test(txt) && (st.stats?.atletismo || 0) >= 48 && (st.stats?.experiencia || 0) >= 48
     },
-    {
-      id: "syn_zoldrack", name: "Arquimago de Zoldrack", icon: "💠", transform: "Saturação Perfurante",
+    { id: "syn_zoldrack", title: "Arquimago de Zoldrack", name: "Arquimago de Zoldrack", icon: "💠", transform: "Saturação Perfurante",
       reqDesc: "Zoldrack + Arcanismo ≥ 56",
       bonus: { pgPct: 0.15, pierce: 0.20 },
       check: (st, txt) => /zoldrack/i.test(txt) && (st.stats?.arcanismo || 0) >= 56
     },
-    {
-      id: "syn_olympus", name: "Escudo do Olimpo", icon: "🏛️", transform: "Égide Divina",
+    { id: "syn_olympus", title: "Escudo do Olimpo", name: "Escudo do Olimpo", icon: "🏛️", transform: "Égide Divina",
       reqDesc: "Grécia/Olimpo/Votos + Justiça ≥ 3",
       bonus: { def: 16, hp: 26 },
       check: (st, txt) => /olimpo|atena|sparta|voto|grecia|falange/i.test(txt) && (st.temperament?.justica || 0) >= 3
     },
-    {
-      id: "syn_cyber", name: "Cibernética do Nexus", icon: "🦾", transform: "Overclock Neural",
+    { id: "syn_cyber", title: "Cibernética do Nexus", name: "Cibernética do Nexus", icon: "🦾", transform: "Overclock Neural",
       reqDesc: "Eltoriel/Hex-Tech/Neural + Exp ≥ 52",
       bonus: { pgPct: 0.12, nx: 28 },
       check: (st, txt) => /eltoriel|hex-tech|neural|próteses|implante/i.test(txt) && (st.stats?.experiencia || 0) >= 52
     },
-    {
-      id: "syn_abyss", name: "Sangue Abissal", icon: "🩸", transform: "Fúria das Fissuras",
+    { id: "syn_abyss", title: "Sangue Abissal", name: "Sangue Abissal", icon: "🩸", transform: "Fúria das Fissuras",
       reqDesc: "Monstro ou Pacto de Enxofre/Maldição + Atl ≥ 48",
       bonus: { hp: 28, lifesteal: 0.08 },
       check: (st, txt) => (st.originId === "monstro" || /enxofre|abissal|uzuru|maldição/i.test(txt)) && (st.stats?.atletismo || 0) >= 48
     },
-    {
-      id: "syn_diplomat", name: "Coração do Multiverso", icon: "💞", transform: "Determinação dos Vínculos",
+    { id: "syn_diplomat", title: "Coração do Multiverso", name: "Coração do Multiverso", icon: "💞", transform: "Determinação dos Vínculos",
       reqDesc: "Amizade ≥ 60 + Vínculo Camarada ou Amante",
       bonus: { def: 12, hp: 24 },
       check: (st) => (st.stats?.amizade || 0) >= 60 && (st.worldBonds || []).some((b) => b.relationType === "amante" || b.relationType === "camarada")
     },
-    {
-      id: "syn_4jewels", name: "Coroa de Karsus (4 Joias)", icon: "👑", transform: "Ascensão das 4 Entidades",
+    { id: "syn_4jewels", title: "Coroa de Karsus (4 Joias)", name: "Coroa de Karsus (4 Joias)", icon: "👑", transform: "Ascensão das 4 Entidades",
       reqDesc: "Reunir as 4 Joias Multiversais na Guerra",
       bonus: { pgPct: 0.35, def: 22, hp: 45 },
       check: (st) => (st.endgame?.jewelsOwned?.length || 0) >= 4
@@ -115,9 +103,7 @@ window.MVLife.Endgame = (() => {
 
   // As 4 Joias Multiversais (distribuídas em 4 das 9 áreas da Guerra; podem ser perdidas se colapsar!)
   const JEWEL_DEFS = [
-    {
-      id: "jewel_eternity",
-      name: "Joia da Eternidade (Tempo)",
+    { id: "jewel_eternity", title: "Joia da Eternidade (Tempo)", name: "Joia da Eternidade (Tempo)",
       icon: "⏳",
       color: "#38bdf8",
       stat: "experiencia",
@@ -127,15 +113,12 @@ window.MVLife.Endgame = (() => {
         "Um eco da 1ª Era surge diante de você testando sua leitura temporal antes que o portal feche.",
         "O núcleo da Eternidade exige sintonia perfeita para ser estabilizado sem te apagar da linha do tempo!"
       ],
-      item: {
-        id: "it_jewel_eternity", name: "Joia da Eternidade (Tempo)", icon: "⏳", rarity: "MV",
+      item: { id: "it_jewel_eternity", title: "Joia da Eternidade (Tempo)", name: "Joia da Eternidade (Tempo)", icon: "⏳", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 22, nx: 36, def: 12,
         desc: "1/4 Joias Multiversais: controla o fluxo temporal (+22 PG, +36 NX, +12 Def)."
       }
     },
-    {
-      id: "jewel_matter",
-      name: "Joia da Matéria (Destino)",
+    { id: "jewel_matter", title: "Joia da Matéria (Destino)", name: "Joia da Matéria (Destino)",
       icon: "🪨",
       color: "#4ade80",
       stat: "atletismo",
@@ -145,15 +128,12 @@ window.MVLife.Endgame = (() => {
         "A gravidade da Joia da Matéria dobra sobre seus ombros — apenas força física e firmeza mantêm você de pé.",
         "Você alcança o núcleo sólido forjado pelo Aliado: suporte o impacto final para moldá-lo!"
       ],
-      item: {
-        id: "it_jewel_matter", name: "Joia da Matéria (Destino)", icon: "🪨", rarity: "MV",
+      item: { id: "it_jewel_matter", title: "Joia da Matéria (Destino)", name: "Joia da Matéria (Destino)", icon: "🪨", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 20, hp: 48, def: 16,
         desc: "1/4 Joias Multiversais: molda a matéria física (+20 PG, +48 HP, +16 Def)."
       }
     },
-    {
-      id: "jewel_energy",
-      name: "Joia da Energia (Hōgyoku / A Raiz)",
+    { id: "jewel_energy", title: "Joia da Energia (Hōgyoku / A Raiz)", name: "Joia da Energia (Hōgyoku / A Raiz)",
       icon: "🟣",
       color: "#c084fc",
       stat: "arcanismo",
@@ -163,15 +143,12 @@ window.MVLife.Endgame = (() => {
         "A Joia reage ao seu desejo de evoluir — canalize sua energia arcana sem deixar seu corpo queimar.",
         "O Hōgyoku ressoa com sua alma: domine a sobrecarga para reivindicar a Joia da Energia!"
       ],
-      item: {
-        id: "it_jewel_energy", name: "Joia da Energia (Hōgyoku)", icon: "🟣", rarity: "MV",
+      item: { id: "it_jewel_energy", title: "Joia da Energia (Hōgyoku)", name: "Joia da Energia (Hōgyoku)", icon: "🟣", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 26, nx: 48, pierce: 0.18,
         desc: "1/4 Joias Multiversais: essência de energia infinita (+26 PG, +48 NX, +18% Perfuração)."
       }
     },
-    {
-      id: "jewel_reality",
-      name: "Joia da Realidade (Desejo)",
+    { id: "jewel_reality", title: "Joia da Realidade (Desejo)", name: "Joia da Realidade (Desejo)",
       icon: "🌟",
       color: "#e8b95a",
       stat: "vontade",
@@ -181,8 +158,7 @@ window.MVLife.Endgame = (() => {
         "O caos tenta reescrever suas memórias; apenas Força de Vontade inabalável impede você de se perder.",
         "A Joia da Realidade pergunta qual verdade deve permanecer de pé — imponha sua Vontade!"
       ],
-      item: {
-        id: "it_jewel_reality", name: "Joia da Realidade (Desejo)", icon: "🌟", rarity: "MV",
+      item: { id: "it_jewel_reality", title: "Joia da Realidade (Desejo)", name: "Joia da Realidade (Desejo)", icon: "🌟", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 24, hp: 30, nx: 30, pierce: 0.15,
         desc: "1/4 Joias Multiversais: altera o tecido da realidade (+24 PG, +30 HP, +30 NX, +15% Perfuração)."
       }
@@ -191,11 +167,11 @@ window.MVLife.Endgame = (() => {
 
   // Cartas de Tarô (Arcanos de Hellânia) despertáveis no Epílogo
   const TAROT_CARDS = [
-    { id: "tarot_fool",     name: "0 • O Louco",      align: "obsessao",  desc: "Desafiou todos os limites da Dimensão X com liberdade absoluta." },
-    { id: "tarot_emperor",  name: "IV • O Imperador", align: "ambicao",   desc: "Impôs sua soberania sobre a arena e o destino." },
-    { id: "tarot_hermit",   name: "IX • O Eremita",   align: "justica",   desc: "Buscou a verdade oculta por trás do Guia e da CPJAUR." },
-    { id: "tarot_lovers",   name: "VI • O Namorado",  align: "compaixao", desc: "Tornou seus vínculos mais fortes do que a morte no Lobby." },
-    { id: "tarot_tower",    name: "XVI • A Torre",    align: "chaos",     desc: "Quebrou as estruturas do Sistema e sobreviveu aos escombros." }
+    { id: "tarot_fool", title: "0 • O Louco", name: "0 • O Louco",      align: "obsessao",  desc: "Desafiou todos os limites da Dimensão X com liberdade absoluta." },
+    { id: "tarot_emperor", title: "IV • O Imperador", name: "IV • O Imperador", align: "ambicao",   desc: "Impôs sua soberania sobre a arena e o destino." },
+    { id: "tarot_hermit", title: "IX • O Eremita", name: "IX • O Eremita",   align: "justica",   desc: "Buscou a verdade oculta por trás do Guia e da CPJAUR." },
+    { id: "tarot_lovers", title: "VI • O Namorado", name: "VI • O Namorado",  align: "compaixao", desc: "Tornou seus vínculos mais fortes do que a morte no Lobby." },
+    { id: "tarot_tower", title: "XVI • A Torre", name: "XVI • A Torre",    align: "chaos",     desc: "Quebrou as estruturas do Sistema e sobreviveu aos escombros." }
   ];
 
   function ensureEndgameState(state) {
@@ -674,10 +650,10 @@ window.MVLife.Endgame = (() => {
   function getUnlockedLegacyTraits() {
     const unlockedCount = Object.keys(window.MVLife?.Quests?.getUnlockedEndings?.() || {}).length;
     const traits = [];
-    if (unlockedCount >= 1) traits.push({ id: "lt_echo",    name: "Eco de Memória (1+ Final)",     desc: "+6 Experiência e +10 Unidades iniciais." });
-    if (unlockedCount >= 3) traits.push({ id: "lt_veteran", name: "Sangue Veterano (3+ Finais)",   desc: "+6 Atletismo e +6 Arcanismo iniciais." });
-    if (unlockedCount >= 6) traits.push({ id: "lt_favored", name: "Olhar do Guia (6+ Finais)",     desc: "+8 Vontade e +10 Amizade iniciais." });
-    if (unlockedCount >= 10)traits.push({ id: "lt_karsus",  name: "Centelha de Karsus (10+ Finais)", desc: "+6 em todos os atributos iniciais!" });
+    if (unlockedCount >= 1) traits.push({ id: "lt_echo", title: "Eco de Memória (1+ Final)", name: "Eco de Memória (1+ Final)",     desc: "+6 Experiência e +10 Unidades iniciais." });
+    if (unlockedCount >= 3) traits.push({ id: "lt_veteran", title: "Sangue Veterano (3+ Finais)", name: "Sangue Veterano (3+ Finais)",   desc: "+6 Atletismo e +6 Arcanismo iniciais." });
+    if (unlockedCount >= 6) traits.push({ id: "lt_favored", title: "Olhar do Guia (6+ Finais)", name: "Olhar do Guia (6+ Finais)",     desc: "+8 Vontade e +10 Amizade iniciais." });
+    if (unlockedCount >= 10)traits.push({ id: "lt_karsus", title: "Centelha de Karsus (10+ Finais)", name: "Centelha de Karsus (10+ Finais)", desc: "+6 em todos os atributos iniciais!" });
     return traits;
   }
 

@@ -2945,6 +2945,1299 @@
           ]
         }
       ]
+    },
+    "q5_infernalis": {
+      "id": "q5_infernalis",
+      "name": "Anomalias da Rua de Trás",
+      "summary": "Distrito D, Sweepers, Gangue do Machado, Death Hall & Drink Corp — 6 etapas, 2+ combates reais, testes RPG e 6 desfechos",
+      "stages": [
+        {
+          "id": "q5_s1",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (1/6)",
+          "renderedText": "[Ato I • 1/6 — Neblina Ácida no Distrito D] Nas Backstreets da Cidade do Progresso — sob o brilho luxuoso do Ninho e a proibição de cura da Grande Igreja — cidadãos comuns estão sofrendo Distorção e virando aberrações. O rato de beco Lenny 'Dente-Quebrado' e o jovem Fixer Grau 9 Finn apontam para um rastro químico descendo os esgotos do Distrito D.",
+          "choices": [
+            {
+              "label": "🕵️ Contratar as pistas de Lenny e descer ao Distrito D com o Grupo Infernalis (-10 Uni, +Exp)",
+              "effects": {
+                "unidades": -10,
+                "experiencia": 10,
+                "arcanismo": 6
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 2
+              },
+              "log": "Lenny entregou o mapa das vielas onde os desaparecidos foram vistos pela última vez — você desceu na neblina verde."
+            },
+            {
+              "label": "🔦 Seguir direto pelos túneis ao lado do Fixer novato Finn (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 52,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 5,
+                    "saude": -7
+                  },
+                  "temp": {
+                    "compaixao": 1
+                  },
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 2
+                  },
+                  "log": "Os óculos táticos de Finn piscaram errado num vazamento de vapor ácido (-7 Saúde), mas vocês acharam a entrada do setor."
+                }
+              },
+              "effects": {
+                "experiencia": 10,
+                "amizade": 8
+              },
+              "temp": {
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 2
+              },
+              "log": "Você guiou Finn pelos canos seguros e interceptou um relatório do Fixer Wellington denunciando sumiços de ex-agentes da Death Hall!"
+            },
+            {
+              "label": "🚶 Voltar à superfície limpa do Ninho (encerra a Quest)",
+              "effects": {
+                "saude": 5
+              },
+              "questAbort": "q5_infernalis",
+              "log": "Você deixou as Backstreets e seus horrores para os Fixers locais."
+            }
+          ]
+        },
+        {
+          "id": "q5_s2",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (2/6)",
+          "renderedText": "[Ato II • 2/6 — A Hora dos Sweepers] O sino da madrugada toca nas Backstreets! Figuras encapuzadas em trajes industriais de borracha e máscaras de gás âmbar — lideradas pela Unidade 'Limpador-04' — surgem arrastando corpos para derretê-los com ácido e entregá-los em tambores selados com o logotipo da D Corp!",
+          "choices": [
+            {
+              "label": "👁️ Seguir a Unidade Limpador-04 nas sombras até o ponto de coleta (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 58,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "saude": -10
+                  },
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 3
+                  },
+                  "log": "Um respingo do cutelo químico do Sweeper raspou seu braço na fuga (-10 Saúde), mas você viu a rota dos tambores!"
+                }
+              },
+              "effects": {
+                "experiencia": 12,
+                "arcanismo": 7
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 3
+              },
+              "log": "Você rastreou os Sweepers até os fundos da antiga agência Death Hall, agora cercada pela violenta Gangue do Machado!"
+            },
+            {
+              "label": "⚔️ Interceptar um Sweeper desgarrado para arrancar o manifesto de carga (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Unidade Limpador-04 (Sweeper Noturno)",
+                  "icon": "☣️",
+                  "hp": 165,
+                  "pg": 52,
+                  "def": 10,
+                  "xp": 95,
+                  "uni": 24,
+                  "skills": [
+                    {
+                      "name": "Cutelo Químico Ácido",
+                      "mult": 1.36,
+                      "aoe": false,
+                      "log": "Lâmina industrial borrifa ácido corrosivo pelo beco!"
+                    },
+                    {
+                      "name": "Reciclagem de Rua",
+                      "mult": 1.3,
+                      "aoe": true,
+                      "log": "Vapor cáustico envolve todo o corredor!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 3
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 8,
+                    "unidades": 20
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "log": "Você derrubou o Limpador-04 e recuperou um manifesto assinado pela Drink Corp — com rotas ligadas ao cozinheiro canibal Wesley!"
+                }
+              },
+              "log": "As lentes âmbar do Sweeper acendem na névoa — combate nas Backstreets!"
+            },
+            {
+              "label": "💰 Subornar um informante dos Rats para descobrir o esconderijo da Death Hall (-14 Uni)",
+              "effects": {
+                "unidades": -14,
+                "experiencia": 9,
+                "amizade": 5
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 3
+              },
+              "log": "Com alguns trocados sujos, os Rats entregaram a passagem secreta sob o território da Gangue do Machado."
+            }
+          ]
+        },
+        {
+          "id": "q5_s3",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (3/6)",
+          "renderedText": "[Ato III • 3/6 — O Carniceiro do Machado] Os portões em torno da antiga sede da Death Hall estão bloqueados por barricadas de ferro. Hirozu Aki ('O Carniceiro do Machado', Ameaça Nível 4 com cartaz de 1 milhão de Unidades) afia sua lâmina pesada diante da porta!",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar Hirozu Aki e abrir caminho à força (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Hirozu Aki (O Carniceiro do Machado)",
+                  "icon": "🪓",
+                  "hp": 195,
+                  "pg": 58,
+                  "def": 11,
+                  "xp": 120,
+                  "uni": 34,
+                  "skills": [
+                    {
+                      "name": "Execução da Gangue do Machado",
+                      "mult": 1.4,
+                      "aoe": false,
+                      "log": "O machado colossal racha o concreto das Backstreets!"
+                    },
+                    {
+                      "name": "Investida Urban Nightmare",
+                      "mult": 1.32,
+                      "aoe": false,
+                      "log": "Hirozu avança ignorando a dor com brutalidade pura!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 12,
+                    "vontade": 10,
+                    "unidades": 30
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "questRewards": {
+                    "bountyAdd": 100000
+                  },
+                  "log": "Você venceu Hirozu Aki! A Gangue do Machado recuou e as portas da antiga Death Hall se abriram!"
+                }
+              },
+              "log": "Hirozu Aki ergue o machado com um sorriso cruel — o duelo começou!"
+            },
+            {
+              "label": "💨 Contornar a barricada pelos dutos de vapor acima da rua (Teste Atletismo — falha força Combate!)",
+              "statCheck": {
+                "stat": "atletismo",
+                "target": 62,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Hirozu Aki (O Carniceiro do Machado)",
+                      "icon": "🪓",
+                      "hp": 195,
+                      "pg": 58,
+                      "def": 11,
+                      "xp": 120,
+                      "uni": 34,
+                      "skills": [
+                        {
+                          "name": "Execução da Gangue do Machado",
+                          "mult": 1.4,
+                          "aoe": false,
+                          "log": "Hirozu percebeu sua queda e atacou na hora!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q5_infernalis",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 10,
+                        "experiencia": 6
+                      },
+                      "log": "O duto cedeu, mas você derrotou Hirozu Aki no beco e entrou na Death Hall!"
+                    }
+                  },
+                  "log": "A tubulação enferrujada quebrou sob seus pés — você caiu direto na frente de Hirozu Aki!"
+                }
+              },
+              "effects": {
+                "atletismo": 11,
+                "experiencia": 9
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 4
+              },
+              "log": "Você cruzou os dutos sem fazer barulho e entrou nos fundos da agência Death Hall."
+            }
+          ]
+        },
+        {
+          "id": "q5_s4",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (4/6)",
+          "renderedText": "[Ato IV • 4/6 — Os Fantasmas da Death Hall] No interior empoeirado da antiga agência, você encontra os sobreviventes ligados ao lendário Fixer Grau 1 Kaoru Hanayama ('A Morte Branca'): sua filha Sombresa, o espadachim Vergil, o atirador silencioso No-Name (com duas Glocks gravadas) e a enigmática Confeiteira. Um holograma de segurança tranca o cofre da Katana Negra com um enigma de cinco traços.",
+          "choices": [
+            {
+              "label": "🧩 Decifrar o Enigma dos Cinco Traços da Death Hall (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "saude": -8
+                  },
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 5
+                  },
+                  "log": "O holograma disparou uma descarga defensiva (-8 Saúde), mas Sombresa e Vergil enfim abriram o mapa até a fábrica da D Corp."
+                }
+              },
+              "effects": {
+                "experiencia": 14,
+                "arcanismo": 10,
+                "amizade": 8
+              },
+              "temp": {
+                "justica": 2,
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 5
+              },
+              "log": "Gume (Kaoru), Nota (Vergil), Sopro Metálico (No-Name), Luz (Sombresa) e Matéria (Confeiteira)! O cofre abriu revelando o segredo da Death Corp!"
+            },
+            {
+              "label": "🤝 Acolher a dor de Sombresa e prometer deter o canibal Wesley e a D Corp (Teste Amizade)",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 62,
+                "onFail": {
+                  "effects": {
+                    "amizade": 6,
+                    "vontade": 6
+                  },
+                  "temp": {
+                    "compaixao": 2
+                  },
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 5
+                  },
+                  "log": "No-Name manteve a mão nas Glocks por cautela, mas Kaoru permitiu que você levasse os arquivos da D Corp."
+                }
+              },
+              "effects": {
+                "amizade": 14,
+                "vontade": 10
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 5
+              },
+              "log": "Kaoru ('M.B.') confiou a você a senha da câmara subterrânea da Drink Corp — onde bebidas são destiladas a partir de carne humana!"
+            },
+            {
+              "label": "🔬 Analisar a fórmula do Barril Anômalo com a Confeiteira (+Arc, +Obsessão)",
+              "effects": {
+                "arcanismo": 13,
+                "experiencia": 8,
+                "saude": -6
+              },
+              "temp": {
+                "obsessao": 2,
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 5
+              },
+              "log": "Você entendeu a natureza horrenda da Singularidade: o Barril transforma qualquer matéria viva ou morta em elixir cobiçado pelo Ninho."
+            }
+          ]
+        },
+        {
+          "id": "q5_s5",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (5/6)",
+          "renderedText": "[Ato V • 5/6 — O Subsolo da Drink Corp (Death Corp)] Abaixo do maior bar do mundo, o verdadeiro coração da D Corp pulsa: um Barril Anômalo colossal alimentado pelos Sweepers e por traumas coletivos das Backstreets. Guardando a câmara, uma Anomalia Urbana de Grau Pesadelo nasce das sementes da psique humana!",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar a Anomalia Urbana do Barril (Combate Real de Chefe!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Anomalia do Barril (Semente da Psique)",
+                  "icon": "🧪",
+                  "hp": 220,
+                  "pg": 62,
+                  "def": 12,
+                  "xp": 140,
+                  "uni": 38,
+                  "skills": [
+                    {
+                      "name": "Distorção Coletiva",
+                      "mult": 1.42,
+                      "aoe": true,
+                      "log": "Gritos dos moradores das Backstreets distorcem a realidade!"
+                    },
+                    {
+                      "name": "Maré Alquímica da D Corp",
+                      "mult": 1.36,
+                      "aoe": false,
+                      "log": "Líquido negro corrosivo engolfa a sala do reator!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q5_infernalis",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 12,
+                    "arcanismo": 10,
+                    "vontade": 10
+                  },
+                  "log": "A Anomalia Urbana se desfez em vapor brilhante — você agora está diante do controle mestre do Barril Anômalo!"
+                }
+              },
+              "log": "A Anomalia do Distrito D desperta sob luzes de neon — combate iniciado!"
+            },
+            {
+              "label": "💻 Hackear os dutos de pressão para adormecer a Anomalia (Teste Arcanismo — falha força Combate!)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 66,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Anomalia do Barril (Semente da Psique)",
+                      "icon": "🧪",
+                      "hp": 220,
+                      "pg": 62,
+                      "def": 12,
+                      "xp": 140,
+                      "uni": 38,
+                      "skills": [
+                        {
+                          "name": "Distorção Coletiva",
+                          "mult": 1.42,
+                          "aoe": true,
+                          "log": "O alarme despertou a Anomalia em fúria!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q5_infernalis",
+                        "nextStage": 6
+                      },
+                      "effects": {
+                        "arcanismo": 10,
+                        "experiencia": 8
+                      },
+                      "log": "O hack disparou o alarme, mas você abateu a Anomalia e chegou ao núcleo!"
+                    }
+                  },
+                  "log": "Os selos químicos rejeitaram sua invasão — a Anomalia despertou rugindo!"
+                }
+              },
+              "effects": {
+                "arcanismo": 13,
+                "experiencia": 12
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q5_infernalis",
+                "nextStage": 6
+              },
+              "log": "Os válvulas estabilizaram em silêncio — você chegou intacto ao controle do Barril Anômalo."
+            }
+          ]
+        },
+        {
+          "id": "q5_s6",
+          "npcName": "Quest Teia • Anomalias da Rua de Trás (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — O Destino do Distrito D] O Barril Anômalo da Death Corp gira diante de você enquanto sirenes do Grande Conselho descem do Ninho. O Grupo Infernalis, Sombresa e toda a Rua de Trás dependem do seu próximo movimento:",
+          "choices": [
+            {
+              "label": "🛡️ Rota Guardião: Destruir o Barril e expor a Death Corp (Teste Vontade 68 • +1 SP + Voz das Backstreets | Falha: Distorção!)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 68,
+                "onFail": {
+                  "effects": {
+                    "vontade": 8,
+                    "saude": -16
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "questRewards": {
+                    "grantPerk": {
+                      "id": "cicatriz_distorcao",
+                      "label": "Eco da Distorção (+8 PG, mas -15 HP no Lobby)"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q5_infernalis",
+                    "route": "distorted",
+                    "label": "Tocado pela Distorção",
+                    "endingId": "q5_distorted"
+                  },
+                  "log": "O Barril explodiu antes da evacuação! Você salvou o Distrito D, mas absorveu parte da névoa da Distorção (-16 Saúde)."
+                }
+              },
+              "effects": {
+                "amizade": 16,
+                "vontade": 14,
+                "saude": -6
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 3
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "grantBond": {
+                  "name": "Sombresa & Death Hall",
+                  "relationType": "camarada",
+                  "affinity": 5,
+                  "origin": "Cidade do Progresso"
+                },
+                "grantPerk": {
+                  "id": "voz_backstreets",
+                  "label": "Voz das Backstreets (+12 PG, +28 HP, +8 Def no Lobby)"
+                }
+              },
+              "questFinish": {
+                "qId": "q5_infernalis",
+                "route": "guard",
+                "label": "Guardião da Rua de Trás",
+                "endingId": "q5_backstreets"
+              },
+              "log": "O Barril Anômalo foi destruído e o escândalo da Death Corp vazou por toda a Cidade do Progresso! (+1 SP + Voz das Backstreets)!"
+            },
+            {
+              "label": "🗡️ Rota Death Hall: Enfrentar o Executor Grau 1 da D Corp pela Katana Negra (Combate Real de Chefe! +Katana Rank S)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Executor Cibernético da D Corp (Fixer Grau 1)",
+                  "icon": "🤖",
+                  "hp": 245,
+                  "pg": 67,
+                  "def": 14,
+                  "xp": 155,
+                  "uni": 50,
+                  "skills": [
+                    {
+                      "name": "Pisada de Singularidade",
+                      "mult": 1.44,
+                      "aoe": true,
+                      "log": "Implantes de Piltover distorcem a rede elétrica do quarteirão!"
+                    },
+                    {
+                      "name": "Protocolo da Cabeça",
+                      "mult": 1.38,
+                      "aoe": false,
+                      "log": "Lâmina de titânio escuro busca execução instantânea!"
+                    }
+                  ],
+                  "dropItem": {
+                    "id": "it_q5_black_katana",
+                    "name": "Katana Negra da Morte Branca",
+                    "icon": "🗡️",
+                    "rarity": "S",
+                    "universe": "Cidade do Progresso • Death Hall",
+                    "pg": 19,
+                    "hp": 22,
+                    "def": 8,
+                    "desc": "Lâmina lendária de Kaoru Hanayama herdada nas Backstreets (+19 PG, +22 HP, +8 Def)."
+                  }
+                },
+                "onWin": {
+                  "questRewards": {
+                    "grantBond": {
+                      "name": "Kaoru Hanayama (Morte Branca)",
+                      "relationType": "camarada",
+                      "affinity": 5,
+                      "origin": "Cidade do Progresso"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q5_infernalis",
+                    "route": "death_hall",
+                    "label": "Herdeiro da Death Hall",
+                    "endingId": "q5_death_hall"
+                  },
+                  "effects": {
+                    "atletismo": 16,
+                    "vontade": 12,
+                    "unidades": 50
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "obsessao": 2
+                  },
+                  "log": "Você derrubou um Fixer de Elite da D Corp! Kaoru Hanayama confiou a Katana Negra da Morte Branca (Rank S) às suas mãos!"
+                }
+              },
+              "log": "Um colosso cibernético da D Corp desce pelo elevador — o combate final começou!"
+            },
+            {
+              "label": "💰 Rota Ninho: Vender o relatório ao Grande Conselho & Drink Corp (Teste Experiência 66 • +95 Uni + Limpa Cartaz | Falha: Silenciado!)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "unidades": 25,
+                    "saude": -14
+                  },
+                  "temp": {
+                    "ambicao": 2
+                  },
+                  "questFinish": {
+                    "qId": "q5_infernalis",
+                    "route": "silenced",
+                    "label": "Silenciado pelo Conselho",
+                    "endingId": "q5_silenced"
+                  },
+                  "log": "O Conselho pagou migalhas e mandou Fixers calarem você num beco — você fugiu ferido do Distrito D (-14 Saúde, +25 Uni)."
+                }
+              },
+              "effects": {
+                "unidades": 95,
+                "experiencia": 12
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "bountyReset": true,
+                "grantItem": {
+                  "id": "it_q5_wing_contract",
+                  "name": "Contrato Corporativo da Asa D",
+                  "icon": "💼",
+                  "rarity": "A+",
+                  "universe": "Cidade do Progresso • Ninho",
+                  "pg": 13,
+                  "nx": 24,
+                  "def": 8,
+                  "desc": "Passes e equipamentos do topo de Piltover pagos pelo seu silêncio (+13 PG, +24 NX, +8 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q5_infernalis",
+                "route": "sell",
+                "label": "Sócio de Piltover",
+                "endingId": "q5_piltover_partner"
+              },
+              "log": "O Conselho abafou o escândalo da Death Corp, limpou seu Cartaz e pagou uma fortuna (+95 Uni + Contrato Asa D)!"
+            },
+            {
+              "label": "🧪 Rota E.G.O.: Extrair a Essência do Barril Anômalo (Teste Arcanismo 70 • Ativa 'E.G.O.: Gume da Distorção' | +350K Cartaz)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 70,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 8,
+                    "saude": -16
+                  },
+                  "temp": {
+                    "obsessao": 3
+                  },
+                  "questRewards": {
+                    "bountyAdd": 220000
+                  },
+                  "questFinish": {
+                    "qId": "q5_infernalis",
+                    "route": "distorted",
+                    "label": "Tocado pela Distorção",
+                    "endingId": "q5_distorted"
+                  },
+                  "log": "A Singularidade rejeitou sua mente! Você sofreu choque psíquico severo (-16 Saúde, +220K Cartaz)."
+                }
+              },
+              "effects": {
+                "arcanismo": 16,
+                "vontade": 12
+              },
+              "temp": {
+                "obsessao": 4
+              },
+              "questRewards": {
+                "bountyAdd": 350000,
+                "grantActive": {
+                  "id": "act_ego_distortion_q5",
+                  "name": "E.G.O.: Gume da Distorção",
+                  "icon": "🧪",
+                  "universe": "Cidade do Progresso • E.G.O.",
+                  "cost": 24,
+                  "bonusPg": 27,
+                  "mult": 1.43,
+                  "pierce": true,
+                  "desc": "Manifestação E.G.O. forjada nas Backstreets que ignora defesas (24 NX)."
+                }
+              },
+              "questFinish": {
+                "qId": "q5_infernalis",
+                "route": "ego_master",
+                "label": "Despertar E.G.O.",
+                "endingId": "q5_ego_master"
+              },
+              "log": "Você domou a Semente da Psique sem perder a sanidade e manifestou o 'E.G.O.: Gume da Distorção'!"
+            }
+          ]
+        }
+      ]
+    },
+    "q6_kidnapped": {
+      "id": "q6_kidnapped",
+      "name": "Meu Sequestrado (2ª Ficha)",
+      "summary": "Kael, Falha da Matrix, Divisão Zeta/Épsilon/Gama da CPJAUR — 6 etapas, 2+ combates reais, testes RPG e 5 finais",
+      "stages": [
+        {
+          "id": "q6_s1",
+          "npcName": "Quest Teia • Meu Sequestrado (1/6)",
+          "renderedText": "[Ato I • 1/6 — A Falha na Matrix do Lobby] Em um beco silencioso, um jovem chamado Kael segura seu braço tremendo: 'Olhe para as nuvens... elas repetem o mesmo padrão! Nós fomos coletados fora dos nossos universos por uma divisão oculta e colocados numa triagem controlada pelo Lobby! Você também sentiu o salto no tempo, não sentiu?'",
+          "choices": [
+            {
+              "label": "🤝 Ouvir Kael em segredo e comparar anomalias temporais",
+              "effects": {
+                "experiencia": 10,
+                "amizade": 8
+              },
+              "temp": {
+                "compaixao": 1,
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 2
+              },
+              "log": "Você confirmou as anotações de Kael — alguém está realmente observando e medindo cada decisão nossa."
+            },
+            {
+              "label": "🔍 Testar se Kael não é um agente infiltrado da CPJAUR (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 54,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "amizade": 2
+                  },
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 2
+                  },
+                  "log": "Sua desconfiança deixou Kael tenso, mas o medo genuíno nos olhos dele provou que ele é uma vítima real."
+                }
+              },
+              "effects": {
+                "experiencia": 12,
+                "vontade": 6
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 2
+              },
+              "log": "Você detectou o código residual da Divisão Zeta no pulso de Kael — ele é um 'Ativo' marcado para triagem!"
+            },
+            {
+              "label": "🚶 Afastar-se achando que é paranoia (encerra a Quest)",
+              "effects": {
+                "vontade": 4
+              },
+              "questAbort": "q6_kidnapped",
+              "log": "Você deixou Kael sozinho no beco e fingiu não ver as linhas no céu."
+            }
+          ]
+        },
+        {
+          "id": "q6_s2",
+          "npcName": "Quest Teia • Meu Sequestrado (2/6)",
+          "renderedText": "[Ato II • 2/6 — Sinais dos Invasores da Fissura] Kael leva você a um porão com terminais improvisados captando vazamentos antigos — ecos dos invasores que hackearam a Matrix do Lobby e mensagens cifradas assinadas por 'O Aliado'. Os arquivos citam a hierarquia secreta da CPJAUR: 'A Zeta coleta. A Épsilon entrega. A Gama registra.'",
+          "choices": [
+            {
+              "label": "💻 Decifrar o vetor de coleta da Divisão Zeta nos logs (Teste Arcanismo)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 58,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 5,
+                    "saude": -7
+                  },
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 3
+                  },
+                  "log": "Um contragolpe de firewall queimou o terminal (-7 Saúde), mas vocês já sabem que a Divisão Delta vem aí!"
+                }
+              },
+              "effects": {
+                "arcanismo": 12,
+                "experiencia": 9
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 3
+              },
+              "log": "Você extraiu a chave de frequência da Divisão Zeta — agora consegue prever quando os caçadores da CPJAUR se aproximam!"
+            },
+            {
+              "label": "💞 Acalmar Kael e jurar que ninguém vai apagá-lo como um 'dado descartável' (+Ami, +Von)",
+              "effects": {
+                "amizade": 12,
+                "vontade": 8
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 3
+              },
+              "log": "Kael respirou fundo e sorriu pela primeira vez: 'Se tivermos que quebrar o Lobby, faremos juntos.'"
+            },
+            {
+              "label": "📡 Rastrear o sinal de retorno para descobrir quem na CPJAUR monitora o setor",
+              "effects": {
+                "experiencia": 11,
+                "vontade": 5
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 3
+              },
+              "log": "O sinal levou direto ao Pelotão Delta-20 — uma equipe de contenção hostil já entrou no bairro!"
+            }
+          ]
+        },
+        {
+          "id": "q6_s3",
+          "npcName": "Quest Teia • Meu Sequestrado (3/6)",
+          "renderedText": "[Ato III • 3/6 — Extração Hostil (Delta-20)] Sirenes silenciosas cortam o horizonte! O Pelotão de Contenção Delta-20 da CPJAUR isolou o quarteirão com campos anti-teleporte para recolher o 'Ativo Kael' antes que o despertar dele contamine outros convocados!",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar o Pelotão Delta-20 para proteger Kael (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Pelotão Delta-20 (Extração CPJAUR)",
+                  "icon": "🛰️",
+                  "hp": 175,
+                  "pg": 54,
+                  "def": 11,
+                  "xp": 105,
+                  "uni": 26,
+                  "skills": [
+                    {
+                      "name": "Malha de Contenção Delta",
+                      "mult": 1.35,
+                      "aoe": false,
+                      "log": "Cabos de supressão Nexus tentam neutralizar seus poderes!"
+                    },
+                    {
+                      "name": "Varredura de Triagem",
+                      "mult": 1.3,
+                      "aoe": true,
+                      "log": "Drones Delta disparam rajadas sincronizadas!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 10,
+                    "amizade": 8
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "compaixao": 2
+                  },
+                  "questRewards": {
+                    "bountyAdd": 140000
+                  },
+                  "log": "Você rompeu o cerco do Pelotão Delta-20 e salvou Kael da captura!"
+                }
+              },
+              "log": "Você bloqueou a entrada do esconderijo contra o Pelotão Delta-20!"
+            },
+            {
+              "label": "🏃 Fugir com Kael pelas rotas ocultas da Fissura (Teste Atletismo — falha força Combate!)",
+              "statCheck": {
+                "stat": "atletismo",
+                "target": 62,
+                "onFail": {
+                  "questCombat": {
+                    "enemy": {
+                      "name": "Pelotão Delta-20 (Extração CPJAUR)",
+                      "icon": "🛰️",
+                      "hp": 175,
+                      "pg": 54,
+                      "def": 11,
+                      "xp": 105,
+                      "uni": 26,
+                      "skills": [
+                        {
+                          "name": "Malha de Contenção Delta",
+                          "mult": 1.35,
+                          "aoe": false,
+                          "log": "Os agentes interceptaram sua fuga!"
+                        }
+                      ]
+                    },
+                    "onWin": {
+                      "questAdvance": {
+                        "qId": "q6_kidnapped",
+                        "nextStage": 4
+                      },
+                      "effects": {
+                        "atletismo": 9,
+                        "experiencia": 7
+                      },
+                      "log": "O cerco fechou na fuga, mas você derrotou Delta-20 e escapou com Kael!"
+                    }
+                  },
+                  "log": "Drones bloquearam a saída da Fissura — sem escolha, combate imediato contra Delta-20!"
+                }
+              },
+              "effects": {
+                "atletismo": 11,
+                "experiencia": 9,
+                "saude": -4
+              },
+              "temp": {
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 4
+              },
+              "log": "Vocês deslizaram por uma fenda de transporte usada pela Divisão Épsilon sem deixar rastro!"
+            }
+          ]
+        },
+        {
+          "id": "q6_s4",
+          "npcName": "Quest Teia • Meu Sequestrado (4/6)",
+          "renderedText": "[Ato IV • 4/6 — O Corredor da Divisão Épsilon] Escondidos num entreposto logístico da Divisão Épsilon no subsolo, vocês acessam o painel da Divisão Gama. Ali está o arquivo de Kael — marcado para 'Correção de Fluxo (Valor Zero)' assim que você for puxado para o Lobby!",
+          "choices": [
+            {
+              "label": "🔓 Reescrever o registro de Gama para vincular Kael à sua transferência ao Lobby (Teste Experiência)",
+              "statCheck": {
+                "stat": "experiencia",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "experiencia": 6,
+                    "saude": -8
+                  },
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 5
+                  },
+                  "log": "A sobrescrita deixou um alerta na malha da Gama (-8 Saúde), mas o vínculo de transferência foi gravado!"
+                }
+              },
+              "effects": {
+                "experiencia": 14,
+                "arcanismo": 8
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 5
+              },
+              "log": "Hack perfeito! Você ancorou Kael como sua 2ª ficha oculta fora dos sensores padrão do Lobby!"
+            },
+            {
+              "label": "⚡ Desligar o rastreador existencial no pulso de Kael com magia pura (Teste Arcanismo)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 64,
+                "onFail": {
+                  "effects": {
+                    "arcanismo": 6,
+                    "saude": -9
+                  },
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 5
+                  },
+                  "log": "O lacre estourou queimando sua mão (-9 Saúde), mas o rastreador da Zeta parou de emitir sinal."
+                }
+              },
+              "effects": {
+                "arcanismo": 14,
+                "amizade": 10
+              },
+              "temp": {
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 5
+              },
+              "log": "O código da Zeta se dissolveu em faíscas azuis — Kael recuperou o controle do próprio destino!"
+            },
+            {
+              "label": "🦅 Enviar cópia dos registros da Zeta para a rede clandestina da D.R.A.G.O.N. (+20 Patente)",
+              "effects": {
+                "experiencia": 10,
+                "vontade": 8
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questRewards": {
+                "dragonAdd": 20
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 5
+              },
+              "log": "A D.R.A.G.O.N. arquivou as provas da operação Zeta e elevou sua patente (+20 D.R.A.G.O.N.)!"
+            }
+          ]
+        },
+        {
+          "id": "q6_s5",
+          "npcName": "Quest Teia • Meu Sequestrado (5/6)",
+          "renderedText": "[Ato V • 5/6 — O Executor da Divisão Gama] As luzes do entreposto apagam e o ar fica estéril. Um Agente de Correção da Divisão Gama materializa-se diante do terminal com um selo de 'Avaliação: Valor Zero': 'Ativo não-viável detectado. Iniciando apagamento legal e existencial.'",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar o Executor da Divisão Gama em combate direto (Combate Real de Chefe!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Executor da Divisão Gama (Correção de Fluxo)",
+                  "icon": "👁️",
+                  "hp": 215,
+                  "pg": 62,
+                  "def": 13,
+                  "xp": 140,
+                  "uni": 36,
+                  "skills": [
+                    {
+                      "name": "Protocolo Valor Zero",
+                      "mult": 1.42,
+                      "aoe": false,
+                      "log": "Um feixe branco tenta apagar sua assinatura do sistema!"
+                    },
+                    {
+                      "name": "Bloqueio de Causalidade",
+                      "mult": 1.34,
+                      "aoe": true,
+                      "log": "Linhas geométricas da CPJAUR travam toda a sala!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q6_kidnapped",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "arcanismo": 10,
+                    "vontade": 12
+                  },
+                  "log": "O Executor da Gama recuou em estática — o protocolo de apagamento foi quebrado!"
+                }
+              },
+              "log": "Você encarou o Executor da Divisão Gama cara a cara!"
+            },
+            {
+              "label": "💥 Sobrecarregar o portal da Épsilon para despistar o Executor (-20 Uni, -10 Saúde)",
+              "effects": {
+                "unidades": -20,
+                "saude": -10,
+                "experiencia": 10,
+                "vontade": 10
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q6_kidnapped",
+                "nextStage": 6
+              },
+              "log": "A explosão de estática cegou os sensores da Gama — vocês escaparam do entreposto vivos!"
+            }
+          ]
+        },
+        {
+          "id": "q6_s6",
+          "npcName": "Quest Teia • Meu Sequestrado (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — Meu Sequestrado] A convocação do Lobby está a poucos ciclos de distância. Salvo do apagamento, Kael olha para você com determinação: 'Mesmo sem System Points e sem poder me render, posso entrar na Guerra ao seu lado como sua carta oculta — ou você pode tentar me tirar de vez do alcance da Zeta.'",
+          "choices": [
+            {
+              "label": "💞 Rota Amante: Levar Kael como Amante & 2ª Ficha Aliada na Guerra (Teste Amizade 66 • Recruta Kael + Laço Fora do Código!)",
+              "statCheck": {
+                "stat": "amizade",
+                "target": 66,
+                "onFail": {
+                  "effects": {
+                    "amizade": 10,
+                    "vontade": 8
+                  },
+                  "temp": {
+                    "compaixao": 2
+                  },
+                  "recruitKidnapped": {
+                    "name": "Kael",
+                    "rel": "camarada"
+                  },
+                  "questFinish": {
+                    "qId": "q6_kidnapped",
+                    "route": "ally_scarred",
+                    "label": "Meu Sequestrado (Parceiro)",
+                    "endingId": "q6_kidnapped_ally"
+                  },
+                  "log": "O medo do apagamento impediu Kael de se entregar ao romance agora — mas ele manteve a palavra e entrou como sua 2ª Ficha Aliada (Camarada)!"
+                }
+              },
+              "effects": {
+                "amizade": 18,
+                "vontade": 10
+              },
+              "temp": {
+                "compaixao": 4
+              },
+              "recruitKidnapped": {
+                "name": "Kael",
+                "rel": "amante"
+              },
+              "questRewards": {
+                "grantPerk": {
+                  "id": "laco_codigo",
+                  "label": "Laço Fora do Código (+24 HP, +18 NX e +10 PG no Lobby)"
+                }
+              },
+              "questFinish": {
+                "qId": "q6_kidnapped",
+                "route": "lover",
+                "label": "Meu Sequestrado (Amante)",
+                "endingId": "q6_kidnapped_lover"
+              },
+              "log": "Kael jurou atravessar o Lobby ao seu lado em romance — 2ª Ficha Aliada recrutada + 'Laço Fora do Código'!"
+            },
+            {
+              "label": "🤝 Rota Camarada: Recrutar Kael como 2ª Ficha Fiel + Reserva Tática (Teste Vontade 62 • Recruta Kael + 1 SP!)",
+              "statCheck": {
+                "stat": "vontade",
+                "target": 62,
+                "onFail": {
+                  "effects": {
+                    "amizade": 10,
+                    "experiencia": 8
+                  },
+                  "temp": {
+                    "justica": 1
+                  },
+                  "recruitKidnapped": {
+                    "name": "Kael",
+                    "rel": "camarada"
+                  },
+                  "questFinish": {
+                    "qId": "q6_kidnapped",
+                    "route": "ally_scarred",
+                    "label": "Meu Sequestrado (Parceiro)",
+                    "endingId": "q6_kidnapped_ally"
+                  },
+                  "log": "A transferência foi turbulenta e você perdeu o selo extra, mas Kael entrou inteiro na equipe como sua 2ª Ficha Aliada!"
+                }
+              },
+              "effects": {
+                "amizade": 14,
+                "experiencia": 12
+              },
+              "temp": {
+                "justica": 3
+              },
+              "recruitKidnapped": {
+                "name": "Kael",
+                "rel": "camarada"
+              },
+              "questRewards": {
+                "grantSystemPoint": 1
+              },
+              "questFinish": {
+                "qId": "q6_kidnapped",
+                "route": "ally",
+                "label": "Meu Sequestrado (Camarada)",
+                "endingId": "q6_kidnapped_free"
+              },
+              "log": "Kael entrou na sua equipe como 2ª Ficha Aliada C..A e trouxe um System Point extra extraído do terminal (+1 SP)!"
+            },
+            {
+              "label": "🔓 Rota Libertação Zeta: Romper o código e soltar Kael fora do Lobby (Teste Arcanismo 70 • +1 SP + Chave Zeta Rank S | Falha: Valor Zero!)",
+              "statCheck": {
+                "stat": "arcanismo",
+                "target": 70,
+                "onFail": {
+                  "effects": {
+                    "vontade": -5,
+                    "saude": -14
+                  },
+                  "temp": {
+                    "justica": 2
+                  },
+                  "questRewards": {
+                    "grantPerk": {
+                      "id": "valor_zero",
+                      "label": "Avaliação: Valor Zero (-5 PG no Lobby por retaliação Gama)"
+                    }
+                  },
+                  "questFinish": {
+                    "qId": "q6_kidnapped",
+                    "route": "zero_value",
+                    "label": "Avaliação: Valor Zero",
+                    "endingId": "q6_valor_zero"
+                  },
+                  "log": "A Divisão Gama ativou a Correção de Fluxo! Kael escapou, mas sua ficha recebeu a marca 'Avaliação: Valor Zero' (-14 Saúde, -5 PG)!"
+                }
+              },
+              "effects": {
+                "arcanismo": 16,
+                "experiencia": 12,
+                "vontade": 10
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 2
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "grantPerk": {
+                  "id": "anomalia_zeta",
+                  "label": "Anomalia Não-Catalogada (+14 PG, +22 NX no Lobby)"
+                },
+                "grantItem": {
+                  "id": "it_q6_zeta_key",
+                  "name": "Chave de Acesso Zeta-0",
+                  "icon": "🗝️",
+                  "rarity": "S",
+                  "universe": "CPJAUR • Divisão Zeta",
+                  "pg": 16,
+                  "nx": 26,
+                  "def": 8,
+                  "desc": "Chave mestre tomada do vetor de coleta da Divisão Zeta (+16 PG, +26 NX, +8 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q6_kidnapped",
+                "route": "zeta_break",
+                "label": "Quebrador da Divisão Zeta",
+                "endingId": "q6_zeta_break"
+              },
+              "log": "Você rasgou o registro da Zeta e devolveu a liberdade a Kael fora do ciclo — levando a Chave Zeta-0 (Rank S) e +1 SP!"
+            },
+            {
+              "label": "🛰️ Rota Triagem: Entregar Kael à Divisão Gama (+80 Uni, +1 SP, Limpa Cartaz + Credencial Gama A+)",
+              "effects": {
+                "unidades": 80,
+                "experiencia": 10
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "bountyReset": true,
+                "grantSystemPoint": 1,
+                "grantItem": {
+                  "id": "it_q6_gama_badge",
+                  "name": "Credencial da Divisão Gama",
+                  "icon": "🛰️",
+                  "rarity": "A+",
+                  "universe": "CPJAUR • Divisão Gama",
+                  "pg": 14,
+                  "def": 10,
+                  "nx": 16,
+                  "desc": "Recompensa oficial da CPJAUR por colaboração na triagem (+14 PG, +10 Def, +16 NX)."
+                }
+              },
+              "questFinish": {
+                "qId": "q6_kidnapped",
+                "route": "gama_betray",
+                "label": "Colaborador da Divisão Gama",
+                "endingId": "q6_gama_betray"
+              },
+              "log": "A Divisão Gama recolheu Kael em silêncio e validou você como 'Ativo Funcional' (+80 Uni, +1 SP, Cartaz Limpo)."
+            }
+          ]
+        }
+      ]
     }
   },
   "endings": [
@@ -3043,6 +4336,66 @@
       "title": "Quebrador de Ilusões",
       "category": "Quest Teia",
       "desc": "Derrubou a projeção do Maestro em duelo direto."
+    },
+    {
+      "id": "q5_death_hall",
+      "title": "Herdeiro da Death Hall",
+      "category": "Quest Teia",
+      "desc": "Venceu o Executor da D Corp e herdou a Katana Negra de Kaoru."
+    },
+    {
+      "id": "q5_piltover_partner",
+      "title": "Sócio de Piltover",
+      "category": "Quest Teia",
+      "desc": "Vendeu o dossiê da Death Corp ao Grande Conselho."
+    },
+    {
+      "id": "q5_ego_master",
+      "title": "Despertar E.G.O.",
+      "category": "Quest Teia",
+      "desc": "Manifestou E.G.O. a partir do Barril Anômalo sem enlouquecer."
+    },
+    {
+      "id": "q5_distorted",
+      "title": "Tocado pela Distorção",
+      "category": "Quest Teia",
+      "desc": "Sobreviveu à explosão do Barril Anômalo com sequelas psíquicas."
+    },
+    {
+      "id": "q5_silenced",
+      "title": "Silenciado pelo Conselho",
+      "category": "Quest Teia",
+      "desc": "Traído pelo Grande Conselho nas Backstreets do Distrito D."
+    },
+    {
+      "id": "q6_kidnapped_lover",
+      "title": "Meu Sequestrado (Amante)",
+      "category": "Quest Teia",
+      "desc": "Levou Kael como amante e 2ª ficha oculta para a Guerra do Lobby."
+    },
+    {
+      "id": "q6_kidnapped_ally",
+      "title": "Meu Sequestrado (Parceiro)",
+      "category": "Quest Teia",
+      "desc": "Recrutou Kael como 2ª ficha aliada contra todas as probabilidades."
+    },
+    {
+      "id": "q6_zeta_break",
+      "title": "Quebrador da Divisão Zeta",
+      "category": "Quest Teia",
+      "desc": "Libertou Kael do ciclo da CPJAUR e roubou a Chave Zeta-0."
+    },
+    {
+      "id": "q6_valor_zero",
+      "title": "Avaliação: Valor Zero",
+      "category": "Quest Teia",
+      "desc": "Sofreu a Correção de Fluxo da Divisão Gama para salvar Kael."
+    },
+    {
+      "id": "q6_gama_betray",
+      "title": "Colaborador da Divisão Gama",
+      "category": "Quest Teia",
+      "desc": "Entregou Kael à triagem da CPJAUR em troca de poder."
     }
   ]
 }
