@@ -132,9 +132,9 @@ window.MVLife.Diagnostics = (() => {
 
     // 5. Checagem de Módulos e UI
     lines.push("\n[5. MÓDULOS CARREGADOS & TELAS]");
-    const mods = ["Stats", "Combat", "AI", "Map", "Meta", "Run", "GlobePicker", "Backdrop", "Diagnostics"];
+    const mods = ["Stats", "Combat", "AI", "Map", "Meta", "Run", "GlobePicker", "Backdrop", "Diagnostics", "Arsenal", "Bonds", "Quests", "ClassActions", "Intel", "PvE", "Endgame", "WarV2", "BulkSim", "GMInspector"];
     const missingMods = mods.filter((m) => !window.MVLife?.[m]);
-    lines.push(missingMods.length ? `• ❌ Módulos ausentes: ${missingMods.join(", ")}` : "• ✔ Todos os 9 módulos carregados.");
+    lines.push(missingMods.length ? `• ❌ Módulos ausentes: ${missingMods.join(", ")}` : "• ✔ Todos os 19 módulos carregados.");
     const reqPanes = ["pane-menu", "pane-realtest", "pane-run", "pane-legacy", "pane-builder", "pane-duel", "pane-sim", "pane-gm"];
     const missPanes = reqPanes.filter((id) => !document.getElementById(id));
     if (missPanes.length) { issues += missPanes.length; lines.push("• ❌ Telas ausentes no HTML: " + missPanes.join(", ")); }

@@ -437,6 +437,7 @@ window.MVLife.Quests = (() => {
     if (specialTexts[endingId]) finalNarrative = specialTexts[endingId];
 
     unlockEnding(endingId, finalTitle);
+    if (window.MVLife?.Endgame?.saveLegacyRelicFromRun) window.MVLife.Endgame.saveLegacyRelicFromRun(state);
     ep.done = true;
     ep.finalId = endingId;
     ep.finalTitle = finalTitle;

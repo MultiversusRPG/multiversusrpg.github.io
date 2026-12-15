@@ -13,6 +13,15 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
 
     if (c === 1) {
+      const legTraits = window.MVLife?.Endgame?.getUnlockedLegacyTraits ? window.MVLife.Endgame.getUnlockedLegacyTraits() : [];
+      if (legTraits.length && !state.endgame?.legacyTrait) {
+        const bestLt = legTraits[legTraits.length - 1];
+        const eg0 = window.MVLife.Endgame.ensureEndgameState(state);
+        eg0.legacyTrait = bestLt.name;
+        state.stats.experiencia = (state.stats.experiencia || 0) + 6;
+        state.stats.vontade = (state.stats.vontade || 0) + 4;
+        pushChron(state, `✨ [Traço de Legado Ativado] ${bestLt.name} (${bestLt.desc})`, ["Legado do Álbum"]);
+      }
       return {
         id: "pro_1_universe", npcName: "Prólogo • Eco Dimensional",
         renderedText: `[Prólogo — Ano 1] Ao abrir os olhos em ${locName}, uma ressonância antiga vibra em sua alma. De qual eco do multiverso você herda sua primeira centelha?`,
@@ -439,6 +448,34 @@ window.MVLife.Run = (() => {
     const focusEv = applyCycleFocusAction(state, focus, rules, eventsData, namesData, liveSync, expansionData);
     if (focusEv) return state;
 
+    // Pacote I: Operação Dados & Diabos (Saúde < 25%), Cães de Caça CPJAUR (Cartaz >= 250K) e Relíquia de Vida Passada
+    if (window.MVLife?.Endgame && state.cycle >= 7) {
+      const eg = window.MVLife.Endgame.ensureEndgameState(state);
+      if (!eg.devilsTriggered && (state.stats?.saude || 100) <= 25) {
+        state.pendingEvent = window.MVLife.Endgame.buildDataAndDevilsEvent(state);
+        saveRun(state);
+        return state;
+      }
+      if ((eg.bounty || 0) >= 250000 && (eg.houndsFought || 0) < 2 && Math.random() < 0.22) {
+        state.pendingEvent = window.MVLife.Endgame.buildCpjaurHoundsEvent(state);
+        saveRun(state);
+        return state;
+      }
+      // Chance de achar uma Relíquia Nomeada de uma Vida Passada!
+      try {
+        const legRelics = JSON.parse(localStorage.getItem("mv_life_legacy_relics_v1") || "[]");
+        if (Array.isArray(legRelics) && legRelics.length && !eg.foundLegacyRelic && Math.random() < 0.14) {
+          const rel = pick(legRelics);
+          eg.foundLegacyRelic = true;
+          const cap = window.MVLife.Endgame.getItemCap(state.potential);
+          if ((state.acquiredItems || []).length < cap) {
+            state.acquiredItems.push(rel);
+            pushChron(state, `🏛️ [Eco de Vida Passada] Você encontrou ${rel.name} deixada por uma vida anterior!`, [`Herança: ${rel.ownerName}`]);
+          }
+        }
+      } catch (_) {}
+    }
+
     // Mega Pacote A: Quests Teia (ciclos 7+), Eventos Globais (ciclos 10+) e Momentos Icônicos Big 4
     if (window.MVLife?.Quests && state.cycle >= 7) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
@@ -633,6 +670,56 @@ window.MVLife.Run = (() => {
         }
         if (ib.tradeAll) {
           (state.rivals || []).filter((r) => r.alive && r.id !== ib.rivalId).forEach((o) => { o.info = Math.min(100, (o.info || 0) + 12); });
+        }
+      }
+      if (window.MVLife?.Endgame) {
+        const eg = window.MVLife.Endgame.ensureEndgameState(state);
+        if ((ch.temp?.obsessao || 0) > 0 || (ch.temp?.ambicao || 0) > 0) {
+          window.MVLife.Endgame.recordReputation(state, { bountyAdd: rnd(45000, 120000) });
+        }
+        if ((ch.temp?.justica || 0) > 0 || (ch.temp?.compaixao || 0) > 0) {
+          window.MVLife.Endgame.recordReputation(state, { dragonAdd: rnd(6, 13) });
+        }
+        if (ch.endgameHook) {
+          const eh = ch.endgameHook;
+          if (eh.bountyReset) eg.bounty = 0;
+          if (eh.bountyAdd) window.MVLife.Endgame.recordReputation(state, { bountyAdd: eh.bountyAdd });
+          if (eh.dragonAdd) window.MVLife.Endgame.recordReputation(state, { dragonAdd: eh.dragonAdd });
+          if (eh.factionSide) eg.factionSide = eh.factionSide;
+          if (eh.ach) window.MVLife?.Meta?.unlockAchievement?.(eh.ach, state.achievementsUnlocked);
+          if (eh.pact === "rafael") {
+            eg.pactTaken = "rafael";
+            if (state.fighter) {
+              state.fighter.pg = (state.fighter.pg || 40) + 28;
+              state.fighter.hpMax = Math.max(50, Math.round(state.fighter.hpMax * 0.78));
+              state.fighter.hp = state.fighter.hpMax;
+            }
+            chips.push("🔥 Pacto de Rafael (+28 PG / -22% HP Máx)");
+          }
+        }
+        if (ch.jewelAdvance) {
+          const ja = ch.jewelAdvance;
+          const jm = (eg.jewelsMap || []).find((x) => x.id === ja.jewelId);
+          const def = window.MVLife.Endgame.JEWEL_DEFS.find((d) => d.id === ja.jewelId);
+          if (jm && def && ja.success) {
+            jm.progress = (jm.progress || 0) + 1;
+            if (jm.progress >= 3 && !jm.claimed) {
+              jm.claimed = true;
+              if (!eg.jewelsOwned.includes(jm.id)) eg.jewelsOwned.push(jm.id);
+              state.acquiredItems = state.acquiredItems || [];
+              state.acquiredItems.push({ ...def.item });
+              if (state.fighter) {
+                state.fighter.pg += def.item.pg || 0;
+                state.fighter.defense = (state.fighter.defense || 0) + (def.item.def || 0);
+                if (def.item.hp) { state.fighter.hpMax += def.item.hp; state.fighter.hp += def.item.hp; }
+                if (def.item.nx) { state.fighter.nexusMax += def.item.nx; state.fighter.nexus += def.item.nx; }
+              }
+              chips.push(`${def.icon} Joia Conquistada (${eg.jewelsOwned.length}/4)`);
+              if (eg.jewelsOwned.length >= 4) {
+                window.MVLife?.Meta?.unlockAchievement?.("end_four_jewels_ach", state.achievementsUnlocked);
+              }
+            }
+          }
         }
       }
       if (ch.questFinish) {
@@ -861,6 +948,7 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
     if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(state, rules);
     if (window.MVLife?.PvE?.initPveMapState) window.MVLife.PvE.initPveMapState(state, window.MVLife._PACK_H);
+    if (window.MVLife?.Endgame?.initWarJewels) window.MVLife.Endgame.initWarJewels(state);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
@@ -1108,6 +1196,12 @@ window.MVLife.Run = (() => {
     if (typeof c.masterMana === "number") state.masterMana = c.masterMana;
     if (c.winner === "player" && window.MVLife?.PvE?.grantXp) {
       window.MVLife.PvE.grantXp(state, c.rivalRef?.isSystemDestroyer ? 260 : 65, "Combate PvP vencido");
+    }
+    if (c.winner === "player" && c.rivalRef && window.MVLife?.Endgame) {
+      c.rivalRef.deathCause = `Eliminado por você (${state.name}) em ${state.currentZone} (Dia ${state.day || 1})`;
+      window.MVLife.Endgame.registerCorpse(state, c.rivalRef, true);
+      window.MVLife.Endgame.recordReputation(state, { bountyAdd: 220000, dragonAdd: c.rivalRef.isSystemDestroyer ? 30 : 10 });
+      if (c.rivalRef.isSystemDestroyer) window.MVLife?.Meta?.unlockAchievement?.("sys_destroyer", state.achievementsUnlocked);
     }
     if (c.winner === "player" && c.rivalRef?.isSystemDestroyer) {
       state.defeatedSystemDestroyer = true;
@@ -1546,6 +1640,8 @@ window.MVLife.Run = (() => {
     pushChron(state, `🏕️ Você construiu/fortificou sua Base em ${state.currentZone} (Nível ${state.playerBase.level}). Defesa e recuperação reforçadas neste setor!`, [`Base Nv.${state.playerBase.level}`]);
     if (window.MVLife?.Intel?.runNpcIntelTurn) window.MVLife.Intel.runNpcIntelTurn(state);
     if (window.MVLife?.PvE?.tickNpcPveActivity) window.MVLife.PvE.tickNpcPveActivity(state);
+    simulateNpcWarClashes(state);
+    if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
     state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
     saveRun(state);
@@ -1690,8 +1786,48 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+
+  function simulateNpcWarClashes(state) {
+    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    if (alive.length < 2) return;
+    // Move alguns rivais para zonas abertas
+    const openZ = (state.adventureMap || []).filter((z) => !z.collapsed).map((z) => z.name);
+    alive.forEach((r) => {
+      if (r.orderLockedDay === state.day) return;
+      if (openZ.length && Math.random() < 0.42) r.zone = pick(openZ);
+    });
+    // Até 1 confronto entre rivais IA por dia (ou morte por Boss/Colapso)
+    if (Math.random() < 0.58) {
+      const a = pick(alive);
+      const others = alive.filter((x) => x.id !== a.id);
+      if (!others.length) return;
+      const b = others.find((x) => x.zone === a.zone) || pick(others);
+      const pA = (a.fighter?.pg || 50) + rnd(-12, 14);
+      const pB = (b.fighter?.pg || 50) + rnd(-12, 14);
+      const winner = pA >= pB ? a : b;
+      const loser = pA >= pB ? b : a;
+      const wLbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(winner) : winner.name;
+      const lLbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(loser) : loser.name;
+
+      // Checa rendição do perdedor (respeitando surrenderAt!)
+      if (!loser.isSystemDestroyer && (loser.surrenderAt || 0) >= 0.15 && Math.random() < 0.40) {
+        loser.surrendered = true;
+        loser.alive = false;
+        loser.deathCause = `Rendeu-se para ${wLbl} em ${loser.zone} (Dia ${state.day || 1})`;
+        pushChron(state, `🏳️ [Boletim da Guerra] ${lLbl} rendeu-se diante de ${wLbl} em ${loser.zone} e deixou a disputa.`, ["Rendição IA"]);
+      } else {
+        loser.alive = false;
+        if (loser.fighter) loser.fighter.hp = 0;
+        winner.kills = (winner.kills || 0) + 1;
+        loser.deathCause = `Eliminado por ${wLbl} em ${loser.zone} (Dia ${state.day || 1})`;
+        if (window.MVLife?.Endgame?.registerCorpse) window.MVLife.Endgame.registerCorpse(state, loser, false);
+        pushChron(state, `💀 [Baixa na Arena] ${lLbl} foi eliminado por ${wLbl} em ${loser.zone}!`, ["Baixa na Guerra"]);
+      }
+    }
+  }
+
   return {
-    surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

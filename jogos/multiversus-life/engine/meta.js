@@ -29,7 +29,19 @@ window.MVLife.Meta = (() => {
     { id: "end_old_age", name: "Ciclo Completo", icon: "🕊️", desc: "Chegue ao fim da vida por Velhice Serena no epílogo." },
     { id: "end_viego", name: "Ruína de Viego", icon: "🖤", desc: "Enfrente o evento final do Apocalipse de Viego no epílogo." },
     { id: "end_medaka", name: "Olhar da Enfocada", icon: "🌀", desc: "Encontre a Enfocada (Medaka) e torne-se Espírito da Natureza ou Maldição." },
-    { id: "all_endings", name: "Cronista do Multiverso", icon: "📖", desc: "Desbloqueie todos os 5 tipos de fim de vida no epílogo." }
+    { id: "all_endings", name: "Cronista do Multiverso", icon: "📖", desc: "Desbloqueie todos os 5 tipos de fim de vida no epílogo." },
+    { id: "pve_miniboss",    icon: "⚠️", title: "Caçador de Mini-Boss",       desc: "Derrote um Mini-Boss da Guerra do Lobby e conquiste seu Item Rank A." },
+    { id: "pve_boss",        icon: "☠️", title: "Matador de Boss MV",         desc: "Derrote o Boss do Lobby e conquiste sua Relíquia MV + System Point." },
+    { id: "syn_awakened",    icon: "⚡", title: "Sinergia Desperta",          desc: "Ative qualquer uma das 12 Sinergias de Build na sua ficha." },
+    { id: "cpjaur_1m",       icon: "🚨", title: "Ameaça de 1 Milhão",         desc: "Atinja 1.000.000+ Unidades no Cartaz de Procurado da CPJAUR." },
+    { id: "cpjaur_hounds",   icon: "🐕", title: "Caçador de Cães de Caça",    desc: "Sobreviva e vença uma emboscada dos Cães de Caça da CPJAUR." },
+    { id: "dragon_general",  icon: "🦅", title: "General da D.R.A.G.O.N.",    desc: "Alcance a patente máxima de General na D.R.A.G.O.N." },
+    { id: "pact_devils",     icon: "🎲", title: "Dados & Diabos",             desc: "Sele um Pacto Faustiano com Rafael na Operação Dados & Diabos." },
+    { id: "end_four_jewels_ach", icon: "💎", title: "Portador das 4 Joias",   desc: "Reúna Eternidade, Matéria, Energia e Realidade na mesma Guerra." },
+    { id: "corpse_looter",   icon: "💀", title: "Saqueador de Cadáveres",     desc: "Saqueie um item de um cadáver deixado na arena." },
+    { id: "tarot_arcano",    icon: "🃏", title: "Despertar do Tarô",          desc: "Desperte uma Carta de Tarô (Arcano de Hellânia) no Epílogo." },
+    { id: "legend_card",     icon: "📸", title: "Card da Lenda",              desc: "Gere seu Card da Lenda em PNG pronto para compartilhar no Discord." },
+    { id: "sys_destroyer",   icon: "💥", title: "Além do Sistema",            desc: "Derrote o 8º Competidor Extra: O Destruidor de Sistemas." }
   ];
 
   function loadJSON(key, fallback) {

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "note": "Cole aqui personagens exportados pelos jogadores no botão 'Registrar como Destruidor de Sistemas' para que eles invadam a Guerra de outros jogadores da mesa.",
+  "destroyers": [
+    {
+      "id": "comm_daikon_sample",
+      "name": "Daikon (Eco da Mesa)",
+      "owner": "Hícarox",
+      "originId": "monstro",
+      "classId": "berserker",
+      "potential": "SS",
+      "avatarUrl": "https://i.imgur.com/Wg1iiwy.png",
+      "personalityId": "orgulhoso",
+      "stats": { "arcanismo": 96, "atletismo": 122, "experiencia": 88, "vontade": 115, "amizade": 40, "saude": 100, "unidades": 99 },
+      "title": "Lenda Saiyajin das Fissuras"
+    }
+  ]
+}

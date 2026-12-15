@@ -131,6 +131,30 @@
       "title": "🏳️ Sobrevivente da Rendição",
       "cat": "Guerra: Rendição",
       "hint": "Escolha render-se em um combate decisivo para continuar vivo."
+    },
+    {
+      "id": "end_four_jewels",
+      "title": "👑 Portador da Coroa de Karsus (4 Joias)",
+      "cat": "Cosmologia: 4 Joias",
+      "hint": "Reúna Eternidade, Matéria, Energia e Realidade antes que colapsem na Guerra."
+    },
+    {
+      "id": "end_pact_devils",
+      "title": "🔥 Pactuário de Dados & Diabos",
+      "cat": "Pacto: Rafael",
+      "hint": "Aceite o Pacto Faustiano de Rafael durante a Operação Dados & Diabos."
+    },
+    {
+      "id": "end_tarot_ascended",
+      "title": "🃏 Ascensão do Arcano (Hellânia)",
+      "cat": "Tarô: Hellânia",
+      "hint": "Sobreviva à Guerra com Alinhamento extremo e desperte sua Carta de Tarô."
+    },
+    {
+      "id": "end_dragon_general",
+      "title": "🦅 General Supremo da D.R.A.G.O.N.",
+      "cat": "Facção: D.R.A.G.O.N.",
+      "hint": "Alcance a patente de General da D.R.A.G.O.N. e sobreviva ao Feast."
     }
   ],
   "iconicAnimeEvents": [

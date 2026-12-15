@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=1797310257352" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=1797321990669" />
+  <link rel="stylesheet" href="./theme-v2.css?v=1797322863256" />
   <link rel="stylesheet" href="../../css/mv-spotify.css?v=1797314486153" />
 </head>
 <body class="mv-game-page">
@@ -274,6 +274,9 @@
           <button type="button" id="btn-sim-war" class="btn btn-rose">⚔️ Simular Guerra (7 Seres)</button>
           <button type="button" id="btn-sim-exp" class="btn btn-purple">🔥 Testar Expansão &amp; 20 Guerras</button>
           <button type="button" id="btn-sim-events" class="btn btn-cyan">📊 Simular Eventos (50 Vidas)</button>
+          <button type="button" id="btn-sim-200-lives" class="btn btn-purple">📊 Teste Bruto: 200 Vidas</button>
+          <button type="button" id="btn-sim-100-wars" class="btn btn-rose">⚔️ Teste Bruto: 100 Guerras v2</button>
+          <button type="button" id="btn-sim-audit-all" class="btn btn-cyan">🧪 Auditoria Pacotes A→I</button>
           <button type="button" id="btn-sim-bugs" class="btn btn-green">🩺 Diagnóstico Geral de Bugs</button>
           <button type="button" id="btn-reset-save" class="btn btn-rose">🧹 Resetar Save &amp; Histórico</button>
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
@@ -324,22 +327,25 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
-  <script src="./engine/diagnostics.js?v=1797312356411"></script>
+  <script src="./engine/diagnostics.js?v=1797322863256"></script>
   <script src="./engine/arsenal.js?v=1797320989804"></script>
   <script src="./engine/stats.js?v=1797320989804"></script>
   <script src="./engine/ai.js?v=1797312073541"></script>
   <script src="./engine/combat.js?v=1797320989804"></script>
-  <script src="./engine/meta.js?v=1797312073541"></script>
+  <script src="./engine/meta.js?v=1797322561512"></script>
   <script src="./engine/map.js?v=1797279564342"></script>
-  <script src="./engine/bonds.js?v=1797318487124"></script>
-  <script src="./engine/quests.js?v=1797321735892"></script>
+  <script src="./engine/bonds.js?v=1797322863256"></script>
+  <script src="./engine/quests.js?v=1797322561512"></script>
   <script src="./engine/intel.js?v=1797321735892"></script>
   <script src="./engine/pve.js?v=1797321990669"></script>
+  <script src="./engine/endgame.js?v=1797322863256"></script>
   <script src="./engine/war-v2.js?v=1797316960131"></script>
-  <script src="./engine/run.js?v=1797321990669"></script>
+  <script src="./engine/run.js?v=1797322863256"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
   <script src="./engine/backdrop.js?v=1797310833061"></script>
-  <script src="./app.js?v=1797321990669"></script>
+  <script src="./engine/bulk-sim.js?v=1797322863256"></script>
+  <script src="./engine/gm-inspector.js?v=1797322863256"></script>
+  <script src="./app.js?v=1797322863256"></script>
   <script src="../../js/mv-spotify.js?v=1797314486153"></script>
   <script>window.MVSpotify?.mountMiniTracker();</script>
 </body>

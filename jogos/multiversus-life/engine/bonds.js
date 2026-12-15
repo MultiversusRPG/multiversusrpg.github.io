@@ -152,6 +152,32 @@ window.MVLife.Bonds = (() => {
 
   // Gera o 8º Membro Extra: DESTRUIDOR DE SISTEMAS (Potencial S a MV)
   function createSystemDestroyer(state, rules) {
+    const commList = window.MVLife?.Endgame?.getAllCommunityDestroyers ? window.MVLife.Endgame.getAllCommunityDestroyers() : [];
+    if (commList.length && Math.random() < 0.55) {
+      const cd = pick(commList);
+      const pot = ["S", "SS", "MV"].includes(cd.potential) ? cd.potential : "S";
+      const map = state.adventureMap || [];
+      const spawnZone = map.length ? pick(map).name : state.currentZone;
+      const fighter = window.MVLife.Stats.buildFighter({
+        name: cd.name + " (Destruidor #8)",
+        originId: cd.originId || "monstro", classId: cd.classId || "berserker", potential: pot,
+        stats: cd.stats || { arcanismo: 100, atletismo: 110, experiencia: 95, vontade: 105, amizade: 30, saude: 100, unidades: 99 },
+        passives: (rules.passives || []).slice(0, 3),
+        actives: (rules.actives || []).slice(0, 2),
+        rules
+      });
+      return {
+        id: "boss_sys_destroyer",
+        name: cd.name + " (Destruidor)",
+        avatarUrl: cd.avatarUrl || "",
+        originId: cd.originId || "monstro", classId: cd.classId || "berserker", potential: pot,
+        archetype: { id: "predator", name: "Destruidor Comunitário • " + (cd.owner || "Mesa") },
+        personalityId: cd.personalityId || "orgulhoso",
+        relationType: "inimigo",
+        isSystemDestroyer: true,
+        compNum: 8, zone: spawnZone, info: 45, affinity: -5, alive: true, metPlayer: true, hideoutFound: true, allied: false, betrayed: false, kills: 0, fighter
+      };
+    }
     const pot = pick(["S", "SS", "MV"]);
     const ori = pick(rules.origins);
     const cls = pick(rules.classes);

@@ -459,6 +459,11 @@
   });
 
   function renderGmPanel() {
+    const gmBody = document.getElementById("gm-body") || document.getElementById("gm-stage") || document.querySelector("#pane-gm .card");
+    if (gmBody && window.MVLife?.GMInspector?.render) {
+      window.MVLife.GMInspector.render(gmBody, { rules, eventsData, areasData, expansionData });
+      return;
+    }
     const syncSt = document.getElementById("gm-sync-status");
     const kpis = document.getElementById("gm-kpis");
     const box = document.getElementById("gm-content");
@@ -1474,7 +1479,10 @@ ${RUN.classId ? `<div class="skill-list-item">
           achHtml +
           '<div class="ep-timeline">' + (timelineHtml || '<p>' + (ep.text || '') + '</p>') + '</div>' +
           rivalsHtml +
+          (window.MVLife?.Endgame?.buildJewelsAndCasualtiesEpilogueHtml ? window.MVLife.Endgame.buildJewelsAndCasualtiesEpilogueHtml(RUN) : '') +
           '<div class="action-grid">' +
+            '<button type="button" id="btn-gen-legend-card" class="btn btn-cyan">📸 Gerar Card da Lenda (PNG Discord)</button>' +
+            '<button type="button" id="btn-reg-destroyer" class="btn btn-rose">💀 Salvar como Destruidor de Sistemas</button>' +
             '<button type="button" id="btn-save-memory" class="btn btn-green">💾 Salvar Run nas Memórias</button>' +
             '<button type="button" id="btn-go-legacy" class="btn btn-purple">🏆 Ver Conquistas &amp; Vínculos</button>' +
             '<button type="button" id="btn-run-restart" class="btn btn-cyan">🔄 Iniciar Nova Run</button>' +
@@ -2522,6 +2530,195 @@ ${RUN.classId ? `<div class="skill-list-item">
       popupEl?.classList.add("hidden");
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
+      return;
+    }
+  });
+
+  // mv-pack-i-wired
+  function openItemSwapModal() {
+    const eg = window.MVLife?.Endgame?.ensureEndgameState?.(RUN);
+    const pend = eg?.pendingSwapItem;
+    if (!pend || !popupEl || !popupBody) return;
+    const it = pend.item;
+    const curList = (RUN.acquiredItems || []).map((cur, idx) =>
+      '<button type="button" class="choice-btn" data-confirm-swap="' + idx + '">' +
+        '<span class="choice-num">' + (idx + 1) + '</span>' +
+        '<div style="flex:1;"><div>Trocar <b>' + (cur.icon || "🎒") + ' ' + cur.name + '</b> (' + (cur.rarity || "B") + ')</div><small style="color:#94a3b8;">' + (cur.desc || "").slice(0, 65) + '</small></div>' +
+      '</button>'
+    ).join("");
+    popupBody.innerHTML =
+      '<span class="beta-badge">INVENTÁRIO LOTADO (' + RUN.acquiredItems.length + '/' + window.MVLife.Endgame.getItemCap(RUN.potential) + ')</span>' +
+      '<h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:8px 0 6px;">Trocar Item por Loot do Cadáver?</h3>' +
+      '<p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Novo item encontrado em <b>' + pend.sourceLabel + '</b>: <b style="color:var(--gold);">' + (it.icon || "🎒") + ' ' + it.name + ' (' + (it.rarity || "A") + ')</b> — ' + (it.desc || "") + '</p>' +
+      '<div style="display:flex;flex-direction:column;gap:7px;">' + curList + '</div>' +
+      '<button type="button" id="btn-cancel-swap" class="btn" style="margin-top:10px;width:100%;">Deixar Item no Cadáver</button>';
+    popupEl.classList.remove("hidden");
+  }
+
+  document.addEventListener("click", async (e) => {
+    if (!RUN || !window.MVLife?.Endgame) return;
+
+    const jBtn = e.target.closest("[data-jewel-step]");
+    if (jBtn) {
+      const res = window.MVLife.Endgame.startJewelMicroStep(RUN, jBtn.dataset.jewelStep);
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const cBtn = e.target.closest("[data-loot-corpse]");
+    if (cBtn) {
+      const res = window.MVLife.Endgame.lootCorpse(RUN, cBtn.dataset.lootCorpse);
+      if (res.needSwapModal) { openItemSwapModal(); return; }
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const swBtn = e.target.closest("[data-confirm-swap]");
+    if (swBtn) {
+      const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+      const cid = eg.pendingSwapItem?.corpseId;
+      window.MVLife.Endgame.equipLootedItem(RUN, cid, Number(swBtn.dataset.confirmSwap));
+      popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-cancel-swap")) {
+      const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+      if (eg) eg.pendingSwapItem = null;
+      popupEl?.classList.add("hidden");
+      return;
+    }
+
+    if (e.target.closest("#btn-trigger-devils")) {
+      RUN.pendingEvent = window.MVLife.Endgame.buildDataAndDevilsEvent(RUN);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-gen-legend-card") && popupEl && popupBody) {
+      const dataUrl = await window.MVLife.Endgame.generateLegendCardDataUrl(RUN);
+      popupBody.innerHTML =
+        '<span class="beta-badge">CARD DA LENDA • PRONTO PARA O DISCORD</span>' +
+        '<h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:8px 0 8px;">📸 ' + RUN.name + '</h3>' +
+        '<img src="' + dataUrl + '" style="width:100%;border-radius:10px;border:1px solid var(--gold);margin-bottom:10px;" />' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<a href="' + dataUrl + '" download="card-lenda-' + String(RUN.name || "mv").toLowerCase().replace(/[^a-z0-9]+/g, "-") + '.png" class="btn btn-green" style="flex:1;text-align:center;text-decoration:none;">⬇ Baixar PNG para Discord</a>' +
+          '<button type="button" id="btn-close-card" class="btn">Fechar</button>' +
+        '</div>';
+      popupEl.classList.remove("hidden");
+      return;
+    }
+
+    if (e.target.closest("#btn-close-card")) {
+      popupEl?.classList.add("hidden");
+      return;
+    }
+  });
+
+  // mv-pack-final-wired
+  function openCorpseLootModal(corpseId, isImmediateKill = false) {
+    if (!RUN || !popupEl || !popupBody || !window.MVLife?.Endgame) return;
+    const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+    const c = (eg.corpses || []).find((x) => x.id === corpseId);
+    if (!c) return;
+    if (!isImmediateKill && c.zone !== RUN.currentZone) {
+      alert("Você precisa estar em " + c.zone + " para vasculhar o cadáver de " + c.name + ".");
+      return;
+    }
+    const items = Array.isArray(c.items) ? c.items : [];
+    const cap = window.MVLife.Endgame.getItemCap(RUN.potential);
+    if (c.looted || !items.length) {
+      c.looted = true;
+      eg.pendingKillLoot = null;
+      popupBody.innerHTML =
+        '<span class="beta-badge">CADÁVER EM ' + c.zone + '</span>' +
+        '<h3 style="font-family:Orbitron,sans-serif;color:#fda4af;margin:8px 0 6px;">💀 ' + c.name + '</h3>' +
+        '<p style="font-size:13px;color:#94a3b8;margin-bottom:12px;">Você vasculhou o corpo, mas ele está <b>sem itens</b> úteis.</p>' +
+        '<button type="button" id="btn-close-corpse" class="btn" style="width:100%;">Fechar</button>';
+      popupEl.classList.remove("hidden");
+      return;
+    }
+    const itemBtns = items.map((it, idx) =>
+      '<button type="button" class="choice-btn" data-take-corpse-item="' + c.id + ':' + idx + '">' +
+        '<span class="choice-num">' + (idx + 1) + '</span>' +
+        '<div style="flex:1;"><div><b>' + (it.icon || "🎒") + ' ' + it.name + '</b> (Rank ' + (it.rarity || "A") + ')</div><small style="color:#cbd5e1;">' + (it.desc || "") + '</small></div>' +
+      '</button>'
+    ).join("");
+    popupBody.innerHTML =
+      '<span class="beta-badge">' + (isImmediateKill ? "ABATE CONFIRMADO • SAQUE IMEDIATO" : ("CADÁVER EM " + c.zone)) + '</span>' +
+      '<h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:8px 0 6px;">💀 Saquear ' + c.name + ' (Slots: ' + (RUN.acquiredItems || []).length + '/' + cap + ')</h3>' +
+      '<p style="font-size:12px;color:var(--text-soft);margin-bottom:10px;">Escolha 1 item para levar (se estiver lotado, você poderá trocar por um item atual):</p>' +
+      '<div style="display:flex;flex-direction:column;gap:7px;">' + itemBtns + '</div>' +
+      '<button type="button" id="btn-close-corpse" class="btn" style="margin-top:10px;width:100%;">Deixar no Corpo</button>';
+    popupEl.classList.remove("hidden");
+  }
+
+  // Verifica após renderRunStage se há saque imediato pendente de um abate
+  const _origRenderRunStage = renderRunStage;
+  renderRunStage = function() {
+    _origRenderRunStage();
+    if (RUN?.endgame?.pendingKillLoot && RUN.phase === "adventure_day") {
+      const pk = RUN.endgame.pendingKillLoot;
+      RUN.endgame.pendingKillLoot = null;
+      openCorpseLootModal(pk.corpseId, true);
+    }
+  };
+
+  document.getElementById("btn-sim-200-lives")?.addEventListener("click", () => {
+    const out = document.getElementById("sim-report");
+    if (!out) return;
+    out.value = "⏳ Simulando 200 vidas completas (Pacotes A → I)... aguarde...";
+    setTimeout(() => {
+      out.value = window.MVLife.BulkSim.runBulkLifeAnalysis({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 200);
+    }, 40);
+  });
+  document.getElementById("btn-sim-100-wars")?.addEventListener("click", () => {
+    const out = document.getElementById("sim-report");
+    if (!out) return;
+    out.value = "⏳ Simulando 100 Guerras v2 completas (7 Classes, PvE, 4 Joias, Destruidor #8)... aguarde...";
+    setTimeout(() => {
+      out.value = window.MVLife.BulkSim.runBulkWarAnalysis({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 100);
+    }, 40);
+  });
+  document.getElementById("btn-sim-audit-all")?.addEventListener("click", () => {
+    const out = document.getElementById("sim-report");
+    if (out) out.value = window.MVLife.BulkSim.runSystemsSmokeAudit({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData });
+  });
+
+  document.addEventListener("click", (e) => {
+    const openC = e.target.closest("[data-open-corpse]");
+    if (openC && RUN) { openCorpseLootModal(openC.dataset.openCorpse, false); return; }
+
+    const takeC = e.target.closest("[data-take-corpse-item]");
+    if (takeC && RUN && window.MVLife?.Endgame) {
+      const [cid, idxStr] = takeC.dataset.takeCorpseItem.split(":");
+      const res = window.MVLife.Endgame.lootCorpse(RUN, cid, Number(idxStr) || 0);
+      if (res.needSwapModal) { openItemSwapModal(); return; }
+      if (!res.ok) { alert(res.msg); }
+      popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-close-corpse")) {
+      popupEl?.classList.add("hidden");
+      return;
+    }
+
+    if (e.target.closest("#btn-reg-destroyer") && RUN && window.MVLife?.Endgame) {
+      const entry = window.MVLife.Endgame.exportRunAsDestroyer(RUN);
+      const json = JSON.stringify(entry, null, 2);
+      navigator.clipboard?.writeText(json)
+        .then(() => alert("💀 '" + entry.name + "' salvo localmente como Destruidor de Sistemas E JSON copiado! Mande no Discord para o Mestre adicionar ao site da mesa!"))
+        .catch(() => alert("Salvo localmente! Copie este JSON para mandar ao Mestre:\n" + json));
       return;
     }
   });
