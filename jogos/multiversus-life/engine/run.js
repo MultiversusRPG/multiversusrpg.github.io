@@ -860,6 +860,7 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
     if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
     if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(state, rules);
+    if (window.MVLife?.PvE?.initPveMapState) window.MVLife.PvE.initPveMapState(state, window.MVLife._PACK_H);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
@@ -1105,6 +1106,9 @@ window.MVLife.Run = (() => {
     }
     if (c.winner === "fuga") pushChron(state, `💨 [Fuga] Você escapou do confronto contra ${c.enemy.name} na Rodada ${c.turn}.`, ["Fuga"]);
     if (typeof c.masterMana === "number") state.masterMana = c.masterMana;
+    if (c.winner === "player" && window.MVLife?.PvE?.grantXp) {
+      window.MVLife.PvE.grantXp(state, c.rivalRef?.isSystemDestroyer ? 260 : 65, "Combate PvP vencido");
+    }
     if (c.winner === "player" && c.rivalRef?.isSystemDestroyer) {
       state.defeatedSystemDestroyer = true;
       pushChron(state, "💥 FEITO LENDÁRIO! Você derrubou o Destruidor de Sistemas (Competidor #8)!", ["Destruidor Derrotado"]);
@@ -1541,6 +1545,7 @@ window.MVLife.Run = (() => {
     }
     pushChron(state, `🏕️ Você construiu/fortificou sua Base em ${state.currentZone} (Nível ${state.playerBase.level}). Defesa e recuperação reforçadas neste setor!`, [`Base Nv.${state.playerBase.level}`]);
     if (window.MVLife?.Intel?.runNpcIntelTurn) window.MVLife.Intel.runNpcIntelTurn(state);
+    if (window.MVLife?.PvE?.tickNpcPveActivity) window.MVLife.PvE.tickNpcPveActivity(state);
     state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
     saveRun(state);
@@ -1567,6 +1572,10 @@ window.MVLife.Run = (() => {
           { label: "Defender a passagem e avançar para " + targetZoneName, effects: { experiencia: 4, saude: -6 }, log: `Você segurou o impacto e chegou em ${targetZoneName}.` }
         ]
       };
+    } else if (window.MVLife?.PvE && Math.random() < 0.30) {
+      window.MVLife.PvE.startPveEncounter(state, "passage", { withTeam: false });
+      saveRun(state);
+      return state;
     } else {
       state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
     }

@@ -1431,6 +1431,8 @@ ${RUN.classId ? `<div class="skill-list-item">
           `}
         </div>
       `;
+    } else if (RUN.phase === "pve_combat" && window.MVLife?.PvE) {
+      mainActionHtml = window.MVLife.PvE.buildPveCombatHtml(RUN);
     } else if (RUN.phase === "wish_climax" && window.MVLife?.Intel) {
       mainActionHtml = window.MVLife.Intel.buildDramaticWishSceneHtml(RUN);
     } else if (RUN.phase === "epilogue_playable" && window.MVLife?.Quests) {
@@ -2445,6 +2447,80 @@ ${RUN.classId ? `<div class="skill-list-item">
     const wBtn = e.target.closest("[data-wish-final]");
     if (wBtn) {
       RUN = window.MVLife.Run.resolveDramaticWish(RUN, wBtn.dataset.wishFinal);
+      renderRunStage();
+      return;
+    }
+  });
+
+  // mv-pack-h-wired
+  document.addEventListener("click", (e) => {
+    if (!RUN || !window.MVLife?.PvE) return;
+
+    const startBtn = e.target.closest("[data-start-pve]");
+    if (startBtn) {
+      const raw = startBtn.dataset.startPve;
+      const withTeam = raw.endsWith("_team");
+      const mode = raw.replace(/_team$/, "");
+      const res = window.MVLife.PvE.startPveEncounter(RUN, mode, { withTeam });
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const coalBtn = e.target.closest("[data-start-coalition]");
+    if (coalBtn) {
+      const rv = (RUN.rivals || []).find((r) => r.id === coalBtn.dataset.startCoalition);
+      const res = window.MVLife.PvE.startPveEncounter(RUN, "coalition", { withTeam: true, isCoalition: true, targetRival: rv });
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const tgtCard = e.target.closest("[data-pve-target]");
+    if (tgtCard && RUN.activePve) {
+      RUN.activePve.targetIdx = Number(tgtCard.dataset.pveTarget) || 0;
+      renderRunStage();
+      return;
+    }
+
+    const actBtn = e.target.closest("[data-pve-act]");
+    if (actBtn && RUN.activePve) {
+      const val = actBtn.dataset.pveAct;
+      if (val.startsWith("active:")) {
+        window.MVLife.PvE.stepPveTurn(RUN, "active", Number(val.split(":")[1]), RUN.activePve.targetIdx || 0);
+      } else {
+        window.MVLife.PvE.stepPveTurn(RUN, val, -1, RUN.activePve.targetIdx || 0);
+      }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-pve-finish") && RUN) {
+      RUN.activePve = null;
+      RUN.phase = "adventure_day";
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-open-lvlup") && popupEl && popupBody) {
+      popupBody.innerHTML = window.MVLife.PvE.buildLevelUpModalHtml(RUN);
+      popupEl.classList.remove("hidden");
+      return;
+    }
+    if (e.target.closest("#btn-lvlup-cancel")) {
+      popupEl?.classList.add("hidden");
+      return;
+    }
+    if (e.target.closest("#btn-lvlup-confirm")) {
+      const attr = document.getElementById("lvlup-attr")?.value || "equilibrado";
+      const sk = document.getElementById("lvlup-skill")?.value || "";
+      window.MVLife.PvE.applyLevelUpChoice(RUN, attr, sk);
+      popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
     }
