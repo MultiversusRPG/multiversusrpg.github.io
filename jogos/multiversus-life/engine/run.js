@@ -4,7 +4,7 @@ window.MVLife.Run = (() => {
 
 
 
-  const SEARCH_THEMES = ["Dragon Ball", "Naruto", "Bleach", "One Piece", "Dimensão X"];
+  const SEARCH_THEMES = ["Dragon Ball", "Naruto", "Bleach", "One Piece", "Kurushimu • Jujutsu", "Shamium", "Grécia", "Dimensão X"];
 
   function buildPrologueEvent(state, rules, expansionData) {
     const locObj = rules.locations.find((l) => l.id === state.locationId) || { id: state.locationId, name: "Dimensão X" };
@@ -110,8 +110,8 @@ window.MVLife.Run = (() => {
     // 100%: Escolher qualquer habilidade/técnica ou item do tema escolhido (com bônus de raridade!)
     const theme = (isMaster ? sp.masterTheme : sp.itemTheme) || pick(SEARCH_THEMES);
     if (isMaster) {
-      const poolA = (rules.actives || []).filter((a) => (theme === "Dimensão X" ? !a.universe : a.universe === theme) && !(state.acquiredActives || []).some((x) => x.id === a.id));
-      const poolP = (rules.passives || []).filter((p) => (theme === "Dimensão X" ? !p.universe : p.universe === theme) && !(state.acquiredPassives || []).some((x) => x.id === p.id));
+      const poolA = (rules.actives || []).filter((a) => (theme === "Dimensão X" ? (!a.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR/i.test(a.universe)) : String(a.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredActives || []).some((x) => x.id === a.id));
+      const poolP = (rules.passives || []).filter((p) => (theme === "Dimensão X" ? (!p.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR/i.test(p.universe)) : String(p.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredPassives || []).some((x) => x.id === p.id));
       const allTechs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])].filter((t) => (theme === "Dimensão X" ? !t.universe : t.universe === theme) && !(state.techniques || []).some((x) => x.id === t.id));
       const opts = [
         ...poolA.map((a) => ({ label: `⚡ Ativa: ${a.name} (${a.scale || "combate"})`, claimSearch: { kind: "master", sub: "active", id: a.id }, log: `Mestre de ${theme} ensinou ${a.name} com maestria rara!` })),
@@ -129,7 +129,7 @@ window.MVLife.Run = (() => {
       };
     } else {
       const regItem = expansionData?.regionalStarters?.[state.locationId]?.item;
-      const poolI = (expansionData?.items || []).filter((it) => (theme === "Dimensão X" ? false : it.universe === theme) && !(state.acquiredItems || []).some((x) => x.id === it.id));
+      const poolI = (expansionData?.items || []).filter((it) => (theme === "Dimensão X" ? (!it.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR|Inglaterra|Continente/i.test(it.universe)) : String(it.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredItems || []).some((x) => x.id === it.id));
       if (theme === "Dimensão X" && regItem && !(state.acquiredItems || []).some((x) => x.id === regItem.id)) poolI.push(regItem);
       const fallbackI = poolI.length ? poolI : (expansionData?.items || []).filter((it) => !(state.acquiredItems || []).some((x) => x.id === it.id)).slice(0, 4);
       const opts = fallbackI.slice(0, 5).map((it) => ({
@@ -517,7 +517,7 @@ window.MVLife.Run = (() => {
 
     if (ch.grantPrologueTech) {
       const uni = state.prologue.universe;
-      const regTech = expansionData?.regionalStarters?.[state.locationId]?.technique;
+      const regTech = (window.MVLife?.Arsenal?.rollRegionalTech ? window.MVLife.Arsenal.rollRegionalTech(state.locationId, expansionData) : null) || expansionData?.regionalStarters?.[state.locationId]?.technique;
       let tDef = null;
       if (ch.grantPrologueTech === "uni" && uni && uni !== "Dimensão X") {
         tDef = (expansionData?.animeTechniques || []).find((t) => t.universe === uni);
@@ -787,7 +787,7 @@ window.MVLife.Run = (() => {
     // Garante pelo menos 1 habilidade ativa básica ao entrar na aventura se não achou nenhuma
     const finalActives = state.acquiredActives?.length ? state.acquiredActives : [rules.actives[0]];
     state.fighter = window.MVLife.Stats.buildFighter({
-      name: state.name, originId: state.originId, classId: state.classId,
+      name: state.name, originId: state.originId, originTrait: state.originTrait || null, classId: state.classId,
       potential: state.potential, locationId: state.locationId,
       stats: state.stats, systemPoints: state.systemPoints, infoKnown: 20,
       passives: state.acquiredPassives || [],

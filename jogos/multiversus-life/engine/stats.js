@@ -64,6 +64,7 @@ window.MVLife.Stats = (() => {
     const nexusMax = Math.round(60 + (attrs.poder * 4) + (arcanismoMod * 10) + (m.nexusFlat || 0) + itemNxBonus);
 
     return {
+      extraPierce, extraLifesteal,
       name: config.name || "Ser Experimental",
       origin,
       cls,
@@ -102,5 +103,27 @@ window.MVLife.Stats = (() => {
     }, rules);
   }
 
-  return { buildFighter, makePresetByPotential, getRankFromPct, clamp };
+  
+    // Pacote D: bônus extras de Traço de Origem sorteado + novos Itens/Passivas (originTraitBonusApplied)
+    let extraPierce = 0;
+    let extraLifesteal = 0;
+    const _dSources = [
+      ...(Array.isArray(passives) ? passives : []),
+      ...(Array.isArray(items) ? items : []),
+      ...(originTrait?.bonus ? [originTrait.bonus] : [])
+    ];
+    _dSources.forEach((src) => {
+      if (!src) return;
+      if (src.pierce) extraPierce += Number(src.pierce) || 0;
+      if (src.lifesteal) extraLifesteal += Number(src.lifesteal) || 0;
+    });
+    if (originTrait?.bonus) {
+      const ob = originTrait.bonus;
+      if (typeof hpMax === "number" && ob.hp) hpMax = Math.max(40, hpMax + ob.hp);
+      if (typeof nexusMax === "number" && ob.nx) nexusMax = Math.max(20, nexusMax + ob.nx);
+      if (typeof pg === "number" && ob.pg) pg += ob.pg;
+      if (typeof defense === "number" && ob.def) defense += ob.def;
+    }
+
+    return { buildFighter, makePresetByPotential, getRankFromPct, clamp };
 })();
