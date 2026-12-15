@@ -806,3 +806,23 @@ body.mv-game-page { padding-top: 0 !important; }
 .zt-op     { border-top: 2px solid #fb7185 !important; }
 .zt-lobby  { border-top: 2px solid #22c55e !important; }
 .feast-final-zone { box-shadow: 0 0 14px rgba(245, 158, 11, 0.35); border-color: var(--gold) !important; }
+
+/* ======================== PAINEL DE VÍNCULOS & DESTRUIDOR DE SISTEMAS ======================== */
+.bond-row {
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(4, 8, 20, 0.78); border: 1px solid var(--hairline);
+}
+.bond-badge {
+  font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid; background: rgba(15, 23, 42, 0.8); text-transform: uppercase;
+}
+.bond-mini-btn {
+  padding: 2px 7px; border-radius: 6px; font-size: 10px; cursor: pointer;
+  border: 1px solid var(--hairline); background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
+}
+.bond-mini-btn:hover { border-color: var(--gold); color: #fef3c7; }
+.destroyer-alert {
+  padding: 10px 12px; border-radius: 10px; margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(168, 85, 247, 0.16));
+  border: 1px solid #f43f5e; color: #ffe4e6; font-size: 12px;
+}

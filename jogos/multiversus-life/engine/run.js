@@ -245,11 +245,14 @@ window.MVLife.Run = (() => {
     } else if (focus === "social") {
       const gAm = rnd(7, 12);
       addStat("amizade", gAm); addHealth(3);
-      const npc = pickCycleNpc(state.locationId, namesData, liveSync);
+      const npc = pickCycleNpc(state.locationId, namesData, liveSync, state);
       state.worldBonds = state.worldBonds || [];
       let wb = state.worldBonds.find((x) => x.name === npc.name);
       if (!wb) { wb = { name: npc.name, img: npc.img || "", affinity: 0 }; state.worldBonds.push(wb); }
-      wb.affinity = Math.min(5, wb.affinity + 1);
+      wb.affinity = Math.min(10, wb.affinity + 1);
+      if (window.MVLife?.Bonds?.registerInteraction) {
+        window.MVLife.Bonds.registerInteraction(state, npc, { delta: 1, memory: "Compartilharam tempo juntos em " + locName });
+      }
       pushChron(state, `Fortaleceu laços com ${npc.name} em ${locName}, expandindo sua rede de aliados.`, [`Amizade +${gAm}`, `Vínculo: ${npc.name} (${wb.affinity}/5)`]);
     } else if (focus === "trabalho") {
       const gU = rnd(14, 24), gE = rnd(2, 4);
@@ -835,6 +838,7 @@ window.MVLife.Run = (() => {
     state.day = 1;
     state.phase = "adventure_day";
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
+    if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
@@ -965,6 +969,10 @@ window.MVLife.Run = (() => {
       const target = knownTargets[targetIdx] || knownTargets[0];
       state.fighter.infoKnown = target.infoKnown || 20;
       pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
+      const startBark = window.MVLife?.Bonds?.getCombatBark ? window.MVLife.Bonds.getCombatBark(rival, "start") : "";
+      if (state.feastDominated && state.fighter) {
+        state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.15));
+      }
       state.activeCombat = {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
@@ -1076,6 +1084,10 @@ window.MVLife.Run = (() => {
     }
     if (c.winner === "fuga") pushChron(state, `💨 [Fuga] Você escapou do confronto contra ${c.enemy.name} na Rodada ${c.turn}.`, ["Fuga"]);
     if (typeof c.masterMana === "number") state.masterMana = c.masterMana;
+    if (c.winner === "player" && c.rivalRef?.isSystemDestroyer) {
+      state.defeatedSystemDestroyer = true;
+      pushChron(state, "💥 FEITO LENDÁRIO! Você derrubou o Destruidor de Sistemas (Competidor #8)!", ["Destruidor Derrotado"]);
+    }
     const wasFeast = Boolean(c.isFeastFight);
     state.activeCombat = null;
     if (wasFeast) state.phase = "feast";
@@ -1554,8 +1566,62 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+
+  function exploreZoneFinite(state) {
+    const res = window.MVLife?.Bonds?.executeUniverseExploration ? window.MVLife.Bonds.executeUniverseExploration(state) : { ok: false, msg: "Indisponível" };
+    if (!res.ok) {
+      pushChron(state, "⚠ " + res.msg, ["Setor Esgotado"]);
+      saveRun(state);
+      return state;
+    }
+    pushChron(state, `🧭 [Exploração • ${res.uni}] ${res.scene.title}: ${res.scene.log}${res.extraNote || ""}`, [`Restantes: ${res.remAfter}`]);
+    state.warPeriod = "tarde";
+    state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    saveRun(state);
+    return state;
+  }
+
+  function proposeWarAlliance(state, rivalId) {
+    const rv = (state.rivals || []).find((r) => r.id === rivalId && r.alive);
+    if (!rv) return state;
+    const p = window.MVLife?.Bonds?.getPersonality ? window.MVLife.Bonds.getPersonality(rv.personalityId) : { name: "Estrategista", icon: "🎭", barks: { ally: ["Aceito o pacto."] } };
+    const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
+
+    if (rv.isSystemDestroyer || rv.betrayed || rv.relationType === "inimigo") {
+      pushChron(state, `❌ ${lbl} recusou qualquer pacto com desprezo!`, ["Aliança Recusada"]);
+      saveRun(state);
+      return state;
+    }
+    const baseChance = rv.relationType === "amante" ? 0.95 : (rv.relationType === "camarada" ? 0.85 : (rv.relationType === "rival" ? 0.55 : 0.45 + (rv.affinity || 0) * 0.1));
+    if (Math.random() <= baseChance) {
+      rv.allied = true;
+      rv.affinity = Math.min(10, (rv.affinity || 0) + 2);
+      const line = p.barks.ally?.[0] || "Temos um trato.";
+      pushChron(state, `🤝 [Pacto Selado com ${lbl}] ${p.icon} "${line}" — Vocês não se atacarão à noite até o fim ou traição!`, ["Aliança Ativa"]);
+    } else {
+      pushChron(state, `⚠ ${lbl} (${p.name}) recusou o pacto por enquanto. Aumente afinidade ou investigue mais.`, ["Recusado"]);
+    }
+    state.warPeriod = "tarde";
+    saveRun(state);
+    return state;
+  }
+
+  function betrayWarAlliance(state, rivalId) {
+    const rv = (state.rivals || []).find((r) => r.id === rivalId && r.alive);
+    if (!rv) return state;
+    rv.allied = false;
+    rv.betrayed = true;
+    rv.relationType = "inimigo";
+    rv.affinity = -5;
+    state.temperament.ambicao = (state.temperament.ambicao || 0) + 3;
+    const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
+    pushChron(state, `🗡️ [TRAIÇÃO!] Você rompeu o pacto com ${lbl} de surpresa! Ganhou vantagem tática, mas criou um Inimigo mortal.`, ["Traição", "Ambição ▲▲▲"]);
+    saveRun(state);
+    return state;
+  }
+
   return {
-    startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

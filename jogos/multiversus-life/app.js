@@ -943,7 +943,10 @@
       ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid var(--gold);font-size:11.5px;color:#fef3c7;">🔥 <b>AVISO DO FEAST (' + daysLeft + 'd):</b> As 2 áreas finais serão <b>' + run.feastZones.join(" + ") + '</b>! Domine uma delas para ganhar +2 passos de vantagem.</div>'
       : '';
 
-    return '<div class="adv-map-box">' +
+    const destAlert = (run.rivals || []).some((r) => r.alive && r.isSystemDestroyer)
+      ? '<div class="destroyer-alert">⚠️ <b>ANOMALIA #8 DETECTADA:</b> O <b>Destruidor de Sistemas</b> invadiu a Guerra do Lobby! Poder acima da escala normal (S–MV).</div>'
+      : '';
+    return destAlert + '<div class="adv-map-box">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">' +
         '<strong style="font-size:12px;color:var(--tech);">🗺️ MAPA DO LOBBY (9 ÁREAS • PERÍODO: ' + String(run.warPeriod || "manhã").toUpperCase() + ')</strong>' +
         '<small style="color:var(--gold);">Você é o Competidor #' + (run.playerCompNum || 1) + (run.playerBase ? (' • 🏕️ Base em ' + run.playerBase.zone) : '') + '</small>' +
@@ -2317,6 +2320,39 @@ ${RUN.classId ? `<div class="skill-list-item">
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       refreshTitleMenu();
+    }
+  });
+
+  // mv-pack-b-wired
+  document.addEventListener("click", (e) => {
+    const bSet = e.target.closest("[data-bond-set]");
+    if (bSet && RUN && RUN.worldBonds) {
+      const [idxStr, relType] = bSet.dataset.bondSet.split(":");
+      const b = RUN.worldBonds[Number(idxStr)];
+      if (b) {
+        b.relationType = relType;
+        b.memories.unshift("Ano " + RUN.age + ": Relação definida como " + relType.toUpperCase());
+        window.MVLife.Run.saveRun(RUN);
+        renderRunStage();
+      }
+      return;
+    }
+    if (e.target.closest("#btn-explore-finite") && RUN) {
+      RUN = window.MVLife.Run.exploreZoneFinite(RUN);
+      renderRunStage();
+      return;
+    }
+    const alBtn = e.target.closest("[data-war-ally]");
+    if (alBtn && RUN) {
+      RUN = window.MVLife.Run.proposeWarAlliance(RUN, alBtn.dataset.warAlly);
+      renderRunStage();
+      return;
+    }
+    const btBtn = e.target.closest("[data-war-betray]");
+    if (btBtn && RUN) {
+      RUN = window.MVLife.Run.betrayWarAlliance(RUN, btBtn.dataset.warBetray);
+      renderRunStage();
+      return;
     }
   });
 })();
