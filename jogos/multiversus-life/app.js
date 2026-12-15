@@ -675,7 +675,7 @@
 
 
 
-  const combatCollapsed = { free: false, main: false, sp: false, stop: false };
+  const combatCollapsed = { master: true, round: false, sp: false, stop: false };
 
   function formatCombatFeedHtml(history) {
     const list = Array.isArray(history) ? history : [];
@@ -1279,7 +1279,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         <div class="cb-fullscreen-overlay">
         <div class="cb-fullscreen-inner">
         <div class="cb-fs-topbar">
-          <span class="beta-badge">⚔️ ARENA DE COMBATE • RODADA ${c.turn}</span>
+          <span class="beta-badge">⚔️ ARENA DE COMBATE • RODADA ${(c.turn || 0) + 1}</span>
           <div style="display:flex;gap:8px;align-items:center;">
             ${RUN.classId === "berserker" && !p._madnessActive ? '<button type="button" id="btn-cb-madness" class="btn btn-rose" style="padding:5px 10px;font-size:11.5px;">🔥 Ativar Selo de Loucura (+2 ▲▲ / 2× NX)</button>' : ''}
             <button type="button" id="btn-cb-toggle-min" class="btn" style="padding:5px 10px;font-size:11.5px;">🗕 Minimizar (Ver Ficha)</button>
@@ -1287,7 +1287,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
         ${_roundBannerHtml}
         <div class="side-card" style="border-color:var(--rose);margin:0;">
-          <h4>⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
+          <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
 
           <div class="cb-split">
             <div>

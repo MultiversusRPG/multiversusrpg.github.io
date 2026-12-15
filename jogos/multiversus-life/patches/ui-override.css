@@ -1,17 +1,13 @@
 /* ============================================================================
-   CAMADA DE OVERRIDE VISUAL — MULTIVERSUS LIFE
-   Carregada por último no index.html para ajustar visual sem quebrar o motor.
+   CAMADA DE OVERRIDE VISUAL v2 — MULTIVERSUS LIFE
+   Rework Profissional da Arena de Combate + Hub da Guerra Unificado + Epílogo
    ============================================================================ */
 
-/* 1. Corrige Epílogo branco / sem contraste (inclusive ao se render!) */
-.epilogue-card,
-.epilogue-box,
-.epilogue-wrap,
-.side-card,
-#pane-run .card {
+/* 1. Epílogo e Cards escuros com alto contraste (inclusive ao se render) */
+.epilogue-card, .epilogue-box, .epilogue-wrap, .side-card, #pane-run .card {
   background: linear-gradient(160deg, rgba(10, 17, 36, 0.96), rgba(4, 8, 20, 0.98)) !important;
   color: #e2e8f0 !important;
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(148, 163, 184, 0.24);
 }
 #pane-run [style*="background:#fff"],
 #pane-run [style*="background: #fff"],
@@ -21,55 +17,140 @@
   color: #f8fafc !important;
 }
 
-/* 2. Libera clique visual nos cards de Foco (sem parecer travado) */
-.focus-card-v2,
-.focus-btn {
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  cursor: pointer !important;
+/* 2. Foco sempre clicável */
+.focus-card-v2, .focus-btn { opacity: 1 !important; pointer-events: auto !important; cursor: pointer !important; }
+
+/* 3. Hub da Guerra (4 Abas + Painéis de Origem/Classe, Intel, PvE e 4 Joias) */
+.war-hub-wrap {
+  margin-top: 12px;
+}
+.war-hub-wrap .gm-tab-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px !important;
+}
+.war-hub-wrap .gm-tab-pill {
+  padding: 7px 12px; border-radius: 9px; font-size: 11.5px; font-weight: 700;
+  background: rgba(8, 15, 32, 0.92); border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;
+}
+.war-hub-wrap .gm-tab-pill:hover { border-color: #38bdf8; color: #f8fafc; }
+.war-hub-wrap .gm-tab-pill.active {
+  background: linear-gradient(135deg, rgba(232, 185, 90, 0.22), rgba(56, 189, 248, 0.14));
+  border-color: #e8b95a; color: #fef3c7; box-shadow: 0 0 12px rgba(232, 185, 90, 0.18);
 }
 
-/* 3. Modal de Combate em Tela Cheia mais limpo e sem esmagar o chat */
+.ca-panel {
+  padding: 14px 16px !important; border-radius: 13px !important;
+  background: linear-gradient(155deg, rgba(9, 16, 34, 0.96), rgba(4, 8, 20, 0.98)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.34) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.ca-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding-bottom: 8px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 12px; letter-spacing: 0.4px;
+}
+.ca-grid {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+  gap: 10px !important;
+}
+.ca-box {
+  padding: 11px 13px !important; border-radius: 10px !important;
+  background: rgba(5, 10, 24, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.ca-title { font-size: 12.5px; font-weight: 800; color: #fef3c7; }
+.ca-box p { margin: 0; font-size: 11.5px; color: #94a3b8; line-height: 1.45; }
+.ca-selo-bar {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px dashed rgba(232, 185, 90, 0.28);
+}
+.ca-sel {
+  background: #040814; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px; padding: 7px 11px; font-size: 12px;
+}
+.ca-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ca-pill {
+  font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd;
+}
+.ca-pill.hot { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+.ca-pill.neg { background: rgba(244, 63, 94, 0.20); border-color: rgba(244, 63, 94, 0.55); color: #fda4af; }
+
+/* 4. REWORK VISUAL PROFISSIONAL DA ARENA DE COMBATE (TELA CHEIA) */
 .cb-fullscreen-overlay {
-  padding: 14px !important;
-  z-index: 950 !important;
+  position: fixed !important; inset: 0 !important; z-index: 950 !important;
+  background: radial-gradient(circle at 50% 15%, rgba(16, 26, 56, 0.94), rgba(3, 5, 14, 0.97)) !important;
+  backdrop-filter: blur(10px) !important;
+  padding: 16px !important; overflow-y: auto !important;
 }
 .cb-fullscreen-inner {
-  max-width: 1260px !important;
+  max-width: 1280px !important; margin: 0 auto !important;
+  display: flex; flex-direction: column; gap: 12px;
 }
+.cb-fs-topbar {
+  padding: 12px 18px !important; border-radius: 14px !important;
+  background: linear-gradient(90deg, rgba(12, 22, 48, 0.98), rgba(40, 12, 28, 0.96)) !important;
+  border: 1px solid rgba(232, 185, 90, 0.42) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.cb-fullscreen-inner .cb-inner-dup-head { display: none !important; }
+
 .cb-fullscreen-inner .cb-split,
 .cb-fullscreen-inner .combat-split-grid,
 .cb-fullscreen-inner .cb-layout {
   display: grid !important;
-  grid-template-columns: minmax(300px, 380px) 1fr !important;
-  gap: 16px !important;
-  align-items: start !important;
+  grid-template-columns: minmax(280px, 340px) 1fr !important;
+  gap: 16px !important; align-items: start !important;
 }
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .cb-fullscreen-inner .cb-split,
   .cb-fullscreen-inner .combat-split-grid,
-  .cb-fullscreen-inner .cb-layout {
-    grid-template-columns: 1fr !important;
-  }
+  .cb-fullscreen-inner .cb-layout { grid-template-columns: 1fr !important; }
 }
 
-/* 4. Botão flutuante de Raio-X em Tempo Real (Live Diagnostics) */
+/* Cards de Combatente (Jogador vs Rival) mais imponentes */
+.cb-fullscreen-inner .fighter-box {
+  padding: 14px 16px !important; border-radius: 14px !important;
+  background: linear-gradient(160deg, rgba(12, 22, 46, 0.96), rgba(5, 10, 24, 0.98)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.cb-fullscreen-inner .cb-section {
+  padding: 12px 14px !important; border-radius: 12px !important;
+  background: rgba(6, 12, 28, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+.cb-fullscreen-inner .cb-sec-title {
+  font-family: "Orbitron", sans-serif; font-size: 11.5px; letter-spacing: 0.6px;
+}
+.cb-fullscreen-inner .action-grid {
+  gap: 8px !important;
+}
+.cb-fullscreen-inner .action-grid .btn {
+  padding: 10px 12px !important; font-weight: 700 !important;
+  border-radius: 10px !important; transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.cb-fullscreen-inner .action-grid .btn:hover:not(:disabled) {
+  transform: translateY(-1px); box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+}
+
+/* Log lateral do combate mais compacto e limpo */
+.cb-fullscreen-inner .cb-log-col,
+.cb-fullscreen-inner .combat-log {
+  max-height: 540px !important; overflow-y: auto !important;
+  background: rgba(4, 8, 20, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 12px !important; padding: 10px !important;
+}
+
+/* 5. Botão flutuante de Raio-X em Tempo Real */
 #mv-live-diag-btn {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
-  z-index: 9999;
-  padding: 7px 12px;
-  border-radius: 999px;
+  position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+  padding: 7px 12px; border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.65);
-  background: rgba(6, 12, 28, 0.92);
-  color: #bae6fd;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
+  background: rgba(6, 12, 28, 0.94); color: #bae6fd;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
 }
-#mv-live-diag-btn:hover {
-  border-color: #e8b95a;
-  color: #fef3c7;
-}
+#mv-live-diag-btn:hover { border-color: #e8b95a; color: #fef3c7; }

@@ -92,6 +92,14 @@ window.MVLife.PvE = (() => {
   }
 
   function ensurePveState(state) {
+    if (!state.pveWorld) {
+      const fallbackH = window.MVLife._PACK_H && window.MVLife._PACK_H.bosses ? window.MVLife._PACK_H : {
+        minionsByUniverse: { "Lobby Original": [{ id: "m_fb", name: "Sentinela da CPJAUR", icon: "🛰️", tier: "medio", hp: 74, pg: 32, xp: 30, uni: 12 }] },
+        miniBosses: [{ id: "mb_fb", name: "O Coveiro (Centauro da Ruína)", icon: "🐎", hp: 210, pg: 62, def: 12, xp: 115, uni: 35, skills: [{ name: "Vala Comum", mult: 1.4, aoe: false, log: "Golpe pesado!" }], dropItem: { id: "it_mb_fb", name: "Pá Espectral", icon: "⛏️", rarity: "A", pg: 14, hp: 20, desc: "+14 PG, +20 HP" } }],
+        bosses: [{ id: "b_fb", name: "Parabellumdramon", icon: "🐉", hp: 330, pg: 82, def: 15, xp: 240, uni: 75, skills: [{ name: "Arsenal Vivo", mult: 1.42, aoe: true, log: "Barragem total!" }], dropItem: { id: "it_b_fb", name: "Canhão-Escama MV", icon: "🔥", rarity: "MV", pg: 26, hp: 30, desc: "+26 PG, +30 HP" } }]
+      };
+      initPveMapState(state, fallbackH);
+    }
     if (!state.pveWorld && window.MVLife._PACK_H) initPveMapState(state, window.MVLife._PACK_H);
     if (!state.lobbyLevel) state.lobbyLevel = 1;
     if (state.lobbyXp === undefined) state.lobbyXp = 0;
@@ -725,7 +733,7 @@ window.MVLife.PvE = (() => {
 
   function startQuestCombat(state, questCombatCfg) {
     if (!state || !questCombatCfg?.enemy) return false;
-    const rules = window.MVLife._RULES || { origins: [], classes: [], potentials: [] };
+    const rules = window.MVLife._RULES || { origins: [], classes: [], potentials: [], locations: [], ranks: [] };
     // Garante ficha de combate temporária se o jogador ainda estiver na fase de ciclos!
     if (!state.fighter && window.MVLife?.Stats?.buildFighter) {
       state.fighter = window.MVLife.Stats.buildFighter({

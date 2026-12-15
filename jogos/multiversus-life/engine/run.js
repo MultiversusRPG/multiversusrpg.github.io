@@ -1111,7 +1111,7 @@ window.MVLife.Run = (() => {
       const target = knownTargets[targetIdx] || knownTargets[0];
       state.fighter.infoKnown = target.infoKnown || 20;
       pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
-      const startBark = window.MVLife?.Bonds?.getCombatBark ? window.MVLife.Bonds.getCombatBark(rival, "start") : "";
+      const startBark = window.MVLife?.Bonds?.getCombatBark ? window.MVLife.Bonds.getCombatBark((typeof rival !== "undefined" ? rival : (typeof target !== "undefined" ? target : (typeof foe !== "undefined" ? foe : null))), "start") : "";
       if (state.feastDominated && state.fighter) {
         state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.15));
       }

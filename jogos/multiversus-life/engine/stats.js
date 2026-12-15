@@ -4,8 +4,14 @@ window.MVLife.Stats = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   function getRankFromPct(pct, rules) {
-    let cur = rules.ranks[0];
-    for (const r of rules.ranks) {
+    const rList = (rules?.ranks && rules.ranks.length) ? rules.ranks : (window.MVLife?._RULES?.ranks?.length ? window.MVLife._RULES.ranks : [
+      { code: "E", minPct: 0 }, { code: "D", minPct: 18 }, { code: "C", minPct: 32 },
+      { code: "C+", minPct: 44 }, { code: "B", minPct: 55 }, { code: "B+", minPct: 68 },
+      { code: "A", minPct: 80 }, { code: "A+", minPct: 95 }, { code: "S", minPct: 110 },
+      { code: "S+", minPct: 128 }, { code: "SS", minPct: 145 }, { code: "MV", minPct: 170 }
+    ]);
+    let cur = rList[0];
+    for (const r of rList) {
       if (pct >= r.minPct) cur = r;
     }
     return cur;
