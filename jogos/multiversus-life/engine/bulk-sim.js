@@ -371,13 +371,13 @@ window.MVLife.BulkSim = (() => {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const classes = rules.classes || [];
     const clsMod = {
-      vanguarda:    { atk: 0.99, def: 8  },
+      vanguarda:    { atk: 0.97, def: 6  },
       berserker:    { atk: 1.04, def: -2 },
-      arcanista:    { atk: 1.04, def: 4  },
+      arcanista:    { atk: 1.06, def: 4  },
       cacador:      { atk: 0.96, def: 2  },
-      sombra:       { atk: 0.97, def: 2  },
-      estrategista: { atk: 1.03, def: 5  },
-      diplomata:    { atk: 1.02, def: 7  }
+      sombra:       { atk: 1.00, def: 3  },
+      estrategista: { atk: 1.05, def: 6  },
+      diplomata:    { atk: 1.00, def: 6  }
     };
     const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & EQUILÍBRIO POR ASSINATURA) ==="];
     classes.forEach((clsA) => {
@@ -423,5 +423,194 @@ window.MVLife.BulkSim = (() => {
     return lines.join("\n");
   }
 
-  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit, runSingleFullRunDetailed, runClassTournament7x7 };
+  
+  function simSkillOrItemDuel(fA, fB, rounds = 6) {
+    const pgA = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fA, fA.classId || "vanguarda") : (fA.pg || 65);
+    const pgB = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fB, fB.classId || "vanguarda") : (fB.pg || 65);
+    let hpA = fA.hpMax || 260, hpB = fB.hpMax || 260;
+    let nxA = fA.nexusMax || 100, nxB = fB.nexusMax || 100;
+    const defA = fA.defense || 8, defB = fB.defense || 8;
+    const actA = (fA.actives || [])[0] || null;
+
+    for (let r = 1; r <= rounds && hpA > 0 && hpB > 0; r++) {
+      let dmgA = Math.max(8, Math.round(pgA * 0.42 + rnd(2, 12) - defB * 0.35));
+      if (actA && nxA >= (actA.cost || 12)) {
+        nxA -= (actA.cost || 12);
+        if (actA.healPct) hpA = Math.min(fA.hpMax, hpA + Math.round(fA.hpMax * (actA.healPct / 100)));
+        const mult = actA.mult || (1 + ((actA.bonusPg || 18) / 85));
+        dmgA = Math.round(dmgA * mult) + (actA.pierce ? Math.round(defB * 0.35) : 0);
+      } else {
+        nxA = Math.max(0, nxA - 3);
+      }
+      const dmgB = Math.max(8, Math.round(pgB * 0.42 + rnd(2, 12) - defA * 0.35));
+      nxB = Math.max(0, nxB - 3);
+      hpB -= dmgA;
+      if (hpB > 0) hpA -= dmgB;
+    }
+    return hpA > hpB || (hpA === hpB && Math.random() < 0.5);
+  }
+
+  async function runSkillBalanceAudit({ rules, expansionData }, onProgress = null) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const baseStats = { arcanismo: 64, atletismo: 64, experiencia: 64, vontade: 64, amizade: 60, saude: 100, unidades: 30 };
+    const actives = rules.actives || [];
+    const passives = rules.passives || [];
+    const actRows = [];
+    const pasRows = [];
+    const trials = 24;
+
+    for (let i = 0; i < actives.length; i++) {
+      const a = actives[i];
+      if (i % 6 === 0) { onProgress?.(Math.round((i / (actives.length + passives.length)) * 100), `Testando Ativa ${i + 1}/${actives.length}...`); await tickUi(); }
+      let w = 0;
+      for (let t = 0; t < trials; t++) {
+        const fA = window.MVLife.Stats.buildFighter({ name: "TestA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [a], passives: [] }, rules);
+        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [] }, rules);
+        if (simSkillOrItemDuel(fA, fB)) w++;
+      }
+      const wr = (w / trials) * 100;
+      const tag = wr >= 82 ? "🔴 OP" : (wr <= 42 ? "🔵 FRACA" : "🟢 OK");
+      actRows.push({ name: a.name, cost: a.cost || 12, uni: a.universe || "Base", wr, tag });
+    }
+
+    for (let i = 0; i < passives.length; i++) {
+      const pa = passives[i];
+      let w = 0;
+      for (let t = 0; t < trials; t++) {
+        const fA = window.MVLife.Stats.buildFighter({ name: "TestA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [pa] }, rules);
+        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [] }, rules);
+        if (simSkillOrItemDuel(fA, fB)) w++;
+      }
+      const wr = (w / trials) * 100;
+      const tag = wr >= 74 ? "🔴 OP" : (wr <= 40 ? "🔵 FRACA" : "🟢 OK");
+      pasRows.push({ name: pa.name, uni: pa.universe || pa.category || "Base", wr, tag });
+    }
+
+    onProgress?.(100, "Concluído!");
+    actRows.sort((a, b) => b.wr - a.wr);
+    pasRows.sort((a, b) => b.wr - a.wr);
+
+    return [
+      `=== ⚡ BALANCEADOR DEFINITIVO DE HABILIDADES (${actives.length} ATIVAS + ${passives.length} PASSIVAS • ${trials} DUELOS CADA) ===`,
+      `
+[1. RANKING DE ATIVAS (vs Lutador-Base sem Ativa)]`,
+      ...actRows.map((r) => `• ${r.tag} | ${r.wr.toFixed(1).padStart(5)}% WR | ${String(r.cost).padStart(2)} NX | ${r.name} (${r.uni})`),
+      `
+[2. RANKING DE PASSIVAS (vs Lutador-Base sem Passiva)]`,
+      ...pasRows.map((r) => `• ${r.tag} | ${r.wr.toFixed(1).padStart(5)}% WR | ${r.name} (${r.uni})`),
+      `
+[RESUMO]`,
+      `• Ativas OP (>=82%): ${actRows.filter((x) => x.wr >= 82).length} | Fracas (<=42%): ${actRows.filter((x) => x.wr <= 42).length}`,
+      `• Passivas OP (>=74%): ${pasRows.filter((x) => x.wr >= 74).length} | Fracas (<=40%): ${pasRows.filter((x) => x.wr <= 40).length}`
+    ].join("\n");
+  }
+
+  async function runItemBalanceAudit({ rules, expansionData }, onProgress = null) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const baseStats = { arcanismo: 64, atletismo: 64, experiencia: 64, vontade: 64, amizade: 60, saude: 100, unidades: 30 };
+    const bossDrops = [
+      ...(window.MVLife._PACK_H?.miniBosses || []).map((b) => b.dropItem).filter(Boolean),
+      ...(window.MVLife._PACK_H?.bosses || []).map((b) => b.dropItem).filter(Boolean)
+    ];
+    const items = [...(expansionData?.items || []), ...bossDrops];
+    const rows = [];
+    const trials = 24;
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (i % 6 === 0) { onProgress?.(Math.round((i / Math.max(1, items.length)) * 100), `Testando Item ${i + 1}/${items.length}...`); await tickUi(); }
+      let w = 0;
+      for (let t = 0; t < trials; t++) {
+        const fA = window.MVLife.Stats.buildFighter({ name: "ItemA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, items: [it] }, rules);
+        // Aplica bônus diretos do item (PG, HP, Def, NX)
+        fA.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fA, "vanguarda") || 65) + (it.pg || 0);
+        fA._pgBalanced = true;
+        fA.hpMax = (fA.hpMax || 260) + (it.hp || 0);
+        fA.defense = (fA.defense || 8) + (it.def || 0);
+        fA.nexusMax = (fA.nexusMax || 100) + (it.nx || 0);
+        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, items: [] }, rules);
+        if (simSkillOrItemDuel(fA, fB)) w++;
+      }
+      const wr = (w / trials) * 100;
+      const pScore = (it.pg || 0) * 2 + Math.round((it.hp || 0) * 0.4) + (it.def || 0) * 1.5 + Math.round((it.nx || 0) * 0.5) + (it.pierce || 0) * 10;
+      const rar = String(it.rarity || "B");
+      const tag = (rar === "B" && wr >= 78) ? "🔴 FORTE P/ RANK B" : ((rar === "S" || rar === "MV") && wr < 58 ? "🔵 FRACO P/ RANK" : "🟢 OK");
+      rows.push({ name: it.name, rar, uni: it.universe || "Base", pScore, wr, tag });
+    }
+
+    onProgress?.(100, "Concluído!");
+    rows.sort((a, b) => b.wr - a.wr);
+    return [
+      `=== 🎒 BALANCEADOR DEFINITIVO DE ITENS NO ESTOQUE (${items.length} ITENS • ${trials} DUELOS CADA) ===`,
+      ...rows.map((r) => `• ${r.tag.padEnd(17)} | ${r.wr.toFixed(1).padStart(5)}% WR | Poder ${String(r.pScore).padStart(3)} | Rank ${r.rar.padEnd(2)} | ${r.name} (${r.uni})`),
+      `
+[RESUMO]`,
+      `• Itens mais impactantes: ${rows.slice(0, 3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`,
+      `• Itens menos impactantes: ${rows.slice(-3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`
+    ].join("\n");
+  }
+
+  async function runQuestBalanceAudit({ rules, expansionData } = {}) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const dummy = { stats: { atletismo: 55, arcanismo: 55, experiencia: 55, vontade: 55, amizade: 55, saude: 100, unidades: 40 }, temperament: {} };
+    const qList = [
+      ["q1_viego", "Quest Teia", "A Redenção de Viego"],
+      ["q2_dragon", "Quest Teia", "O Dragão Selvagem"],
+      ["q3_fenrir", "Quest Teia", "Os Fenrir & Delfos"],
+      ["q4_maestro", "Quest Teia", "A Ilusão do Maestro"],
+      ["q5_infernalis", "Quest Teia", "Anomalias da Rua de Trás"],
+      ["q6_kidnapped", "Quest Teia", "Meu Sequestrado (2ª Ficha)"]
+    ];
+    const gList = [
+      ["g_baki", "Evento Global", "Torneio do Baki"],
+      ["g_ruin", "Evento Global", "A Ruína de Viego"],
+      ["g_shadows", "Evento Global", "Invasão à Terra das Sombras"]
+    ];
+
+    const evalStages = (stages) => {
+      let maxStat = 0, maxUni = 0, maxRisk = 0, combats = 0, drops = 0;
+      (stages || []).forEach((st) => {
+        let bestStageStat = 0, bestStageUni = 0, worstRisk = 0;
+        (st?.choices || []).forEach((c) => {
+          const eff = c.effects || c.questCombat?.onWin?.effects || {};
+          const sumSt = (eff.arcanismo || 0) + (eff.atletismo || 0) + (eff.experiencia || 0) + (eff.vontade || 0) + (eff.amizade || 0);
+          if (sumSt > bestStageStat) bestStageStat = sumSt;
+          if ((eff.unidades || 0) > bestStageUni) bestStageUni = eff.unidades;
+          if ((eff.saude || 0) < worstRisk) worstRisk = eff.saude;
+          if (c.questCombat) combats++;
+          if (c.questCombat?.enemy?.dropItem) drops++;
+        });
+        maxStat += bestStageStat;
+        maxUni += bestStageUni;
+        maxRisk += Math.abs(worstRisk);
+      });
+      const score = maxStat + Math.round(maxUni * 0.5) + drops * 20;
+      return { maxStat, maxUni, maxRisk, combats, drops, score };
+    };
+
+    const rows = [];
+    qList.forEach(([id, kind, name]) => {
+      const stages = window.MVLife?.Quests?.inspectWebQuestStages ? window.MVLife.Quests.inspectWebQuestStages(id, dummy) : [];
+      rows.push({ kind, name, ...evalStages(stages) });
+    });
+    gList.forEach(([id, kind, name]) => {
+      const stages = window.MVLife?.Quests?.buildGlobalStepEvent ? [1, 2, 3].map((s) => window.MVLife.Quests.buildGlobalStepEvent(dummy, id, s)) : [];
+      rows.push({ kind, name, ...evalStages(stages) });
+    });
+
+    rows.sort((a, b) => b.score - a.score);
+    const avgScore = Math.round(rows.reduce((acc, r) => acc + r.score, 0) / Math.max(1, rows.length));
+
+    return [
+      `=== 🕸️ BALANCEADOR DE QUESTS TEIA & EVENTOS GLOBAIS (RECOMPENSA × RISCO) ===`,
+      `Média Geral de Recompensa: ${avgScore} pts`,
+      "",
+      ...rows.map((r) => {
+        const tag = r.score > avgScore * 1.35 ? "🔴 ALTA RECOMP." : (r.score < avgScore * 0.65 ? "🔵 BAIXA RECOMP." : "🟢 EQUILIBRADA");
+        return `• ${tag.padEnd(16)} | Score ${String(r.score).padStart(3)} | +Stats:${String(r.maxStat).padStart(2)} | +Uni:${String(r.maxUni).padStart(2)} | Risco Saúde:-${String(r.maxRisk).padStart(2)} | Lutas:${r.combats} | Drops:${r.drops} | [${r.kind}] ${r.name}`;
+      })
+    ].join("\n");
+  }
+
+  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit, runSingleFullRunDetailed, runClassTournament7x7, runSkillBalanceAudit, runItemBalanceAudit, runQuestBalanceAudit };
 })();

@@ -647,7 +647,7 @@
     stopTimeline();
     tlPlaying = true;
     tlElapsed = 0;
-    const totalMs = tlSpeed === 4 ? 950 : (tlSpeed === 2 ? 1800 : 3200);
+    const totalMs = (tlSpeed >= 8 ? 170 : (tlSpeed >= 4 ? 450 : (tlSpeed >= 2 ? 950 : 1800)));
     const tickMs = 80;
     tlTimer = setInterval(() => {
       if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) {
@@ -1063,11 +1063,21 @@
     const corpseInfo = (eg?.corpses || []).filter((c) => !c.looted).map((c) => '💀 ' + c.name + ' (' + c.zone + ')').join(" • ") || "Nenhum cadáver ativo.";
 
     const consultPanel = infoOpen ? (
-      '<div class="ca-box" style="margin-top:10px;gap:6px;">' +
-        '<div style="font-size:11.5px;color:#fda4af;">' + (radarLines.length ? radarLines.join("<br/>") : "📡 Radar limpo — nenhum Boss vivo detectado.") + '</div>' +
-        '<div style="font-size:11.5px;color:#d8b4fe;"><b>💎 Joias (' + (eg?.jewelsOwned?.length || 0) + '/4):</b> ' + jewelInfo + '</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;"><b>💀 Cadáveres no Mapa:</b> ' + corpseInfo + '</div>' +
-        '<div style="font-size:11px;color:#94a3b8;">💡 Para abrir o Dossiê completo de qualquer rival, clique no card dele em <b>SERES NA ARENA</b> na barra lateral.</div>' +
+      '<div class="radar-grid-v3">' +
+        '<div class="radar-card-v3 bosses">' +
+          '<div class="rc-title">📡 RADAR DE BOSSES</div>' +
+          (radarLines.length ? radarLines.map((l) => '<div class="rc-line">' + l + '</div>').join("") : '<div class="rc-empty">Nenhum Boss vivo no radar.</div>') +
+        '</div>' +
+        '<div class="radar-card-v3 jewels">' +
+          '<div class="rc-title">💎 4 JOIAS (' + (eg?.jewelsOwned?.length || 0) + '/4)</div>' +
+          (visJewels.length ? visJewels.map((j) => '<div class="rc-line">' + j.icon + ' <b>' + j.name + '</b><br/><span class="rc-sub">' + (j.claimed ? '✔ Conquistada' : (j.claimedBy ? ('⚠️ Com ' + j.claimedBy) : (j.lost ? '💔 Perdida no colapso' : (j.despawned ? '🌀 Despawnou' : ('📍 ' + j.zone + ' (' + (j.progress || 0) + '/3)'))))) + '</span></div>').join("") : '<div class="rc-empty">Use Investigar Pistas para rastrear.</div>') +
+        '</div>' +
+        '<div class="radar-card-v3 corpses">' +
+          '<div class="rc-title">💀 CADÁVERES NO MAPA</div>' +
+          ((eg?.corpses || []).filter((c) => !c.looted).length
+            ? (eg.corpses.filter((c) => !c.looted).map((c) => '<div class="rc-line">💀 <b>' + c.name + '</b><br/><span class="rc-sub">📍 ' + c.zone + '</span></div>').join(""))
+            : '<div class="rc-empty">Nenhum cadáver loteável.</div>') +
+        '</div>' +
       '</div>'
     ) : '';
 
@@ -2819,6 +2829,29 @@ ${RUN.classId ? `<div class="skill-list-item">
     const out = document.getElementById("sim-report");
     if (out) { out.value = "⏳ Executando Torneio 7x7 das Classes com IA Tática..."; out.value = await window.MVLife.BulkSim.runClassTournament7x7({ rules, expansionData }); }
   });
+  
+  document.getElementById("btn-sim-bal-skills")?.addEventListener("click", async () => {
+    const out = document.getElementById("sim-report");
+    if (!out) return;
+    setSimProgress(true, 10, "Auditando todas as Ativas e Passivas...");
+    out.value = "⏳ Testando balanceamento de todas as Habilidades (Ativas & Passivas)...";
+    out.value = await window.MVLife.BulkSim.runSkillBalanceAudit({ rules, expansionData }, (pv, lbl) => setSimProgress(true, pv, lbl));
+    setTimeout(() => setSimProgress(false), 1000);
+  });
+  document.getElementById("btn-sim-bal-items")?.addEventListener("click", async () => {
+    const out = document.getElementById("sim-report");
+    if (!out) return;
+    setSimProgress(true, 10, "Auditando todos os Itens no estoque...");
+    out.value = "⏳ Testando balanceamento de todos os Itens no Estoque...";
+    out.value = await window.MVLife.BulkSim.runItemBalanceAudit({ rules, expansionData }, (pv, lbl) => setSimProgress(true, pv, lbl));
+    setTimeout(() => setSimProgress(false), 1000);
+  });
+  document.getElementById("btn-sim-bal-quests")?.addEventListener("click", async () => {
+    const out = document.getElementById("sim-report");
+    if (!out) return;
+    out.value = await window.MVLife.BulkSim.runQuestBalanceAudit({ rules, expansionData });
+  });
+
   document.getElementById("btn-sim-audit-all")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
     if (out) out.value = await window.MVLife.BulkSim.runSystemsSmokeAudit({ rules, expansionData });

@@ -1845,9 +1845,39 @@ window.MVLife.Run = (() => {
       saveRun(state);
       return state;
     }
-    pushChron(state, `🧭 [Exploração • ${res.uni}] ${res.scene.title}: ${res.scene.log}${res.extraNote || ""}`, [`Restantes: ${res.remAfter}`]);
-    state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
-    if (!state.pendingEvent) return advanceWarPeriod(state);
+    const sc = res.scene || { title: "Achado no Setor", log: "Você vasculhou os arredores." };
+    const uni = res.uni || "Lobby";
+    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    const rv = alive.length ? pick(alive) : null;
+
+    state.pendingEvent = {
+      id: "ev_explore_" + Date.now(),
+      npcName: `🧭 Exploração • ${uni} — ${sc.title}`,
+      rivalRef: rv?.name || "Desconhecido",
+      renderedText: `[${state.currentZone} • Restantes: ${res.remAfter}] ${sc.log}${res.extraNote || ""} Como você decide aproveitar essa descoberta?`,
+      choices: [
+        {
+          label: "⚡ Aprofundar a busca (Alto ganho: +14% NX, +18 Uni e pista de rival | Risco -8% HP)",
+          effects: { unidades: 18, experiencia: 6, saude: -8 },
+          healNxPct: 14,
+          infoGain: 14,
+          log: `[${sc.title}] Você arriscou ir mais fundo em ${state.currentZone} e extraiu recursos raros (+18 Uni, +14% NX, +14% Info)!`
+        },
+        {
+          label: "🛡️ Aproveitar com cautela (+16% HP, +12% NX e coleta segura)",
+          healHpPct: 16,
+          healNxPct: 12,
+          effects: { vontade: 5 },
+          log: `[${sc.title}] Você coletou os benefícios do local sem se expor (+16% HP, +12% NX).`
+        },
+        {
+          label: "👁️ Montar vigia silenciosa (+12% Info sobre rival e reduz sua Exposição)",
+          infoGain: 12,
+          effects: { experiencia: 8 },
+          log: `[${sc.title}] Você usou o terreno de ${state.currentZone} para observar movimentações sem deixar rastros (+12% Info).`
+        }
+      ]
+    };
     saveRun(state);
     return state;
   }
