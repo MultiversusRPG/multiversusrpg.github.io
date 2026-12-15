@@ -755,3 +755,54 @@ body { background: #03060f !important; }
   .focus-tooltip { left: 0 !important; right: auto !important; width: 100% !important; }
   .mv-popup-card { width: 95vw !important; max-height: 88vh !important; overflow-y: auto !important; padding: 14px !important; }
 }
+
+/* ======================== POLIMENTO V3.5: SEM BORRÃO, ALINHAMENTO, SETINHAS & CRÔNICA CHEIA ======================== */
+.stat-bar-fill, .hud-ms-fill { box-shadow: none !important; filter: none !important; }
+
+/* Crônica cresce acompanhando a barra direita sem cortar cedo */
+.chronicle-box {
+  min-height: 760px !important;
+  height: auto !important;
+  max-height: 1150px !important;
+}
+
+/* Minitracker de música oculto por padrão dentro do Multiversus Life (abre pelo botão 🎵 na HUD) */
+body.mv-game-page #mvs-mini-tracker:not(.mvs-show) { display: none !important; }
+body.mv-game-page { padding-top: 0 !important; }
+
+/* Nível de Alinhamento (Temperamento) */
+.align-box {
+  margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+  background: rgba(4, 8, 20, 0.78); border: 1px solid var(--hairline);
+}
+.align-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-bottom: 6px; }
+.align-track { height: 6px; border-radius: 999px; background: rgba(15, 23, 42, 0.95); overflow: hidden; }
+.align-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+/* Preview com setinhas (▲ / ▼) embaixo de cada escolha no Popup */
+.ch-hint-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; padding-left: 28px; }
+.ch-hint {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.22); background: rgba(15, 23, 42, 0.8);
+}
+.ch-hint.up   { color: #86efac; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.1); }
+.ch-hint.down { color: #fda4af; border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.1); }
+.ch-hint.temp { color: #fde68a; border-color: rgba(232, 185, 90, 0.45); background: rgba(232, 185, 90, 0.12); }
+.ch-hint.spec { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+
+/* Zonas do Mapa do Lobby com Temas + Hover Info */
+.adv-zone-card { position: relative; transition: transform 0.15s, border-color 0.15s; }
+.adv-zone-card:hover { transform: translateY(-2px); z-index: 15; }
+.adv-zone-tip {
+  display: none; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  width: 210px; z-index: 90; padding: 9px 10px; border-radius: 9px; text-align: left;
+  background: rgba(5, 10, 22, 0.98); border: 1px solid var(--gold); font-size: 11px; color: #e2e8f0;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.85); pointer-events: none;
+}
+.adv-zone-card:hover .adv-zone-tip { display: block; }
+.zt-dbz    { border-top: 2px solid #f59e0b !important; }
+.zt-naruto { border-top: 2px solid #38bdf8 !important; }
+.zt-bleach { border-top: 2px solid #a855f7 !important; }
+.zt-op     { border-top: 2px solid #fb7185 !important; }
+.zt-lobby  { border-top: 2px solid #22c55e !important; }
+.feast-final-zone { box-shadow: 0 0 14px rgba(245, 158, 11, 0.35); border-color: var(--gold) !important; }

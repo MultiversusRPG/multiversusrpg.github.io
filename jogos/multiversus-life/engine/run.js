@@ -759,6 +759,7 @@ window.MVLife.Run = (() => {
     state.rivals = rivals;
     state.day = 1;
     state.phase = "adventure_day";
+    if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
@@ -1414,8 +1415,72 @@ window.MVLife.Run = (() => {
     } finally { window.MVLife._SIM_MODE = prevSim; }
   }
 
+
+  function startDay1FromTutorial(state) {
+    state.warTutorialDone = true;
+    state.warPeriod = "manha";
+    pushChron(state, "🌅 Dia 1 — Manhã: As portas do Lobby se abrem. A guerra começou!", ["Manhã • Dia 1"]);
+    saveRun(state);
+    return state;
+  }
+
+  function buildPlayerBase(state) {
+    state.playerBase = { zone: state.currentZone, level: (state.playerBase?.zone === state.currentZone ? (state.playerBase.level || 1) + 1 : 1) };
+    const f = state.fighter;
+    if (f) {
+      f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.14));
+      f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.16));
+    }
+    pushChron(state, `🏕️ Você construiu/fortificou sua Base em ${state.currentZone} (Nível ${state.playerBase.level}). Defesa e recuperação reforçadas neste setor!`, [`Base Nv.${state.playerBase.level}`]);
+    state.warPeriod = "tarde";
+    state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    saveRun(state);
+    return state;
+  }
+
+  function travelToAdjacentZone(state, targetZoneName, rules) {
+    const prevZone = state.currentZone;
+    state.currentZone = targetZoneName;
+    state.traveledToday = true;
+    pushChron(state, `🚶 Viagem de 1 Dia: você partiu de ${prevZone} rumo a ${targetZoneName} (recuperação da madrugada reduzida).`, [`Destino: ${targetZoneName}`, "Regen Madrugada ▼"]);
+
+    // Checa se algum rival estava na rota contrária -> 2 rodadas obrigatórias sem recuo!
+    const crossing = (state.rivals || []).find((r) => r.alive && r.zone === targetZoneName && Math.random() < 0.35);
+    if (crossing) {
+      crossing.metPlayer = true;
+      pushChron(state, `⚔️ [Encontro de Viagem] No caminho para ${targetZoneName}, você cruzou de frente com ${window.MVLife.WarV2.getCompetitorLabel(crossing)}! 2 rodadas obrigatórias sem recuo!`, ["Emboscada de Rota"]);
+      state.pendingEvent = {
+        id: "war_travel_clash_" + state.day,
+        npcName: "Encontro na Estrada",
+        renderedText: `⚔️ [Viagem] Você e ${window.MVLife.WarV2.getCompetitorLabel(crossing)} se cruzaram em direções opostas entre ${prevZone} e ${targetZoneName}! Não há como recuar nas 2 primeiras rodadas.`,
+        choices: [
+          { label: "Seguir firme e enfrentar na rota", effects: { vontade: 4 }, log: `Você encarou o choque de rota contra ${window.MVLife.WarV2.getCompetitorLabel(crossing)}.` },
+          { label: "Defender a passagem e avançar para " + targetZoneName, effects: { experiencia: 4, saude: -6 }, log: `Você segurou o impacto e chegou em ${targetZoneName}.` }
+        ]
+      };
+    } else {
+      state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    }
+    state.warPeriod = "tarde";
+    saveRun(state);
+    return state;
+  }
+
+  function dominateFeastZone(state) {
+    if ((state.feastZones || []).includes(state.currentZone)) {
+      state.feastDominated = true;
+      pushChron(state, `👑 Você dominou o setor final (${state.currentZone})! Ganhou +2 passos de vantagem para defender o Feast!`, ["+2 Vantagem Feast"]);
+    } else {
+      pushChron(state, `Você mapeou pontos estratégicos em ${state.currentZone}.`, ["Tática"]);
+    }
+    state.warPeriod = "tarde";
+    state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    saveRun(state);
+    return state;
+  }
+
   return {
-    FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

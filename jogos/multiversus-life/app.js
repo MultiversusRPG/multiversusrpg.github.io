@@ -816,6 +816,8 @@
       ? (run.cycle <= 6 && !run.prologue?.done ? ("Prólogo • Ano " + run.cycle + "/6") : (run.age + " anos • Ciclo " + run.cycle))
       : ("Lobby • Dia " + run.day + "/" + run.totalDays);
 
+    const potObjHud = (rules?.potentials || []).find((p) => p.code === run.potential) || { maxPct: 100 };
+    const capHud = Math.max(100, potObjHud.maxPct || 100);
     const miniItems = inCombat
       ? [
           { k: "HP", v: Math.round((run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100) + "%", p: (run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100, c: "#4ade80" },
@@ -824,11 +826,11 @@
           { k: "Selos", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
         ]
       : [
-          { k: "Arc", v: s.arcanismo || 0, p: Math.min(100, s.arcanismo || 0), c: "#c084fc" },
-          { k: "Atl", v: s.atletismo || 0, p: Math.min(100, s.atletismo || 0), c: "#fb7185" },
-          { k: "Exp", v: s.experiencia || 0, p: Math.min(100, s.experiencia || 0), c: "#38bdf8" },
-          { k: "Von", v: s.vontade || 0, p: Math.min(100, s.vontade || 0), c: "#f59e0b" },
-          { k: "Ami", v: s.amizade || 0, p: Math.min(100, s.amizade || 0), c: "#f472b6" },
+          { k: "Arc", v: s.arcanismo || 0, p: Math.min(100, ((s.arcanismo || 0) / capHud) * 100), c: "#c084fc" },
+          { k: "Atl", v: s.atletismo || 0, p: Math.min(100, ((s.atletismo || 0) / capHud) * 100), c: "#fb7185" },
+          { k: "Exp", v: s.experiencia || 0, p: Math.min(100, ((s.experiencia || 0) / capHud) * 100), c: "#38bdf8" },
+          { k: "Von", v: s.vontade || 0, p: Math.min(100, ((s.vontade || 0) / capHud) * 100), c: "#f59e0b" },
+          { k: "Ami", v: s.amizade || 0, p: Math.min(100, ((s.amizade || 0) / capHud) * 100), c: "#f472b6" },
           { k: "Saúde", v: s.saude || 0, p: Math.min(100, s.saude || 0), c: "#4ade80" },
           { k: "Uni", v: s.unidades || 0, p: Math.min(100, s.unidades || 0), c: "#eab308" }
         ];
@@ -845,6 +847,7 @@
           '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
           '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
           '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
+          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 8 ? "active" : "") + '" data-hud-spd="8">8x</button>' +
         '</div>'
       : '';
 
@@ -861,6 +864,7 @@
       '</div>' +
       '<div class="hud-right">' +
         playControls +
+        '<button type="button" id="btn-toggle-music" class="btn" style="padding:6px 9px;font-size:11.5px;" title="Mostrar/Esconder Player de Música">🎵</button>' +
         '<button type="button" id="btn-visual-prefs" class="btn btn-purple" style="padding:6px 10px;font-size:11.5px;">🎨 Tema</button>' +
         '<button type="button" id="btn-run-copy-report" class="btn btn-green" style="padding:6px 10px;font-size:11.5px;">📋 Relatório</button>' +
         '<button type="button" id="btn-run-new" class="btn btn-cyan gm-only" style="padding:6px 10px;font-size:11.5px;">🆕 Nova (GM)</button>' +
@@ -898,33 +902,58 @@
   }
 
   function buildAdvMapHtml(run) {
-    if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night")) return "";
-    if (!run.mapAreas || !run.mapAreas.length || !window.MVLife || !window.MVLife.Map) return "";
-    const MapMod = window.MVLife.Map;
-    const adj = MapMod.getAdjacentAreas(run.mapAreas, run.currentAreaId);
-    const curA = MapMod.getAreaById(run.mapAreas, run.currentAreaId);
-    const nodesHtml = run.mapAreas.map((a, i) => {
-      const isCur = a.id === run.currentAreaId;
-      const isAdj = !a.collapsed && ((adj.prev && adj.prev.id === a.id) || (adj.next && adj.next.id === a.id));
-      const rivalsHere = (run.rivals || []).filter((r) => r.alive && r.areaId === a.id);
-      const rBadge = rivalsHere.length ? ("👥 " + rivalsHere.length) : "—";
-      const cls = "adv-node" + (isCur ? " current" : "") + (isAdj ? " adjacent" : "") + (a.collapsed ? " collapsed" : "");
-      const tag = a.collapsed ? "❌ Colapsada" : (isCur ? "📍 VOCÊ" : (isAdj ? "⇄ Adjacente" : rBadge));
-      return '<div class="' + cls + '" title="' + (a.desc || "").replace(/"/g, "&quot;") + '">' +
-        '<span class="adv-node-uni">' + (i + 1) + ' • ' + a.universe + '</span>' +
-        '<span class="adv-node-name">' + a.name + '</span>' +
-        '<span class="adv-node-tag">' + tag + '</span>' +
-        '</div>';
+    const map = run.adventureMap || [];
+    const curIdx = map.findIndex((z) => z.name === run.currentZone);
+    const daysLeft = Math.max(0, (run.totalDays || 9) - (run.day || 1));
+    const showFeastWarn = daysLeft <= 4 && Array.isArray(run.feastZones) && run.feastZones.length;
+
+    const cells = map.map((z, idx) => {
+      const isHere = z.name === run.currentZone;
+      const isAdj = !z.collapsed && Math.abs(idx - curIdx) === 1;
+      const isFeastFinal = showFeastWarn && run.feastZones.includes(z.name);
+      const th = window.MVLife?.WarV2?.getZoneTheme ? window.MVLife.WarV2.getZoneTheme(z.universe) : { icon: "📍", cls: "" };
+      // Só exibe ícones de rivais cuja localização/esconderijo o jogador já investigou!
+      const knownRivalsHere = (run.rivals || []).filter((r) => r.alive && r.zone === z.name && (r.hideoutFound || (r.info || 0) >= 35));
+      const remExp = run.zoneExplorations?.[z.name] ?? 2;
+      const hasBase = run.playerBase?.zone === z.name;
+
+      return '<div class="adv-zone-card ' + th.cls + (isHere ? " current" : "") + (isAdj ? " adj" : "") + (z.collapsed ? " collapsed" : "") + (isFeastFinal ? " feast-final-zone" : "") + '">' +
+        '<div style="font-size:9.5px;color:var(--tech);">' + (idx + 1) + ' • ' + th.icon + ' ' + (z.universe || "Lobby") + '</div>' +
+        '<strong style="font-size:11.5px;display:block;margin:2px 0;">' + z.name + '</strong>' +
+        '<div style="font-size:10px;color:#cbd5e1;">' +
+          (isHere ? '📍 VOCÊ' : (z.collapsed ? '🌪️ Colapsada' : (isAdj ? '⇄ Adjacente' : '—'))) +
+          (hasBase ? ' • 🏕️ Base' : '') +
+          (knownRivalsHere.length ? ' • 👁️ ' + knownRivalsHere.length : '') +
+        '</div>' +
+        '<div class="adv-zone-tip">' +
+          '<b style="color:var(--gold);">' + th.icon + ' ' + z.name + '</b><br/>' +
+          '<span>' + (z.bonus || "Setor tático do Lobby") + '</span><br/>' +
+          '<small style="color:#86efac;">Explorações restantes: ' + remExp + '</small>' +
+          (isFeastFinal ? '<br/><small style="color:#fde047;">🔥 ÁREA FINAL DO FEAST!</small>' : '') +
+        '</div>' +
+      '</div>';
     }).join("");
-    const prevBtn = adj.prev ? '<button type="button" class="btn" data-move-area="' + adj.prev.id + '">← Mover para ' + adj.prev.name + ' (Gasta Ação)</button>' : "";
-    const nextBtn = adj.next ? '<button type="button" class="btn" data-move-area="' + adj.next.id + '">→ Mover para ' + adj.next.name + ' (Gasta Ação)</button>' : "";
+
+    const adjZones = map.filter((z, idx) => !z.collapsed && Math.abs(idx - curIdx) === 1);
+    const moveBtns = adjZones.map((z) =>
+      '<button type="button" class="btn" data-travel-zone="' + z.name + '" title="Viagem leva 1 dia, reduz recuperação na madrugada e pode cruzar com rivais em 2 rodadas sem recuo">🚶 Viajar p/ ' + z.name + ' (1 Dia • Regen ▼)</button>'
+    ).join("");
+
+    const feastBanner = showFeastWarn
+      ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid var(--gold);font-size:11.5px;color:#fef3c7;">🔥 <b>AVISO DO FEAST (' + daysLeft + 'd):</b> As 2 áreas finais serão <b>' + run.feastZones.join(" + ") + '</b>! Domine uma delas para ganhar +2 passos de vantagem.</div>'
+      : '';
+
     return '<div class="adv-map-box">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11.5px;">' +
-        '<strong style="color:var(--cyan);">🗺️ MAPA DO LOBBY (LINHA DE 9 ÁREAS • ' + MapMod.getOpenAreas(run.mapAreas).length + ' abertas)</strong>' +
-        '<span style="color:#fde68a;">' + (curA ? (curA.name + ' — ' + curA.ruleLabel) : '') + '</span>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">' +
+        '<strong style="font-size:12px;color:var(--tech);">🗺️ MAPA DO LOBBY (9 ÁREAS • PERÍODO: ' + String(run.warPeriod || "manhã").toUpperCase() + ')</strong>' +
+        '<small style="color:var(--gold);">Você é o Competidor #' + (run.playerCompNum || 1) + (run.playerBase ? (' • 🏕️ Base em ' + run.playerBase.zone) : '') + '</small>' +
       '</div>' +
-      '<div class="adv-map-line">' + nodesHtml + '</div>' +
-      '<div class="action-grid" style="margin-top:8px;">' + prevBtn + nextBtn + '</div>' +
+      '<div class="adv-map-line">' + cells + '</div>' +
+      feastBanner +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' + moveBtns +
+        '<button type="button" class="btn btn-green" id="btn-build-base" title="Constrói/Fortifica base neste local (forte defesa e cura; só vai ao Feast se fechar aqui)">🏕️ Construir Base</button>' +
+        (showFeastWarn && run.feastZones.includes(run.currentZone) && !run.feastDominated ? '<button type="button" class="btn btn-purple" id="btn-dom-feast">👑 Dominar Área do Feast (+2 Vantagem)</button>' : '') +
+      '</div>' +
     '</div>';
   }
 
@@ -1109,6 +1138,8 @@ ${RUN.classId ? `<div class="skill-list-item">
           <button type="button" id="btn-enter-adv" class="btn btn-green" style="width:100%;">🌐 Entrar na Aventura (${RUN.totalDays} Dias até o Feast)</button>
         </div>
       `;
+    } else if (RUN.phase === "adventure_day" && RUN.warPeriod === "dia0" && !RUN.warTutorialDone && window.MVLife?.WarV2) {
+      mainActionHtml = window.MVLife.WarV2.buildDay0TutorialHtml(RUN);
     } else if (RUN.phase === "adventure_day") {
       const f = RUN.fighter;
       mainActionHtml = `
@@ -2215,6 +2246,43 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
     if (e.target.closest("#btn-run-new")) {
       openTab("builder");
+      return;
+    }
+  });
+
+  // mv-warv2-space-wired
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+      if (document.getElementById("pane-run")?.classList.contains("active") && RUN?.phase === "cycles" && !RUN.pendingEvent) {
+        e.preventDefault();
+        document.getElementById("btn-tl-play")?.click();
+      }
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-toggle-music")) {
+      document.getElementById("mvs-mini-tracker")?.classList.toggle("mvs-show");
+      return;
+    }
+    if (e.target.closest("#btn-start-day1") && RUN) {
+      RUN = window.MVLife.Run.startDay1FromTutorial(RUN);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-build-base") && RUN) {
+      RUN = window.MVLife.Run.buildPlayerBase(RUN);
+      renderRunStage();
+      return;
+    }
+    const trBtn = e.target.closest("[data-travel-zone]");
+    if (trBtn && RUN) {
+      RUN = window.MVLife.Run.travelToAdjacentZone(RUN, trBtn.dataset.travelZone, rules);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-dom-feast") && RUN) {
+      RUN = window.MVLife.Run.dominateFeastZone(RUN);
+      renderRunStage();
       return;
     }
   });
