@@ -783,20 +783,109 @@
       };
       localStorage.setItem(LS_VISUAL_PREFS, JSON.stringify(nextPrefs));
       applyVisualPrefs(RUN);
-      popupEl.classList.add("hidden");
+      popupMinimized = false; popupEl.classList.add("hidden"); document.getElementById("mv-popup-dock")?.classList.add("hidden");
     });
   }
 
+
+  let popupMinimized = false;
+  function setPopupMinimized(min, labelText = "✦ Evento Pendente • Expandir ▴") {
+    popupMinimized = Boolean(min);
+    const dock = document.getElementById("mv-popup-dock");
+    if (!popupEl || !dock) return;
+    if (popupMinimized) {
+      popupEl.classList.add("hidden");
+      dock.textContent = labelText;
+      dock.classList.remove("hidden");
+    } else {
+      dock.classList.add("hidden");
+      if (!popupMinimized) { popupEl.classList.remove("hidden"); document.getElementById("mv-popup-dock")?.classList.add("hidden"); }
+      popupBody.querySelector("#btn-minimize-popup")?.addEventListener("click", () => {
+        const lbl = RUN.phase === "cycles" ? ("✦ Ano " + RUN.age + " • Evento Pendente • Expandir ▴") : ("✦ Dia " + RUN.day + " • Evento • Expandir ▴");
+        setPopupMinimized(true, lbl);
+      });
+    }
+  }
+
+  function buildTopHudHtml(run) {
+    if (!run) return "";
+    const s = run.stats || {};
+    const inCombat = run.phase === "adventure_combat" && run.activeCombat;
+    const isCycles = run.phase === "cycles";
+    const stageTag = isCycles
+      ? (run.cycle <= 6 && !run.prologue?.done ? ("Prólogo • Ano " + run.cycle + "/6") : (run.age + " anos • Ciclo " + run.cycle))
+      : ("Lobby • Dia " + run.day + "/" + run.totalDays);
+
+    const miniItems = inCombat
+      ? [
+          { k: "HP", v: Math.round((run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100) + "%", p: (run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100, c: "#4ade80" },
+          { k: "Nexus", v: Math.round((run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100) + "%", p: (run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100, c: "#38bdf8" },
+          { k: "Mana Dia", v: (run.activeCombat.masterMana ?? 100), p: ((run.activeCombat.masterMana ?? 100) / Math.max(1, run.activeCombat.masterManaMax || 100)) * 100, c: "#c084fc" },
+          { k: "Selos", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
+        ]
+      : [
+          { k: "Arc", v: s.arcanismo || 0, p: Math.min(100, s.arcanismo || 0), c: "#c084fc" },
+          { k: "Atl", v: s.atletismo || 0, p: Math.min(100, s.atletismo || 0), c: "#fb7185" },
+          { k: "Exp", v: s.experiencia || 0, p: Math.min(100, s.experiencia || 0), c: "#38bdf8" },
+          { k: "Von", v: s.vontade || 0, p: Math.min(100, s.vontade || 0), c: "#f59e0b" },
+          { k: "Ami", v: s.amizade || 0, p: Math.min(100, s.amizade || 0), c: "#f472b6" },
+          { k: "Saúde", v: s.saude || 0, p: Math.min(100, s.saude || 0), c: "#4ade80" },
+          { k: "Uni", v: s.unidades || 0, p: Math.min(100, s.unidades || 0), c: "#eab308" }
+        ];
+
+    const miniHtml = miniItems.map((m) =>
+      '<div class="hud-ms"><div class="hud-ms-top"><span>' + m.k + '</span><b>' + m.v + '</b></div>' +
+      '<div class="hud-ms-bar"><div class="hud-ms-fill" style="width:' + Math.max(0, Math.min(100, m.p)) + '%;background:' + m.c + ';color:' + m.c + ';"></div></div></div>'
+    ).join("");
+
+    const playControls = isCycles
+      ? '<div class="hud-ctrl-group">' +
+          '<button type="button" class="tl-btn ' + (isAutoPlaying ? "active" : "") + '" data-hud-play="1">' + (isAutoPlaying ? "⏸" : "▶") + '</button>' +
+          '<button type="button" class="tl-btn" data-hud-step="1">+1</button>' +
+          '<button type="button" class="tl-btn ' + (autoSpeed === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
+          '<button type="button" class="tl-btn ' + (autoSpeed === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
+          '<button type="button" class="tl-btn ' + (autoSpeed === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
+        '</div>'
+      : '';
+
+    const initCh = (run.name || "S").trim().charAt(0).toUpperCase();
+    const sAv = safeImgUrl(run.avatarUrl);
+    const avSmall = sAv
+      ? '<img src="' + sAv + '" style="width:36px;height:36px;border-radius:9px;object-fit:cover;border:1.5px solid var(--gold);" onerror="this.remove()" />'
+      : '<div class="avatar-crest" style="width:36px;height:36px;font-size:15px;">' + initCh + '</div>';
+
+    return '<div class="game-top-hud">' +
+      '<div class="hud-left">' +
+        '<div class="hud-identity">' + avSmall + '<div><strong>' + run.name + '</strong><small>' + stageTag + ' • ' + (run.originId || "").toUpperCase() + '</small></div></div>' +
+        '<div class="hud-ministats">' + miniHtml + '</div>' +
+      '</div>' +
+      '<div class="hud-right">' +
+        playControls +
+        '<button type="button" id="btn-visual-prefs" class="btn btn-purple" style="padding:6px 10px;font-size:11.5px;">🎨 Tema</button>' +
+        '<button type="button" id="btn-run-copy-report" class="btn btn-green" style="padding:6px 10px;font-size:11.5px;">📋 Relatório</button>' +
+        '<button type="button" id="btn-run-new" class="btn btn-cyan gm-only" style="padding:6px 10px;font-size:11.5px;">🆕 Nova (GM)</button>' +
+        '<button type="button" class="btn" data-go="menu" style="padding:6px 10px;font-size:11.5px;">Sair</button>' +
+      '</div>' +
+    '</div>';
+  }
+
   function buildFocusGridHtml(run) {
+    if (run && run.cycle <= 6 && !run.prologue?.done) {
+      return '<div class="prologue-banner"><b>✦ PRÓLOGO (ANO ' + run.cycle + ' DE 6)</b><br/>Suas escolhas de background definem seu Universo, 1ª Técnica, 1º Item, Passiva e Habilidade Ativa. Clique em <b>▶ Play</b> ou <b>+1</b> para avançar o prólogo!</div>';
+    }
     const defs = window.MVLife?.Run?.FOCUS_DEFS || [];
     const cur = run?.currentFocus || "equilibrado";
+    const sp = run?.searchProgress || { master: 0, item: 0 };
     const cards = defs.map((f, idx) => {
       const isAct = cur === f.id;
       const span = idx === defs.length - 1 && defs.length % 2 === 1 ? " span-2" : "";
+      let shortTxt = f.short;
+      if (f.id === "procurar_mestre") shortTxt = (sp.master || 0) + "% " + (sp.masterTheme ? ("• " + sp.masterTheme) : "");
+      if (f.id === "procurar_itens")  shortTxt = (sp.item || 0) + "% " + (sp.itemTheme ? ("• " + sp.itemTheme) : "");
       return '<div class="focus-wrap' + span + '">' +
         '<button type="button" class="focus-btn-v2 ' + (isAct ? "locked-focus" : "") + '" data-focus="' + f.id + '">' +
           '<strong>' + (isAct ? "✦ " : "") + f.icon + ' ' + f.label + '</strong>' +
-          '<small>' + f.short + '</small>' +
+          '<small>' + shortTxt + '</small>' +
         '</button>' +
         '<div class="focus-tooltip">' +
           '<b>' + f.icon + ' ' + f.label + '</b>' +
@@ -1340,6 +1429,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
 
     runStage.innerHTML = `
+      ${buildTopHudHtml(RUN)}
       <div class="run-layout">
         <div>
           <div class="run-featured">
@@ -2101,5 +2191,30 @@ ${RUN.classId ? `<div class="skill-list-item">
     if (!btn) return;
     const dest = btn.dataset.go;
     if (dest) openTab(dest);
+  });
+
+  // mv-popup-dock-wired
+  document.getElementById("mv-popup-dock")?.addEventListener("click", () => setPopupMinimized(false));
+  document.addEventListener("click", (e) => {
+    const pBtn = e.target.closest("[data-hud-play]");
+    if (pBtn) { document.getElementById("btn-tl-play")?.click(); return; }
+    const sBtn = e.target.closest("[data-hud-step]");
+    if (sBtn) { document.getElementById("btn-tl-step")?.click(); return; }
+    const spBtn = e.target.closest("[data-hud-spd]");
+    if (spBtn) {
+      const spd = spBtn.dataset.hudSpd;
+      document.querySelector('[data-spd="' + spd + '"]')?.click();
+      return;
+    }
+    if (e.target.closest("#btn-run-copy-report")) {
+      if (!RUN) return;
+      const txt = window.MVLife.Run.buildRunReport(RUN);
+      navigator.clipboard?.writeText(txt).then(() => alert("✔ Relatório completo da Run copiado!")).catch(() => alert(txt));
+      return;
+    }
+    if (e.target.closest("#btn-run-new")) {
+      openTab("builder");
+      return;
+    }
   });
 })();

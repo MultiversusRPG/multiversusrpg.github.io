@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=1797310257352" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=1797313367998" />
+  <link rel="stylesheet" href="./theme-v2.css?v=1797314068725" />
 </head>
 <body>
   <div id="mv-ambient-bg"></div>
@@ -122,25 +122,7 @@
 
     <!-- ABA FASE 2: RUN COMPLETA (CICLOS 12-50 -> AVENTURA 7-14 DIAS -> FEAST) -->
     <section id="pane-run" class="tab-pane">
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-          <h3 style="margin:0;">🎮 MULTIVERSUS LIFE — RUN COMPLETA (FASE 2 BETA)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="btn-run-new" class="btn btn-cyan">🆕 Nova Run (Usar Origem/Local da Aba 1)</button>
-            <button type="button" id="btn-run-copy" class="btn btn-green">📋 Copiar Relatório da Run</button>
-          </div>
-        </div>
-        <div class="run-header-clean">
-          <h3>✦ MULTIVERSUS <span>LIFE</span></h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" data-go="menu">← Menu</button>
-            <button type="button" id="btn-visual-prefs" class="btn btn-purple">🎨 Tema &amp; Fundo</button>
-            <button type="button" id="btn-run-new" class="btn btn-cyan gm-only">🆕 Nova Run (Aba 1 GM)</button>
-            <button type="button" id="btn-run-copy-report" class="btn btn-green">📋 Relatório</button>
-          </div>
-        </div>
-        <div id="run-stage"></div>
-      </div>
+      <div id="run-stage"></div>
     </section>
 
     <!-- ABA 1: CONSTRUTOR + GLOBO 3D -->
@@ -336,6 +318,7 @@
   </main>
 
   <!-- POPUP CENTRALIZADO (EVENTOS DO CICLO & DOSSIÊ DE RIVAIS) -->
+  <button type="button" id="mv-popup-dock" class="mv-popup-dock hidden">✦ Evento Pendente • Expandir ▴</button>
   <div id="mv-popup" class="mv-popup-bg hidden">
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
@@ -346,9 +329,9 @@
   <script src="./engine/combat.js?v=1797310257352"></script>
   <script src="./engine/meta.js?v=1797312073541"></script>
   <script src="./engine/map.js?v=1797279564342"></script>
-  <script src="./engine/run.js?v=1797313051405"></script>
+  <script src="./engine/run.js?v=1797314068725"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
   <script src="./engine/backdrop.js?v=1797310833061"></script>
-  <script src="./app.js?v=1797313367998"></script>
+  <script src="./app.js?v=1797314068725"></script>
 </body>
 </html>

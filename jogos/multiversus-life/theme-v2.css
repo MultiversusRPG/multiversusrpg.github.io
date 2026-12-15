@@ -671,3 +671,73 @@ body { background: #03060f !important; }
               radial-gradient(circle at 20% 80%, rgba(232, 185, 90, 0.16), transparent 45%),
               linear-gradient(160deg, #120a2c, #071228 55%, #030612);
 }
+
+/* ======================== VISUAL VIDEOGAME V3: HUD SUPERIOR + CRÔNICA FIXA + POPUP MINIMIZÁVEL ======================== */
+#pane-run .card {
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  padding: 0 !important; backdrop-filter: none !important;
+}
+
+.game-top-hud {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 18px; border-radius: 14px; margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(10, 19, 38, 0.94), rgba(5, 10, 22, 0.96));
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: sticky; top: 8px; z-index: 40; backdrop-filter: blur(18px);
+}
+.hud-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1; min-width: 280px; }
+.hud-identity { display: flex; align-items: center; gap: 10px; }
+.hud-identity strong { font-family: "Orbitron", sans-serif; font-size: 15px; color: #fff; letter-spacing: 0.5px; }
+.hud-identity small { display: block; font-size: 11px; color: var(--gold); }
+
+.hud-ministats { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.hud-ms { min-width: 62px; }
+.hud-ms-top { display: flex; justify-content: space-between; font-size: 10.5px; color: #94a3b8; gap: 6px; font-variant-numeric: tabular-nums; }
+.hud-ms-top b { color: #f8fafc; font-weight: 700; }
+.hud-ms-bar { height: 4px; background: rgba(15, 23, 42, 0.95); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+.hud-ms-fill { height: 100%; border-radius: 999px; box-shadow: 0 0 8px currentColor; transition: width 0.3s ease; }
+
+.hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hud-ctrl-group {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+  border-radius: 9px; background: rgba(4, 8, 20, 0.85); border: 1px solid var(--hairline);
+}
+.hud-ctrl-group .tl-btn { padding: 5px 9px !important; font-size: 11px !important; }
+
+/* Crônica NÃO contrai nunca — altura fixa confortável + formatação Pergunta -> Escolha -> Consequência */
+.run-layout { grid-template-columns: 1.48fr 0.88fr !important; gap: 16px !important; align-items: start; }
+.chronicle-box {
+  min-height: 620px !important;
+  height: calc(100vh - 245px) !important;
+  max-height: 820px !important;
+  overflow-y: auto !important;
+  display: flex; flex-direction: column;
+}
+.chron-entry { align-items: flex-start !important; }
+.chron-q { font-size: 12.5px; color: #93c5fd; line-height: 1.45; margin-bottom: 4px; }
+.chron-choice { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 4px; letter-spacing: 0.2px; }
+.chron-text { font-size: 13.5px !important; color: #f8fafc !important; }
+
+/* Banner de Prólogo (Ciclos 1-6) */
+.prologue-banner {
+  padding: 12px 14px; border-radius: 11px; margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(232, 185, 90, 0.16), rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--gold); color: #fef3c7; font-size: 12px; line-height: 1.45;
+}
+
+/* Pílula de Popup Minimizado na base da tela (estilo referência) */
+.mv-popup-dock {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 990;
+  padding: 10px 22px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg, rgba(15, 27, 54, 0.96), rgba(7, 13, 28, 0.98));
+  border: 1px solid var(--gold); color: #fef3c7;
+  font-family: "Orbitron", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.8px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 22px rgba(232, 185, 90, 0.3);
+  transition: all 0.18s ease;
+}
+.mv-popup-dock:hover {
+  transform: translateX(-50%) translateY(-2px);
+  background: linear-gradient(135deg, rgba(232, 185, 90, 0.28), rgba(15, 27, 54, 0.98));
+}
+.mv-popup-dock.hidden { display: none !important; }

@@ -3,6 +3,154 @@ window.MVLife = window.MVLife || {};
 window.MVLife.Run = (() => {
 
 
+
+  const SEARCH_THEMES = ["Dragon Ball", "Naruto", "Bleach", "One Piece", "Dimensão X"];
+
+  function buildPrologueEvent(state, rules, expansionData) {
+    const locObj = rules.locations.find((l) => l.id === state.locationId) || { id: state.locationId, name: "Dimensão X" };
+    const locName = locObj.name;
+    const c = state.cycle;
+    state.prologue = state.prologue || { universe: null, style: null, done: false };
+
+    if (c === 1) {
+      return {
+        id: "pro_1_universe", npcName: "Prólogo • Eco Dimensional",
+        renderedText: `[Prólogo — Ano 1] Ao abrir os olhos em ${locName}, uma ressonância antiga vibra em sua alma. De qual eco do multiverso você herda sua primeira centelha?`,
+        choices: [
+          { label: "🟠 Eco de Dragon Ball (Ki, treino extremo e superação)", effects: { atletismo: 8, vontade: 6 }, setPrologueUni: "Dragon Ball", log: "Seu sangue respondeu ao fluxo de Ki de Dragon Ball (+8 Atl, +6 Von)." },
+          { label: "🌀 Eco de Naruto (Chakra, tática e leitura ninja)", effects: { experiencia: 8, arcanismo: 6 }, setPrologueUni: "Naruto", log: "Seus canais internos despertaram em ritmo de Chakra (+8 Exp, +6 Arc)." },
+          { label: "⚔️ Eco de Bleach (Reiatsu, lâmina e pressão espiritual)", effects: { arcanismo: 8, vontade: 6 }, setPrologueUni: "Bleach", log: "Uma pressão espiritual silenciosa condensou ao seu redor (+8 Arc, +6 Von)." },
+          { label: "🏴‍☠️ Eco de One Piece (Haki, ambição e laços de tripulação)", effects: { vontade: 8, amizade: 6 }, setPrologueUni: "One Piece", log: "Sua determinação ecoou a Vontade dos mares (+8 Von, +6 Ami)." },
+          { label: `🌍 Herança Pura de ${locName} (Foco regional da Dimensão X)`, effects: { experiencia: 6, amizade: 6, unidades: 14 }, setPrologueUni: "Dimensão X", log: `Você abraçou as raízes próprias de ${locName} (+6 Exp, +6 Ami, +14 Uni).` }
+        ]
+      };
+    }
+    if (c === 2) {
+      return {
+        id: "pro_2_arrival", npcName: "Prólogo • Primeiros Passos",
+        renderedText: `[Prólogo — Ano 2] Crescendo em ${locName}, o que definiu sua sobrevivência nos primeiros anos na Dimensão X?`,
+        choices: [
+          { label: "Treino corporal diário nas ruas e arenas locais", effects: { atletismo: 10, saude: 6 }, temp: { obsessao: 1 }, log: "Seu corpo endureceu cedo diante dos perigos locais (+10 Atl, +6 Saúde)." },
+          { label: "Estudo clandestino de circuitos, livros e segredos", effects: { arcanismo: 10, experiencia: 6 }, temp: { ambicao: 1 }, log: "Você decifrou fundamentos arcanos muito antes dos outros (+10 Arc, +6 Exp)." },
+          { label: "Observação fria, bicos e leitura de pessoas", effects: { experiencia: 10, unidades: 14 }, temp: { ambicao: 1 }, log: "Aprendeu a ler o mundo e garantir recursos próprios (+10 Exp, +14 Uni)." },
+          { label: "Apoio de aliados e comunidade local", effects: { amizade: 12, vontade: 6 }, temp: { compaixao: 2 }, log: "Construiu laços firmes desde cedo (+12 Ami, +6 Von)." }
+        ]
+      };
+    }
+    if (c === 3) {
+      const uni = state.prologue.universe || "Dimensão X";
+      return {
+        id: "pro_3_technique", npcName: "Prólogo • Primeira Técnica",
+        renderedText: `[Prólogo — Ano 3] Um incidente súbito testa seus reflexos em ${locName}. Qual disciplina você desperta como sua primeira Técnica de Memória?`,
+        choices: [
+          { label: `⚡ Despertar Técnica do meu Eco (${uni})`, effects: { vontade: 6 }, setPrologueStyle: "uni", grantPrologueTech: "uni", log: `Você manifestou a técnica assinatura ligada a ${uni}!` },
+          { label: `📍 Aprender a Técnica Tradicional de ${locName}`, effects: { experiencia: 6 }, setPrologueStyle: "reg", grantPrologueTech: "reg", log: `Os costumes de ${locName} moldaram sua técnica de combate!` },
+          { label: "🥊 Disciplina Marcial / Foco Tático (Corpo e Vontade)", effects: { atletismo: 6 }, setPrologueStyle: "fisica", grantPrologueTech: "fisica", log: "Você lapidou instintos físicos e disciplina de batalha!" },
+          { label: "🧪 Alquimia / Investigação (Suporte e Leitura)", effects: { arcanismo: 6 }, setPrologueStyle: "tatica", grantPrologueTech: "tatica", log: "Você dominou preparo tático e leitura rápida de rivais!" }
+        ]
+      };
+    }
+    if (c === 4) {
+      const uni = state.prologue.universe || "Dimensão X";
+      return {
+        id: "pro_4_item", npcName: "Prólogo • Relíquia Inicial",
+        renderedText: `[Prólogo — Ano 4] Um encontro marcante em ${locName} coloca um equipamento decisivo em suas mãos. O que você escolhe guardar?`,
+        choices: [
+          { label: `🎒 Herança Regional de ${locName}`, effects: { amizade: 4 }, grantPrologueItem: "reg", log: `Você recebeu a relíquia tradicional de ${locName}!` },
+          { label: `✨ Relíquia do Eco (${uni})`, effects: { experiencia: 4 }, grantPrologueItem: "uni", log: `Você encontrou um artefato ligado ao eco de ${uni}!` },
+          { label: "💰 Recusar relíquias e cobrar uma bolsa cheia de Unidades (+32 Uni)", effects: { unidades: 32, experiencia: 4 }, temp: { ambicao: 1 }, log: "Preferiu liquidez e liberdade financeira (+32 Unidades)." }
+        ]
+      };
+    }
+    if (c === 5) {
+      const uni = state.prologue.universe || "Dimensão X";
+      return {
+        id: "pro_5_passive", npcName: "Prólogo • Traço de Combate",
+        renderedText: `[Prólogo — Ano 5] Suas experiências se cristalizam em um traço permanente. Qual passiva define sua postura?`,
+        choices: [
+          { label: `🔥 Traço Passivo do Eco (${uni})`, effects: { vontade: 6 }, grantProloguePassive: "uni", temp: { obsessao: 1 }, log: `Sua aura fixou uma passiva exclusiva de ${uni}!` },
+          { label: `🛡️ Passiva Hereditária de ${locName}`, effects: { saude: 6 }, grantProloguePassive: "reg", temp: { justica: 1 }, log: `O ambiente de ${locName} forjou sua passiva natural!` },
+          { label: "🎯 Passiva Tática da Dimensão X (Base)", effects: { experiencia: 6 }, grantProloguePassive: "base", temp: { ambicao: 1 }, log: "Você desenvolveu uma passiva versátil para qualquer arena!" }
+        ]
+      };
+    }
+    // Ciclo 6: Consolidação da Build (1ª Habilidade Ativa + Liberação dos 9 Focos!)
+    const uni = state.prologue.universe || "Dimensão X";
+    return {
+      id: "pro_6_active", npcName: "Prólogo • Despertar Final",
+      renderedText: `[Prólogo — Ano 6 • Fim do Draft Inicial] Sua base está pronta! Combinando sua origem, ${locName} e o eco de ${uni}, qual golpe assinatura você desperta antes de iniciar sua vida livre?`,
+      choices: [
+        { label: `⚡ Despertar Habilidade Ativa de ${uni}`, effects: { arcanismo: 5, atletismo: 5 }, grantPrologueActive: "uni", finishPrologue: true, log: `Draft concluído! Sua habilidade assinatura de ${uni} despertou e os 9 Focos foram liberados!` },
+        { label: "⚔️ Despertar Habilidade Ativa Clássica da Dimensão X", effects: { experiencia: 6, vontade: 5 }, grantPrologueActive: "base", finishPrologue: true, log: "Draft concluído! Sua técnica assinatura da Dimensão X despertou e os 9 Focos foram liberados!" }
+      ]
+    };
+  }
+
+  function triggerSearchMilestoneEvent(state, kind, pctReached, rules, expansionData) {
+    const sp = state.searchProgress;
+    const isMaster = kind === "master";
+    if (pctReached === 50) {
+      const shuffled = SEARCH_THEMES.slice().sort(() => Math.random() - 0.5);
+      const t1 = shuffled[0], t2 = shuffled[1];
+      state.pendingEvent = {
+        id: `ev_search_50_${kind}_${state.cycle}`,
+        npcName: isMaster ? "Pista de Mestre (50%)" : "Pista de Relíquia (50%)",
+        renderedText: isMaster
+          ? `🥋 [Busca de Mestre — 50%] Suas investigações revelaram duas trilhas promissoras! Qual tema deseja rastrear até 100% para garantir sua escolha?`
+          : `🎒 [Busca de Itens — 50%] Informantes apontaram dois mercados ocultos! Qual tema deseja rastrear até 100% para escolher sua relíquia?`,
+        choices: [
+          { label: `Seguir trilha de ${t1}`, setSearchTheme: { kind, theme: t1 }, log: `Você concentrou a busca no tema ${t1} (rumo a 100%)!` },
+          { label: `Seguir trilha de ${t2}`, setSearchTheme: { kind, theme: t2 }, log: `Você concentrou a busca no tema ${t2} (rumo a 100%)!` }
+        ]
+      };
+      saveRun(state);
+      return true;
+    }
+
+    // 100%: Escolher qualquer habilidade/técnica ou item do tema escolhido (com bônus de raridade!)
+    const theme = (isMaster ? sp.masterTheme : sp.itemTheme) || pick(SEARCH_THEMES);
+    if (isMaster) {
+      const poolA = (rules.actives || []).filter((a) => (theme === "Dimensão X" ? !a.universe : a.universe === theme) && !(state.acquiredActives || []).some((x) => x.id === a.id));
+      const poolP = (rules.passives || []).filter((p) => (theme === "Dimensão X" ? !p.universe : p.universe === theme) && !(state.acquiredPassives || []).some((x) => x.id === p.id));
+      const allTechs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])].filter((t) => (theme === "Dimensão X" ? !t.universe : t.universe === theme) && !(state.techniques || []).some((x) => x.id === t.id));
+      const opts = [
+        ...poolA.map((a) => ({ label: `⚡ Ativa: ${a.name} (${a.scale || "combate"})`, claimSearch: { kind: "master", sub: "active", id: a.id }, log: `Mestre de ${theme} ensinou ${a.name} com maestria rara!` })),
+        ...poolP.map((p) => ({ label: `✨ Passiva: ${p.name}`, claimSearch: { kind: "master", sub: "passive", id: p.id }, log: `Mestre de ${theme} gravou a passiva ${p.name} em você!` })),
+        ...allTechs.map((t) => ({ label: `📘 Técnica: ${t.name} (${t.battleLabel})`, claimSearch: { kind: "master", sub: "tech", id: t.id }, log: `Mestre de ${theme} ensinou a Técnica ${t.name}!` }))
+      ].slice(0, 5);
+      if (!opts.length) {
+        opts.push({ label: "Treino intensivo com o Mestre (+14 Vontade, +10 Exp)", effects: { vontade: 14, experiencia: 10 }, claimSearch: { kind: "master", sub: "none" }, log: "Você já dominava os segredos desse tema e recebeu treino intenso (+14 Von, +10 Exp)." });
+      }
+      state.pendingEvent = {
+        id: `ev_search_100_master_${state.cycle}`,
+        npcName: `Mestre de ${theme} (100%)`,
+        renderedText: `🥋 [Busca Concluída — 100% • ${theme}] Você encontrou o Mestre que procurava! Escolha a recompensa do tema ${theme} (chance elevada de Rank Raro):`,
+        choices: opts
+      };
+    } else {
+      const regItem = expansionData?.regionalStarters?.[state.locationId]?.item;
+      const poolI = (expansionData?.items || []).filter((it) => (theme === "Dimensão X" ? false : it.universe === theme) && !(state.acquiredItems || []).some((x) => x.id === it.id));
+      if (theme === "Dimensão X" && regItem && !(state.acquiredItems || []).some((x) => x.id === regItem.id)) poolI.push(regItem);
+      const fallbackI = poolI.length ? poolI : (expansionData?.items || []).filter((it) => !(state.acquiredItems || []).some((x) => x.id === it.id)).slice(0, 4);
+      const opts = fallbackI.slice(0, 5).map((it) => ({
+        label: `🎒 ${it.name} (Rank ${it.rarity || "B"}) — ${it.desc.slice(0, 55)}`,
+        claimSearch: { kind: "item", id: it.id },
+        log: `Relíquia conquistada em ${theme}: ${it.name}!`
+      }));
+      if (!opts.length) {
+        opts.push({ label: "Saque de Cristais Raros (+40 Unidades)", effects: { unidades: 40 }, claimSearch: { kind: "item", id: null }, log: "Você já tinha os itens desse tema e vendeu relíquias extras (+40 Unidades)." });
+      }
+      state.pendingEvent = {
+        id: `ev_search_100_item_${state.cycle}`,
+        npcName: `Tesouro de ${theme} (100%)`,
+        renderedText: `🎒 [Busca Concluída — 100% • ${theme}] Você localizou o cofre secreto! Escolha qual item deseja levar:`,
+        choices: opts
+      };
+    }
+    saveRun(state);
+    return true;
+  }
+
   const FOCUS_DEFS = [
     { id: "equilibrado",     icon: "⚖️", label: "Equilibrado",          short: "Todos os stats",     desc: "Divide a rotina entre corpo, mente, espírito e laços.", gain: "+Arc, +Atl, +Exp, +Von, +Ami (moderado) e +Saúde leve." },
     { id: "treino_magico",   icon: "🔮", label: "Treino Mágico",        short: "Arc + Téc. Mágicas", desc: "Canaliza circuitos arcanos e aperfeiçoa técnicas mágicas/espirituais.", gain: "++Arcanismo, +Vontade | +1 Prof em Técnicas Mágicas e Evento de Evolução." },
@@ -109,45 +257,32 @@ window.MVLife.Run = (() => {
       addStat("experiencia", gE); addHealth(-3);
       pushChron(state, `Cumpriu contratos e trabalhos remunerados em ${locName}, acumulando recursos.`, [`Unidades +${gU}`, `Exp +${gE}`]);
     } else if (focus === "procurar_mestre") {
+      state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
       const gE = rnd(3, 5);
       addStat("experiencia", gE);
-      const allTechDefs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])];
-      const unlearnedTech = allTechDefs.filter((d) => !(state.techniques || []).some((x) => x.id === d.id));
-      const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
-      const availP = (rules.passives || []).filter((p) => !(state.acquiredPassives || []).some((x) => x.id === p.id));
-      const availA = (rules.actives || []).filter((a) => !(state.acquiredActives || []).some((x) => x.id === a.id));
-
-      if (unlearnedTech.length && (state.techniques?.length || 0) < Math.min(5, potObj.memSlots + 1) && Math.random() < 0.38) {
-        const nd = pick(unlearnedTech);
-        state.techniques = state.techniques || [];
-        state.techniques.push(makeTechInstance(nd, state.cycle));
-        pushChron(state, `🥋 Um mestre em ${locName} ensinou uma nova Técnica de Memória: ${nd.name} (libera "${nd.battleLabel}")!`, [`Técnica: ${nd.name}`, `Exp +${gE}`]);
-      } else if (totalKit < potObj.kitSlots && (availA.length || availP.length) && Math.random() < 0.52) {
-        if (availA.length && Math.random() < 0.5) {
-          const got = { ...pick(availA), rank: rollSkillRank(state, rules) };
-          state.acquiredActives = state.acquiredActives || []; state.acquiredActives.push(got);
-          pushChron(state, `🥋 Sob tutela de um mestre em ${locName}, você despertou a Habilidade Ativa: ${got.name} (Rank ${got.rank})!`, [`⚡ ${got.name} (${got.rank})`]);
-        } else if (availP.length) {
-          const got = { ...pick(availP), rank: rollSkillRank(state, rules) };
-          state.acquiredPassives = state.acquiredPassives || []; state.acquiredPassives.push(got);
-          pushChron(state, `🥋 Um mestre em ${locName} aprimorou seu estilo com a Passiva: ${got.name} (Rank ${got.rank})!`, [`Passiva: ${got.name} (${got.rank})`]);
-        }
-      } else {
-        addStat("vontade", 4);
-        pushChron(state, `Seguiu pistas de mestres reclusos em ${locName}, absorvendo lições práticas no caminho.`, [`Exp +${gE}`, `Vontade +4`]);
+      const stepPct = Math.min(34, 14 + Math.floor(((state.stats.experiencia || 0) + (state.stats.vontade || 0)) / 14));
+      state.searchProgress.master = Math.min(100, (state.searchProgress.master || 0) + stepPct);
+      pushChron(state, `Investigou pistas de mestres reclusos em ${locName} (Progresso: ${state.searchProgress.master}%).`, [`Busca Mestre +${stepPct}% (${state.searchProgress.master}%)`, `Exp +${gE}`]);
+      if (state.searchProgress.master >= 100) {
+        return triggerSearchMilestoneEvent(state, "master", 100, rules, expansionData);
+      }
+      if (state.searchProgress.master >= 50 && !state.searchProgress.master50) {
+        state.searchProgress.master50 = true;
+        return triggerSearchMilestoneEvent(state, "master", 50, rules, expansionData);
       }
     } else if (focus === "procurar_itens") {
-      const itemPool = (expansionData?.items || []).filter((it) => !(state.acquiredItems || []).some((x) => x.id === it.id));
-      if (itemPool.length && (state.acquiredItems?.length || 0) < 4 && Math.random() < 0.36) {
-        const got = pick(itemPool);
-        state.acquiredItems = state.acquiredItems || [];
-        state.acquiredItems.push(got);
-        pushChron(state, `🎒 Explorando mercados ocultos de ${locName}, você encontrou um item raro: ${got.name} (Rank ${got.rarity})!`, [`Item: ${got.name}`]);
-      } else {
-        const gU = rnd(10, 18), gE = rnd(2, 4);
-        state.stats.unidades = (state.stats.unidades || 0) + gU;
-        addStat("experiencia", gE);
-        pushChron(state, `Garimpou relíquias e suprimentos pelos becos de ${locName}.`, [`Unidades +${gU}`, `Exp +${gE}`]);
+      state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
+      const gU = rnd(6, 12);
+      state.stats.unidades = (state.stats.unidades || 0) + gU;
+      const stepPct = Math.min(34, 14 + Math.floor(((state.stats.experiencia || 0) + (state.stats.unidades || 0) * 0.5) / 14));
+      state.searchProgress.item = Math.min(100, (state.searchProgress.item || 0) + stepPct);
+      pushChron(state, `Explorou mercados clandestinos e ruínas em ${locName} (Progresso: ${state.searchProgress.item}%).`, [`Busca Itens +${stepPct}% (${state.searchProgress.item}%)`, `Uni +${gU}`]);
+      if (state.searchProgress.item >= 100) {
+        return triggerSearchMilestoneEvent(state, "item", 100, rules, expansionData);
+      }
+      if (state.searchProgress.item >= 50 && !state.searchProgress.item50) {
+        state.searchProgress.item50 = true;
+        return triggerSearchMilestoneEvent(state, "item", 50, rules, expansionData);
       }
     } else {
       const gS = rnd(14, 20);
@@ -235,9 +370,11 @@ window.MVLife.Run = (() => {
       avatarUrl: (avatarUrl || "").trim(),
       originId: ori.id,
       classId: null,
-      acquiredPassives: expansionData?.regionalStarters?.[loc.id]?.passive ? [expansionData.regionalStarters[loc.id].passive] : [],
+      acquiredPassives: [],
       acquiredActives: [],
-      acquiredItems: expansionData?.regionalStarters?.[loc.id]?.item ? [expansionData.regionalStarters[loc.id].item] : [],
+      acquiredItems: [],
+      prologue: { universe: null, style: null, done: false },
+      searchProgress: { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null },
       potential: potential || "A",
       locationId: loc.id,
       usedNames,
@@ -249,10 +386,7 @@ window.MVLife.Run = (() => {
         vontade: rnd(6, 18), amizade: rnd(6, 18), saude: rnd(55, 78), unidades: rnd(15, 35)
       },
       temperament: { justica: 0, obsessao: 0, compaixao: 0, ambicao: 0 },
-      techniques: [
-        ...(expansionData?.regionalStarters?.[loc.id]?.technique ? [makeTechInstance(expansionData.regionalStarters[loc.id].technique, 1)] : []),
-        makeTechInstance(pick(MEMORY_TECH_DEFS), 1)
-      ],
+      techniques: [],
       systemPoints: 2,
       currentFocus: "equilibrado",
       hadEvent: false,
@@ -294,6 +428,11 @@ window.MVLife.Run = (() => {
 
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 140 };
     const capStat = (k) => { state.stats[k] = Math.min(potObj.maxPct, state.stats[k]); };
+    if (state.cycle <= 6 && !state.prologue?.done) {
+      state.pendingEvent = buildPrologueEvent(state, rules, expansionData);
+      saveRun(state);
+      return state;
+    }
     const focusEv = applyCycleFocusAction(state, focus, rules, eventsData, namesData, liveSync, expansionData);
     if (focusEv) return state;
 
@@ -336,6 +475,101 @@ window.MVLife.Run = (() => {
       return state;
     }
     if (ch.costUnidades) state.stats.unidades -= ch.costUnidades;
+    state.prologue = state.prologue || { universe: null, style: null, done: false };
+    state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
+
+    if (ch.setPrologueUni) { state.prologue.universe = ch.setPrologueUni; chips.push("Eco: " + ch.setPrologueUni); }
+    if (ch.setPrologueStyle) state.prologue.style = ch.setPrologueStyle;
+    if (ch.finishPrologue) state.prologue.done = true;
+
+    if (ch.grantPrologueTech) {
+      const uni = state.prologue.universe;
+      const regTech = expansionData?.regionalStarters?.[state.locationId]?.technique;
+      let tDef = null;
+      if (ch.grantPrologueTech === "uni" && uni && uni !== "Dimensão X") {
+        tDef = (expansionData?.animeTechniques || []).find((t) => t.universe === uni);
+      } else if (ch.grantPrologueTech === "reg" && regTech) {
+        tDef = regTech;
+      } else if (ch.grantPrologueTech === "fisica") {
+        tDef = MEMORY_TECH_DEFS.find((t) => t.id === "militar" || t.id === "lutador");
+      } else {
+        tDef = MEMORY_TECH_DEFS.find((t) => t.id === "investigacao" || t.id === "alquimia");
+      }
+      tDef = tDef || regTech || MEMORY_TECH_DEFS[0];
+      if (tDef && !(state.techniques || []).some((x) => x.id === tDef.id)) {
+        state.techniques = state.techniques || [];
+        state.techniques.push(makeTechInstance(tDef, state.cycle));
+        chips.push("📘 Técnica: " + tDef.name);
+      }
+    }
+    if (ch.grantPrologueItem) {
+      const uni = state.prologue.universe;
+      const regItem = expansionData?.regionalStarters?.[state.locationId]?.item;
+      const uniItems = (expansionData?.items || []).filter((it) => it.universe === uni);
+      const gotIt = (ch.grantPrologueItem === "uni" && uniItems.length) ? pick(uniItems) : (regItem || pick(expansionData?.items || []));
+      if (gotIt) {
+        state.acquiredItems = state.acquiredItems || [];
+        state.acquiredItems.push(gotIt);
+        chips.push("🎒 Item: " + gotIt.name);
+      }
+    }
+    if (ch.grantProloguePassive) {
+      const uni = state.prologue.universe;
+      const regPas = expansionData?.regionalStarters?.[state.locationId]?.passive;
+      const uniPas = (rules.passives || []).filter((p) => p.universe === uni);
+      const basePas = (rules.passives || []).filter((p) => !p.universe);
+      const gotP = (ch.grantProloguePassive === "uni" && uniPas.length) ? pick(uniPas)
+        : (ch.grantProloguePassive === "reg" && regPas ? regPas : pick(basePas));
+      if (gotP) {
+        state.acquiredPassives = state.acquiredPassives || [];
+        state.acquiredPassives.push({ ...gotP, rank: gotP.rank || rollSkillRank(state, rules) });
+        chips.push("✨ Passiva: " + gotP.name);
+      }
+    }
+    if (ch.grantPrologueActive) {
+      const uni = state.prologue.universe;
+      const uniAct = (rules.actives || []).filter((a) => a.universe === uni);
+      const baseAct = (rules.actives || []).filter((a) => !a.universe);
+      const gotA = (ch.grantPrologueActive === "uni" && uniAct.length) ? pick(uniAct) : pick(baseAct);
+      if (gotA) {
+        state.acquiredActives = state.acquiredActives || [];
+        state.acquiredActives.push({ ...gotA, rank: rollSkillRank(state, rules) });
+        chips.push("⚡ Ativa: " + gotA.name);
+      }
+    }
+    if (ch.setSearchTheme) {
+      if (ch.setSearchTheme.kind === "master") state.searchProgress.masterTheme = ch.setSearchTheme.theme;
+      else state.searchProgress.itemTheme = ch.setSearchTheme.theme;
+      chips.push("Tema: " + ch.setSearchTheme.theme);
+    }
+    if (ch.claimSearch) {
+      const cs = ch.claimSearch;
+      if (cs.kind === "master") {
+        state.searchProgress.master = 0; state.searchProgress.master50 = false; state.searchProgress.masterTheme = null;
+        const rareBoostRank = () => {
+          const pot = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99 };
+          const pct = Math.min(pot.maxPct, Math.max(45, rnd(55, 95)));
+          return window.MVLife.Stats.getRankFromPct(pct, rules).code;
+        };
+        if (cs.sub === "active") {
+          const a = (rules.actives || []).find((x) => x.id === cs.id);
+          if (a) { const rk = rareBoostRank(); state.acquiredActives.push({ ...a, rank: rk }); chips.push(`⚡ ${a.name} (${rk})`); }
+        } else if (cs.sub === "passive") {
+          const p = (rules.passives || []).find((x) => x.id === cs.id);
+          if (p) { const rk = rareBoostRank(); state.acquiredPassives.push({ ...p, rank: rk }); chips.push(`✨ ${p.name} (${rk})`); }
+        } else if (cs.sub === "tech") {
+          const t = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])].find((x) => x.id === cs.id);
+          if (t) { state.techniques.push(makeTechInstance(t, state.cycle)); chips.push(`📘 ${t.name}`); }
+        }
+      } else {
+        state.searchProgress.item = 0; state.searchProgress.item50 = false; state.searchProgress.itemTheme = null;
+        const regIt = expansionData?.regionalStarters?.[state.locationId]?.item;
+        const allI = [...(expansionData?.items || []), ...(regIt ? [regIt] : [])];
+        const it = allI.find((x) => x.id === cs.id);
+        if (it) { state.acquiredItems.push(it); chips.push(`🎒 ${it.name}`); }
+      }
+    }
+
     if (ch.upgradeTechId) {
       const t = (state.techniques || []).find((x) => x.id === ch.upgradeTechId);
       if (t && t.mastery < 3) { t.mastery += 1; t.prof = 0; t.learnedCycle = state.cycle; }
