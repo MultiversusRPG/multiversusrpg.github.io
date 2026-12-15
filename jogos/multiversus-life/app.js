@@ -966,49 +966,127 @@
   }
 
 
-  function buildWarHubTabsHtml(run) {
+  function buildWarUnifiedMenuHtml(run) {
     if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night") || (run.warPeriod === "dia0" && !run.warTutorialDone)) return "";
-    const curTab = window._mvWarHubTab || "class";
-    const tabs = [
-      { id: "class",   label: "⚡ Origem, Classe & SP" },
-      { id: "intel",   label: "🕵️ Intel, Bases & Exposição" },
-      { id: "pve",     label: "👾 PvE, Bosses & Nv." + (run.lobbyLevel || 1) + ((run.pendingLevelUps || 0) > 0 ? " 🌟" : "") },
-      { id: "endgame", label: "💎 4 Joias (" + (run.endgame?.jewelsOwned?.length || 0) + "/4) & Cadáveres" }
-    ];
-    let panel = "";
-    if (curTab === "class")   panel = window.MVLife?.ClassActions?.buildWarSpecialsHtml ? window.MVLife.ClassActions.buildWarSpecialsHtml(run) : "";
-    if (curTab === "intel")   panel = window.MVLife?.Intel?.buildIntelDashboardHtml ? window.MVLife.Intel.buildIntelDashboardHtml(run) : "";
-    if (curTab === "pve")     panel = window.MVLife?.PvE?.buildPveDashboardHtml ? window.MVLife.PvE.buildPveDashboardHtml(run) : "";
-    if (curTab === "endgame") panel = window.MVLife?.Endgame?.buildWarEndgameDashboardHtml ? window.MVLife.Endgame.buildWarEndgameDashboardHtml(run) : "";
+    if (window.MVLife?.PvE?.ensurePveState) window.MVLife.PvE.ensurePveState(run);
+    if (window.MVLife?.Endgame?.initWarJewels) window.MVLife.Endgame.initWarJewels(run);
+    if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(run);
 
-    return '<div class="war-hub-wrap">' +
-      '<div class="gm-tab-strip" style="margin:10px 0 6px;">' +
-        tabs.map((t) => '<button type="button" class="gm-tab-pill ' + (curTab === t.id ? "active" : "") + '" data-war-hub="' + t.id + '">' + t.label + '</button>').join("") +
-      '</div>' + panel + '</div>';
+    const isNight = run.phase === "adventure_night";
+    const f = run.fighter || { hp: 100, hpMax: 100, nexus: 50, nexusMax: 50 };
+    const ws = window.MVLife?.ClassActions?.ensureWarSpecials ? window.MVLife.ClassActions.ensureWarSpecials(run) : {};
+    const oriDef = window.MVLife?.ClassActions?.ORIGIN_SPECIALS?.[run.originId] || { icon: "🛠️", label: "Ação de Origem", desc: "" };
+    const clsDef = window.MVLife?.ClassActions?.CLASS_SPECIALS?.[run.classId] || { icon: "⚔️", archetype: "Classe", actionLabel: "Ação de Classe", actionDesc: "" };
+    const selos = window.MVLife?.ClassActions?.getSelos ? window.MVLife.ClassActions.getSelos(run) : (f.systemPoints || 0);
+
+    // 1. Ações Principais do Período (todas consomem Manhã -> Noite ou Noite -> Próximo Dia!)
+    let mainBtns = "";
+    if (!isNight) {
+      const oriDisabled = (run.originId === "divindade" && ws.miracleUsed) || (run.originId === "humano" && ws.humanCrafted);
+      const isDayClassAct = !["sombra", "arcanista", "berserker"].includes(run.classId);
+      mainBtns =
+        '<button type="button" class="btn btn-cyan" data-day="investigar" title="Consome Manhã: coleta pistas de rivais próximos ou rastreia as 4 Joias ocultas">🔍 Investigar Pistas</button>' +
+        '<button type="button" class="btn btn-cyan" data-day="procurar_base" title="Consome Manhã: descobre esconderijo de um rival para invadir à noite">🗺️ Procurar Esconderijo</button>' +
+        '<button type="button" class="btn btn-green" data-day="conversar" title="Consome Manhã: aproxima-se de um rival para elevar Afinidade/Aliança">💬 Conversar (+Afin.)</button>' +
+        '<button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome Manhã: explora 1 cena finita desta área">🧭 Explorar (' + (run.zoneExplorations?.[run.currentZone] ?? 2) + ' rest.)</button>' +
+        '<button type="button" class="btn" id="btn-day-hide-turn" title="Consome Manhã: apaga rastros e reduz sua Exposição">🕵️ Se Ocultar (-Exp.)</button>' +
+        '<button type="button" class="btn" data-day="preparar" title="Consome Manhã: descansa e recupera +22% HP / +25% NX">⛺ Descansar (+HP/+NX)</button>' +
+        '<button type="button" class="btn btn-purple" id="btn-war-origin-act" ' + (oriDisabled ? "disabled" : "") + ' title="Consome Manhã • ' + (oriDef.desc || "") + '">' + oriDef.icon + ' Origem: ' + oriDef.label + (run.originId === "humano" && !ws.humanCrafted ? (" (" + (ws.humanForgePct || 0) + "%)") : "") + '</button>' +
+        (isDayClassAct ? ('<button type="button" class="btn btn-cyan" id="btn-war-class-act" title="Consome Manhã • ' + (clsDef.actionDesc || "") + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
+    } else {
+      const alive = (run.rivals || []).filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
+      const adjAlive = run.mapAreas?.length && window.MVLife?.Map ? alive.filter((r) => window.MVLife.Map.areAdjacent(run.mapAreas, run.currentAreaId, r.areaId)) : alive;
+      const known = adjAlive.filter((r) => r.hideoutFound);
+      const isNightClassAct = run.classId === "sombra" || run.classId === "arcanista";
+      mainBtns =
+        known.map((r, i) => '<button type="button" class="btn btn-rose" data-hunt="' + i + '">⚔️ Invadir ' + ((r.infoKnown || 0) >= 25 ? r.name : ("Esconderijo #" + (i + 1))) + ' (' + (r.infoKnown || 0) + '% Info)</button>').join("") +
+        '<button type="button" class="btn btn-purple" data-night="recon">👁️ Reconhecimento Noturno (+Esconderijo / Risco)</button>' +
+        '<button type="button" class="btn btn-cyan" data-night="patrulhar">🦇 Patrulhar / Emboscar</button>' +
+        '<button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>' +
+        (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="Consome Noite • ' + (clsDef.actionDesc || "") + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
+    }
+
+    // 2. Ações Contextuais da Zona Atual (PvE local, Bosses locais, Joia local, Cadáver local — TODAS consomem o período!)
+    const ctxBtns = [];
+    const pw = run.pveWorld;
+    const mobsHere = (pw?.creaturesByZone?.[run.currentZone] || []).filter((m) => m.alive);
+    if (mobsHere.length) {
+      ctxBtns.push('<button type="button" class="btn btn-purple" data-start-pve="minions" title="Consome o período: enfrenta criaturas de ' + run.currentZone + ' por XP e loot">👾 Caçar Criaturas (' + mobsHere.length + ' vivas)</button>');
+    }
+    if (pw?.miniBoss?.alive && pw.miniBoss.zone === run.currentZone) {
+      ctxBtns.push('<button type="button" class="btn btn-rose" data-start-pve="miniboss">⚠️ Enfrentar Mini-Boss: ' + pw.miniBoss.name + '</button>');
+    }
+    if (pw?.boss?.alive && pw.boss.zone === run.currentZone) {
+      ctxBtns.push('<button type="button" class="btn btn-rose" data-start-pve="boss">☠️ Enfrentar Boss MV: ' + pw.boss.name + '</button>');
+    }
+
+    const eg = window.MVLife?.Endgame?.ensureEndgameState?.(run);
+    const localJewels = (eg?.jewelsMap || []).filter((j) => j.zone === run.currentZone && !j.claimed && !j.lost && !j.despawned && !j.claimedBy);
+    localJewels.forEach((jm) => {
+      jm.discovered = true;
+      ctxBtns.push('<button type="button" class="btn btn-cyan" style="border-color:' + jm.color + ';" data-jewel-step="' + jm.id + '">💎 Sintonizar ' + jm.name + ' (' + (jm.progress || 0) + '/3)</button>');
+    });
+
+    const localCorpses = (eg?.corpses || []).filter((c) => !c.looted && c.zone === run.currentZone);
+    localCorpses.forEach((c) => {
+      ctxBtns.push('<button type="button" class="btn btn-rose" data-open-corpse="' + c.id + '">💀 Saquear Cadáver de ' + c.name + '</button>');
+    });
+
+    const daysLeft = Math.max(0, (run.totalDays || 9) - (run.day || 1));
+    if (eg && !eg.devilsTriggered && (daysLeft <= 3 || f.hp / Math.max(1, f.hpMax) < 0.35)) {
+      ctxBtns.push('<button type="button" id="btn-trigger-devils" class="btn btn-rose">🎲 Operação Dados &amp; Diabos (Sinal Anômalo)</button>');
+    }
+
+    // 3. Ações Instantâneas (System Points & Level Up — NÃO consomem turno)
+    const openZones = (run.adventureMap || run.mapAreas || []).filter((z) => !z.collapsed && z.name !== run.currentZone);
+    const zoneOpts = openZones.map((z) => '<option value="' + z.name + '">' + z.name + '</option>').join("");
+    const instantBar =
+      '<div class="ca-selo-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (SP: ' + selos + '):</span>' +
+          '<select id="sel-selo-tp" class="ca-sel">' + (zoneOpts || '<option value="">Sem zonas</option>') + '</select>' +
+          '<button type="button" class="btn" id="btn-selo-tp" ' + (selos <= 0 || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (1 SP)</button>' +
+          (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + (selos <= 0 || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (1 SP)</button>') : '') +
+        '</div>' +
+        ((run.pendingLevelUps || 0) > 0 ? '<button type="button" class="btn btn-green" id="btn-open-levelup">🌟 Subir Nível (' + run.pendingLevelUps + ')</button>' : '<small style="color:#94a3b8;">Nv.' + (run.lobbyLevel || 1) + ' • XP ' + (run.lobbyXp || 0) + '/' + (run.lobbyXpNext || 95) + '</small>') +
+      '</div>';
+
+    // 4. Painel de Consulta Recolhível (Radar de Bosses, Intel/Dossiês & Joias/Cadáveres — SEM duplicar ações!)
+    const infoOpen = Boolean(window._mvWarRadarOpen);
+    const radarLines = [];
+    if (pw?.miniBoss?.alive) radarLines.push('⚠️ Mini-Boss: <b>' + pw.miniBoss.name + '</b> em <b>' + pw.miniBoss.zone + '</b> (' + Math.round((pw.miniBoss.hp / Math.max(1, pw.miniBoss.hpMax)) * 100) + '% HP)');
+    if (pw?.boss?.alive) radarLines.push('☠️ Boss MV: <b>' + pw.boss.name + '</b> em <b>' + pw.boss.zone + '</b> (' + Math.round((pw.boss.hp / Math.max(1, pw.boss.hpMax)) * 100) + '% HP)');
+    const visJewels = (eg?.jewelsMap || []).filter((j) => j.claimed || j.lost || j.despawned || j.discovered || j.zone === run.currentZone);
+    const jewelInfo = visJewels.length
+      ? visJewels.map((j) => j.icon + ' <b>' + j.name + '</b>: ' + (j.claimed ? '✔ Sua' : (j.claimedBy ? ('⚠️ Com ' + j.claimedBy) : (j.lost ? '💔 Perdida' : (j.despawned ? '🌀 Despawnou' : ('📍 ' + j.zone + ' (' + (j.progress || 0) + '/3)')))))).join(" • ")
+      : "Nenhuma Joia rastreada ainda (use Investigar Pistas).";
+    const corpseInfo = (eg?.corpses || []).filter((c) => !c.looted).map((c) => '💀 ' + c.name + ' (' + c.zone + ')').join(" • ") || "Nenhum cadáver ativo.";
+
+    const consultPanel = infoOpen ? (
+      '<div class="ca-box" style="margin-top:10px;gap:6px;">' +
+        '<div style="font-size:11.5px;color:#fda4af;">' + (radarLines.length ? radarLines.join("<br/>") : "📡 Radar limpo — nenhum Boss vivo detectado.") + '</div>' +
+        '<div style="font-size:11.5px;color:#d8b4fe;"><b>💎 Joias (' + (eg?.jewelsOwned?.length || 0) + '/4):</b> ' + jewelInfo + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;"><b>💀 Cadáveres no Mapa:</b> ' + corpseInfo + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;">💡 Para abrir o Dossiê completo de qualquer rival, clique no card dele em <b>SERES NA ARENA</b> na barra lateral.</div>' +
+      '</div>'
+    ) : '';
+
+    return '<div class="side-card" style="border-color:' + (isNight ? "var(--purple)" : "var(--amber)") + ';">' +
+      '<h4>' + (isNight ? ('🌙 NOITE ' + run.day + '/' + run.totalDays + ' — AÇÃO NOTURNA') : ('☀️ MANHÃ — DIA ' + run.day + '/' + run.totalDays + ' • ' + run.currentZone)) +
+        ' <span>HP ' + Math.round((f.hp / Math.max(1, f.hpMax)) * 100) + '% • NX ' + Math.round((f.nexus / Math.max(1, f.nexusMax)) * 100) + '%</span></h4>' +
+      '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">' +
+        (isNight ? 'Escolha 1 ação noturna (avança para o próximo dia). Invasões só funcionam em esconderijos descobertos.' : 'Escolha 1 ação da Manhã (avança para a Noite). Todas as ações abaixo compartilham o mesmo turno.') +
+      '</div>' +
+      '<div class="action-grid">' + mainBtns + '</div>' +
+      (ctxBtns.length ? ('<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.28);"><div style="font-size:10.5px;color:var(--tech);font-weight:700;margin-bottom:6px;">📍 OPORTUNIDADES EM ' + String(run.currentZone || "").toUpperCase() + ' (CONSOMEM O PERÍODO):</div><div class="action-grid">' + ctxBtns.join("") + '</div></div>') : '') +
+      instantBar +
+      '<div style="margin-top:8px;display:flex;justify-content:flex-end;">' +
+        '<button type="button" id="btn-toggle-war-radar" class="cb-collapse-btn">' + (infoOpen ? 'Recolher Radar, Joias & Cadáveres ▴' : '📡 Ver Radar de Bosses, Joias & Cadáveres ▾') + '</button>' +
+      '</div>' +
+      consultPanel +
+    '</div>';
   }
-
-
-  function buildChoicePinsHtml(ch) {
-    if (!ch) return "";
-    const pins = [];
-    if (ch.questCombat) pins.push('<span class="ch-pin fight">⚔️ Combate Real</span>');
-    const eff = ch.effects || {};
-    if (eff.arcanismo > 0)   pins.push('<span class="ch-pin arc">🔮 Arc</span>');
-    if (eff.atletismo > 0)   pins.push('<span class="ch-pin atl">💪 Atl</span>');
-    if (eff.experiencia > 0) pins.push('<span class="ch-pin exp">📚 Exp</span>');
-    if (eff.vontade > 0)     pins.push('<span class="ch-pin von">🔥 Von</span>');
-    if (eff.amizade > 0)     pins.push('<span class="ch-pin ami">💞 Vínculo</span>');
-    if (eff.unidades > 0)    pins.push('<span class="ch-pin uni">💰 +Uni</span>');
-    if (eff.unidades < 0)    pins.push('<span class="ch-pin cost">💰 Custo</span>');
-    if (eff.saude > 0)       pins.push('<span class="ch-pin heal">💚 Cura</span>');
-    if (eff.saude <= -8)     pins.push('<span class="ch-pin risk">⚠️ Risco</span>');
-    const t = ch.temp || {};
-    if (t.justica > 0)   pins.push('<span class="ch-pin al">⚖️ Justiça</span>');
-    if (t.compaixao > 0) pins.push('<span class="ch-pin al">💚 Compaixão</span>');
-    if (t.ambicao > 0)   pins.push('<span class="ch-pin al">👑 Ambição</span>');
-    if (t.obsessao > 0)  pins.push('<span class="ch-pin al">🔥 Obsessão</span>');
-    return pins.length ? '<div class="ch-pins-row">' + pins.slice(0, 4).join('') + '</div>' : '';
-  }
+  function buildWarHubTabsHtml(run) { return ""; }
 
   function renderRunStage() {
     if (!runStage) return;
@@ -1175,39 +1253,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       `;
     } else if (RUN.phase === "adventure_day" && RUN.warPeriod === "dia0" && !RUN.warTutorialDone && window.MVLife?.WarV2) {
       mainActionHtml = window.MVLife.WarV2.buildDay0TutorialHtml(RUN);
-    } else if (RUN.phase === "adventure_day") {
-      const f = RUN.fighter;
-      mainActionHtml = `
-        <div class="side-card" style="border-color:var(--amber);">
-          <h4>☀️ DIA ${RUN.day}/${RUN.totalDays} • ${RUN.currentZone} <span>HP ${Math.round((f.hp/f.hpMax)*100)}% • NX ${Math.round((f.nexus/f.nexusMax)*100)}%</span></h4>
-          <div class="action-grid">
-            <button type="button" class="btn btn-cyan" data-day="procurar_base" title="Descobre o esconderijo de um rival para poder atacá-lo à noite">🗺️ Procurar Esconderijo</button>
-            <button type="button" class="btn btn-cyan" data-day="investigar" title="Consome a Manhã: investiga rastros de competidores ou pistas das 4 Joias ocultas">🔍 Investigar Pistas (Rivais &amp; Joias)</button>
-            <button type="button" class="btn" id="btn-day-hide-turn" title="Consome a Manhã: apaga seus rastros e reduz sua Exposição perante todos os rivais">🕵️ Se Ocultar (-Exposição)</button>
-            <button type="button" class="btn btn-green" data-day="conversar" title="Tenta melhorar afinidade e construir aliança">💬 Conversar (+Afinidade)</button>
-            <button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome 1 cena de exploração finita deste universo">🧭 Explorar Zona (${RUN.zoneExplorations?.[RUN.currentZone] ?? 2} restantes)</button>
-            <button type="button" class="btn" data-day="preparar" title="Recupera +22% HP e +25% Nexus na base">⛺ Reforçar Base (+HP/+NX)</button>
-          </div>
-        </div>
-        ${buildWarHubTabsHtml(RUN)}
-      `;
-    } else if (RUN.phase === "adventure_night") {
-      const alive = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
-      const adjAlive = RUN.mapAreas?.length && window.MVLife?.Map ? alive.filter((r) => window.MVLife.Map.areAdjacent(RUN.mapAreas, RUN.currentAreaId, r.areaId)) : alive;
-      const known = adjAlive.filter((r) => r.hideoutFound);
-      mainActionHtml = `
-        <div class="side-card" style="border-color:var(--purple);">
-          <h4>🌙 NOITE ${RUN.day}/${RUN.totalDays} — AÇÃO NOTURNA <span>${known.length} esconderijo(s) encontrado(s)</span></h4>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Você só pode invadir rivais cujo esconderijo foi descoberto. Sair para <b>Reconhecimento</b> revela esconderijos, mas expõe você a ataques.</p>
-          <div class="action-grid">
-            ${known.map((r, i) => `<button type="button" class="btn btn-rose" data-hunt="${i}">⚔️ Invadir ${(r.infoKnown || 0) >= 25 ? r.name : "Esconderijo #" + (i + 1)} (${r.infoKnown}% Info)</button>`).join("")}
-            <button type="button" class="btn btn-purple" data-night="recon">👁️ Reconhecimento Noturno (+Esconderijo / Risco)</button>
-            <button type="button" class="btn btn-cyan" data-night="patrulhar">🦇 Patrulhar / Emboscar</button>
-            <button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>
-          </div>
-        </div>
-        ${buildWarHubTabsHtml(RUN)}
-      `;
+    } else if (RUN.phase === "adventure_day" || RUN.phase === "adventure_night") {
+      mainActionHtml = buildWarUnifiedMenuHtml(RUN);
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
       const _cbMin = Boolean(window._mvCombatMinimized);
       const _cbEnAv = (Number(RUN.activeCombat.player?.infoKnown || 0) >= 25 && (RUN.activeCombat.enemy?.avatarImg || RUN.activeCombat.enemy?.avatarUrl))
@@ -2564,6 +2611,9 @@ ${RUN.classId ? `<div class="skill-list-item">
       const retPhase = RUN.activePve?.returnPhase || "adventure_day";
       RUN.activePve = null;
       RUN.phase = retPhase;
+      if ((retPhase === "adventure_day" || retPhase === "adventure_night") && window.MVLife?.Run?.advanceWarPeriod) {
+        window.MVLife.Run.advanceWarPeriod(RUN);
+      }
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -2785,6 +2835,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       if (res.needSwapModal) { openItemSwapModal(); return; }
       if (!res.ok) { alert(res.msg); }
       popupEl?.classList.add("hidden");
+      if ((RUN.phase === "adventure_day" || RUN.phase === "adventure_night") && window.MVLife?.Run?.advanceWarPeriod) window.MVLife.Run.advanceWarPeriod(RUN);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -2896,6 +2947,73 @@ ${RUN.classId ? `<div class="skill-list-item">
         window.MVLife.Run.saveRun(RUN);
         renderRunStage();
       }
+    }
+  });
+
+  /* UNIFIED_WAR_HANDLERS */
+  function openMiracleChoiceModal() {
+    if (!popupEl || !popupBody) return;
+    popupBody.innerHTML =
+      '<span class="beta-badge">✨ ORIGEM: DIVINDADE • MILAGRE MANIFESTO (MV)</span>' +
+      '<h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:8px 0;">Escolha o Efeito do Milagre (1x por Guerra)</h3>' +
+      '<p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Aplica <b>▼ Fadiga Divina</b> até você descansar 100%.</p>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;">' +
+        '<button type="button" class="choice-btn" data-miracle-pick="restore"><span class="choice-num">1</span><div><b>💚 Restauração Divina</b><br/><small>Recupera 100% HP e 100% Nexus imediatamente.</small></div></button>' +
+        '<button type="button" class="choice-btn" data-miracle-pick="smite"><span class="choice-num">2</span><div><b>⚡ Julgamento Celestial</b><br/><small>Atinge um rival vivo causando -42% HP direto.</small></div></button>' +
+        '<button type="button" class="choice-btn" data-miracle-pick="feast"><span class="choice-num">3</span><div><b>👑 Bênção Absoluta</b><br/><small>Garante +2 setinhas ▲▲ no próximo combate decisivo.</small></div></button>' +
+        '<button type="button" class="choice-btn" data-miracle-pick="omniscience"><span class="choice-num">4</span><div><b>👁️ Onisciência</b><br/><small>Revela esconderijos e +40% Info de 2 rivais.</small></div></button>' +
+      '</div>' +
+      '<button type="button" id="btn-cancel-miracle" class="btn" style="margin-top:10px;width:100%;">Cancelar</button>';
+    popupEl.classList.remove("hidden");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!RUN) return;
+    if (e.target.closest("#btn-toggle-war-radar")) {
+      window._mvWarRadarOpen = !window._mvWarRadarOpen;
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-war-origin-act") && window.MVLife?.ClassActions) {
+      const res = window.MVLife.ClassActions.executeOriginAction(RUN);
+      if (res.needMiracleModal) { openMiracleChoiceModal(); return; }
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.advanceWarPeriod?.(RUN);
+      renderRunStage();
+      return;
+    }
+    const mirBtn = e.target.closest("[data-miracle-pick]");
+    if (mirBtn && window.MVLife?.ClassActions) {
+      const res = window.MVLife.ClassActions.executeOriginAction(RUN, mirBtn.dataset.miraclePick);
+      popupEl?.classList.add("hidden");
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.advanceWarPeriod?.(RUN);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-cancel-miracle")) { popupEl?.classList.add("hidden"); return; }
+
+    if (e.target.closest("#btn-war-class-act") && window.MVLife?.ClassActions) {
+      const res = window.MVLife.ClassActions.executeClassAction(RUN);
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.advanceWarPeriod?.(RUN);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-selo-tp") && window.MVLife?.ClassActions) {
+      const targetZ = document.getElementById("sel-selo-tp")?.value;
+      const res = window.MVLife.ClassActions.teleportWithSelo(RUN, targetZ);
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-selo-base") && window.MVLife?.ClassActions) {
+      const res = window.MVLife.ClassActions.returnToBaseWithSelo(RUN);
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
     }
   });
 })();

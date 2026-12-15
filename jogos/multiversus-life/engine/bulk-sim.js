@@ -372,12 +372,12 @@ window.MVLife.BulkSim = (() => {
     const classes = rules.classes || [];
     const clsMod = {
       vanguarda:    { atk: 0.99, def: 8  },
-      berserker:    { atk: 1.01, def: -3 },
+      berserker:    { atk: 1.04, def: -2 },
       arcanista:    { atk: 1.04, def: 4  },
       cacador:      { atk: 0.96, def: 2  },
       sombra:       { atk: 0.97, def: 2  },
-      estrategista: { atk: 1.05, def: 7  },
-      diplomata:    { atk: 1.00, def: 6  }
+      estrategista: { atk: 1.03, def: 5  },
+      diplomata:    { atk: 1.02, def: 7  }
     };
     const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & EQUILÍBRIO POR ASSINATURA) ==="];
     classes.forEach((clsA) => {

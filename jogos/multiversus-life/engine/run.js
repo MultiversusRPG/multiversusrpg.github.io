@@ -1075,29 +1075,108 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+
+  function advanceWarPeriod(state) {
+    if (!state) return state;
+    if (state.phase === "adventure_day") {
+      maybeDuskEvent(state);
+      state.phase = "adventure_night";
+      state.warPeriod = "noite";
+    } else if (state.phase === "adventure_night") {
+      endNightAndRest(state);
+    }
+    saveRun(state);
+    return state;
+  }
+
   function resolveDayEvent(state, choiceIdx) {
     const ev = state.pendingEvent;
     if (!ev) return state;
     const ch = ev.choices[choiceIdx] || ev.choices[0];
     const rival = state.rivals.find((r) => r.name === ev.rivalRef);
+    const chips = ["Evento da Guerra"];
+
     if (ch.infoGain && rival) {
       rival.infoKnown = Math.min(100, (rival.infoKnown || 0) + ch.infoGain);
+      rival.info = rival.infoKnown;
       state.infoHistory.push(`Dia ${state.day}: Evento com ${rival.name} → Info ${rival.infoKnown}%`);
     }
     if (ch.affinity && rival) rival.affinity = Math.max(-5, Math.min(5, (rival.affinity || 0) + ch.affinity));
-    if (ch.unidades) state.stats.unidades += ch.unidades;
-    if (ch.healHpPct) state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * ch.healHpPct / 100));
-    if (ch.healNxPct) state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * ch.healNxPct / 100));
-    if (ch.spCheck && state.stats.experiencia >= ch.spCheck) state.fighter.systemPoints += 1;
-    if (ch.saude) state.stats.saude = Math.min(100, state.stats.saude + ch.saude);
+    if (ch.unidades) state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + ch.unidades);
+    if (ch.healHpPct && state.fighter) state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * ch.healHpPct / 100));
+    if (ch.healNxPct && state.fighter) state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * ch.healNxPct / 100));
+    if (ch.spCheck && state.stats.experiencia >= ch.spCheck && state.fighter) state.fighter.systemPoints += 1;
+    if (ch.saude) state.stats.saude = Math.max(0, Math.min(100, (state.stats.saude || 80) + ch.saude));
+
+    // Aplica ch.effects (usado nas Micro-Quests das 4 Joias e Dados & Diabos na Guerra!)
+    if (ch.effects) {
+      for (const [k, v] of Object.entries(ch.effects)) {
+        if (k === "unidades") state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + v);
+        else if (k === "saude") {
+          state.stats.saude = Math.max(0, Math.min(100, (state.stats.saude || 80) + v));
+          if (v < 0 && state.fighter) state.fighter.hp = Math.max(5, state.fighter.hp + Math.round(state.fighter.hpMax * (v / 100)));
+          if (v > 0 && state.fighter) state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * (v / 100)));
+        } else if (state.stats[k] !== undefined) {
+          state.stats[k] = Math.min(140, Math.max(0, state.stats[k] + v));
+        }
+      }
+    }
+    if (ch.temp && state.temperament) {
+      for (const [tk, tv] of Object.entries(ch.temp)) state.temperament[tk] = (state.temperament[tk] || 0) + tv;
+    }
+
+    // Avança Micro-Quest das 4 Joias Multiversais (1/3 -> 2/3 -> 3/3 Conquistada!)
+    if (ch.jewelAdvance && window.MVLife?.Endgame) {
+      const eg = window.MVLife.Endgame.ensureEndgameState(state);
+      const ja = ch.jewelAdvance;
+      const jm = (eg.jewelsMap || []).find((x) => x.id === ja.jewelId);
+      const def = window.MVLife.Endgame.JEWEL_DEFS.find((d) => d.id === ja.jewelId);
+      if (jm && def && ja.success) {
+        jm.progress = (jm.progress || 0) + 1;
+        jm.discovered = true;
+        if (jm.progress >= 3 && !jm.claimed) {
+          jm.claimed = true;
+          if (!eg.jewelsOwned.includes(jm.id)) eg.jewelsOwned.push(jm.id);
+          state.acquiredItems = state.acquiredItems || [];
+          state.acquiredItems.push({ ...def.item });
+          if (state.fighter) {
+            state.fighter.pg = (state.fighter.pg || 55) + (def.item.pg || 0);
+            state.fighter.defense = (state.fighter.defense || 0) + (def.item.def || 0);
+            if (def.item.hp) { state.fighter.hpMax += def.item.hp; state.fighter.hp += def.item.hp; }
+            if (def.item.nx) { state.fighter.nexusMax += def.item.nx; state.fighter.nexus += def.item.nx; }
+          }
+          chips.push(`${def.icon} Joia Conquistada (${eg.jewelsOwned.length}/4)`);
+          if (eg.jewelsOwned.length >= 4) window.MVLife?.Meta?.unlockAchievement?.("end_four_jewels_ach", state.achievementsUnlocked);
+        } else {
+          chips.push(`${def.icon} Joia ${jm.progress}/3`);
+        }
+      }
+    }
+
+    // Processa endgameHook (Pacto Dados & Diabos na Guerra!)
+    if (ch.endgameHook && window.MVLife?.Endgame) {
+      const eg = window.MVLife.Endgame.ensureEndgameState(state);
+      const eh = ch.endgameHook;
+      if (eh.bountyReset) eg.bounty = 0;
+      if (eh.bountyAdd) window.MVLife.Endgame.recordReputation(state, { bountyAdd: eh.bountyAdd });
+      if (eh.dragonAdd) window.MVLife.Endgame.recordReputation(state, { dragonAdd: eh.dragonAdd });
+      if (eh.factionSide) eg.factionSide = eh.factionSide;
+      if (eh.ach) window.MVLife?.Meta?.unlockAchievement?.(eh.ach, state.achievementsUnlocked);
+      if (eh.pact === "rafael") {
+        eg.pactTaken = "rafael";
+        if (state.fighter) {
+          state.fighter.pg = (state.fighter.pg || 50) + 28;
+          state.fighter.hpMax = Math.max(50, Math.round(state.fighter.hpMax * 0.78));
+          state.fighter.hp = state.fighter.hpMax;
+        }
+        chips.push("🔥 Pacto de Rafael");
+      }
+    }
 
     if (rival && (rival.infoKnown >= 40 || ch.findHideout)) rival.hideoutFound = true;
-    pushChron(state, ch.log.replace(/\{RIVAL\}/g, ev.rivalRef), ["Evento Diurno"], ev.renderedText || "", ch.label || "");
+    pushChron(state, (ch.log || "Evento concluído.").replace(/\{RIVAL\}/g, ev.rivalRef || "Rival"), chips, ev.renderedText || "", ch.label || "");
     state.pendingEvent = null;
-    maybeDuskEvent(state);
-    state.phase = "adventure_night";
-    saveRun(state);
-    return state;
+    return advanceWarPeriod(state);
   }
 
   function doNightAction(state, action, targetIdx) {
@@ -1298,6 +1377,14 @@ window.MVLife.Run = (() => {
             r.zone = fallbackArea.name;
           }
         });
+        if (state.pveWorld?.miniBoss?.alive && state.pveWorld.miniBoss.zone === collapsedArea.name) {
+          state.pveWorld.miniBoss.zone = fallbackArea.name;
+          extra += ` ⚠️ ${state.pveWorld.miniBoss.name} migrou para ${fallbackArea.name}!`;
+        }
+        if (state.pveWorld?.boss?.alive && state.pveWorld.boss.zone === collapsedArea.name) {
+          state.pveWorld.boss.zone = fallbackArea.name;
+          extra += ` ☠️ ${state.pveWorld.boss.name} avançou para ${fallbackArea.name}!`;
+        }
         pushChron(state, `🌪️ [Mapa Colapsando] "${collapsedArea.name}" desapareceu do Lobby!${extra}`, ["Área Perdida"]);
       }
     }
@@ -1693,8 +1780,8 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.PvE?.tickNpcPveActivity) window.MVLife.PvE.tickNpcPveActivity(state);
     if (window.MVLife?.AITactics?.runStrategicWarTurn) window.MVLife.AITactics.runStrategicWarTurn(state); else simulateNpcWarClashes(state);
     if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
-    state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    if (!state.pendingEvent) return advanceWarPeriod(state);
     saveRun(state);
     return state;
   }
@@ -1759,8 +1846,8 @@ window.MVLife.Run = (() => {
       return state;
     }
     pushChron(state, `🧭 [Exploração • ${res.uni}] ${res.scene.title}: ${res.scene.log}${res.extraNote || ""}`, [`Restantes: ${res.remAfter}`]);
-    state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    if (!state.pendingEvent) return advanceWarPeriod(state);
     saveRun(state);
     return state;
   }
@@ -1891,7 +1978,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    advanceToLobby: _advanceToLobbyAlias,
+    advanceWarPeriod, advanceToLobby: _advanceToLobbyAlias,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
