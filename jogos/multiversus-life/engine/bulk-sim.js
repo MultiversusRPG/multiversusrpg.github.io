@@ -4,32 +4,29 @@ window.MVLife.BulkSim = (() => {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pct = (n, d) => d ? ((n / d) * 100).toFixed(1) + "%" : "0.0%";
+  const tickUi = () => new Promise((r) => setTimeout(r, 10));
 
-  function runBulkLifeAnalysis({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 200) {
+  async function runBulkLifeAnalysis({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 200, onProgress = null) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const prevSim = window.MVLife._SIM_MODE;
     window.MVLife._SIM_MODE = true;
     const t0 = performance.now();
     try {
       const focuses = (window.MVLife.Run.FOCUS_DEFS || []).map((f) => f.id);
-      const byPot = {};
-      const byOrigin = {};
-      const byLoc = {};
-      const questHits = {};
-      const globalHits = {};
-      const synHits = {};
-      let globalDeaths = 0;
-      let totalBonds = 0, lovers = 0, comrades = 0, rivals = 0;
+      const byPot = {}, questHits = {}, globalHits = {}, synHits = {};
+      let globalDeaths = 0, totalBonds = 0, lovers = 0, comrades = 0, rivals = 0;
       let totalItems = 0, totalActives = 0, totalPassives = 0, totalTechs = 0;
-      let totalBounty = 0, totalDragon = 0, houndsCount = 0, devilsCount = 0;
-      let totalEventsTriggered = 0;
+      let totalBounty = 0, totalDragon = 0, houndsCount = 0, devilsCount = 0, totalEvents = 0;
 
       for (let i = 0; i < count; i++) {
+        if (i % 20 === 0) {
+          onProgress?.(Math.round((i / count) * 100), `Simulando vida ${i + 1}/${count}...`);
+          await tickUi();
+        }
         const ori = pick(rules.origins);
         const loc = pick(rules.locations);
         const st = window.MVLife.Run.createNewRun({
-          name: `SimLife#${i + 1}`,
-          originId: ori.id,
-          locationId: loc.id,
+          name: `SimLife#${i + 1}`, originId: ori.id, locationId: loc.id,
           rules, eventsData, namesData, liveSync, areasData, expansionData
         });
         st._isSim = true;
@@ -38,7 +35,7 @@ window.MVLife.BulkSim = (() => {
         while (st.phase === "cycles" && guard < 45) {
           guard++;
           if (st.pendingEvent) {
-            totalEventsTriggered++;
+            totalEvents++;
             const chIdx = Math.floor(Math.random() * Math.max(1, (st.pendingEvent.choices || []).length));
             window.MVLife.Run.resolveCycleEvent(st, chIdx, rules, expansionData);
             continue;
@@ -46,7 +43,7 @@ window.MVLife.BulkSim = (() => {
           const foc = pick(focuses.length ? focuses : ["equilibrado"]);
           window.MVLife.Run.stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
           if (st.pendingEvent) {
-            totalEventsTriggered++;
+            totalEvents++;
             const chIdx = Math.floor(Math.random() * Math.max(1, (st.pendingEvent.choices || []).length));
             window.MVLife.Run.resolveCycleEvent(st, chIdx, rules, expansionData);
           }
@@ -54,19 +51,14 @@ window.MVLife.BulkSim = (() => {
         }
 
         if (st.phase === "epilogue_playable" || (st.stats?.saude || 0) <= 0) globalDeaths++;
-
         const s = st.stats || {};
         const avgStat = Math.round(((s.arcanismo || 0) + (s.atletismo || 0) + (s.experiencia || 0) + (s.vontade || 0) + (s.amizade || 0)) / 5);
 
         byPot[st.potential] = byPot[st.potential] || { n: 0, sumAvg: 0, sumUni: 0 };
         byPot[st.potential].n++; byPot[st.potential].sumAvg += avgStat; byPot[st.potential].sumUni += (s.unidades || 0);
 
-        byOrigin[ori.id] = (byOrigin[ori.id] || 0) + 1;
-        byLoc[loc.id] = (byLoc[loc.id] || 0) + 1;
-
         Object.keys(st.questState?.completed || {}).forEach((q) => { questHits[q] = (questHits[q] || 0) + 1; });
         (st.questState?.globalsDone || []).forEach((g) => { globalHits[g] = (globalHits[g] || 0) + 1; });
-
         const syns = window.MVLife?.Endgame?.detectSynergies ? window.MVLife.Endgame.detectSynergies(st) : [];
         syns.forEach((sy) => { synHits[sy.name] = (synHits[sy.name] || 0) + 1; });
 
@@ -88,54 +80,49 @@ window.MVLife.BulkSim = (() => {
         if (eg.devilsTriggered) devilsCount++;
       }
 
+      onProgress?.(100, "Concluído!");
       const ms = Math.round(performance.now() - t0);
-      const potOrder = ["C", "B", "A", "S", "SS", "MV"];
-      const potLines = potOrder.filter((p) => byPot[p]).map((p) => {
+      const potLines = ["C", "B", "A", "S", "SS", "MV"].filter((p) => byPot[p]).map((p) => {
         const d = byPot[p];
         return `• Pot ${p.padEnd(2)}: ${String(d.n).padStart(3)} vidas (${pct(d.n, count)}) | Média Stats: ${Math.round(d.sumAvg / d.n)} | Média Uni: ${Math.round(d.sumUni / d.n)}`;
       });
-
       const qLines = Object.entries(questHits).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  - ${k}: ${v} (${pct(v, count)})`);
       const gLines = Object.entries(globalHits).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  - ${k}: ${v} (${pct(v, count)})`);
       const sLines = Object.entries(synHits).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `  - ${k}: ${v} (${pct(v, count)})`);
 
       const alerts = [];
-      if (globalDeaths / count > 0.25) alerts.push(`⚠ Mortalidade em Eventos Globais alta (${pct(globalDeaths, count)}) — considerar aliviar dano.`);
-      if (totalItems / count < 1.3) alerts.push(`⚠ Média de Itens baixa (${(totalItems / count).toFixed(2)}/vida) — revisar chance de loot.`);
-      if (!Object.keys(synHits).length) alerts.push(`⚠ Nenhuma Sinergia disparou nos ciclos — requisitos podem estar muito altos.`);
-      if (!alerts.length) alerts.push(`✔ Curva geral de Vidas dentro dos parâmetros esperados.`);
+      if (globalDeaths / count > 0.25) alerts.push(`⚠ Mortalidade em Eventos Globais alta (${pct(globalDeaths, count)})`);
+      if (totalItems / count < 1.2) alerts.push(`⚠ Média de Itens baixa (${(totalItems / count).toFixed(2)}/vida)`);
+      if (!Object.keys(synHits).length) alerts.push(`⚠ Nenhuma Sinergia disparou nos ciclos`);
+      if (!alerts.length) alerts.push(`✔ Curva geral de Vidas equilibrada!`);
 
       return [
         `=== 📊 RELATÓRIO BRUTO DE VIDAS (${count} RUNS • ${ms}ms • 100% ISOLADO) ===`,
-        `\n[1. PROGRESSÃO POR POTENCIAL]`,
-        ...potLines,
+        `\n[1. PROGRESSÃO POR POTENCIAL]`, ...potLines,
         `\n[2. MÉDIAS POR VIDA (ATÉ O LOBBY)]`,
-        `• Eventos resolvidos/vida: ${(totalEventsTriggered / count).toFixed(1)} | Mortes antes do Lobby: ${globalDeaths} (${pct(globalDeaths, count)})`,
+        `• Eventos resolvidos/vida: ${(totalEvents / count).toFixed(1)} | Mortes antes do Lobby: ${globalDeaths} (${pct(globalDeaths, count)})`,
         `• Kit médio: ${(totalItems / count).toFixed(2)} Itens | ${(totalActives / count).toFixed(2)} Ativas | ${(totalPassives / count).toFixed(2)} Passivas | ${(totalTechs / count).toFixed(2)} Técnicas`,
         `• Vínculos médios: ${(totalBonds / count).toFixed(1)}/vida (Camaradas: ${(comrades / count).toFixed(2)}, Amantes: ${(lovers / count).toFixed(2)}, Rivais/Inimigos: ${(rivals / count).toFixed(2)})`,
         `• CPJAUR/D.R.A.G.O.N.: Cartaz médio ${Math.round(totalBounty / count).toLocaleString("pt-BR")} U | Patente média ${Math.round(totalDragon / count)} pts | Cães de Caça: ${houndsCount}x | Dados & Diabos: ${devilsCount}x`,
-        `\n[3. QUESTS TEIA CONCLUÍDAS]`,
-        ...(qLines.length ? qLines : ["  (nenhuma concluída)"]),
-        `\n[4. EVENTOS GLOBAIS DISPARADOS]`,
-        ...(gLines.length ? gLines : ["  (nenhum disparado)"]),
-        `\n[5. TOP SINERGIAS DESPERTAS]`,
-        ...(sLines.length ? sLines : ["  (nenhuma sinergia despertou antes do Lobby)"]),
-        `\n[6. ALERTAS DE BALANCEAMENTO]`,
-        ...alerts
+        `\n[3. QUESTS TEIA CONCLUÍDAS]`, ...(qLines.length ? qLines : ["  (nenhuma concluída)"]),
+        `\n[4. EVENTOS GLOBAIS DISPARADOS]`, ...(gLines.length ? gLines : ["  (nenhum disparado)"]),
+        `\n[5. TOP SINERGIAS DESPERTAS]`, ...(sLines.length ? sLines : ["  (nenhuma sinergia despertou antes do Lobby)"]),
+        `\n[6. ALERTAS DE BALANCEAMENTO]`, ...alerts
       ].join("\n");
+    } catch (err) {
+      return `❌ ERRO NO TESTE BRUTO DE VIDAS:\n${err?.stack || err?.message || err}`;
     } finally {
       window.MVLife._SIM_MODE = prevSim;
     }
   }
 
-  function runBulkWarAnalysis({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 100) {
+  async function runBulkWarAnalysis({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 100, onProgress = null) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const prevSim = window.MVLife._SIM_MODE;
     window.MVLife._SIM_MODE = true;
     const t0 = performance.now();
     try {
-      const classStats = {};
-      const originStats = {};
-      const potStats = {};
+      const classStats = {}, originStats = {}, potStats = {}, styleWins = {};
       let playerWins = 0, playerDeaths = 0, playerSurrenders = 0;
       let destroyerSpawns = 0, destroyerDefeated = 0;
       let miniBossKills = 0, bossKills = 0, totalLevelUps = 0;
@@ -143,78 +130,62 @@ window.MVLife.BulkSim = (() => {
       let totalNpcDeaths = 0, totalNpcSurrenders = 0, sumSurvivorsAtFeast = 0;
 
       for (let i = 0; i < count; i++) {
+        if (i % 10 === 0) {
+          onProgress?.(Math.round((i / count) * 100), `Simulando Guerra ${i + 1}/${count}...`);
+          await tickUi();
+        }
         const ori = pick(rules.origins);
         const loc = pick(rules.locations);
         const st = window.MVLife.Run.createNewRun({
-          name: `SimWar#${i + 1}`,
-          originId: ori.id,
-          locationId: loc.id,
+          name: `SimWar#${i + 1}`, originId: ori.id, locationId: loc.id,
           rules, eventsData, namesData, liveSync, areasData, expansionData
         });
         st._isSim = true;
 
-        // Simula rapidamente os ciclos até o Lobby
         for (let c = 0; c < 18 && st.phase === "cycles"; c++) {
           const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "experiencia", "procurar_mestre", "procurar_itens"]);
           window.MVLife.Run.stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
           if (st.pendingEvent) window.MVLife.Run.resolveCycleEvent(st, 0, rules, expansionData);
         }
-        if (st.phase !== "cycles") { st.phase = "cycles"; st.stats.saude = Math.max(40, st.stats.saude || 60); }
+        if (st.phase !== "cycles") { st.phase = "cycles"; st.stats.saude = Math.max(45, st.stats.saude || 65); }
 
         window.MVLife.Run.advanceToLobby(st, rules, eventsData, namesData, liveSync, areasData, expansionData);
         if (st.hasSystemDestroyer) destroyerSpawns++;
 
         const clsId = st.classId || "vanguarda";
-        classStats[clsId] = classStats[clsId] || { n: 0, w: 0 };
-        classStats[clsId].n++;
-        originStats[ori.id] = originStats[ori.id] || { n: 0, w: 0 };
-        originStats[ori.id].n++;
-        potStats[st.potential] = potStats[st.potential] || { n: 0, w: 0 };
-        potStats[st.potential].n++;
+        classStats[clsId] = classStats[clsId] || { n: 0, w: 0 }; classStats[clsId].n++;
+        originStats[ori.id] = originStats[ori.id] || { n: 0, w: 0 }; originStats[ori.id].n++;
+        potStats[st.potential] = potStats[st.potential] || { n: 0, w: 0 }; potStats[st.potential].n++;
 
-        // Simula os dias da Guerra v2 (PvE, Joias, Confrontos NPCs, Ações de Classe/Origem e Feast!)
         const totalDays = st.totalDays || 9;
         for (let d = 1; d <= totalDays; d++) {
           st.day = d;
-          // Simula ação diária do jogador (PvE / Joia / Origem / Classe)
           if (window.MVLife?.PvE && st.pveWorld) {
             const mobsHere = (st.pveWorld.creaturesByZone?.[st.currentZone] || []).filter((m) => m.alive);
-            if (mobsHere.length && Math.random() < 0.45) {
-              const m = mobsHere[0];
-              if ((st.fighter?.pg || 45) >= (m.pg || 25) * 0.9) {
-                m.alive = false; m.hp = 0;
-                window.MVLife.PvE.grantXp(st, m.xp || 25);
-              }
+            if (mobsHere.length && Math.random() < 0.45 && (st.fighter?.pg || 45) >= (mobsHere[0].pg || 25) * 0.9) {
+              mobsHere[0].alive = false; mobsHere[0].hp = 0;
+              window.MVLife.PvE.grantXp(st, mobsHere[0].xp || 25);
             }
             if (st.pveWorld.miniBoss?.alive && st.pveWorld.miniBoss.zone === st.currentZone && (st.fighter?.pg || 45) >= 58) {
               st.pveWorld.miniBoss.alive = false; st.pveWorld.miniBoss.hp = 0; st.pveWorld.miniBossKilled = true;
-              miniBossKills++;
-              window.MVLife.PvE.grantXp(st, 115);
+              miniBossKills++; window.MVLife.PvE.grantXp(st, 115);
             }
             if (st.pveWorld.boss?.alive && st.pveWorld.boss.zone === st.currentZone && (st.fighter?.pg || 45) >= 85) {
               st.pveWorld.boss.alive = false; st.pveWorld.boss.hp = 0; st.pveWorld.bossKilled = true;
-              bossKills++;
-              window.MVLife.PvE.grantXp(st, 240);
+              bossKills++; window.MVLife.PvE.grantXp(st, 240);
             }
           }
-          // Level ups automáticos na simulação
           while ((st.pendingLevelUps || 0) > 0 && window.MVLife?.PvE) {
-            totalLevelUps++;
-            window.MVLife.PvE.applyLevelUpChoice(st, "equilibrado", "active:0");
+            totalLevelUps++; window.MVLife.PvE.applyLevelUpChoice(st, "equilibrado", "active:0");
           }
 
-          // Tenta coletar Joia se estiver na mesma zona
           const eg = window.MVLife?.Endgame?.ensureEndgameState?.(st);
           const jHere = (eg?.jewelsMap || []).find((j) => !j.claimed && !j.lost && !j.despawned && !j.claimedBy && j.zone === st.currentZone);
           if (jHere) {
             jHere.progress = (jHere.progress || 0) + 2;
-            if (jHere.progress >= 3) {
-              jHere.claimed = true;
-              eg.jewelsOwned.push(jHere.id);
-            }
+            if (jHere.progress >= 3) { jHere.claimed = true; eg.jewelsOwned.push(jHere.id); }
           }
 
-          // Movimento aleatório em 40% dos dias + Colapso gradual nos últimos dias + Clashes de NPCs + Joias NPCs
           const openZ = (st.adventureMap || []).filter((z) => !z.collapsed);
           if (d >= 4 && openZ.length > 2) {
             const col = openZ.find((z) => !(st.feastZones || []).includes(z.name));
@@ -222,117 +193,116 @@ window.MVLife.BulkSim = (() => {
           }
           if (openZ.length && Math.random() < 0.45) st.currentZone = pick(openZ).name;
 
-          if (window.MVLife?.Run?.simulateNpcWarClashes) window.MVLife.Run.simulateNpcWarClashes(st);
-          if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(st);
-          if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(st);
+          window.MVLife?.AITactics?.runStrategicWarTurn?.(st);
+          window.MVLife?.Endgame?.tickNpcJewelsAndDespawn?.(st);
+          window.MVLife?.Endgame?.syncLostJewels?.(st);
         }
 
-        // Chegada ao Feast: calcula sobreviventes e resolve duelo final
         const aliveRivals = (st.rivals || []).filter((r) => r.alive && !r.surrendered);
         sumSurvivorsAtFeast += aliveRivals.length + 1;
 
         let wonFeast = true;
         if (aliveRivals.length) {
           const bossFinal = aliveRivals.slice().sort((a, b) => (b.fighter?.pg || 0) - (a.fighter?.pg || 0))[0];
-          const pMods = window.MVLife?.ClassActions?.prepareCombatModifiers ? window.MVLife.ClassActions.prepareCombatModifiers(st, bossFinal) : [];
+          const bStyle = window.MVLife?.AITactics?.resolveFightStyle?.(bossFinal);
+          const basePg = st.fighter?.pg || 50;
+          window.MVLife?.ClassActions?.prepareCombatModifiers?.(st, bossFinal);
           const syns = window.MVLife?.Endgame?.detectSynergies ? window.MVLife.Endgame.detectSynergies(st) : [];
-          const pScore = (st.fighter?.pg || 50) * (1 + (syns.length ? 0.14 : 0)) + (st.fighter?.hpMax || 100) * 0.18 + rnd(-12, 14);
-          const rScore = (bossFinal.fighter?.pg || 50) + (bossFinal.fighter?.hpMax || 100) * 0.18 + rnd(-12, 14);
-          if (window.MVLife?.ClassActions?.cleanupAfterCombat) window.MVLife.ClassActions.cleanupAfterCombat(st);
+          if (syns.length && st.fighter) st.fighter.pg = Math.round(st.fighter.pg * (1 + (syns[0].bonus?.pgPct || 0.12)));
+          window.MVLife?.AITactics?.clampCombatPower?.(st.fighter, basePg);
 
-          if (pScore >= rScore) {
+          // Simula duelo tático de até 5 rodadas com decisão real da IA (cura, defesa, selo de emergência, ativa)
+          let pHp = st.fighter?.hp || 100;
+          let rHp = bossFinal.fighter?.hp || 100;
+          for (let rd = 1; rd <= 6 && pHp > 0 && rHp > 0; rd++) {
+            const aiAct = window.MVLife?.AITactics?.decideCombatAction?.(bossFinal, st.fighter, rd) || { type: "basic" };
+            const pDmg = Math.max(8, Math.round((st.fighter?.pg || 55) * 0.42 + rnd(2, 10) - (bossFinal.fighter?.defense || 0) * 0.35));
+            const rDmgMult = aiAct.type === "active" ? 1.25 : (aiAct.type === "defend" ? 0.45 : 1.0);
+            const rDmg = Math.max(6, Math.round((bossFinal.fighter?.pg || 55) * 0.40 * rDmgMult + rnd(2, 10) - (st.fighter?.defense || 0) * 0.35));
+            rHp -= aiAct.type === "defend" ? Math.round(pDmg * 0.60) : pDmg;
+            if (rHp > 0) pHp -= rDmg;
+          }
+          window.MVLife?.ClassActions?.cleanupAfterCombat?.(st);
+
+          if (pHp >= rHp) {
             wonFeast = true;
             if (bossFinal.isSystemDestroyer) destroyerDefeated++;
           } else {
             wonFeast = false;
-            if (!bossFinal.isSystemDestroyer && Math.random() < 0.25) playerSurrenders++;
+            if (bStyle) styleWins[bStyle.name] = (styleWins[bStyle.name] || 0) + 1;
+            if (!bossFinal.isSystemDestroyer && Math.random() < 0.28) playerSurrenders++;
             else playerDeaths++;
           }
         }
 
-        if (wonFeast) {
-          playerWins++;
-          classStats[clsId].w++;
-          originStats[ori.id].w++;
-          potStats[st.potential].w++;
-        }
-
-        (st.rivals || []).forEach((r) => {
-          if (r.surrendered) totalNpcSurrenders++;
-          else if (!r.alive) totalNpcDeaths++;
-        });
-
+        if (wonFeast) { playerWins++; classStats[clsId].w++; originStats[ori.id].w++; potStats[st.potential].w++; }
+        (st.rivals || []).forEach((r) => { if (r.surrendered) totalNpcSurrenders++; else if (!r.alive) totalNpcDeaths++; });
         const eg = st.endgame || {};
         (eg.jewelsMap || []).forEach((j) => {
-          if (j.claimed) jewelPlayer++;
-          else if (j.claimedBy) jewelNpc++;
-          else if (j.despawned) jewelDespawn++;
-          else if (j.lost) jewelLost++;
+          if (j.claimed) jewelPlayer++; else if (j.claimedBy) jewelNpc++; else if (j.despawned) jewelDespawn++; else if (j.lost) jewelLost++;
         });
         if ((eg.jewelsOwned || []).length >= 4) fourJewelRuns++;
       }
 
+      onProgress?.(100, "Concluído!");
       const ms = Math.round(performance.now() - t0);
       const alerts = [];
       const clsLines = Object.entries(classStats).sort((a, b) => (b[1].w / b[1].n) - (a[1].w / a[1].n)).map(([k, v]) => {
         const wr = v.w / Math.max(1, v.n);
-        if (v.n >= 5 && wr > 0.72) alerts.push(`⚠ Classe "${k}" muito forte (${pct(v.w, v.n)} winrate)`);
-        if (v.n >= 5 && wr < 0.28) alerts.push(`⚠ Classe "${k}" fraca (${pct(v.w, v.n)} winrate)`);
+        if (v.n >= 5 && wr > 0.75) alerts.push(`⚠ Classe "${k}" acima da curva (${pct(v.w, v.n)})`);
+        if (v.n >= 5 && wr < 0.25) alerts.push(`⚠ Classe "${k}" abaixo da curva (${pct(v.w, v.n)})`);
         return `• ${k.padEnd(13)}: ${v.w}/${v.n} vitórias (${pct(v.w, v.n)})`;
       });
       const oriLines = Object.entries(originStats).map(([k, v]) => `• ${k.padEnd(10)}: ${v.w}/${v.n} (${pct(v.w, v.n)})`);
       const potLines = ["C", "B", "A", "S", "SS", "MV"].filter((p) => potStats[p]).map((p) => `• Pot ${p.padEnd(2)}: ${potStats[p].w}/${potStats[p].n} (${pct(potStats[p].w, potStats[p].n)})`);
+      const stLines = Object.entries(styleWins).sort((a, b) => b[1] - a[1]).map(([k, v]) => `  - ${k}: derrubou o jogador ${v}x`);
 
-      if (sumSurvivorsAtFeast / count > 5.5) alerts.push(`⚠ Muitos competidores chegando vivos ao Feast (média ${(sumSurvivorsAtFeast / count).toFixed(1)}) — aumentar letalidade dos clashes IA.`);
-      if (!alerts.length) alerts.push(`✔ Classes, Origens e ritmo do Feast bem equilibrados!`);
+      const avgSurv = sumSurvivorsAtFeast / count;
+      if (avgSurv > 5.0) alerts.push(`⚠ Muitos vivos chegando ao Feast (${avgSurv.toFixed(1)})`);
+      if (avgSurv < 1.8) alerts.push(`⚠ Poucos vivos chegando ao Feast (${avgSurv.toFixed(1)})`);
+      if (!alerts.length) alerts.push(`✔ Classes, Origens, IA Tática e ritmo do Feast equilibrados!`);
 
       return [
-        `=== ⚔️ RELATÓRIO BRUTO DE GUERRAS v2 (${count} GUERRAS • ${ms}ms • 100% ISOLADO) ===`,
+        `=== ⚔️ RELATÓRIO BRUTO DE GUERRAS v2 (${count} GUERRAS • ${ms}ms • IA TÁTICA ATIVA) ===`,
         `\n[1. DESFECHO GERAL DO JOGADOR]`,
         `• Campeão do Feast: ${playerWins} (${pct(playerWins, count)}) | Mortes: ${playerDeaths} (${pct(playerDeaths, count)}) | Rendições: ${playerSurrenders} (${pct(playerSurrenders, count)})`,
-        `• Média de vivos chegando no Feast: ${(sumSurvivorsAtFeast / count).toFixed(1)} | NPCs mortos/guerra: ${(totalNpcDeaths / count).toFixed(1)} | NPCs rendidos/guerra: ${(totalNpcSurrenders / count).toFixed(1)}`,
-        `\n[2. WINRATE POR CLASSE (7 CLASSES)]`,
-        ...clsLines,
-        `\n[3. WINRATE POR ORIGEM & POTENCIAL]`,
-        ...oriLines,
-        ...potLines,
-        `\n[4. PvE, DESTRUIDOR #8 & 4 JOIAS MULTIVERSAIS]`,
+        `• Média de vivos no Feast: ${avgSurv.toFixed(1)} | NPCs mortos/guerra: ${(totalNpcDeaths / count).toFixed(1)} | NPCs rendidos/guerra: ${(totalNpcSurrenders / count).toFixed(1)}`,
+        `\n[2. WINRATE POR CLASSE (7 CLASSES)]`, ...clsLines,
+        `\n[3. WINRATE POR ORIGEM & POTENCIAL]`, ...oriLines, ...potLines,
+        `\n[4. ESTILOS DE IA QUE MAIS DERAM TRABALHO NO FEAST]`, ...(stLines.length ? stLines : ["  (nenhum derrotou o jogador)"]),
+        `\n[5. PvE, DESTRUIDOR #8 & 4 JOIAS MULTIVERSAIS]`,
         `• Mini-Boss abatidos: ${miniBossKills} | Boss MV abatidos: ${bossKills} | Level Ups médios/guerra: ${(totalLevelUps / count).toFixed(2)}`,
         `• Destruidor de Sistemas (#8): invadiu ${destroyerSpawns} guerras (${pct(destroyerSpawns, count)}) | derrotado ${destroyerDefeated}x`,
         `• Destino das 4 Joias (${count * 4} totais): Jogador ${jewelPlayer} | NPCs ${jewelNpc} | Colapso ${jewelLost} | Despawn ${jewelDespawn} | Runs 4/4 Joias: ${fourJewelRuns}`,
-        `\n[5. ALERTAS AUTOMÁTICOS DE BALANCEAMENTO]`,
-        ...alerts
+        `\n[6. ALERTAS AUTOMÁTICOS DE BALANCEAMENTO]`, ...alerts
       ].join("\n");
+    } catch (err) {
+      return `❌ ERRO NO TESTE BRUTO DE GUERRAS:\n${err?.stack || err?.message || err}`;
     } finally {
       window.MVLife._SIM_MODE = prevSim;
     }
   }
 
-  function runSystemsSmokeAudit(deps) {
-    const prevSim = window.MVLife._SIM_MODE;
-    window.MVLife._SIM_MODE = true;
-    try {
-      const checks = [];
-      const ok = (lbl, cond, detail = "") => checks.push(`${cond ? "✔" : "❌"} ${lbl}${detail ? " — " + detail : ""}`);
+  async function runSystemsSmokeAudit({ rules, expansionData } = {}) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const checks = [];
+    const ok = (lbl, cond, detail = "") => checks.push(`${cond ? "✔" : "❌"} ${lbl}${detail ? " — " + detail : ""}`);
 
-      ok("Pacote A (Quests Teia + Álbum Finais)", Boolean(window.MVLife?.Quests && window.MVLife._PACK_A?.endingsAlbum?.length >= 20), `${window.MVLife._PACK_A?.endingsAlbum?.length || 0} finais`);
-      ok("Pacote B (Vínculos + Personalidades)", Boolean(window.MVLife?.Bonds && window.MVLife.Bonds.PERSONALITIES?.length >= 13), `${window.MVLife.Bonds?.PERSONALITIES?.length || 0} personalidades`);
-      ok("Pacote C (Eventos Gerais/Regionais/Big 4)", Boolean(window.MVLife._PACK_C?.generalEvents?.length >= 10), `${(window.MVLife._PACK_C?.generalEvents?.length || 0) + Object.values(window.MVLife._PACK_C?.regionalEvents || {}).flat().length + (window.MVLife._PACK_C?.animeCycleEvents?.length || 0)} eventos`);
-      ok("Pacote D (Arsenal + Zoldrack + Origens)", Boolean(window.MVLife?.Arsenal && window.MVLife._PACK_D?.actives?.length >= 14), `${window.MVLife._PACK_D?.actives?.length || 0} ativas / ${window.MVLife._PACK_D?.items?.length || 0} itens`);
-      ok("Pacote F (Ações de Classe/Origem + Selos)", Boolean(window.MVLife?.ClassActions && Object.keys(window.MVLife.ClassActions.CLASS_SPECIALS || {}).length === 7), "7 classes + 4 origens");
-      ok("Pacote G (Intel, Dossiê, Desejos, Rendição)", Boolean(window.MVLife?.Intel && window.MVLife.Intel.WISH_LIST?.length >= 8), "8 desejos + Sequestrado");
-      ok("Pacote H (PvE, Mini-Boss, Boss MV, Level Up)", Boolean(window.MVLife?.PvE && window.MVLife._PACK_H?.bosses?.length >= 5), "5 mini-bosses + 5 bosses");
-      ok("Pacote I (CPJAUR, Sinergias, 4 Joias, Card PNG)", Boolean(window.MVLife?.Endgame && window.MVLife.Endgame.SYNERGY_DEFS?.length === 12), "12 sinergias + 4 joias");
-      ok("Pacote Final (GM Inspector + Destruidores Comunidade)", Boolean(window.MVLife?.GMInspector && window.MVLife?.BulkSim), `${(window.MVLife._COMM_DESTROYERS || []).length} destruidores no JSON`);
+    ok("Pacote A (Quests Teia + Álbum Finais)", Boolean(window.MVLife?.Quests && window.MVLife._PACK_A?.endingsAlbum?.length >= 20), `${window.MVLife._PACK_A?.endingsAlbum?.length || 0} finais`);
+    ok("Pacote B (Vínculos + Personalidades)", Boolean(window.MVLife?.Bonds && window.MVLife.Bonds.PERSONALITIES?.length >= 13), `${window.MVLife.Bonds?.PERSONALITIES?.length || 0} personalidades`);
+    ok("Pacote C (Eventos Gerais/Regionais/Big 4)", Boolean(window.MVLife._PACK_C?.generalEvents?.length >= 10), `${(window.MVLife._PACK_C?.generalEvents?.length || 0) + Object.values(window.MVLife._PACK_C?.regionalEvents || {}).flat().length + (window.MVLife._PACK_C?.animeCycleEvents?.length || 0)} eventos`);
+    ok("Pacote D (Arsenal + Zoldrack + Origens)", Boolean(window.MVLife?.Arsenal && window.MVLife._PACK_D?.actives?.length >= 14), `${window.MVLife._PACK_D?.actives?.length || 0} ativas / ${window.MVLife._PACK_D?.items?.length || 0} itens`);
+    ok("Pacote F (Ações de Classe/Origem + Selos)", Boolean(window.MVLife?.ClassActions && Object.keys(window.MVLife.ClassActions.CLASS_SPECIALS || {}).length === 7), "7 classes + 4 origens");
+    ok("Pacote G (Intel, Dossiê, Desejos, Rendição)", Boolean(window.MVLife?.Intel && window.MVLife.Intel.WISH_LIST?.length >= 8), "8 desejos + Sequestrado");
+    ok("Pacote H (PvE, Mini-Boss, Boss MV, Level Up)", Boolean(window.MVLife?.PvE && window.MVLife._PACK_H?.bosses?.length >= 5), "5 mini-bosses + 5 bosses");
+    ok("Pacote I (CPJAUR, Sinergias, 4 Joias, Card PNG)", Boolean(window.MVLife?.Endgame && window.MVLife.Endgame.SYNERGY_DEFS?.length === 12), "12 sinergias + 4 joias");
+    ok("Ajustes Finais (IA Tática + GM Expansível + Destruidores)", Boolean(window.MVLife?.AITactics && window.MVLife?.GMInspector && window.MVLife?.BulkSim), `${(window.MVLife._COMM_DESTROYERS || []).length} destruidores no JSON`);
 
-      return [
-        "=== 🧪 AUDITORIA INTEGRADA DOS PACOTES (A → FINAL) ===",
-        ...checks,
-        `\nStatus: ${checks.every((c) => c.startsWith("✔")) ? "✔ TODOS OS SISTEMAS OPERACIONAIS PARA BETA!" : "⚠ VERIFIQUE OS ITENS COM ❌ ACIMA."}`
-      ].join("\n");
-    } finally {
-      window.MVLife._SIM_MODE = prevSim;
-    }
+    return [
+      "=== 🧪 AUDITORIA INTEGRADA DOS PACOTES (A → FINAL) ===",
+      ...checks,
+      `\nStatus: ${checks.every((c) => c.startsWith("✔")) ? "✔ TODOS OS SISTEMAS OPERACIONAIS PARA BETA!" : "⚠ VERIFIQUE OS ITENS COM ❌ ACIMA."}`
+    ].join("\n");
   }
 
   return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit };

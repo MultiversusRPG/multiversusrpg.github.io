@@ -2671,25 +2671,44 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
   };
 
-  document.getElementById("btn-sim-200-lives")?.addEventListener("click", () => {
+  function setSimProgress(show, pctVal = 0, lbl = "") {
+    const w = document.getElementById("sim-progress-wrap");
+    const b = document.getElementById("sim-progress-bar");
+    const p = document.getElementById("sim-progress-pct");
+    const l = document.getElementById("sim-progress-lbl");
+    if (w) w.style.display = show ? "block" : "none";
+    if (b) b.style.width = pctVal + "%";
+    if (p) p.textContent = pctVal + "%";
+    if (l && lbl) l.textContent = lbl;
+  }
+
+  document.getElementById("btn-sim-200-lives")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
     if (!out) return;
-    out.value = "⏳ Simulando 200 vidas completas (Pacotes A → I)... aguarde...";
-    setTimeout(() => {
-      out.value = window.MVLife.BulkSim.runBulkLifeAnalysis({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 200);
-    }, 40);
+    setSimProgress(true, 2, "Iniciando Teste Bruto: 200 Vidas...");
+    out.value = "⏳ Simulando 200 vidas completas (Pacotes A → Final)...";
+    out.value = await window.MVLife.BulkSim.runBulkLifeAnalysis(
+      { rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 200,
+      (pv, lbl) => setSimProgress(true, pv, lbl)
+    );
+    setTimeout(() => setSimProgress(false), 1200);
   });
-  document.getElementById("btn-sim-100-wars")?.addEventListener("click", () => {
+
+  document.getElementById("btn-sim-100-wars")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
     if (!out) return;
-    out.value = "⏳ Simulando 100 Guerras v2 completas (7 Classes, PvE, 4 Joias, Destruidor #8)... aguarde...";
-    setTimeout(() => {
-      out.value = window.MVLife.BulkSim.runBulkWarAnalysis({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 100);
-    }, 40);
+    setSimProgress(true, 2, "Iniciando Teste Bruto: 100 Guerras v2...");
+    out.value = "⏳ Simulando 100 Guerras v2 com IA Tática...";
+    out.value = await window.MVLife.BulkSim.runBulkWarAnalysis(
+      { rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 100,
+      (pv, lbl) => setSimProgress(true, pv, lbl)
+    );
+    setTimeout(() => setSimProgress(false), 1200);
   });
-  document.getElementById("btn-sim-audit-all")?.addEventListener("click", () => {
+
+  document.getElementById("btn-sim-audit-all")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
-    if (out) out.value = window.MVLife.BulkSim.runSystemsSmokeAudit({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData });
+    if (out) out.value = await window.MVLife.BulkSim.runSystemsSmokeAudit({ rules, expansionData });
   });
 
   document.addEventListener("click", (e) => {

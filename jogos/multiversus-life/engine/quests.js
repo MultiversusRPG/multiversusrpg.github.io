@@ -471,8 +471,12 @@ window.MVLife.Quests = (() => {
       </div>`;
   }
 
+  function inspectWebQuestStages(qId, sampleState) {
+    return [1, 2, 3].map((st) => buildWebQuestStage(sampleState || { stats: {}, temperament: {} }, qId, st));
+  }
+
   return {
-    getUnlockedEndings, unlockEnding, ensureQuestState,
+    inspectWebQuestStages, getUnlockedEndings, unlockEnding, ensureQuestState,
     getNextWebQuestEvent, triggerGlobalEvent, buildGlobalStepEvent,
     startPlayableEpilogue, buildEpilogueStepData, resolveEpilogueChoice,
     buildEndingsAlbumHtml

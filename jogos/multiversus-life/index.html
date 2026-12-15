@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=1797310257352" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=1797322863256" />
+  <link rel="stylesheet" href="./theme-v2.css?v=1797323776691" />
   <link rel="stylesheet" href="../../css/mv-spotify.css?v=1797314486153" />
 </head>
 <body class="mv-game-page">
@@ -288,6 +288,12 @@
           </div>
           <div class="bar-track"><div id="sim-loading-bar" class="bar-fill bar-nx" style="width:0%"></div></div>
         </div>
+        <div id="sim-progress-wrap" style="display:none;margin:8px 0;">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--gold);margin-bottom:4px;">
+            <span id="sim-progress-lbl">Simulando...</span><b id="sim-progress-pct">0%</b>
+          </div>
+          <div class="align-track" style="height:8px;"><div id="sim-progress-bar" class="align-fill" style="width:0%;background:linear-gradient(90deg,#38bdf8,#e8b95a);"></div></div>
+        </div>
         <textarea id="sim-report" class="sim-report" readonly placeholder="Clique em 'Rodar Simulação' para gerar o relatório de balanceamento..."></textarea>
       </div>
     </section>
@@ -327,25 +333,28 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
-  <script src="./engine/diagnostics.js?v=1797322863256"></script>
-  <script src="./engine/arsenal.js?v=1797320989804"></script>
+  <script src="./engine/diagnostics.js?v=1797323776691"></script>
   <script src="./engine/stats.js?v=1797323236053"></script>
   <script src="./engine/ai.js?v=1797312073541"></script>
   <script src="./engine/combat.js?v=1797320989804"></script>
   <script src="./engine/meta.js?v=1797322561512"></script>
   <script src="./engine/map.js?v=1797279564342"></script>
-  <script src="./engine/bonds.js?v=1797322863256"></script>
-  <script src="./engine/quests.js?v=1797322561512"></script>
-  <script src="./engine/intel.js?v=1797321735892"></script>
-  <script src="./engine/pve.js?v=1797321990669"></script>
-  <script src="./engine/endgame.js?v=1797322863256"></script>
-  <script src="./engine/war-v2.js?v=1797316960131"></script>
-  <script src="./engine/run.js?v=1797322863256"></script>
+  <script src="./engine/packs-loader.js?v=1797323776691"></script>
+  <script src="./engine/arsenal.js?v=1797323776691"></script>
+  <script src="./engine/bonds.js?v=1797323776691"></script>
+  <script src="./engine/quests.js?v=1797323776691"></script>
+  <script src="./engine/class-actions.js?v=1797323776691"></script>
+  <script src="./engine/intel.js?v=1797323776691"></script>
+  <script src="./engine/pve.js?v=1797323776691"></script>
+  <script src="./engine/endgame.js?v=1797323776691"></script>
+  <script src="./engine/ai-tactics.js?v=1797323776691"></script>
+  <script src="./engine/war-v2.js?v=1797323776691"></script>
+  <script src="./engine/bulk-sim.js?v=1797323776691"></script>
+  <script src="./engine/gm-inspector.js?v=1797323776691"></script>
+  <script src="./engine/run.js?v=1797323776691"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
   <script src="./engine/backdrop.js?v=1797310833061"></script>
-  <script src="./engine/bulk-sim.js?v=1797322863256"></script>
-  <script src="./engine/gm-inspector.js?v=1797322863256"></script>
-  <script src="./app.js?v=1797322863256"></script>
+  <script src="./app.js?v=1797323776691"></script>
   <script src="../../js/mv-spotify.js?v=1797314486153"></script>
   <script>window.MVSpotify?.mountMiniTracker();</script>
 </body>

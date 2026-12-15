@@ -5,6 +5,11 @@ window.MVLife.Bonds = (() => {
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 
   const PERSONALITIES = [
+    { id: "estoico",    name: "Estóico",    icon: "🪨", likes: "justica",   barks: { start: ["O que vier será enfrentado com calma.", "A dor passa; a postura fica."], hit: ["Apenas mais um peso sobre os ombros.", "Continuo de pé."], low: ["Mesmo no limite, a mente não treme.", "Cada passo ainda importa."], ally: ["Uma aliança sóbria e firme. Aceito."] } },
+    { id: "ambicioso",  name: "Ambicioso",  icon: "👑", likes: "ambicao",   barks: { start: ["Este palco é pequeno demais para quem não mira o topo.", "Mostre o que você vale antes de cair."], hit: ["Você tem garra... mas o topo será meu.", "Boa tentativa."], low: ["Não vim até aqui para ser degrau de ninguém!", "A coroa não se entrega fácil."], ally: ["Se o acordo nos levar mais alto, fechamos agora."] } },
+    { id: "leal",       name: "Leal",       icon: "🔰", likes: "compaixao", barks: { start: ["Quem luta ao meu lado nunca fica para trás.", "Vamos resolver isso com firmeza."], hit: ["Já passei por coisas piores defendendo os meus.", "Não vai me derrubar assim."], low: ["Enquanto eu tiver fôlego, não recuo.", "Honrarei quem confiou em mim."], ally: ["Com lealdade mútua, pode contar comigo."] } },
+    { id: "ironico",    name: "Irônico",    icon: "😏", likes: "ambicao",   barks: { start: ["Olha só quem resolveu aparecer...", "Promete não piscar rápido demais?"], hit: ["Opa, essa teve graça!", "Até que você acerta bem."], low: ["Calma, o show ainda não acabou.", "Que plot twist..."], ally: ["Até que faz sentido. Vamos ver no que dá."] } },
+    { id: "visionario", name: "Visionário", icon: "🌌", likes: "obsessao",  barks: { start: ["Eu já vi dezenas de desfechos para este encontro.", "O rumo da arena muda agora."], hit: ["Mais um dado para o quadro completo.", "Interessante desvio."], low: ["Mesmo no fim do ciclo, o plano continua.", "Ainda há uma carta na manga."], ally: ["Unir forças agora abre caminhos que ninguém previu."] } },
     {
       id: "orgulhoso", name: "Orgulhoso", icon: "🦁", likes: "obsessao",
       barks: {
