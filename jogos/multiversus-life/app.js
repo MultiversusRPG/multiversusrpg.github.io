@@ -1493,95 +1493,165 @@ ${RUN.classId ? `<div class="skill-list-item">
   function renderRealTest() {
     if (!realStage) return;
     const savedProf = JSON.parse(localStorage.getItem(LS_PLAYER_PROFILE) || "{}");
-    const fbImg = "https://placehold.co/120x120/0b1224/00d4ff?text=SER";
+    const allLocs = rules.locations || [];
+    if (!realDraft.selectedLocId) realDraft.selectedLocId = allLocs[0]?.id || "cidade_progresso";
+    const curLoc = allLocs.find((l) => l.id === realDraft.selectedLocId) || allLocs[0];
+
+    const stepBar = (cur) =>
+      '<div class="birth-steps">' +
+        '<span class="birth-step-pill ' + (cur === 1 ? "active" : "") + '">1. Local de Nascimento</span>' +
+        '<span class="birth-step-pill ' + (cur === 2 ? "active" : "") + '">2. Nome &amp; Retrato</span>' +
+        '<span class="birth-step-pill ' + (cur === 3 ? "active" : "") + '">3. Despertar da Origem</span>' +
+      '</div>';
+
+    const getHeritageHtml = (locObj) => {
+      const reg = expansionData?.regionalStarters?.[locObj.id];
+      const regTxt = reg
+        ? '<div style="margin-top:6px;font-size:11.5px;color:#86efac;"><b>Herança Única:</b> 🎒 ' + reg.item.name + ' • 📘 ' + reg.technique.name + (reg.passive ? ' • ✨ ' + reg.passive.name : '') + '</div>'
+        : '';
+      return '<b style="color:#fde68a;">📍 ' + locObj.name + ' (' + locObj.tag + '):</b> ' + locObj.desc + regTxt;
+    };
 
     if (realDraft.step === 1) {
-      realStage.innerHTML =
-        '<span class="beta-badge">EXPERIÊNCIA REAL DO JOGADOR • STATS OCULTOS</span>' +
-        '<h3 style="margin:10px 0 6px;">Criar Novo Ser na Dimensão X</h3>' +
-        '<p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Defina seu nome e, se quiser, cole um link de imagem (URL) para o retrato do seu personagem. Seus atributos iniciais e Potencial serão sorteados em segredo.</p>' +
-        '<img id="real-av-prev" class="avatar-preview" src="' + (savedProf.avatarUrl || fbImg) + '" data-fb="' + fbImg + '" onerror="this.onerror=null;this.src=this.dataset.fb" />' +
-        '<form id="real-form" style="display:flex;flex-direction:column;gap:10px;text-align:left;">' +
-          '<label class="fld">Nome do Personagem<input type="text" id="real-name" value="' + (savedProf.name || "") + '" placeholder="Ex: Kaelen" required /></label>' +
-          '<label class="fld">Link da Imagem do Personagem (URL opcional — salvo só no seu navegador)<input type="text" id="real-av" value="' + (savedProf.avatarUrl || "") + '" placeholder="https://i.imgur.com/..." /></label>' +
-          '<button type="submit" class="btn btn-cyan" style="margin-top:6px;">🎲 Sortear Minha Origem</button>' +
-        '</form>';
-      realStage.querySelector("#real-av").addEventListener("input", (e) => {
-        if (e.target.value.trim()) realStage.querySelector("#real-av-prev").src = e.target.value.trim();
-      });
-      realStage.querySelector("#real-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        realDraft.name = realStage.querySelector("#real-name").value.trim() || "Viajante";
-        realDraft.avatarUrl = realStage.querySelector("#real-av").value.trim();
-        localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify({ name: realDraft.name, avatarUrl: realDraft.avatarUrl }));
-        realDraft.origin = rules.origins[Math.floor(Math.random() * rules.origins.length)];
-        realDraft.cls = null;
-        const pots = ["C", "C", "B", "B", "A", "A", "S", "SS", "MV"];
-        realDraft.pot = pots[Math.floor(Math.random() * pots.length)];
-        const validLocs = rules.locations.filter((l) => !l.restricted || realDraft.origin.restrictedUnlock?.includes(l.id));
-        realDraft.selectedLocId = validLocs[0]?.id || "cidade_progresso";
-        realDraft.step = 2;
-        renderRealTest();
-      });
-    } else if (realDraft.step === 2) {
-      const o = realDraft.origin;
-      const icons = { humano: "💠", mago: "🔮", monstro: "🩸", divindade: "👑" };
-      const validLocs = rules.locations.filter((l) => !l.restricted || o.restrictedUnlock?.includes(l.id));
-      const curLoc = validLocs.find((l) => l.id === realDraft.selectedLocId) || validLocs[0];
-      const getHeritageHtml = (locObj) => {
-        const reg = expansionData?.regionalStarters?.[locObj.id];
-        const regTxt = reg
-          ? '<div style="margin-top:6px;font-size:11.5px;color:#86efac;"><b>Herança Única de Spawn:</b> 🎒 ' + reg.item.name + ' • 📘 ' + reg.technique.name + (reg.passive ? ' • ✨ ' + reg.passive.name : '') + '</div>'
-          : '';
-        return '<b style="color:#fde68a;">📍 ' + locObj.name + ' (' + locObj.tag + '):</b> ' + locObj.desc + regTxt;
-      };
-
-      const btnsHtml = validLocs.map((l) =>
+      const btnsHtml = allLocs.map((l) =>
         '<button type="button" class="loc-btn ' + (l.id === curLoc.id ? "active" : "") + '" data-rloc-pick="' + l.id + '"><strong>📍 ' + l.name + '</strong><small>' + l.tag + '</small></button>'
       ).join("");
 
       realStage.innerHTML =
-        '<div class="origin-cutscene ori-' + o.id + '">' +
-          '<div style="font-size:42px;margin-bottom:4px;">' + (icons[o.id] || "✨") + '</div>' +
-          '<span class="beta-badge">ORIGEM REVELADA</span>' +
-          '<h2 style="font-family:Orbitron,sans-serif;color:#fff;margin:6px 0;">' + o.name.toUpperCase() + '</h2>' +
-          '<p style="font-size:12.5px;color:#e2e8f0;">' + o.passive + '</p>' +
-          '<small style="color:var(--muted);">Classe será definida no Lobby pelos seus status • Potencial oculto sorteado!</small>' +
-        '</div>' +
-        '<h4 style="color:var(--cyan);margin:10px 0 6px;">🌐 Escolha seu Local de Nascimento no Globo 3D Interativo:</h4>' +
-        '<div id="real-globe-stage" style="width:100%;height:260px;border-radius:12px;background:radial-gradient(circle,#0d1e40,#030712);border:1px solid var(--border);overflow:hidden;cursor:grab;"></div>' +
-        '<div id="real-loc-info" style="font-size:12.5px;color:#e2e8f0;margin:10px 0;padding:10px;border-radius:9px;background:#050a18;border:1px solid rgba(0,212,255,0.25);text-align:left;">' + getHeritageHtml(curLoc) + '</div>' +
-        '<div class="loc-grid" style="margin-bottom:12px;">' + btnsHtml + '</div>' +
-        '<button type="button" id="btn-real-confirm-loc" class="btn btn-green" style="width:100%;">✨ Nascer em ' + curLoc.name + ' e Iniciar Vida</button>';
+        '<div class="birth-stage-wrap">' +
+          '<div id="birth-bg" class="birth-bg-layer spawn-bg-' + curLoc.id + '"></div>' +
+          '<div class="birth-content">' +
+            stepBar(1) +
+            '<h3 style="font-family:Orbitron,sans-serif;color:#f8fafc;margin-bottom:4px;">Onde Você Vai Nascer?</h3>' +
+            '<p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px;">Gire o Globo 3D ou clique em um continente. Cada região molda seu cenário, eventos e herança inicial.</p>' +
+            '<div id="real-globe-stage" style="width:100%;height:255px;border-radius:12px;background:rgba(3,7,18,0.55);border:1px solid var(--hairline);overflow:hidden;cursor:grab;"></div>' +
+            '<div id="real-loc-info" style="font-size:12.5px;color:#e2e8f0;margin:10px 0;padding:11px;border-radius:10px;background:rgba(4,8,20,0.78);border:1px solid var(--gold-dim);text-align:left;">' + getHeritageHtml(curLoc) + '</div>' +
+            '<div class="loc-grid" style="margin-bottom:14px;">' + btnsHtml + '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn" data-go="menu">← Menu</button>' +
+              '<button type="button" id="btn-birth-step2" class="btn btn-green" style="flex:1;">Confirmar ' + curLoc.name + ' &amp; Escolher Identidade →</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
 
       const selectRealLoc = (locId) => {
-        const found = validLocs.find((l) => l.id === locId);
+        const found = allLocs.find((l) => l.id === locId);
         if (!found) return;
         realDraft.selectedLocId = found.id;
         realGlobeCtrl?.focusLocation?.(found.id);
+        const bgEl = realStage.querySelector("#birth-bg");
+        if (bgEl) bgEl.className = "birth-bg-layer spawn-bg-" + found.id;
         realStage.querySelectorAll("[data-rloc-pick]").forEach((x) => x.classList.toggle("active", x.dataset.rlocPick === found.id));
         const infoEl = realStage.querySelector("#real-loc-info");
         if (infoEl) infoEl.innerHTML = getHeritageHtml(found);
-        const cBtn = realStage.querySelector("#btn-real-confirm-loc");
-        if (cBtn) cBtn.textContent = "✨ Nascer em " + found.name + " e Iniciar Vida";
+        const nextBtn = realStage.querySelector("#btn-birth-step2");
+        if (nextBtn) nextBtn.textContent = "Confirmar " + found.name + " & Escolher Identidade →";
       };
 
       setTimeout(() => {
         realGlobeCtrl = window.MVLife.GlobePicker.init({
           containerId: "real-globe-stage",
           mapImage: mapImg,
-          locations: validLocs,
+          locations: allLocs,
           onSelect: (loc) => selectRealLoc(loc.id)
         });
         realGlobeCtrl?.focusLocation?.(curLoc.id);
       }, 60);
 
       realStage.querySelectorAll("[data-rloc-pick]").forEach((b) => b.addEventListener("click", () => selectRealLoc(b.dataset.rlocPick)));
-      realStage.querySelector("#btn-real-confirm-loc").addEventListener("click", () => {
+      realStage.querySelector("[data-go='menu']")?.addEventListener("click", () => openTab("menu"));
+      realStage.querySelector("#btn-birth-step2").addEventListener("click", () => {
+        realDraft.step = 2;
+        renderRealTest();
+      });
+
+    } else if (realDraft.step === 2) {
+      const initName = realDraft.name || savedProf.name || "";
+      const initAv = realDraft.avatarUrl || savedProf.avatarUrl || "";
+      const fbImg = "https://placehold.co/120x120/081226/e8b95a?text=SER";
+
+      realStage.innerHTML =
+        '<div class="birth-stage-wrap">' +
+          '<div class="birth-bg-layer spawn-bg-' + curLoc.id + '"></div>' +
+          '<div class="birth-content" style="max-width:520px;margin:0 auto;">' +
+            stepBar(2) +
+            '<span class="beta-badge">📍 ' + curLoc.name.toUpperCase() + ' • ' + curLoc.tag.toUpperCase() + '</span>' +
+            '<h3 style="font-family:Orbitron,sans-serif;color:#f8fafc;margin:10px 0 6px;">Quem Vai Despertar Aqui?</h3>' +
+            '<p style="font-size:12.5px;color:var(--text-soft);margin-bottom:14px;">Defina seu nome e, se quiser, um retrato por URL. Em seguida sua <b>Origem</b> e <b>Potencial Oculto</b> serão sorteados.</p>' +
+            '<img id="real-av-prev" class="avatar-preview" src="' + (initAv || fbImg) + '" data-fb="' + fbImg + '" onerror="this.onerror=null;this.src=this.dataset.fb" />' +
+            '<form id="real-form" style="display:flex;flex-direction:column;gap:12px;text-align:left;">' +
+              '<label class="fld">Nome do Personagem<input type="text" id="real-name" value="' + initName + '" placeholder="Ex: Kaelen" required /></label>' +
+              '<label class="fld">Link da Imagem (URL opcional — salvo só no navegador)<input type="text" id="real-av" value="' + initAv + '" placeholder="https://i.imgur.com/..." /></label>' +
+              '<div style="display:flex;gap:8px;margin-top:6px;">' +
+                '<button type="button" id="btn-birth-back1" class="btn">← Voltar ao Mapa</button>' +
+                '<button type="submit" class="btn btn-cyan" style="flex:1;">🎲 Despertar Minha Origem →</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+        '</div>';
+
+      realStage.querySelector("#real-av").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        realStage.querySelector("#real-av-prev").src = val || fbImg;
+      });
+      realStage.querySelector("#btn-birth-back1").addEventListener("click", () => {
+        realDraft.step = 1;
+        renderRealTest();
+      });
+      realStage.querySelector("#real-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        realDraft.name = realStage.querySelector("#real-name").value.trim() || "Viajante";
+        realDraft.avatarUrl = realStage.querySelector("#real-av").value.trim();
+        localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify({ name: realDraft.name, avatarUrl: realDraft.avatarUrl }));
+
+        // Sorteia Origem (em Eltoriel prioriza Mago/Divindade pela lore)
+        const oriPool = curLoc.id === "eltoriel"
+          ? rules.origins.filter((o) => o.id === "mago" || o.id === "divindade")
+          : rules.origins;
+        realDraft.origin = oriPool[Math.floor(Math.random() * oriPool.length)];
+        realDraft.cls = null;
+        const pots = ["C", "C", "B", "B", "A", "A", "S", "SS", "MV"];
+        realDraft.pot = pots[Math.floor(Math.random() * pots.length)];
+        realDraft.step = 3;
+        renderRealTest();
+      });
+
+    } else if (realDraft.step === 3) {
+      const o = realDraft.origin || rules.origins[0];
+      const icons = { humano: "💠", mago: "🔮", monstro: "🩸", divindade: "👑" };
+      const loreQuotes = {
+        humano: "Sem nascença divina, mas capaz de dobrar qualquer regra pela pura adaptação.",
+        mago: "Circuitos arcanos despertam sob sua pele — o fluxo da Dimensão X responde ao seu chamado.",
+        monstro: "Um vigor predatório pulsa em seu sangue; o mundo recua quando você avança.",
+        divindade: "Uma centelha superior ecoa em sua essência, atraindo olhares de todas as fendas."
+      };
+
+      realStage.innerHTML =
+        '<div class="birth-stage-wrap">' +
+          '<div class="birth-bg-layer spawn-bg-' + curLoc.id + '" style="opacity:0.45;"></div>' +
+          '<div class="birth-content" style="max-width:600px;margin:0 auto;">' +
+            stepBar(3) +
+            '<div class="origin-reveal-stage ori-stage-' + o.id + '">' +
+              '<div class="origin-ring"></div>' +
+              '<div class="origin-ring inner"></div>' +
+              '<div style="position:relative;z-index:2;">' +
+                '<div class="origin-emblem">' + (icons[o.id] || "✨") + '</div><br/>' +
+                '<span class="beta-badge">ORIGEM DESPERTADA • ' + realDraft.name.toUpperCase() + '</span>' +
+                '<h2 style="font-family:Orbitron,sans-serif;font-size:32px;color:#fff;margin:8px 0 6px;letter-spacing:2px;">' + o.name.toUpperCase() + '</h2>' +
+                '<p style="font-size:13.5px;color:#fef3c7;max-width:440px;margin:0 auto 10px;line-height:1.5;">' + (loreQuotes[o.id] || "") + '</p>' +
+                '<div style="display:inline-block;padding:7px 12px;border-radius:8px;background:rgba(4,8,20,0.72);border:1px solid var(--hairline);font-size:12px;color:#cbd5e1;">' + o.passive + '</div>' +
+                '<div style="margin-top:12px;font-size:11.5px;color:var(--tech);">Local: <b>' + curLoc.name + '</b> • Potencial Oculto Sorteado • Classe definida no Lobby</div>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" id="btn-real-start-life" class="title-birth-btn" style="margin:0;">✦ Iniciar Vida em ' + curLoc.name + ' ✦</button>' +
+          '</div>' +
+        '</div>';
+
+      realStage.querySelector("#btn-real-start-life").addEventListener("click", () => {
         RUN = window.MVLife.Run.createNewRun({
           name: realDraft.name, avatarUrl: realDraft.avatarUrl,
-          originId: realDraft.origin.id, classId: null,
-          potential: realDraft.pot, locationId: realDraft.selectedLocId,
+          originId: o.id, classId: null,
+          potential: realDraft.pot, locationId: curLoc.id,
           rules, eventsData, namesData, liveSync: LIVE_SYNC, expansionData
         });
         realDraft.step = 1;

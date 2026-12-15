@@ -219,3 +219,223 @@ body.gm-mode .title-shell { min-height: calc(100vh - 60px); border-radius: 14px;
   .title-backdrop-stage { min-height: 240px; order: -1; }
   .title-sidebar { border-right: none; border-top: 1px solid var(--gold-dim); }
 }
+
+/* ======================== FLUXO DE NASCIMENTO: CENÁRIOS CSS ANIMADOS (8 LOCAIS + 4 ORIGENS) ======================== */
+@keyframes mvFloat { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-10px) scale(1.03); } }
+@keyframes mvSpinSlow { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes mvPulseGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
+@keyframes mvSlideIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mvOriginBurst { 0% { opacity: 0; transform: scale(0.86); filter: blur(6px); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes mvGridDrift { from { background-position: 0 0, 0 0; } to { background-position: 60px 60px, -60px -60px; } }
+
+.birth-stage-wrap {
+  position: relative; border-radius: 16px; overflow: hidden; padding: 24px;
+  border: 1px solid var(--gold-dim); background: #050a18;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65); animation: mvSlideIn 0.35s ease;
+}
+.birth-bg-layer {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0; transition: all 0.55s ease;
+}
+.birth-bg-layer::before, .birth-bg-layer::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+}
+.birth-content { position: relative; z-index: 2; }
+.birth-steps {
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.birth-step-pill {
+  font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--hairline); color: #64748b; background: rgba(4, 8, 20, 0.7);
+}
+.birth-step-pill.active {
+  border-color: var(--gold); color: #fef3c7; background: rgba(232, 185, 90, 0.16);
+}
+
+/* 8 Cenários CSS Temáticos por Continente */
+.spawn-bg-cidade_progresso {
+  background: radial-gradient(circle at 75% 20%, rgba(56, 189, 248, 0.25), transparent 55%),
+              linear-gradient(135deg, #040c1f, #091d38, #050a18);
+}
+.spawn-bg-cidade_progresso::before {
+  background-image: linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px; animation: mvGridDrift 12s linear infinite;
+}
+.spawn-bg-italia {
+  background: radial-gradient(circle at 25% 15%, rgba(232, 185, 90, 0.28), transparent 52%),
+              linear-gradient(160deg, #1b1207, #0c1020, #050812);
+}
+.spawn-bg-grecia {
+  background: radial-gradient(circle at 50% 10%, rgba(125, 211, 252, 0.30), transparent 50%),
+              linear-gradient(180deg, #0c1f3a, #081226, #040711);
+}
+.spawn-bg-continente_negro {
+  background: radial-gradient(circle at 70% 25%, rgba(34, 197, 94, 0.26), transparent 55%),
+              linear-gradient(155deg, #051c14, #07141f, #03080c);
+}
+.spawn-bg-fissuras {
+  background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.32), transparent 50%),
+              radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.24), transparent 50%),
+              linear-gradient(140deg, #120624, #070b1e, #04050e);
+}
+.spawn-bg-fissuras::before {
+  background-image: repeating-linear-gradient(115deg, rgba(168, 85, 247, 0.08) 0 2px, transparent 2px 24px);
+  animation: mvPulseGlow 3.2s ease-in-out infinite;
+}
+.spawn-bg-kurushimu {
+  background: radial-gradient(circle at 70% 20%, rgba(244, 63, 94, 0.28), transparent 52%),
+              linear-gradient(160deg, #210710, #0d0a18, #05050b);
+}
+.spawn-bg-inglaterra {
+  background: radial-gradient(circle at 50% 18%, rgba(148, 163, 184, 0.25), transparent 52%),
+              linear-gradient(180deg, #111827, #080d1a, #03060f);
+}
+.spawn-bg-eltoriel {
+  background: radial-gradient(circle at 50% 25%, rgba(139, 92, 246, 0.32), transparent 55%),
+              radial-gradient(circle at 20% 80%, rgba(232, 185, 90, 0.18), transparent 45%),
+              linear-gradient(160deg, #120a2c, #071228, #030612);
+}
+
+/* 4 Cenários Cinematográficos de Revelação de Origem */
+.origin-reveal-stage {
+  position: relative; overflow: hidden; border-radius: 16px; padding: 34px 22px; text-align: center;
+  border: 1px solid var(--gold); animation: mvOriginBurst 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  margin-bottom: 16px;
+}
+.origin-ring {
+  position: absolute; left: 50%; top: 50%; width: 290px; height: 290px; border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.22); pointer-events: none;
+  animation: mvSpinSlow 20s linear infinite;
+}
+.origin-ring.inner { width: 190px; height: 190px; border-style: solid; opacity: 0.25; animation-direction: reverse; }
+.ori-stage-humano {
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.32), rgba(7, 17, 38, 0.96) 72%);
+  border-color: rgba(56, 189, 248, 0.7);
+}
+.ori-stage-mago {
+  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.38), rgba(14, 7, 34, 0.96) 72%);
+  border-color: rgba(192, 132, 252, 0.75);
+}
+.ori-stage-monstro {
+  background: radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.38), rgba(28, 6, 14, 0.96) 72%);
+  border-color: rgba(251, 113, 133, 0.75);
+}
+.ori-stage-divindade {
+  background: radial-gradient(circle at 50% 45%, rgba(245, 185, 66, 0.38), rgba(26, 18, 6, 0.96) 72%);
+  border-color: rgba(253, 224, 71, 0.8);
+}
+.origin-emblem {
+  font-size: 56px; line-height: 1; margin-bottom: 10px; display: inline-block;
+  animation: mvFloat 3.4s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.35));
+}
+
+/* ======================== POLIMENTO VISUAL V2: ABA RUN PRINCIPAL ======================== */
+.run-header-clean {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
+  background: rgba(7, 13, 28, 0.86); border: 1px solid var(--hairline);
+}
+.run-header-clean h3 {
+  font-family: "Orbitron", sans-serif; font-size: 14px; letter-spacing: 1px; color: #f8fafc; margin: 0;
+}
+.run-header-clean h3 span { color: var(--gold); }
+
+.avatar-crest {
+  width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Orbitron", sans-serif; font-size: 20px; font-weight: 800; color: #fef3c7;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(232, 185, 90, 0.22));
+  border: 1.5px solid var(--gold-dim);
+}
+.run-featured {
+  border-radius: 14px !important; padding: 16px 18px !important;
+  position: relative; overflow: hidden;
+}
+.run-featured::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--gold), var(--tech));
+}
+.run-featured small {
+  color: var(--gold) !important; font-family: "Orbitron", sans-serif; font-size: 10.5px; letter-spacing: 1px;
+}
+.run-featured p { font-size: 15px !important; line-height: 1.55; color: #f8fafc; margin-top: 6px; }
+
+.timeline-bar {
+  background: rgba(6, 11, 24, 0.88) !important;
+  border: 1px solid var(--gold-dim) !important;
+  border-radius: 12px !important; padding: 12px 14px !important;
+}
+.tl-btn {
+  background: rgba(15, 23, 42, 0.85) !important; border: 1px solid var(--hairline) !important;
+  border-radius: 7px !important; transition: all 0.15s;
+}
+.tl-btn:hover { border-color: var(--tech) !important; color: #fff !important; }
+.tl-btn.active {
+  background: linear-gradient(135deg, var(--gold), #d99b38) !important;
+  color: #040711 !important; border-color: var(--gold) !important;
+}
+
+.chronicle-box { border-radius: 14px !important; padding: 14px 16px !important; }
+.chronicle-title {
+  color: var(--gold) !important; font-family: "Orbitron", sans-serif; font-size: 11px !important;
+  letter-spacing: 1.2px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); margin-bottom: 8px;
+}
+.chron-entry {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1) !important;
+  padding: 10px 4px !important; gap: 14px !important;
+}
+.chron-meta { font-family: "Orbitron", sans-serif; font-size: 10px !important; color: #64748b !important; min-width: 72px; }
+.chron-text { font-size: 13px !important; line-height: 1.5 !important; color: #e2e8f0; }
+
+.side-card { border-radius: 14px !important; padding: 15px !important; margin-bottom: 12px !important; }
+.side-card h4 {
+  font-family: "Orbitron", sans-serif !important; font-size: 11px !important; letter-spacing: 1.1px;
+  color: var(--gold) !important; border-bottom: 1px solid var(--hairline); padding-bottom: 8px; margin-bottom: 11px;
+}
+.param-box {
+  background: rgba(4, 8, 20, 0.78) !important; border: 1px solid var(--hairline) !important;
+  border-radius: 9px !important; padding: 7px 4px !important; transition: border-color 0.15s;
+}
+.param-box:hover { border-color: var(--gold-dim) !important; }
+.param-box .p-rank { color: #fef3c7 !important; font-size: 14.5px !important; }
+.stat-bar-track { height: 6px !important; background: rgba(15, 23, 42, 0.9) !important; border-radius: 999px !important; }
+.focus-btn {
+  background: rgba(11, 20, 40, 0.85) !important; border: 1px solid var(--hairline) !important;
+  border-radius: 9px !important; padding: 9px 10px !important; font-size: 12px !important;
+}
+.focus-btn:hover { border-color: var(--tech-dim) !important; }
+.focus-btn.locked-focus {
+  border-color: var(--gold) !important; background: rgba(232, 185, 90, 0.15) !important; color: #fef3c7 !important;
+}
+
+/* ======================== POLIMENTO VISUAL V2: TELA DE COMBATE (CORRIGE OVERFLOW DOS BADGES) ======================== */
+.cb-split { grid-template-columns: 0.72fr 1.28fr !important; gap: 14px !important; }
+.cb-card {
+  background: linear-gradient(160deg, rgba(10, 20, 42, 0.95), rgba(5, 9, 22, 0.98)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important; border-radius: 13px !important; padding: 13px !important;
+}
+.cb-card.enemy {
+  background: linear-gradient(160deg, rgba(30, 10, 20, 0.95), rgba(10, 5, 12, 0.98)) !important;
+  border-color: rgba(244, 63, 94, 0.38) !important;
+}
+.cb-pbox { background: rgba(3, 6, 16, 0.82) !important; border-color: var(--hairline) !important; }
+.cb-action-cards { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)) !important; gap: 9px !important; }
+.cb-act-btn {
+  background: linear-gradient(180deg, rgba(12, 22, 44, 0.9), rgba(7, 13, 28, 0.95)) !important;
+  border: 1px solid var(--hairline) !important; border-radius: 10px !important; padding: 10px 12px !important;
+  overflow: hidden;
+}
+.cb-act-top { flex-wrap: wrap !important; gap: 5px !important; align-items: center !important; }
+.cb-act-top strong { font-size: 12.5px !important; color: #f8fafc; }
+.cb-tag {
+  font-size: 9.5px !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  border-radius: 5px !important; padding: 2px 7px !important;
+}
+.cb-log-feed {
+  background: rgba(3, 6, 16, 0.94) !important; border: 1px solid var(--hairline) !important;
+  border-radius: 12px !important; padding: 11px !important;
+}
+.cb-log-feed::-webkit-scrollbar, .chronicle-box::-webkit-scrollbar { width: 6px; }
+.cb-log-feed::-webkit-scrollbar-thumb, .chronicle-box::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25); border-radius: 999px;
+}
