@@ -305,5 +305,88 @@ window.MVLife.BulkSim = (() => {
     ].join("\n");
   }
 
-  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit };
+
+  async function runSingleFullRunDetailed({ rules, eventsData, namesData, liveSync, areasData, expansionData }) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const prevSim = window.MVLife._SIM_MODE;
+    window.MVLife._SIM_MODE = true;
+    try {
+      const ori = pick(rules.origins);
+      const loc = pick(rules.locations);
+      const st = window.MVLife.Run.createNewRun({
+        name: "TesteHeroi", originId: ori.id, locationId: loc.id,
+        rules, eventsData, namesData, liveSync, areasData, expansionData
+      });
+      st._isSim = true;
+
+      for (let c = 0; c < 18 && st.phase === "cycles"; c++) {
+        const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "experiencia", "procurar_mestre", "procurar_itens"]);
+        window.MVLife.Run.stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
+        if (st.pendingEvent) window.MVLife.Run.resolveCycleEvent(st, 0, rules, expansionData);
+      }
+      if (st.phase !== "cycles") { st.phase = "cycles"; st.stats.saude = Math.max(50, st.stats.saude || 70); }
+
+      window.MVLife.Run.advanceToLobby(st, rules, eventsData, namesData, liveSync, areasData, expansionData);
+      for (let d = 1; d <= (st.totalDays || 9); d++) {
+        st.day = d;
+        window.MVLife?.AITactics?.runStrategicWarTurn?.(st);
+        window.MVLife?.Endgame?.tickNpcJewelsAndDespawn?.(st);
+        window.MVLife?.Endgame?.syncLostJewels?.(st);
+      }
+
+      const syns = window.MVLife?.Endgame?.detectSynergies?.(st) || [];
+      const eg = st.endgame || {};
+      const aliveR = (st.rivals || []).filter((r) => r.alive && !r.surrendered);
+      const deadR = (st.rivals || []).filter((r) => !r.alive && !r.surrendered);
+      const surR = (st.rivals || []).filter((r) => r.surrendered);
+
+      return [
+        "=== 🎲 SIMULAÇÃO DETALHADA DE 1 RUN COMPLETA (v2) ===",
+        `• Personagem: ${st.name} | Origem: ${ori.name} (${st.originTrait?.name || "Padrão"}) | Classe: ${st.classId} | Potencial: ${st.potential}`,
+        `• Continente: ${loc.name} | Stats Finais: Arc ${st.stats.arcanismo} • Atl ${st.stats.atletismo} • Exp ${st.stats.experiencia} • Von ${st.stats.vontade} • Ami ${st.stats.amizade} • Uni ${st.stats.unidades}`,
+        `• Arsenal: ${(st.acquiredItems || []).length} Itens | ${(st.acquiredActives || []).length} Ativas | ${(st.acquiredPassives || []).length} Passivas | ${(st.techniques || []).length} Técnicas`,
+        `• Sinergias Despertas: ${syns.length ? syns.map((s) => s.name).join(", ") : "Nenhuma"}`,
+        `• Recompensa CPJAUR: ${eg.bounty || 0} U | Patente D.R.A.G.O.N.: ${eg.dragonPts || 0} pts | Vínculos: ${(st.worldBonds || []).length}`,
+        `• Guerra v2 (Fim do Dia ${st.totalDays || 9}): Vivos no Feast: ${aliveR.length + 1} | Eliminados: ${deadR.length} | Rendidos: ${surR.length}`,
+        `• Destruidor de Sistemas (#8): ${st.hasSystemDestroyer ? "INVADIU A ARENA!" : "Não apareceu"} | Joias com Jogador: ${(eg.jewelsOwned || []).length}/4`,
+        `
+[ÚLTIMOS REGISTROS DA CRÔNICA]`,
+        ...(st.chronicle || []).slice(0, 12).map((c) => `• [${c.meta}] ${c.text}`)
+      ].join("\n");
+    } finally {
+      window.MVLife._SIM_MODE = prevSim;
+    }
+  }
+
+  async function runClassTournament7x7({ rules, expansionData }) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
+    const classes = rules.classes || [];
+    const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & ESTILOS DE LUTA) ==="];
+    classes.forEach((clsA) => {
+      let wins = 0, total = 0;
+      classes.forEach((clsB) => {
+        if (clsA.id === clsB.id) return;
+        for (let m = 0; m < 10; m++) {
+          total++;
+          const st = { arcanismo: 62, atletismo: 62, experiencia: 62, vontade: 62, amizade: 50, saude: 100, unidades: 30 };
+          const fA = window.MVLife.Stats.buildFighter({ name: clsA.name, originId: "humano", classId: clsA.id, potential: "A", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2), rules });
+          const fB = window.MVLife.Stats.buildFighter({ name: clsB.name, originId: "humano", classId: clsB.id, potential: "A", stats: st, passives: (rules.passives || []).slice(0, 2), actives: (rules.actives || []).slice(0, 2), rules });
+          const rvB = { name: clsB.name, classId: clsB.id, personalityId: "orgulhoso", fighter: fB };
+          let hpA = fA.hp, hpB = fB.hp;
+          for (let rd = 1; rd <= 7 && hpA > 0 && hpB > 0; rd++) {
+            const actB = window.MVLife?.AITactics?.decideCombatAction?.(rvB, fA, rd) || { type: "basic" };
+            const dA = Math.max(8, Math.round(fA.pg * 0.42 + rnd(2, 9) - (fB.defense || 0) * 0.35));
+            const dB = Math.max(8, Math.round(fB.pg * (actB.type === "active" ? 1.22 : (actB.type === "defend" ? 0.45 : 1.0)) * 0.42 + rnd(2, 9) - (fA.defense || 0) * 0.35));
+            hpB -= actB.type === "defend" ? Math.round(dA * 0.6) : dA;
+            if (hpB > 0) hpA -= dB;
+          }
+          if (hpA >= hpB) wins++;
+        }
+      });
+      lines.push(`• ${clsA.name.padEnd(14)}: ${wins}/${total} vitórias (${pct(wins, total)})`);
+    });
+    return lines.join("\n");
+  }
+
+  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit, runSingleFullRunDetailed, runClassTournament7x7 };
 })();

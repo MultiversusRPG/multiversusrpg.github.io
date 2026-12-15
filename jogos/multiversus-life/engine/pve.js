@@ -390,8 +390,9 @@ window.MVLife.PvE = (() => {
         text: `🏃 [Recuo Tático — ${cb.title}] Você recuou vivo! Todo o dano causado permanece salvo nos inimigos.`,
         chips: ["Dano Mantido"]
       });
+      const retP = cb.returnPhase || "adventure_day";
       state.activePve = null;
-      state.phase = "adventure_day";
+      state.phase = retP;
       return state;
     }
 
@@ -491,6 +492,25 @@ window.MVLife.PvE = (() => {
         window.MVLife?.Meta?.unlockAchievement?.("pve_miniboss", state.achievementsUnlocked);
       }
 
+      if (cb.kind === "quest_combat" && cb.questOnWin) {
+        const ow = cb.questOnWin;
+        const qs = window.MVLife?.Quests?.ensureQuestState ? window.MVLife.Quests.ensureQuestState(state) : null;
+        if (ow.questAdvance && qs) { qs.activeId = ow.questAdvance.qId; qs.stage = ow.questAdvance.nextStage; rewards.push(`Quest ${qs.stage}/3`); }
+        if (ow.questFinish && qs) { qs.activeId = null; qs.stage = 0; qs.completed[ow.questFinish.qId] = ow.questFinish; rewards.push(`✦ ${ow.questFinish.label}`); }
+        for (const [k, v] of Object.entries(ow.effects || {})) {
+          if (k === "unidades") state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + v);
+          else if (state.stats[k] !== undefined) state.stats[k] = Math.min(140, Math.max(0, state.stats[k] + v));
+        }
+        for (const [tk, tv] of Object.entries(ow.temp || {})) {
+          state.temperament[tk] = (state.temperament[tk] || 0) + tv;
+        }
+        const qDrop = cb.enemies[0]?.dropItem;
+        if (qDrop) {
+          state.acquiredItems = state.acquiredItems || [];
+          state.acquiredItems.push(qDrop);
+          rewards.push(`🏆 ${qDrop.name}`);
+        }
+      }
       if (cb.kind === "boss" && pw?.boss) {
         pw.bossKilled = true;
         pw.boss.defeatedBy = state.name;
@@ -702,8 +722,39 @@ window.MVLife.PvE = (() => {
       </div>`;
   }
 
+
+  function startQuestCombat(state, questCombatCfg) {
+    if (!state || !questCombatCfg?.enemy) return false;
+    const rules = window.MVLife._RULES || { origins: [], classes: [], potentials: [] };
+    // Garante ficha de combate temporária se o jogador ainda estiver na fase de ciclos!
+    if (!state.fighter && window.MVLife?.Stats?.buildFighter) {
+      state.fighter = window.MVLife.Stats.buildFighter({
+        name: state.name, originId: state.originId, classId: state.classId || "vanguarda",
+        potential: state.potential, stats: state.stats,
+        passives: state.acquiredPassives || [], actives: state.acquiredActives || [],
+        items: state.acquiredItems || [], originTrait: state.originTrait || null, rules
+      });
+    }
+    const en = questCombatCfg.enemy;
+    state.activePve = {
+      kind: "quest_combat",
+      title: `COMBATE DE QUEST: ${en.icon || "⚔️"} ${en.name}`,
+      round: 1,
+      enemies: [{ uid: "q_en_1", ...en, hpMax: en.hp, alive: true }],
+      allies: [],
+      questOnWin: questCombatCfg.onWin || null,
+      returnPhase: state.phase || "cycles",
+      targetIdx: 0,
+      finished: false,
+      outcome: null,
+      logs: [`⚔️ Confronto de Quest Teia iniciado contra ${en.name} (${en.hp} HP)!`]
+    };
+    state.phase = "pve_combat";
+    return true;
+  }
+
   return {
-    initPveMapState, ensurePveState, getRadarAlerts, tickNpcPveActivity,
+    startQuestCombat, initPveMapState, ensurePveState, getRadarAlerts, tickNpcPveActivity,
     grantXp, applyLevelUpChoice, startPveEncounter, stepPveTurn,
     buildPveCombatHtml, buildLevelUpModalHtml, buildPveDashboardHtml
   };

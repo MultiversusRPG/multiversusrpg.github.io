@@ -1,0 +1,245 @@
+{
+  "generalEvents": [
+    {
+      "id": "pc_gen_1",
+      "npcName": "Mercador Errante",
+      "text": "Um viajante encapuzado oferece um mapa de rotas antigas em troca de favores ou suprimentos.",
+      "choices": [
+        { "label": "Trocar parte das suas Unidades pelo mapa", "effects": { "unidades": -12, "experiencia": 10 }, "temp": { "ambicao": 1 }, "log": "Você adquiriu rotas seguras e ganhou visão estratégica (-12 Uni, +10 Exp)." },
+        { "label": "Acompanhar o mercador por um trecho e observar seus métodos", "effects": { "experiencia": 8, "amizade": 4 }, "temp": { "justica": 1 }, "log": "Você aprendeu truques de estrada com o viajante (+8 Exp, +4 Ami)." },
+        { "label": "Seguir sozinho pelo atalho mais curto", "effects": { "atletismo": 8, "saude": -5 }, "temp": { "obsessao": 1 }, "log": "O atalho exigiu fôlego, mas acelerou seu ritmo (+8 Atl, -5 Saúde)." }
+      ]
+    },
+    {
+      "id": "pc_gen_2",
+      "npcName": "Fera de Emboscada",
+      "text": "Uma criatura territorial surge de surpresa no meio do caminho, bloqueando a passagem.",
+      "choices": [
+        { "label": "Enfrentar a fera de frente", "effects": { "atletismo": 10, "vontade": 6, "saude": -8 }, "temp": { "obsessao": 1 }, "log": "Você superou o ataque frontal com firmeza (+10 Atl, +6 Von, -8 Saúde)." },
+        { "label": "Recuar e contornar o território com calma", "effects": { "experiencia": 8, "saude": 3 }, "temp": { "justica": 1 }, "log": "Você evitou ferimentos desnecessários e mapeou a área (+8 Exp, +3 Saúde)." }
+      ]
+    },
+    {
+      "id": "pc_gen_3",
+      "npcName": "Noite de Celebração",
+      "text": "Um novo aniversário se aproxima enquanto você faz balanço de tudo o que viveu até aqui.",
+      "choices": [
+        { "label": "Dedicar a noite a refletir sobre seus objetivos", "effects": { "vontade": 10, "experiencia": 6 }, "temp": { "ambicao": 1 }, "log": "Você alinhou sua mente para os próximos desafios (+10 Von, +6 Exp)." },
+        { "label": "Celebrar com pessoas próximas e recarregar as energias", "effects": { "amizade": 10, "saude": 8 }, "temp": { "compaixao": 2 }, "log": "Uma noite leve renovou seu ânimo (+10 Ami, +8 Saúde)." }
+      ]
+    },
+    {
+      "id": "pc_gen_4",
+      "npcName": "Duelista de Encruzilhada",
+      "text": "Um andarilho experiente cruza seu caminho e propõe um teste rápido sem armas letais.",
+      "choices": [
+        { "label": "Aceitar a troca de golpes", "effects": { "atletismo": 9, "arcanismo": 6, "saude": -6 }, "temp": { "obsessao": 1 }, "log": "O duelo afiou seus reflexos sob pressão (+9 Atl, +6 Arc, -6 Saúde)." },
+        { "label": "Observar a postura do duelista e aprender pela guarda", "effects": { "experiencia": 10, "vontade": 4 }, "temp": { "justica": 1 }, "log": "Você absorveu o ritmo do oponente sem se expor (+10 Exp, +4 Von)." }
+      ]
+    },
+    {
+      "id": "pc_gen_5",
+      "npcName": "Acampamento em Ruínas",
+      "text": "Você encontra um abrigo abandonado com provisões antigas e anotações rasgadas.",
+      "choices": [
+        { "label": "Reunir os suprimentos úteis e reforçar seu kit", "effects": { "unidades": 14, "saude": 6 }, "temp": { "ambicao": 1 }, "log": "Você recuperou recursos valiosos nas ruínas (+14 Uni, +6 Saúde)." },
+        { "label": "Decifrar as anotações deixadas no local", "effects": { "experiencia": 11, "arcanismo": 5 }, "temp": { "obsessao": 1 }, "log": "Os registros trouxeram pistas sobre o mundo (+11 Exp, +5 Arc)." }
+      ]
+    },
+    {
+      "id": "pc_gen_6",
+      "npcName": "Tempestade de Cinzas",
+      "text": "Cinzas densas e ventos cortantes cobrem a estrada, reduzindo a visibilidade a poucos passos.",
+      "choices": [
+        { "label": "Avançar guiando-se pelos sentidos e instinto", "effects": { "vontade": 9, "atletismo": 6, "saude": -7 }, "temp": { "obsessao": 1 }, "log": "Você atravessou a tempestade sem perder o rumo (+9 Von, +6 Atl, -7 Saúde)." },
+        { "label": "Buscar abrigo e esperar a tempestade passar", "effects": { "saude": 9, "experiencia": 5 }, "temp": { "compaixao": 1 }, "log": "Esperar em segurança poupou sua vitalidade (+9 Saúde, +5 Exp)." }
+      ]
+    },
+    {
+      "id": "pc_gen_7",
+      "npcName": "Contrato de Escolta",
+      "text": "Um civil precisa atravessar uma trilha perigosa e pede sua proteção até o próximo posto.",
+      "choices": [
+        { "label": "Escoltar até o destino com segurança", "effects": { "amizade": 10, "unidades": 12, "saude": -5 }, "temp": { "justica": 2, "compaixao": 1 }, "log": "A escolta foi concluída com honra (+10 Ami, +12 Uni, -5 Saúde)." },
+        { "label": "Negociar pagamento antecipado e partir", "effects": { "unidades": 16, "experiencia": 4 }, "temp": { "ambicao": 2 }, "log": "Você garantiu o pagamento e seguiu seu ritmo (+16 Uni, +4 Exp)." }
+      ]
+    },
+    {
+      "id": "pc_gen_8",
+      "npcName": "Eco da Memória Antiga",
+      "text": "Um fragmento de lembrança estranha surge durante seu descanso, misturando passado e presente.",
+      "choices": [
+        { "label": "Mergulhar na lembrança para extrair clareza", "effects": { "arcanismo": 10, "vontade": 6, "saude": -5 }, "temp": { "obsessao": 1 }, "log": "A memória revelou um insight profundo (+10 Arc, +6 Von, -5 Saúde)." },
+        { "label": "Ancorar a mente no presente e seguir em frente", "effects": { "vontade": 9, "amizade": 5 }, "temp": { "justica": 1 }, "log": "Você manteve o equilíbrio emocional (+9 Von, +5 Ami)." }
+      ]
+    },
+    {
+      "id": "pc_dx_1",
+      "npcName": "Observador da CPJAUR",
+      "text": "[Dimensão X] Agentes discretos registram anomalias do pós-Reset e avaliam como você reage à pressão do sistema.",
+      "choices": [
+        { "label": "Manter postura firme e responder com precisão", "effects": { "vontade": 10, "experiencia": 8 }, "temp": { "justica": 1, "ambicao": 1 }, "log": "A vigilância da CPJAUR não abalou seu foco (+10 Von, +8 Exp)." },
+        { "label": "Despistar os observadores pelas rotas laterais", "effects": { "experiencia": 11, "atletismo": 5 }, "temp": { "ambicao": 1 }, "log": "Você sumiu do radar imediato dos observadores (+11 Exp, +5 Atl)." }
+      ]
+    },
+    {
+      "id": "pc_dx_2",
+      "npcName": "Mensageiro da D.R.A.G.O.N.",
+      "text": "[Dimensão X] Um operativo ligado à integração dos Transcritos deixa um aviso sobre instabilidades após o Reset.",
+      "choices": [
+        { "label": "Trocar informações e apoiar o posto de apoio", "effects": { "amizade": 10, "experiencia": 8 }, "temp": { "compaixao": 2 }, "log": "Você fortaleceu laços com a rede de apoio (+10 Ami, +8 Exp)." },
+        { "label": "Coletar dados sobre as fendas e partir", "effects": { "experiencia": 12, "arcanismo": 6 }, "temp": { "ambicao": 1 }, "log": "Você obteve dados valiosos sobre as fendas (+12 Exp, +6 Arc)." }
+      ]
+    },
+    {
+      "id": "pc_dx_3",
+      "npcName": "Pulso do X-Flash",
+      "text": "[Dimensão X] Um clarão repentino do X-Flash altera o ritmo do ambiente e agita criaturas ao redor.",
+      "choices": [
+        { "label": "Aproveitar o clarão para treinar reflexos no limite", "effects": { "atletismo": 11, "arcanismo": 7, "saude": -7 }, "temp": { "obsessao": 2 }, "log": "Você reagiu ao X-Flash no limite físico (+11 Atl, +7 Arc, -7 Saúde)." },
+        { "label": "Proteger quem estava por perto do choque", "effects": { "amizade": 11, "vontade": 6, "saude": -5 }, "temp": { "justica": 2, "compaixao": 1 }, "log": "Sua intervenção salvou outros do impacto (+11 Ami, +6 Von, -5 Saúde)." }
+      ]
+    },
+    {
+      "id": "pc_dx_4",
+      "npcName": "Cristais do Universo Nexus",
+      "text": "[Dimensão X] Cristais pulsantes emergem de uma fratura recente, cobiçados por facções e mercadores.",
+      "choices": [
+        { "label": "Extrair a energia dos cristais para si", "effects": { "arcanismo": 12, "unidades": 12, "saude": -6 }, "temp": { "ambicao": 2 }, "log": "Você absorveu energia dos cristais (+12 Arc, +12 Uni, -6 Saúde)." },
+        { "label": "Repassar parte do achado a aliados locais", "effects": { "amizade": 12, "unidades": 8 }, "temp": { "compaixao": 2 }, "log": "Seu gesto gerou forte gratidão ao redor (+12 Ami, +8 Uni)." }
+      ]
+    }
+  ],
+  "regionalEvents": {
+    "eltoriel": [
+      {
+        "id": "pc_reg_elt_1",
+        "npcName": "Engenheiro de Eltoriel",
+        "text": "[Eltoriel] A cidade transplantada do Nexus opera sob alta tecnologia e crise energética; próteses e aeronaves zumbem sobre Gales.",
+        "choices": [
+          { "label": "Estudar os circuitos e células de energia de Eltoriel", "effects": { "arcanismo": 12, "experiencia": 8 }, "temp": { "ambicao": 1 }, "log": "Você compreendeu parte da engenharia de Eltoriel (+12 Arc, +8 Exp)." },
+          { "label": "Apoiar a defesa aérea contra a pressão da fronteira", "effects": { "vontade": 10, "atletismo": 7, "saude": -6 }, "temp": { "justica": 1 }, "log": "Você ajudou a segurar a linha de frente em Eltoriel (+10 Von, +7 Atl)." }
+        ]
+      }
+    ],
+    "continente_negro": [
+      {
+        "id": "pc_reg_cn_1",
+        "npcName": "Batedor de Nova Salem",
+        "text": "[Continente Negro] Selva densa, ruínas engolidas e ecos do Clã Uzuru cercam a região; cada passo exige cautela redobrada.",
+        "choices": [
+          { "label": "Mapear trilhas seguras através da mata fechada", "effects": { "experiencia": 12, "atletismo": 7, "saude": -6 }, "temp": { "justica": 1 }, "log": "Você abriu caminho por entre os perigos do Continente Negro (+12 Exp, +7 Atl)." },
+          { "label": "Caçar ameaças próximas ao perímetro", "effects": { "atletismo": 12, "vontade": 7, "saude": -8 }, "temp": { "obsessao": 2 }, "log": "Você enfrentou predadores da selva (+12 Atl, +7 Von, -8 Saúde)." }
+        ]
+      }
+    ],
+    "kurushimu": [
+      {
+        "id": "pc_reg_kur_1",
+        "npcName": "Guardião das Quatro Estações",
+        "text": "[Kurushimu] Entre os contrastes sazonais da ilha e os ecos de Gensho, clãs e feiticeiros disputam influência.",
+        "choices": [
+          { "label": "Treinar sob a disciplina rigorosa dos clãs locais", "effects": { "atletismo": 11, "vontade": 8, "saude": -6 }, "temp": { "obsessao": 1 }, "log": "A disciplina de Kurushimu endureceu seu estilo (+11 Atl, +8 Von)." },
+          { "label": "Participar de diálogos e trocas entre os clãs", "effects": { "amizade": 11, "experiencia": 8 }, "temp": { "compaixao": 1 }, "log": "Você ganhou respeito entre os habitantes da ilha (+11 Ami, +8 Exp)." }
+        ]
+      }
+    ],
+    "cidade_progresso": [
+      {
+        "id": "pc_reg_cp_1",
+        "npcName": "Analista do Grande Conselho",
+        "text": "[Cidade do Progresso] Magia e alta engenharia movem a metrópole, enquanto o subsolo pulsa com tensões e contrabando.",
+        "choices": [
+          { "label": "Aprofundar-se nos projetos híbridos de magia e máquina", "effects": { "arcanismo": 11, "experiencia": 9 }, "temp": { "ambicao": 1 }, "log": "Você absorveu técnicas híbridas da metrópole (+11 Arc, +9 Exp)." },
+          { "label": "Resolver um impasse local com diplomacia prática", "effects": { "amizade": 10, "unidades": 12 }, "temp": { "justica": 1 }, "log": "Você encerrou o impasse com bons resultados (+10 Ami, +12 Uni)." }
+        ]
+      }
+    ],
+    "italia": [
+      {
+        "id": "pc_reg_ita_1",
+        "npcName": "Legionário Imperial",
+        "text": "[Itália] Estradas rápidas, legiões disciplinadas e o peso das muralhas refletem a ordem imperial de Roma.",
+        "choices": [
+          { "label": "Treinar formações e resistência com os legionários", "effects": { "atletismo": 11, "vontade": 8, "saude": -6 }, "temp": { "ambicao": 1, "justica": 1 }, "log": "Você assimilou a rigidez tática das legiões (+11 Atl, +8 Von)." },
+          { "label": "Auxiliar na logística e obras de contenção", "effects": { "experiencia": 10, "amizade": 7 }, "temp": { "compaixao": 1 }, "log": "Você ajudou na organização local (+10 Exp, +7 Ami)." }
+        ]
+      }
+    ],
+    "grecia": [
+      {
+        "id": "pc_reg_gre_1",
+        "npcName": "Sábio da Assembleia",
+        "text": "[Grécia] Sob a lei dos votos, a tradição mística e a herança de cidades como Athenas, Delfos e Argos, cada palavra pesa.",
+        "choices": [
+          { "label": "Estudar fundamentos místicos e retórica na assembleia", "effects": { "arcanismo": 11, "experiencia": 8 }, "temp": { "justica": 2 }, "log": "Você refinou seu domínio místico e argumentativo (+11 Arc, +8 Exp)." },
+          { "label": "Defender um acordo comunitário na região", "effects": { "amizade": 11, "vontade": 7 }, "temp": { "justica": 1, "compaixao": 1 }, "log": "Sua postura reforçou a confiança local (+11 Ami, +7 Von)." }
+        ]
+      }
+    ],
+    "inglaterra": [
+      {
+        "id": "pc_reg_ing_1",
+        "npcName": "Oficial da Coroa",
+        "text": "[Inglaterra] Entre portos industriais e tensões de fronteira, a Coroa tenta manter sua influência marítima e estratégica.",
+        "choices": [
+          { "label": "Estudar táticas navais e movimentação de suprimentos", "effects": { "experiencia": 11, "unidades": 12 }, "temp": { "ambicao": 1 }, "log": "Você dominou detalhes logísticos da região (+11 Exp, +12 Uni)." },
+          { "label": "Manter firmeza em uma negociação tensa", "effects": { "vontade": 10, "amizade": 6 }, "temp": { "justica": 1 }, "log": "Você sustentou sua posição com firmeza (+10 Von, +6 Ami)." }
+        ]
+      }
+    ],
+    "fissuras": [
+      {
+        "id": "pc_reg_fis_1",
+        "npcName": "Guia de New Tokyo",
+        "text": "[Fissuras] Fendas dimensionais, Cristais Nexus e o movimento de New Tokyo tornam qualquer rota imprevisível.",
+        "choices": [
+          { "label": "Observar o fluxo das fendas para ler distorções", "effects": { "arcanismo": 12, "experiencia": 8, "saude": -5 }, "temp": { "obsessao": 1 }, "log": "Você leu padrões instáveis das Fissuras (+12 Arc, +8 Exp, -5 Saúde)." },
+          { "label": "Garantir rotas seguras com os viajantes locais", "effects": { "amizade": 10, "experiencia": 7 }, "temp": { "compaixao": 1 }, "log": "Você manteve rotas estáveis entre as ilhas (+10 Ami, +7 Exp)." }
+        ]
+      }
+    ]
+  },
+  "animeCycleEvents": [
+    {
+      "id": "pc_ani_dbz_1",
+      "universe": "Dragon Ball",
+      "npcName": "Mestre de Gravidade",
+      "text": "[Dragon Ball] Um campo de gravidade ampliada pressiona cada movimento enquanto você tenta manter a postura.",
+      "choices": [
+        { "label": "Forçar o corpo a suportar a gravidade crescente", "effects": { "atletismo": 12, "vontade": 8, "saude": -8 }, "temp": { "obsessao": 2 }, "log": "Seu corpo suportou a pressão gravitacional (+12 Atl, +8 Von, -8 Saúde)." },
+        { "label": "Concentrar energia interna para estabilizar o equilíbrio", "effects": { "arcanismo": 10, "experiencia": 7 }, "temp": { "justica": 1 }, "log": "Você equilibrou seu fluxo de energia sob pressão (+10 Arc, +7 Exp)." }
+      ]
+    },
+    {
+      "id": "pc_ani_nar_1",
+      "universe": "Naruto",
+      "npcName": "Estrategista de Esquadrão",
+      "text": "[Naruto] Uma emboscada coordenada exige leitura rápida de terreno, sinais e distração antes do choque.",
+      "choices": [
+        { "label": "Armar um contra-plano tático com clones/iscas", "effects": { "experiencia": 12, "atletismo": 7 }, "temp": { "ambicao": 1, "justica": 1 }, "log": "Sua leitura tática virou a emboscada a seu favor (+12 Exp, +7 Atl)." },
+        { "label": "Cobrir a retaguarda para proteger os aliados", "effects": { "amizade": 11, "vontade": 8, "saude": -6 }, "temp": { "compaixao": 2 }, "log": "Você segurou a linha de trás com firmeza (+11 Ami, +8 Von, -6 Saúde)." }
+      ]
+    },
+    {
+      "id": "pc_ani_ble_1",
+      "universe": "Bleach",
+      "npcName": "Sentinela Espiritual",
+      "text": "[Bleach] Uma pressão espiritual densa paira sobre o local, testando sua presença e precisão de corte/canalização.",
+      "choices": [
+        { "label": "Projetar sua própria pressão espiritual em resposta", "effects": { "arcanismo": 12, "vontade": 8, "saude": -7 }, "temp": { "obsessao": 1, "ambicao": 1 }, "log": "Sua presença espiritual encarou o choque de frente (+12 Arc, +8 Von, -7 Saúde)." },
+        { "label": "Ler o fluxo espiritual e recuar sem gastar demais", "effects": { "experiencia": 10, "arcanismo": 6 }, "temp": { "justica": 1 }, "log": "Você compreendeu o fluxo espiritual do local (+10 Exp, +6 Arc)." }
+      ]
+    },
+    {
+      "id": "pc_ani_op_1",
+      "universe": "One Piece",
+      "npcName": "Navegador dos Mares",
+      "text": "[One Piece] Uma corrente marítima violenta e ventos imprevisíveis colocam a travessia à prova.",
+      "choices": [
+        { "label": "Segurar o leme/rota contra a correnteza", "effects": { "vontade": 12, "atletismo": 8, "saude": -6 }, "temp": { "ambicao": 2 }, "log": "Sua determinação venceu a correnteza (+12 Von, +8 Atl, -6 Saúde)." },
+        { "label": "Manter a tripulação unida durante a travessia", "effects": { "amizade": 12, "experiencia": 7 }, "temp": { "compaixao": 2 }, "log": "A união manteve todos firmes na travessia (+12 Ami, +7 Exp)." }
+      ]
+    }
+  ]
+}

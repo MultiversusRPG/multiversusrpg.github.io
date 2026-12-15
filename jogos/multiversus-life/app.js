@@ -907,6 +907,10 @@
   }
 
   function buildAdvMapHtml(run) {
+    if ((!run.adventureMap || !run.adventureMap.length) && areasData?.areas?.length) {
+      run.adventureMap = areasData.areas.slice(0, 9).map((a) => ({ ...a, collapsed: false }));
+      if (!run.currentZone) run.currentZone = run.adventureMap[0].name;
+    }
     const map = run.adventureMap || [];
     const curIdx = map.findIndex((z) => z.name === run.currentZone);
     const daysLeft = Math.max(0, (run.totalDays || 9) - (run.day || 1));
@@ -2507,8 +2511,9 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
 
     if (e.target.closest("#btn-pve-finish") && RUN) {
+      const retPhase = RUN.activePve?.returnPhase || "adventure_day";
       RUN.activePve = null;
-      RUN.phase = "adventure_day";
+      RUN.phase = retPhase;
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -2706,6 +2711,14 @@ ${RUN.classId ? `<div class="skill-list-item">
     setTimeout(() => setSimProgress(false), 1200);
   });
 
+  document.getElementById("btn-sim-1run-v2")?.addEventListener("click", async () => {
+    const out = document.getElementById("sim-report");
+    if (out) { out.value = "⏳ Simulando 1 Run completa (Ciclos + Guerra v2)..."; out.value = await window.MVLife.BulkSim.runSingleFullRunDetailed({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }); }
+  });
+  document.getElementById("btn-sim-7x7-v2")?.addEventListener("click", async () => {
+    const out = document.getElementById("sim-report");
+    if (out) { out.value = "⏳ Executando Torneio 7x7 das Classes com IA Tática..."; out.value = await window.MVLife.BulkSim.runClassTournament7x7({ rules, expansionData }); }
+  });
   document.getElementById("btn-sim-audit-all")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
     if (out) out.value = await window.MVLife.BulkSim.runSystemsSmokeAudit({ rules, expansionData });

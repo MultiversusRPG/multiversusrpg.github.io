@@ -661,6 +661,17 @@ window.MVLife.Run = (() => {
     // Processamento de Quests Teia & Eventos Globais (Mega Pacote A)
     if (window.MVLife?.Quests) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
+      if (ch.questCombat && window.MVLife?.PvE?.startQuestCombat && !window.MVLife._SIM_MODE && !state._isSim) {
+        pushChron(state, ch.log || "Combate iniciado!", ["Combate de Quest"], ev.renderedText || "", ch.label || "");
+        state.pendingEvent = null;
+        window.MVLife.PvE.startQuestCombat(state, ch.questCombat);
+        saveRun(state);
+        return state;
+      } else if (ch.questCombat && ch.questCombat.onWin) {
+        const ow = ch.questCombat.onWin;
+        if (ow.questAdvance) { qs.activeId = ow.questAdvance.qId; qs.stage = ow.questAdvance.nextStage; }
+        if (ow.questFinish) { qs.activeId = null; qs.stage = 0; qs.completed[ow.questFinish.qId] = ow.questFinish; }
+      }
       if (ch.questAdvance) {
         qs.activeId = ch.questAdvance.qId;
         qs.stage = ch.questAdvance.nextStage;
@@ -898,6 +909,7 @@ window.MVLife.Run = (() => {
   }
 
   function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {
+    const expansionData = window.MVLife._EXPANSION;
     const MapMod = window.MVLife?.Map;
     if (areasData && MapMod) {
       state.mapAreas = MapMod.drawNineAreas(areasData);
@@ -1846,50 +1858,9 @@ window.MVLife.Run = (() => {
 
   
   function _advanceToLobbyAlias(state, rules, eventsData, namesData, liveSync, areasData, expansionData) {
-    state.phase = "adventure_day";
-    state.day = state.day || 1;
-    state.totalDays = state.totalDays || 9;
-    if (!state.classId) {
-      const cls = (rules?.classes || [])[Math.floor(Math.random() * Math.max(1, (rules?.classes || []).length))];
-      state.classId = cls?.id || "vanguarda";
-    }
-    if (!state.adventureMap || !state.adventureMap.length) {
-      const allA = (areasData?.areas || []).slice().sort(() => Math.random() - 0.5).slice(0, 9);
-      state.adventureMap = allA.map((a) => ({ ...a, collapsed: false }));
-      state.currentZone = state.adventureMap[0]?.name || "Parque do Eufrazino";
-    }
-    if (!state.fighter && window.MVLife?.Stats?.buildFighter) {
-      state.fighter = window.MVLife.Stats.buildFighter({
-        name: state.name, originId: state.originId, classId: state.classId, potential: state.potential,
-        stats: state.stats, passives: state.acquiredPassives || [], actives: state.acquiredActives || [],
-        items: state.acquiredItems || [], originTrait: state.originTrait || null, rules
-      });
-    }
-    if (!state.rivals || !state.rivals.length) {
-      state.rivals = [];
-      for (let i = 0; i < 6; i++) {
-        const ori = (rules?.origins || [{ id: "humano" }])[i % Math.max(1, (rules?.origins || []).length)];
-        const cls = (rules?.classes || [{ id: "vanguarda" }])[(i + 1) % Math.max(1, (rules?.classes || []).length)];
-        const pot = ["C", "B", "B", "A", "A", "S"][i] || "B";
-        const base = pot === "S" ? 78 : (pot === "A" ? 64 : (pot === "B" ? 50 : 38));
-        const rStats = { arcanismo: base, atletismo: base, experiencia: base, vontade: base, amizade: 40, saude: 100, unidades: 30 };
-        const rf = window.MVLife.Stats.buildFighter({
-          name: "Competidor " + (i + 1), originId: ori.id, classId: cls.id, potential: pot, stats: rStats,
-          passives: (rules?.passives || []).slice(0, 1), actives: (rules?.actives || []).slice(0, 1), rules
-        });
-        state.rivals.push({
-          id: "rv_" + i, name: "Rival " + (i + 1), originId: ori.id, classId: cls.id, potential: pot,
-          zone: state.adventureMap[(i + 1) % Math.max(1, state.adventureMap.length)]?.name || state.currentZone,
-          info: 0, affinity: 0, alive: true, kills: 0, fighter: rf
-        });
-      }
-    }
-    window.MVLife?.WarV2?.initWarV2State?.(state);
-    window.MVLife?.Bonds?.injectWarCastEnhancements?.(state, rules, expansionData);
-    window.MVLife?.Intel?.ensureIntelState?.(state, rules);
-    window.MVLife?.PvE?.initPveMapState?.(state, window.MVLife._PACK_H);
-    window.MVLife?.Endgame?.initWarJewels?.(state);
-    return state;
+    if (rules) window.MVLife._RULES = rules;
+    if (expansionData) window.MVLife._EXPANSION = expansionData;
+    return enterAdventure(state, rules, eventsData, namesData, liveSync, areasData, expansionData);
   }
 
   return {

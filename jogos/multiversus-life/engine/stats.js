@@ -12,6 +12,7 @@ window.MVLife.Stats = (() => {
   }
 
   function buildFighter(config, rules) {
+    if (typeof rules === "undefined" || !rules) { rules = window.MVLife?._RULES || { origins: [], classes: [], potentials: [] }; }
     const origin = rules.origins.find((o) => o.id === config.originId) || rules.origins[0];
     const cls = rules.classes.find((c) => c.id === config.classId) || rules.classes[0];
     const pot = rules.potentials.find((p) => p.code === config.potential) || rules.potentials[2];

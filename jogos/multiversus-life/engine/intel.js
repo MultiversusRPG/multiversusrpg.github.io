@@ -323,6 +323,7 @@ window.MVLife.Intel = (() => {
   // Cria a 2ª Ficha Real: MEU SEQUESTRADO (Potencial C..A, sem System Points, não pode se render!)
   function createKidnappedAlly(state, rules, name, relationType = "camarada") {
     const pot = pick(["C", "B", "A"]);
+    rules = rules || window.MVLife?._RULES || { origins: [{ id: 'humano' }], classes: [{ id: 'vanguarda' }] };
     const ori = pick(rules.origins || [{ id: "humano" }]);
     const cls = pick(rules.classes || [{ id: "vanguarda" }]);
     const baseStat = pot === "A" ? 62 : (pot === "B" ? 48 : 34);
