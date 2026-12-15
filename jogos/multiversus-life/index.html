@@ -242,6 +242,22 @@
       </div>
     </section>
 
+    
+    <!-- ABA LEGADO: CONQUISTAS, ARQUIVO DE VÍNCULOS, HISTÓRICO DE JORNADAS E EXPORT/IMPORT SAVE -->
+    <section id="pane-legacy" class="tab-pane">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+          <h3 style="margin:0;">🏆 LEGADO — CONQUISTAS, VÍNCULOS &amp; HISTÓRICO</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-legacy-back" class="btn" data-go="menu">← Menu</button>
+            <button type="button" id="btn-export-save" class="btn btn-green">💾 Exportar Save (.json)</button>
+            <label class="btn btn-cyan" style="cursor:pointer;">📂 Importar Save (.json)<input type="file" id="inp-import-save" accept=".json" style="display:none;" /></label>
+          </div>
+        </div>
+        <div id="legacy-stage"></div>
+      </div>
+    </section>
+
     <!-- ABA 3: SIMULADOR DE BALANCEAMENTO -->
     <section id="pane-sim" class="tab-pane">
       <div class="card">
@@ -314,7 +330,7 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
-  <script src="./engine/diagnostics.js?v=1797312073541"></script>
+  <script src="./engine/diagnostics.js?v=1797312356411"></script>
   <script src="./engine/stats.js?v=1797280301868"></script>
   <script src="./engine/ai.js?v=1797312073541"></script>
   <script src="./engine/combat.js?v=1797310257352"></script>
@@ -323,6 +339,6 @@
   <script src="./engine/run.js?v=1797312073541"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
   <script src="./engine/backdrop.js?v=1797310833061"></script>
-  <script src="./app.js?v=1797312073541"></script>
+  <script src="./app.js?v=1797312356411"></script>
 </body>
 </html>

@@ -135,6 +135,10 @@ window.MVLife.Diagnostics = (() => {
     const mods = ["Stats", "Combat", "AI", "Map", "Meta", "Run", "GlobePicker", "Backdrop", "Diagnostics"];
     const missingMods = mods.filter((m) => !window.MVLife?.[m]);
     lines.push(missingMods.length ? `• ❌ Módulos ausentes: ${missingMods.join(", ")}` : "• ✔ Todos os 9 módulos carregados.");
+    const reqPanes = ["pane-menu", "pane-realtest", "pane-run", "pane-legacy", "pane-builder", "pane-duel", "pane-sim", "pane-gm"];
+    const missPanes = reqPanes.filter((id) => !document.getElementById(id));
+    if (missPanes.length) { issues += missPanes.length; lines.push("• ❌ Telas ausentes no HTML: " + missPanes.join(", ")); }
+    else lines.push("• ✔ Todas as 8 telas (#pane-*) presentes no DOM.");
     lines.push(`\nRESULTADO FINAL: ${issues === 0 ? "✔ ZERO BUGS CRÍTICOS ENCONTRADOS!" : "⚠ " + issues + " PROBLEMA(S) DETECTADO(S) — cole este relatório para correção."}`);
     return lines.join("\n");
   }

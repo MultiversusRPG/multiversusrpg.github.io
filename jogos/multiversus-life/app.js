@@ -416,6 +416,8 @@
 
   // ======================== MENU PRINCIPAL & PAINEL GM ========================
   function openTab(tabName) {
+    if (tabName === "real") tabName = "realtest";
+    if (!document.getElementById("pane-" + tabName)) tabName = "menu";
     document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === tabName));
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tabName));
     if (tabName === "builder") setTimeout(() => globeCtrl?.resize?.(), 80);
@@ -1894,7 +1896,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 6px;">Painel de Mestre</h3>' +
       '<p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px;">Digite a senha de GM para liberar Simulador, Construtor, Duelo Tático e Database.</p>' +
       '<form id="gm-pass-form" style="display:flex;flex-direction:column;gap:10px;">' +
-        '<input type="password" id="gm-pass-inp" placeholder="Senha de Mestre" style="padding:10px;border-radius:8px;border:1px solid var(--hairline);background:#040814;color:#fff;" autofocus required />' +
+        '<input type="password" id="gm-pass-inp" placeholder="Senha de Mestre" style="padding:10px;border-radius:8px;border:1px solid var(--hairline);background:#040814;color:#fff;" required />' +
         '<label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="gm-pass-save" checked /> Salvar senha neste navegador</label>' +
         '<div id="gm-pass-err" style="font-size:12px;color:#fb7185;display:none;">Senha incorreta.</div>' +
         '<div style="display:flex;gap:8px;margin-top:4px;">' +
@@ -1903,6 +1905,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         '</div>' +
       '</form>';
     popupEl.classList.remove("hidden");
+    setTimeout(() => popupBody.querySelector("#gm-pass-inp")?.focus(), 40);
     popupBody.querySelector("#gm-pass-cancel").addEventListener("click", () => popupEl.classList.add("hidden"));
     popupBody.querySelector("#gm-pass-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1928,7 +1931,7 @@ ${RUN.classId ? `<div class="skill-list-item">
   document.getElementById("btn-title-birth")?.addEventListener("click", () => {
     realDraft.step = 1;
     renderRealTest();
-    openTab("real");
+    openTab("realtest");
   });
   document.getElementById("btn-title-gm")?.addEventListener("click", toggleGmMode);
   document.getElementById("btn-gm-open")?.addEventListener("click", () => {
