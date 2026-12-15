@@ -1,0 +1,221 @@
+:root {
+  --bg-deep: #040711;
+  --glass-bg: rgba(9, 15, 30, 0.80);
+  --glass-solid: #080f20;
+  --hairline: rgba(148, 163, 184, 0.16);
+  --gold: #e8b95a;
+  --gold-dim: rgba(232, 185, 90, 0.36);
+  --tech: #38bdf8;
+  --tech-dim: rgba(56, 189, 248, 0.28);
+  --text-main: #edf2f7;
+  --text-soft: #94a3b8;
+}
+
+body {
+  background: radial-gradient(circle at 20% 0%, #0b1630 0%, #040711 60%, #02040a 100%) !important;
+  color: var(--text-main) !important;
+  min-height: 100vh;
+}
+
+/* Separação Jogador x GM */
+.gm-only { display: none !important; }
+body.gm-mode .gm-only { display: inline-flex !important; }
+body.gm-mode .gm-banner-only { display: block !important; }
+.gm-banner-only { display: none !important; }
+
+/* No Menu Principal (fora do Modo GM), esconde a topbar para tela cheia imersiva */
+body.in-title-menu:not(.gm-mode) .topbar { display: none !important; }
+body.in-title-menu:not(.gm-mode) .wrap {
+  max-width: 100% !important; padding: 0 !important; margin: 0 !important;
+}
+
+/* Topbar Clean Cyberpunk */
+.topbar {
+  background: rgba(5, 9, 20, 0.88) !important;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--hairline) !important;
+  padding: 10px 20px !important;
+}
+.tab-btn {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid var(--hairline) !important;
+  color: #cbd5e1 !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  transition: all 0.18s ease !important;
+}
+.tab-btn:hover { border-color: var(--tech-dim) !important; color: #fff !important; }
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(232, 185, 90, 0.14)) !important;
+  border-color: var(--gold) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 0 18px rgba(232, 185, 90, 0.14);
+}
+
+/* ======================== MENU PRINCIPAL (ESTILO REFERÊNCIA CYBERPUNK) ======================== */
+.title-shell {
+  display: grid;
+  grid-template-columns: 375px 1fr;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: #03060f;
+}
+body.gm-mode .title-shell { min-height: calc(100vh - 60px); border-radius: 14px; border: 1px solid var(--hairline); }
+
+.title-sidebar {
+  background: linear-gradient(180deg, rgba(6, 11, 24, 0.96), rgba(4, 7, 17, 0.98));
+  border-right: 1px solid var(--gold-dim);
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 5;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
+}
+.title-top-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 18px;
+}
+.title-pill {
+  font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 6px;
+  border: 1px solid var(--hairline); background: rgba(15, 23, 42, 0.65); color: var(--tech);
+}
+.title-gm-chip {
+  font-size: 11px; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--hairline); background: rgba(15, 23, 42, 0.7); color: #94a3b8;
+  transition: all 0.18s;
+}
+.title-gm-chip:hover, body.gm-mode .title-gm-chip {
+  border-color: var(--gold); color: var(--gold); background: rgba(232, 185, 90, 0.12);
+}
+
+.title-eyebrow {
+  font-size: 11px; letter-spacing: 1.4px; color: var(--text-soft); text-transform: uppercase; margin-bottom: 6px;
+}
+.title-logo {
+  font-family: "Orbitron", sans-serif; font-size: 30px; line-height: 1.12; font-weight: 800;
+  color: #f8fafc; letter-spacing: 1px; margin-bottom: 8px;
+}
+.title-logo span { color: var(--gold); display: block; font-size: 26px; }
+.title-tagline {
+  font-size: 12.5px; color: var(--text-soft); line-height: 1.5; margin-bottom: 18px;
+}
+
+.title-continue-card {
+  width: 100%; text-align: left; padding: 13px 15px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--gold-dim);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(10, 17, 34, 0.95));
+  color: #f8fafc; margin-bottom: 10px; transition: all 0.18s;
+}
+.title-continue-card:hover {
+  border-color: var(--gold); background: rgba(232, 185, 90, 0.11); transform: translateY(-1px);
+}
+.title-continue-card strong { display: block; font-size: 15px; color: #fff; margin-bottom: 2px; }
+.title-continue-card small { font-size: 11.5px; color: var(--gold); }
+
+.title-birth-btn {
+  width: 100%; padding: 14px 16px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--gold);
+  background: linear-gradient(135deg, rgba(24, 38, 68, 0.92), rgba(13, 24, 48, 0.96));
+  color: #fef3c7; font-family: "Orbitron", sans-serif; font-size: 14px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 18px;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.14), inset 0 0 0 1px rgba(232, 185, 90, 0.25);
+  transition: all 0.2s;
+}
+.title-birth-btn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(232, 185, 90, 0.24));
+  color: #fff; box-shadow: 0 0 30px rgba(232, 185, 90, 0.25); transform: translateY(-1px);
+}
+
+.title-nav-list { border-top: 1px solid var(--hairline); margin-top: 4px; }
+.title-nav-item {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 4px; background: transparent; border: none; border-bottom: 1px solid var(--hairline);
+  color: #e2e8f0; font-size: 13.5px; cursor: pointer; transition: all 0.15s;
+}
+.title-nav-item:hover { color: var(--gold); padding-left: 6px; }
+.title-nav-item .nav-count { font-size: 12px; color: var(--text-soft); font-family: "Orbitron", sans-serif; }
+
+.title-icon-row { display: flex; gap: 8px; margin-top: 14px; }
+.title-icon-btn {
+  width: 38px; height: 38px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--hairline); background: rgba(15, 23, 42, 0.7); color: #cbd5e1;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px; transition: all 0.15s;
+}
+.title-icon-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(232, 185, 90, 0.1); }
+
+.title-shortcuts {
+  margin-top: 14px; font-size: 11px; color: #64748b; line-height: 1.65;
+}
+.title-shortcuts kbd {
+  background: rgba(15, 23, 42, 0.9); border: 1px solid var(--hairline); border-radius: 4px;
+  padding: 1px 5px; font-size: 10px; color: #cbd5e1;
+}
+
+.title-backdrop-stage {
+  position: relative; width: 100%; height: 100%; min-height: 100vh; overflow: hidden;
+}
+#mv-title-canvas { width: 100%; height: 100%; display: block; }
+.title-backdrop-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 7, 17, 0.55) 0%, rgba(4, 7, 17, 0) 24%, rgba(4, 7, 17, 0.2) 100%);
+}
+.title-backdrop-footer {
+  position: absolute; right: 20px; bottom: 14px; font-size: 11px; color: rgba(148, 163, 184, 0.72);
+  pointer-events: none; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* ======================== OVERHAUL CLEAN CYBERPUNK NO JOGO INTEIRO ======================== */
+.card, .side-card, .chronicle-box, .adv-map-box, .cb-section {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.run-featured {
+  background: linear-gradient(135deg, rgba(13, 24, 48, 0.92), rgba(7, 13, 28, 0.95)) !important;
+  border: 1px solid var(--gold-dim) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+.btn {
+  border-radius: 9px !important;
+  border: 1px solid var(--hairline) !important;
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+  transition: all 0.16s ease !important;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--tech) !important;
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+.btn-cyan { border-color: rgba(56, 189, 248, 0.45) !important; background: rgba(56, 189, 248, 0.14) !important; color: #e0f2fe !important; }
+.btn-green { border-color: rgba(34, 197, 94, 0.48) !important; background: rgba(34, 197, 94, 0.15) !important; color: #dcfce7 !important; }
+.btn-purple { border-color: rgba(168, 85, 247, 0.48) !important; background: rgba(168, 85, 247, 0.16) !important; color: #f3e8ff !important; }
+.btn-rose { border-color: rgba(244, 63, 94, 0.48) !important; background: rgba(244, 63, 94, 0.15) !important; color: #ffe4e6 !important; }
+
+/* Cards clicáveis de Histórico de Jornadas */
+.journey-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.journey-card {
+  display: flex; gap: 12px; align-items: center; text-align: left; width: 100%;
+  padding: 13px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--hairline); background: linear-gradient(135deg, rgba(12, 21, 42, 0.9), rgba(6, 11, 24, 0.95));
+  color: #f8fafc; transition: all 0.18s;
+}
+.journey-card:hover {
+  border-color: var(--gold); background: rgba(232, 185, 90, 0.1); transform: translateY(-2px);
+}
+.journey-avatar {
+  width: 54px; height: 54px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+  border: 1.5px solid var(--gold-dim); background: #040814;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+
+@media (max-width: 900px) {
+  .title-shell { grid-template-columns: 1fr; }
+  .title-backdrop-stage { min-height: 240px; order: -1; }
+  .title-sidebar { border-right: none; border-top: 1px solid var(--gold-dim); }
+}

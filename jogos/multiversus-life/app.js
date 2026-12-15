@@ -420,6 +420,8 @@
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + tabName));
     if (tabName === "builder") setTimeout(() => globeCtrl?.resize?.(), 80);
     if (tabName === "gm") renderGmPanel();
+    document.body.classList.toggle("in-title-menu", tabName === "menu");
+    if (tabName === "menu") { refreshTitleMenu(); window.MVLife?.Backdrop?.resize?.(); }
     if (tabName === "legacy") renderLegacyTab();
     if (tabName === "run" && RUN?.phase === "cycles" && !RUN?.pendingEvent && !userPaused && !tlPlaying) startTimeline();
   }
@@ -1640,7 +1642,24 @@ ${RUN.classId ? `<div class="skill-list-item">
       : '<p style="font-size:12.5px;color:var(--muted);">Nenhum camarada ou romance registrado ainda. Construa afinidade com NPCs nos ciclos e na guerra!</p>';
 
     const hallHtml = hall.length
-      ? hall.map((h) =>
+      ? '<div class="journey-grid">' + hall.map((h, idx) =>
+        '<button type="button" class="journey-card" data-open-journey="' + idx + '">' +
+          (h.avatarUrl
+            ? '<img src="' + h.avatarUrl + '" class="journey-avatar" data-fb="" onerror="this.style.display=\'none\'" />'
+            : '<div class="journey-avatar">✦</div>') +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<strong style="color:#fef3c7;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + h.name + '</strong>' +
+              '<span class="cb-tag">Pot ' + h.potential + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:var(--tech);margin:2px 0;">' + h.origin.toUpperCase() + ' • ' + h.cls.toUpperCase() + ' • ' + h.ageFinal + 'a</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + h.title + '</div>' +
+            '<small style="color:var(--gold);font-size:10.5px;">' + (h.wish || "Ver card geral →") + '</small>' +
+          '</div>' +
+        '</button>'
+      ).join("") + '</div>'
+      : '<p style="font-size:12.5px;color:var(--muted);">Nenhuma jornada salva ainda. Ao finalizar uma run, clique em <b>💾 Salvar Run nas Memórias</b> para guardá-la aqui!</p>';
+    const _unusedOldHall = false ? hall.map((h) =>
         '<div class="hall-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
             '<div style="display:flex;align-items:center;gap:10px;">' +
@@ -1698,4 +1717,135 @@ ${RUN.classId ? `<div class="skill-list-item">
     };
     reader.readAsText(file);
   });
+
+  // ======================== MENU PRINCIPAL, MODO GM, MODAL DE JORNADA & SIMULADOR DE EVENTOS ========================
+  function openJourneyCardModal(entry) {
+    if (!popupEl || !popupBody || !entry) return;
+    const tl = (entry.timeline || []).map((t) =>
+      '<div class="ep-step"><small style="color:var(--tech);font-weight:700;">' + t.age + ' anos • ' + t.chapter + '</small><p style="font-size:12.5px;color:#e2e8f0;margin-top:2px;">' + t.text + '</p></div>'
+    ).join("");
+    const rf = (entry.rivalsFate || []).map((r) =>
+      '<div style="font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(148,163,184,0.1);"><b>' + r.name + '</b> (' + r.arch + ') — ' + r.status + '</div>'
+    ).join("");
+    popupBody.innerHTML =
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">' +
+        (entry.avatarUrl ? '<img src="' + entry.avatarUrl + '" class="dossier-avatar" />' : '<div class="journey-avatar" style="width:60px;height:60px;">✦</div>') +
+        '<div>' +
+          '<span class="beta-badge">HISTÓRICO DE JORNADA • ' + (entry.savedAt || "") + '</span>' +
+          '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:4px 0 2px;">' + entry.name + '</h3>' +
+          '<small style="color:var(--tech);">' + entry.origin.toUpperCase() + ' • ' + entry.cls.toUpperCase() + ' • Potencial ' + entry.potential + ' • Viveu ' + entry.ageFinal + ' anos</small>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:10px;border-radius:9px;background:#040814;border:1px solid var(--hairline);margin-bottom:10px;font-size:12px;">' +
+        '<b style="color:#fde68a;">' + entry.title + '</b><br/>' +
+        '<span style="color:#cbd5e1;">Desejo: ' + entry.wish + ' • Guerra: ' + entry.daysWar + '/' + entry.totalDays + 'd • Combates: ' + entry.combatCount + '</span>' +
+        (entry.bondSummary ? '<div style="color:#f9a8d4;margin-top:4px;">' + entry.bondSummary + '</div>' : '') +
+        '<div style="color:#94a3b8;margin-top:6px;">Arc ' + entry.stats.arcanismo + ' • Atl ' + entry.stats.atletismo + ' • Exp ' + entry.stats.experiencia + ' • Von ' + entry.stats.vontade + ' • Ami ' + entry.stats.amizade + ' • Uni ' + entry.stats.unidades + '</div>' +
+      '</div>' +
+      (tl ? '<div class="ep-timeline" style="max-height:200px;overflow-y:auto;">' + tl + '</div>' : '') +
+      (rf ? '<div style="background:#040814;border:1px solid var(--hairline);border-radius:9px;padding:9px;margin-bottom:10px;max-height:140px;overflow-y:auto;"><small style="color:var(--gold);text-transform:uppercase;">Destino dos Rivais</small>' + rf + '</div>' : '') +
+      '<button type="button" id="btn-close-journey" class="btn btn-cyan" style="width:100%;">Fechar Card</button>';
+    popupEl.classList.remove("hidden");
+    popupBody.querySelector("#btn-close-journey").addEventListener("click", () => popupEl.classList.add("hidden"));
+  }
+
+  // Intercepta clique nos cards de jornada na aba Legado
+  document.getElementById("legacy-stage")?.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-open-journey]");
+    if (!card) return;
+    const list = window.MVLife?.Meta?.getSavedRuns?.() || [];
+    const entry = list[Number(card.dataset.openJourney)];
+    if (entry) openJourneyCardModal(entry);
+  });
+
+  function refreshTitleMenu() {
+    const Meta = window.MVLife?.Meta;
+    const contBtn = document.getElementById("btn-title-continue");
+    const contMeta = document.getElementById("title-continue-meta");
+    if (contBtn && contMeta) {
+      if (RUN && RUN.phase !== "ended") {
+        contBtn.style.display = "block";
+        const stageTxt = RUN.phase === "cycles" ? ("Ciclo " + RUN.cycle) : ("Dia " + RUN.day + "/" + RUN.totalDays);
+        contMeta.textContent = RUN.name + " • " + RUN.age + " anos • " + stageTxt;
+      } else {
+        contBtn.style.display = "none";
+      }
+    }
+    if (Meta) {
+      const achEl = document.getElementById("cnt-title-ach");
+      const hallEl = document.getElementById("cnt-title-hall");
+      const bondEl = document.getElementById("cnt-title-bonds");
+      if (achEl) achEl.textContent = Object.keys(Meta.getUnlockedAchievements()).length + " / " + Meta.ACHIEVEMENTS.length;
+      if (hallEl) hallEl.textContent = Meta.getSavedRuns().length + " vidas";
+      if (bondEl) bondEl.textContent = Meta.getBondsArchive().length + " laços";
+    }
+  }
+
+  function toggleGmMode() {
+    const on = document.body.classList.toggle("gm-mode");
+    localStorage.setItem("mv_life_gm_mode", on ? "1" : "0");
+    if (on) {
+      renderGmPanel();
+      document.getElementById("gm-modal")?.classList.remove("hidden");
+    }
+  }
+
+  // Botões do Menu Principal
+  document.getElementById("btn-title-continue")?.addEventListener("click", () => {
+    renderRunStage();
+    openTab("run");
+  });
+  document.getElementById("btn-title-birth")?.addEventListener("click", () => {
+    realDraft.step = 1;
+    renderRealTest();
+    openTab("real");
+  });
+  document.getElementById("btn-title-gm")?.addEventListener("click", toggleGmMode);
+  document.getElementById("btn-gm-open")?.addEventListener("click", () => {
+    if (!document.body.classList.contains("gm-mode")) {
+      document.body.classList.add("gm-mode");
+      localStorage.setItem("mv_life_gm_mode", "1");
+    }
+  });
+  document.querySelectorAll("[data-legacy-jump]").forEach((b) => b.addEventListener("click", () => {
+    openTab("legacy");
+  }));
+  document.getElementById("btn-title-export")?.addEventListener("click", () => {
+    document.getElementById("btn-export-save")?.click();
+  });
+  document.getElementById("inp-title-import")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        window.MVLife.Meta.importAllSaveData(String(reader.result || ""));
+        RUN = window.MVLife.Run.loadRun();
+        refreshTitleMenu();
+        renderRunStage();
+        renderLegacyTab();
+        alert("✔ Save importado com sucesso!");
+      } catch (err) { alert("Erro ao importar save: " + err.message); }
+    };
+    reader.readAsText(file);
+  });
+
+  // Simulador de Eventos (50 Vidas Aleatórias)
+  document.getElementById("btn-sim-events")?.addEventListener("click", () => {
+    const outBox = document.getElementById("sim-report");
+    outBox.value = window.MVLife.Run.simulateEventBatch({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }, 50);
+  });
+
+  // Atalho Esc para fechar popups
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && popupEl && !popupEl.classList.contains("hidden") && !RUN?.pendingEvent) {
+      popupEl.classList.add("hidden");
+    }
+  });
+
+  // Inicialização limpa no Menu Principal
+  if (localStorage.getItem("mv_life_gm_mode") === "1") document.body.classList.add("gm-mode");
+  document.body.classList.add("in-title-menu");
+  refreshTitleMenu();
+  window.MVLife?.Backdrop?.start?.("mv-title-canvas");
 })();

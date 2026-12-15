@@ -984,8 +984,89 @@ window.MVLife.Run = (() => {
     return log.join("\n");
   }
 
+
+  function simulateEventBatch({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 50) {
+    const locStats = {};
+    const clsCount = {};
+    const oriCount = {};
+    const endCount = {};
+    const rankCount = {};
+    const evTypes = { geral: 0, regional: 0, anime: 0, origem: 0 };
+    let totalCycles = 0, totalPassives = 0, totalActives = 0, totalItems = 0, totalTechs = 0;
+
+    for (let i = 0; i < count; i++) {
+      const ori = pick(rules.origins);
+      const validLocs = rules.locations.filter((l) => !l.restricted || ori.restrictedUnlock?.includes(l.id));
+      const loc = pick(validLocs);
+      const pot = pick(["C", "C", "B", "B", "A", "A", "S", "SS", "MV"]);
+      let st = createNewRun({
+        name: "Sim#" + (i + 1), avatarUrl: "", originId: ori.id, classId: null,
+        potential: pot, locationId: loc.id, rules, eventsData, namesData, liveSync, expansionData
+      });
+
+      const focuses = ["arcanismo", "atletismo", "experiencia", "social", "tecnica", "procurar", "descansar"];
+      let guard = 0;
+      while (st.phase === "cycles" && guard++ < 45) {
+        const foc = st.stats.saude < 35 ? "descansar" : pick(focuses);
+        st = stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
+        if (st.pendingEvent) {
+          const id = st.pendingEvent.id || "";
+          if (st.pendingEvent.universe) evTypes.anime += 1;
+          else if (id.startsWith("reg_ev") || (eventsData.locationEvents?.[st.locationId] || []).some((x) => x.id === id)) evTypes.regional += 1;
+          else if ((eventsData.originEvents?.[st.originId] || []).some((x) => x.id === id)) evTypes.origem += 1;
+          else evTypes.geral += 1;
+
+          const chIdx = Math.floor(Math.random() * (st.pendingEvent.choices?.length || 1));
+          st = resolveCycleEvent(st, chIdx, rules, expansionData);
+        }
+      }
+
+      totalCycles += Math.max(1, st.cycle - 1);
+      totalPassives += (st.acquiredPassives || []).length;
+      totalActives += (st.acquiredActives || []).length;
+      totalItems += (st.acquiredItems || []).length;
+      totalTechs += (st.techniques || []).length;
+      [...(st.acquiredPassives || []), ...(st.acquiredActives || [])].forEach((sk) => {
+        const rk = sk.rank || "B";
+        rankCount[rk] = (rankCount[rk] || 0) + 1;
+      });
+
+      const chosenCls = determineClassFromStats(st.stats, rules).name;
+      clsCount[chosenCls] = (clsCount[chosenCls] || 0) + 1;
+      oriCount[ori.name] = (oriCount[ori.name] || 0) + 1;
+
+      if (!locStats[loc.name]) locStats[loc.name] = { n: 0, arc: 0, atl: 0, exp: 0, von: 0, ami: 0, sau: 0, uni: 0 };
+      const ls = locStats[loc.name];
+      ls.n += 1;
+      ls.arc += st.stats.arcanismo; ls.atl += st.stats.atletismo; ls.exp += st.stats.experiencia;
+      ls.von += st.stats.vontade; ls.ami += st.stats.amizade; ls.sau += st.stats.saude; ls.uni += st.stats.unidades;
+
+      // Simula desfecho rápido para medir distribuição de finais
+      const mode = pick(["claim", "claim", "split", "retire", "dead"]);
+      const ep = window.MVLife?.Meta?.generateLivingEpilogue ? window.MVLife.Meta.generateLivingEpilogue(st, mode, pick(window.MVLife.Meta.WISHES).id) : { endingType: mode };
+      endCount[ep.endingType] = (endCount[ep.endingType] || 0) + 1;
+    }
+
+    const lines = [
+      `=== SIMULADOR DE EVENTOS & VIDAS (${count} VIDAS ALEATÓRIAS) ===`,
+      `Ciclos médios/vida: ${(totalCycles / count).toFixed(1)} | Kit médio: ${(totalPassives/count).toFixed(1)} Passivas • ${(totalActives/count).toFixed(1)} Ativas • ${(totalItems/count).toFixed(1)} Itens • ${(totalTechs/count).toFixed(1)} Técnicas`,
+      `Eventos disparados: Gerais ${evTypes.geral} | Regionais ${evTypes.regional} | Big 4 Animes ${evTypes.anime} | Origem ${evTypes.origem}`,
+      `\n[1. STATS MÉDIOS POR CONTINENTE DE NASCIMENTO]`
+    ];
+    Object.entries(locStats).forEach(([name, d]) => {
+      lines.push(`• ${name.padEnd(28)} (${String(d.n).padStart(2)}x) | Arc:${Math.round(d.arc/d.n)} Atl:${Math.round(d.atl/d.n)} Exp:${Math.round(d.exp/d.n)} Von:${Math.round(d.von/d.n)} Ami:${Math.round(d.ami/d.n)} Saú:${Math.round(d.sau/d.n)}% Uni:${Math.round(d.uni/d.n)}`);
+    });
+    lines.push(`\n[2. CLASSES GERADAS AUTOMATICAMENTE PELOS STATUS]`);
+    lines.push(Object.entries(clsCount).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${k}: ${v} (${Math.round(v/count*100)}%)`).join(" | "));
+    lines.push(`\n[3. RANKS SORTEADOS NAS HABILIDADES ADQUIRIDAS]`);
+    lines.push(Object.entries(rankCount).map(([k,v]) => `${k}:${v}`).join(" | ") || "—");
+    lines.push(`\n[4. DISTRIBUIÇÃO DE FINAIS NO EPÍLOGO]`);
+    lines.push(Object.entries(endCount).map(([k,v]) => `${k}: ${v} (${Math.round(v/count*100)}%)`).join(" | "));
+    return lines.join("\n");
+  }
+
   return {
-    MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

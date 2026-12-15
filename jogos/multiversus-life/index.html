@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=1797310257352" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <link rel="stylesheet" href="./theme-v2.css?v=1797310833061" />
 </head>
 <body>
 
@@ -38,56 +39,76 @@
       <button type="button" class="tab-btn active" data-tab="menu">🏠 Menu</button>
       <button type="button" class="tab-btn" data-tab="realtest">▶ Teste Real</button>
       <button type="button" class="tab-btn" data-tab="run">🎮 Jogar Run (Fase 2)</button>
-      <button type="button" class="tab-btn" data-tab="builder">🌐 Origem &amp; Mapa 3D</button>
-      <button type="button" class="tab-btn" data-tab="duel">⚔️ Duelo Tático</button>
+      <button type="button" class="tab-btn gm-only" data-tab="builder">🌐 Origem &amp; Mapa 3D</button>
+      <button type="button" class="tab-btn gm-only" data-tab="duel">⚔️ Duelo Tático</button>
       <button type="button" class="tab-btn" data-tab="legacy">🏆 Legado &amp; Conquistas</button>
-      <button type="button" class="tab-btn" data-tab="sim">📊 Simulador</button>
+      <button type="button" class="tab-btn gm-only" data-tab="sim">📊 Simulador</button>
       <button type="button" id="btn-gm-top" class="gm-btn-discreet" title="Painel de Database do Mestre">⚙ GM</button>
     </nav>
   </header>
 
   <main class="wrap">
-    <div class="beta-banner">
+    <div class="beta-banner gm-banner-only">
       🧪 <strong>Versão Beta (Fase 1):</strong> 100% no Host Geral (zero peso no Supabase). Use <strong>⚙ GM</strong> no topo para inspecionar toda a database e gerar relatórios.
     </div>
 
     <!-- ABA 0: MENU PRINCIPAL -->
     <section id="pane-menu" class="tab-pane active">
-      <div class="menu-hero">
-        <span class="beta-badge">EXPERIMENTO LOBBY • DIMENSÃO X</span>
-        <h1>MULTIVERSUS LIFE</h1>
-        <p>Crie seu Ser, sorteie Origem e Local de Nascimento no Globo 3D da Dimensão X, teste o motor de combate tático em % (HP / Energia Nexus) e calibre o balanceamento antes da Fase 2 (Ciclos 12–50 &amp; Feast).</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <button type="button" class="btn btn-green" data-go="realtest">▶ Teste Real (Visão do Jogador)</button>
-          <button type="button" class="btn btn-cyan" data-go="run">🎮 Continuar Run</button>
-          <button type="button" class="btn btn-purple" data-go="legacy">🏆 Conquistas, Vínculos &amp; Save</button>
-          <button type="button" class="btn btn-cyan" data-go="builder">🌐 Origem &amp; Mapa 3D</button>
-          <button type="button" class="btn btn-purple" data-go="duel">⚔️ Ir para Duelo Tático</button>
-          <button type="button" class="btn" data-go="sim">📊 Rodar Simulador (100 Lutas)</button>
-        </div>
-      </div>
+      <div class="title-shell">
+        <aside class="title-sidebar">
+          <div>
+            <div class="title-top-row">
+              <span class="title-pill">Dimensão X • Beta</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <a href="../../" class="title-gm-chip" style="text-decoration:none;">← Central</a>
+                <button type="button" id="btn-title-gm" class="title-gm-chip" title="Ativar/Desativar ferramentas de Mestre (Simulador, Construtor, Database)">⚙ GM</button>
+              </div>
+            </div>
 
-      <div class="menu-cards">
-        <button type="button" class="menu-card" data-go="builder">
-          <span>01 • CRIAÇÃO</span>
-          <h4>🌐 Origem &amp; Globo 3D</h4>
-          <p>Sorteie Origem (Humano, Mago, Monstro, Divindade), ajuste as 7 estatísticas contínuas e gire o globo 3D para escolher o local de nascimento.</p>
-        </button>
-        <button type="button" class="menu-card" data-go="duel">
-          <span>02 • CONFRONTO</span>
-          <h4>⚔️ Duelo Tático</h4>
-          <p>Teste Triângulo, 3 Reações a Habilidades Ativas, Escalas (Anti-Unidade / Fortaleza / Exército), Ponto Fraco, Conversar/Afinidade e System Points.</p>
-        </button>
-        <button type="button" class="menu-card" data-go="sim">
-          <span>03 • BALANCEAMENTO</span>
-          <h4>📊 Simulador em Lote</h4>
-          <p>Rode 100 a 500 lutas automáticas entre builds e copie o relatório pronto para calibrar as fórmulas.</p>
-        </button>
-        <button type="button" class="menu-card" id="menu-gm-card" style="border-color:rgba(245,158,11,0.45);">
-          <span style="color:#fde68a;">STAFF • ADMIN</span>
-          <h4 style="color:#fde68a;">⚙ Database do Mestre</h4>
-          <p>Veja todas as tabelas (Ranks, Potenciais, Classes, Origens, Passivas, Ativas) e os dados ao vivo puxados do Foundry (NPCs, Facções, Atlas e Loja).</p>
-        </button>
+            <div class="title-eyebrow">Experimento Lobby • Multiversus RPG</div>
+            <h1 class="title-logo">MULTIVERSUS<span>LIFE</span></h1>
+            <p class="title-tagline">Nasça em um dos 8 continentes, molde seus ciclos e sobreviva até o Feast.</p>
+
+            <button type="button" id="btn-title-continue" class="title-continue-card" style="display:none;">
+              <strong>Continuar Jornada</strong>
+              <small id="title-continue-meta">—</small>
+            </button>
+
+            <button type="button" id="btn-title-birth" class="title-birth-btn">✦ Nascer ✦</button>
+
+            <div class="title-nav-list">
+              <button type="button" class="title-nav-item" data-legacy-jump="hall">
+                <span>📖 Histórico de Jornadas</span>
+                <span class="nav-count" id="cnt-title-hall">0 vidas</span>
+              </button>
+              <button type="button" class="title-nav-item" data-legacy-jump="bonds">
+                <span>❤️ Arquivo de Vínculos</span>
+                <span class="nav-count" id="cnt-title-bonds">0 laços</span>
+              </button>
+              <button type="button" class="title-nav-item" data-legacy-jump="ach">
+                <span>🏆 Conquistas</span>
+                <span class="nav-count" id="cnt-title-ach">0 / 12</span>
+              </button>
+            </div>
+
+            <div class="title-icon-row">
+              <button type="button" id="btn-title-export" class="title-icon-btn" title="Exportar Save (.json)">💾</button>
+              <label class="title-icon-btn" title="Importar Save (.json)">📂<input type="file" id="inp-title-import" accept=".json" style="display:none;" /></label>
+              <button type="button" class="title-icon-btn gm-only" data-go="sim" title="Abrir Simulador (GM)">📊</button>
+              <button type="button" class="title-icon-btn gm-only" data-go="duel" title="Abrir Duelo Tático (GM)">⚔️</button>
+            </div>
+          </div>
+
+          <div class="title-shortcuts">
+            Atalhos — <kbd>Espaço</kbd> pausar • <kbd>1</kbd>–<kbd>9</kbd> escolhas • <kbd>Esc</kbd> fechar popup
+          </div>
+        </aside>
+
+        <div class="title-backdrop-stage">
+          <canvas id="mv-title-canvas"></canvas>
+          <div class="title-backdrop-overlay"></div>
+          <div class="title-backdrop-footer">Multiversus Life • Beta jogável 100% no Host Geral (Save local no navegador)</div>
+        </div>
       </div>
     </section>
 
@@ -243,6 +264,7 @@
           <button type="button" id="btn-sim-run" class="btn btn-green">🎲 Simular Run</button>
           <button type="button" id="btn-sim-war" class="btn btn-rose">⚔️ Simular Guerra (7 Seres)</button>
           <button type="button" id="btn-sim-exp" class="btn btn-purple">🔥 Testar Expansão &amp; 20 Guerras</button>
+          <button type="button" id="btn-sim-events" class="btn btn-cyan">📊 Simular Eventos (50 Vidas)</button>
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
         </div>
         <div id="sim-loading" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#050a18;border:1px solid var(--cyan);">
@@ -295,8 +317,9 @@
   <script src="./engine/combat.js?v=1797310257352"></script>
   <script src="./engine/meta.js?v=1797281698985"></script>
   <script src="./engine/map.js?v=1797279564342"></script>
-  <script src="./engine/run.js?v=1797310257352"></script>
+  <script src="./engine/run.js?v=1797310833061"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
-  <script src="./app.js?v=1797310257352"></script>
+  <script src="./engine/backdrop.js?v=1797310833061"></script>
+  <script src="./app.js?v=1797310833061"></script>
 </body>
 </html>
