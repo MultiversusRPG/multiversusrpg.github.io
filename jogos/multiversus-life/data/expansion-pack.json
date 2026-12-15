@@ -103,11 +103,11 @@
       "universe": "Naruto",
       "name": "Rasengan",
       "scale": "anti-unidade",
-      "nexusCost": 9,
+      "nexusCost": 10,
       "kind": "instant",
       "attr": "coordenacao",
-      "bonusPg": 22,
-      "penetration": 0.28,
+      "bonusPg": 19,
+      "penetration": 0.22,
       "desc": "Esfera espiral de chakra (Anti-Unidade). Perfura 28% da guarda."
     },
     {
@@ -115,11 +115,11 @@
       "universe": "Naruto",
       "name": "Armadura Susanoo (3t)",
       "scale": "anti-fortaleza",
-      "nexusCost": 12,
+      "nexusCost": 11,
       "kind": "duration",
       "duration": 3,
       "effectType": "buff_def",
-      "value": 20,
+      "value": 24,
       "attr": "mente",
       "desc": "Duradoura (3t): ergue aura espiritual (+20 Redução, cura e impacto inicial)."
     },
@@ -140,11 +140,11 @@
       "universe": "Bleach",
       "name": "Liberação Bankai (3t)",
       "scale": "anti-exercito",
-      "nexusCost": 13,
+      "nexusCost": 12,
       "kind": "duration",
       "duration": 3,
       "effectType": "dot",
-      "value": 8,
+      "value": 10,
       "attr": "poder",
       "desc": "Duradoura (3t): pressão espiritual contínua (impacto inicial + 8% HP/turno)."
     },
@@ -165,12 +165,12 @@
       "universe": "One Piece",
       "name": "Corte do Rei (Haki)",
       "scale": "anti-fortaleza",
-      "nexusCost": 12,
+      "nexusCost": 13,
       "kind": "instant",
       "attr": "sentidos",
-      "bonusPg": 22,
-      "penetration": 0.25,
-      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 25% da redução."
+      "bonusPg": 19,
+      "penetration": 0.2,
+      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 20% da redução."
     }
   ],
   "animeTechniques": [

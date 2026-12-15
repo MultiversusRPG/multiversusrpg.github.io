@@ -379,6 +379,8 @@ window.MVLife.Run = (() => {
       actives: finalActives,
       items: state.acquiredItems || []
     }, rules);
+    state.masterManaMax = state.fighter.nexusMax || 100;
+    state.masterMana = state.masterManaMax;
     pushChron(state, `🛡️ Classe de Aventura definida no Lobby: ${clsObj.name} (${clsObj.fixedSkill}).`, [`Classe: ${clsObj.name}`]);
 
     const canonPool = (liveSync?.atlas?.npcs || []).slice();
@@ -551,6 +553,8 @@ window.MVLife.Run = (() => {
       state.fighter.infoKnown = target.infoKnown || 20;
       pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
       state.activeCombat = {
+        masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
+        masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
         player: state.fighter, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
         history: [`🌙 Noite ${state.day}: Invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "Ser Desconhecido"} (+▲ Iniciativa 2t).`]
       };
@@ -573,6 +577,8 @@ window.MVLife.Run = (() => {
         state.fighter.infoKnown = ambusher.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] Durante o reconhecimento, ${ambusher.infoKnown >= 25 ? ambusher.name : "um rival"} te interceptou na escuridão!`, ["Emboscado"]);
         state.activeCombat = {
+        masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
+        masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: ambusher, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
           history: [`⚠️ Noite ${state.day}: Você foi interceptado por ${ambusher.infoKnown >= 25 ? ambusher.name : "um Ser"} durante o reconhecimento!`]
         };
@@ -588,6 +594,8 @@ window.MVLife.Run = (() => {
         state.fighter.infoKnown = prey.infoKnown;
         pushChron(state, `🦇 [Noite ${state.day}] Sua patrulha interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} circulando à noite!`, ["Interceptação"]);
         state.activeCombat = {
+        masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
+        masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: prey, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
           history: [`🦇 Noite ${state.day}: Você interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} na patrulha (+▲ Iniciativa 2t).`]
         };
@@ -602,6 +610,8 @@ window.MVLife.Run = (() => {
         state.fighter.infoKnown = hunter.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] ${hunter.infoKnown >= 25 ? hunter.name : "Um rival"} descobriu e atacou seu esconderijo!`, ["Base Atacada"]);
         state.activeCombat = {
+        masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
+        masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
           history: [`⚠️ Noite ${state.day}: Seu esconderijo foi descoberto por ${hunter.infoKnown >= 25 ? hunter.name : "um Ser"}!`]
         };
@@ -652,6 +662,7 @@ window.MVLife.Run = (() => {
       pushChron(state, `🤝 [Trégua] Você e ${c.enemy.name} encerraram o combate como aliados!`, ["Aliança"]);
     }
     if (c.winner === "fuga") pushChron(state, `💨 [Fuga] Você escapou do confronto contra ${c.enemy.name} na Rodada ${c.turn}.`, ["Fuga"]);
+    if (typeof c.masterMana === "number") state.masterMana = c.masterMana;
     const wasFeast = Boolean(c.isFeastFight);
     state.activeCombat = null;
     if (wasFeast) state.phase = "feast";
@@ -665,6 +676,8 @@ window.MVLife.Run = (() => {
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
     f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator));
     f.nexus = Math.min(f.nexusMax, f.nexus + Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator));
+    state.masterManaMax = f.nexusMax || 100;
+    state.masterMana = state.masterManaMax;
     state.rivals.forEach((r) => {
       if (!r.alive) return;
       r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.25));
@@ -715,6 +728,8 @@ window.MVLife.Run = (() => {
     const allyBonus = allies.length ? 1 : 0;
     pushChron(state, `🔥 [FEAST] Você entrou na arena final contra ${target.name}${allyBonus ? " com apoio de " + allies[0].name + " (+▲)" : ""}!`, ["Duelo do Feast"]);
     state.activeCombat = {
+        masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
+        masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
       player: state.fighter,
       enemy: target,
       scenario: "1v1",

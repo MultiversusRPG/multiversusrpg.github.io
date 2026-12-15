@@ -610,15 +610,6 @@ window.MVLife.Combat = (() => {
       lines.push(`• ${sc.padEnd(9)} | Arcanista: ${((r.winsA / 50) * 100).toFixed(1)}% | Vanguarda: ${((r.winsB / 50) * 100).toFixed(1)}% | Empates: ${r.draws} | Méd: ${r.avgTurns}t`);
     }
 
-    // [4. AUDITORIA DE REGEN & CUSTO/POTÊNCIA DAS TÉCNICAS]
-    lines.push("\n[4. AUDITORIA DE REGEN NOTURNA & CUSTO/POTÊNCIA DAS ATIVAS]");
-    const sampleP = window.MVLife.Stats.buildFighter(mk("Amostra", "A", "vanguarda"), rules);
-    const recPct = Math.round(Math.min(0.75, 0.25 + sampleP.attrs.corpo * 0.015) * 100);
-    lines.push(`• Regen Jogador (Pot A, Saúde ≥40%): +${recPct}% HP/noite | Regen NPC: +25% HP/noite | Custo hit básico: 3 NX`);
-    (expansionData.animeActives || []).slice(0, 5).forEach((sk) => {
-      const ratio = ((sk.bonusPg || 18) / Math.max(1, sk.nexusCost)).toFixed(2);
-      lines.push(`• ${sk.name.padEnd(22)} | Custo: ${String(sk.nexusCost).padStart(2)} NX (${(sk.nexusCost/3).toFixed(1)}x básico) | Bônus PG/NX: ${ratio}`);
-    });
     onProgress?.(100, "Concluído!");
     return lines.join("\n");
   }
@@ -647,6 +638,23 @@ window.MVLife.Combat = (() => {
   }
 
   // Ação Livre (Mestre): executa na hora e aparece no chat SEM passar o turno!
+
+  const MASTER_BASE_COSTS = {
+    heal_emerg: 30,
+    debuff_rival: 25,
+    buff_self: 25,
+    scan: 20,
+    ki_burst: 25,
+    chakra_clone: 20,
+    reiatsu_crush: 25,
+    haki_armor: 25
+  };
+  function getMasterActionCost(freeType, masteryLevel = 1) {
+    const base = MASTER_BASE_COSTS[freeType] || 25;
+    const discount = Math.max(0, (Number(masteryLevel) || 1) - 1) * 5;
+    return Math.max(10, base - discount);
+  }
+
   function executeFreeAction(state, freeType, masteryLevel = 1) {
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
     if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Livre nesta rodada." };
@@ -655,6 +663,15 @@ window.MVLife.Combat = (() => {
     let msg = "";
 
     const mLvl = Math.max(1, Math.min(3, Number(masteryLevel) || 1));
+    const manaCost = getMasterActionCost(freeType, mLvl);
+    if (typeof state.masterMana !== "number") state.masterMana = p.nexusMax || 100;
+    if (typeof state.masterManaMax !== "number") state.masterManaMax = p.nexusMax || 100;
+    if (state.masterMana < manaCost) {
+      const failMsg = `⚠ [Mana Insuficiente] Precisa de ${manaCost} Mana Diária (atual: ${state.masterMana}/${state.masterManaMax}).`;
+      state.history.push(failMsg);
+      return { ok: false, msg: failMsg };
+    }
+    state.masterMana -= manaCost;
     const mName = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : "Iniciação");
     if (freeType === "debuff_rival") {
       const arrows = mLvl >= 2 ? 2 : 1;
@@ -705,7 +722,7 @@ window.MVLife.Combat = (() => {
     }
 
     state.usedFreeThisTurn = true;
-    state.history.push(msg);
+    state.history.push(msg + ` (-${manaCost} Mana Diária)`);
     return { ok: true, msg };
   }
 
@@ -790,9 +807,18 @@ window.MVLife.Combat = (() => {
     lines.push(`• Campeões por Classe: ${Object.entries(champCls).map(([k,v]) => k + ":" + v).join(" | ") || "—"}`);
     lines.push(`• Campeões por Origem: ${Object.entries(champOri).map(([k,v]) => k + ":" + v).join(" | ") || "—"}`);
 
+    // [4. AUDITORIA DE REGEN & CUSTO/POTÊNCIA DAS TÉCNICAS]
+    lines.push("\n[4. AUDITORIA DE REGEN NOTURNA & CUSTO/POTÊNCIA DAS ATIVAS]");
+    const sampleP = window.MVLife.Stats.buildFighter(mk("Amostra", "A", "vanguarda"), rules);
+    const recPct = Math.round(Math.min(0.75, 0.25 + sampleP.attrs.corpo * 0.015) * 100);
+    lines.push(`• Regen Jogador (Pot A, Saúde ≥40%): +${recPct}% HP/noite | Regen NPC: +25% HP/noite | Custo hit básico: 3 NX`);
+    (expansionData.animeActives || []).slice(0, 5).forEach((sk) => {
+      const ratio = ((sk.bonusPg || 18) / Math.max(1, sk.nexusCost)).toFixed(2);
+      lines.push(`• ${sk.name.padEnd(22)} | Custo: ${String(sk.nexusCost).padStart(2)} NX (${(sk.nexusCost/3).toFixed(1)}x básico) | Bônus PG/NX: ${ratio}`);
+    });
     onProgress?.(100, "Concluído!");
     return lines.join("\n");
   }
 
-  return { runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
+  return { runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, getMasterActionCost, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
 })();

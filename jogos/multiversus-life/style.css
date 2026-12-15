@@ -578,3 +578,35 @@ select, input[type="text"], input[type="number"] {
   background: linear-gradient(135deg, #091326, #040814); border: 1px solid rgba(0, 212, 255, 0.3);
   border-radius: 12px; padding: 14px; margin-bottom: 12px;
 }
+
+/* ======================== CHAT DE COMBATE POLIDO + SEÇÕES COLAPSÁVEIS ======================== */
+.cb-log-feed {
+  background: #030712; border: 1px solid rgba(0, 212, 255, 0.32); border-radius: 11px;
+  padding: 10px; height: 560px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+}
+.cb-msg {
+  padding: 7px 9px; border-radius: 8px; font-size: 12px; line-height: 1.45;
+  background: rgba(15, 23, 42, 0.72); border-left: 3px solid #38bdf8; color: #e2e8f0;
+  word-break: break-word;
+}
+.cb-msg.round {
+  background: transparent; border-left: none; text-align: center; padding: 4px 0;
+  color: var(--amber); font-family: "Orbitron", sans-serif; font-size: 10.5px; letter-spacing: 1px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+}
+.cb-msg.master { border-left-color: #a855f7; background: rgba(168, 85, 247, 0.12); color: #f3e8ff; }
+.cb-msg.sp     { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.14); color: #fef3c7; }
+.cb-msg.event  { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.12); color: #dcfce7; }
+.cb-msg.danger { border-left-color: #f43f5e; background: rgba(244, 63, 94, 0.14); color: #ffe4e6; }
+
+.cb-collapse-btn {
+  background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1; border-radius: 6px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.cb-collapse-btn:hover { border-color: var(--amber); color: #fde68a; }
+.cb-sec-body.collapsed { display: none; }
+.mana-daily-bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 4px 0 9px; }
+.mana-daily-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #38bdf8); transition: width .2s; }
+@media (max-width: 980px) {
+  .cb-log-feed { height: 240px; }
+}

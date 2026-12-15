@@ -687,6 +687,23 @@
   }
 
 
+
+  const combatCollapsed = { free: false, main: false, sp: false, stop: false };
+
+  function formatCombatFeedHtml(history) {
+    const list = Array.isArray(history) ? history : [];
+    return list.map((line) => {
+      const s = String(line || "");
+      let cls = "cb-msg";
+      if (s.startsWith("---")) cls += " round";
+      else if (s.includes("🪄") || s.includes("[Ki") || s.includes("[Chakra") || s.includes("[Reiatsu") || s.includes("[Haki")) cls += " master";
+      else if (s.includes("⚡ [Selo") || s.includes("💚 [Selo") || s.includes("🔷 [Selo") || s.includes("💨 [Selo")) cls += " sp";
+      else if (s.includes("[Evento de Combate]") || s.includes("🤝")) cls += " event";
+      else if (s.includes("💀") || s.includes("⚠") || s.includes("GOLPE VITAL")) cls += " danger";
+      return '<div class="' + cls + '">' + s.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div>';
+    }).join("");
+  }
+
   function buildAdvMapHtml(run) {
     if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night")) return "";
     if (!run.mapAreas || !run.mapAreas.length || !window.MVLife || !window.MVLife.Map) return "";
@@ -990,7 +1007,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           <div class="cb-split">
             <div>
               <div style="font-size:11px;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">◆ Histórico do Combate (Exposição: ${c.exposure || 0}%)</div>
-              <div class="cb-log-sticky" id="run-combat-log">${c.history.join("\n")}</div>
+              <div class="cb-log-feed" id="run-combat-log">${formatCombatFeedHtml(c.history)}</div>
             </div>
             <div>
           <div class="cb-top-grid">
@@ -1049,32 +1066,44 @@ ${RUN.classId ? `<div class="skill-list-item">
           ${c.ended
             ? `<button type="button" id="btn-run-end-combat" class="btn ${c.winner === "enemy" ? "btn-rose" : "btn-green"}" style="width:100%;margin-bottom:10px;">${c.winner === "enemy" ? "💀 Ver Resultado Final (Você Caiu em Combate)" : "✔ Encerrar Combate e Voltar à Aventura"}</button>`
             : `
-              <!-- 1. AÇÃO LIVRE (INSTANTÂNEA — NÃO PASSA O TURNO) -->
+              <!-- 1. AÇÕES DE MESTRE (CUSTA MANA DIÁRIA — NÃO PASSA O TURNO) -->
               <div class="cb-section">
                 <div class="cb-sec-title">
-                  <span>🪄 Ação Livre (Instantânea — não passa o turno)</span>
-                  <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "1 disponível"}</span>
+                  <span>🪄 Ações de Mestre • Mana Diária: <b style="color:#c084fc;">${c.masterMana ?? p.nexusMax}/${c.masterManaMax ?? p.nexusMax}</b></span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "Instantânea"}</span>
+                    <button type="button" class="cb-collapse-btn" data-toggle-sec="free">${combatCollapsed.free ? "Expandir ▾" : "Recolher ▴"}</button>
+                  </div>
                 </div>
+                <div class="mana-daily-bar"><div class="mana-daily-fill" style="width:${pct(c.masterMana ?? p.nexusMax, c.masterManaMax ?? p.nexusMax)}%"></div></div>
+                <div class="cb-sec-body ${combatCollapsed.free ? "collapsed" : ""}">
                 <div class="cb-action-cards">
                   ${[...(window.MVLife.Run.MEMORY_TECH_DEFS || []), ...(expansionData.animeTechniques || []), ...((RUN.techniques || []).filter((t) => !(window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === t.id) && !(expansionData.animeTechniques || []).some((d) => d.id === t.id)))].filter((def, idx, arr) => arr.findIndex((x) => x.id === def.id) === idx).filter((def) => (RUN.techniques || []).some((t) => t.id === def.id) || (window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === def.id)).map((def) => {
                     const owned = (RUN.techniques || []).find((t) => t.id === def.id);
                     const mLvl = owned?.mastery || 0;
                     const mTxt = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : (mLvl === 1 ? "Iniciação" : "Não aprendida"));
-                    const dis = !owned || c.usedFreeThisTurn || (def.freeAction === "heal_emerg" && c.usedEmergencyHeal);
+                    const mCost = window.MVLife.Combat.getMasterActionCost ? window.MVLife.Combat.getMasterActionCost(def.freeAction, mLvl || 1) : 25;
+                    const curMana = c.masterMana ?? p.nexusMax ?? 100;
+                    const dis = !owned || c.usedFreeThisTurn || curMana < mCost || (def.freeAction === "heal_emerg" && c.usedEmergencyHeal);
                     return `<button type="button" class="cb-act-btn" data-free="${def.freeAction}" data-mlvl="${mLvl}" ${dis ? "disabled" : ""}>
-                      <div class="cb-act-top"><strong>${def.battleLabel}</strong><span class="cb-tag ${owned ? "best" : ""}">${def.name} • ${mTxt}</span></div>
+                      <div class="cb-act-top"><strong>${def.battleLabel}</strong><span class="cb-tag cost">${mCost} Mana • ${mTxt}</span></div>
                       <span class="cb-act-desc">${owned ? def.desc : "Aprenda " + def.name + " treinando Técnicas de Memória nos ciclos."}</span>
                     </button>`;
                   }).join("")}
+                </div>
                 </div>
               </div>
 
               <!-- 2. AÇÕES PRINCIPAIS (PASSAM O TURNO) -->
               <div class="cb-section">
                 <div class="cb-sec-title">
-                  <span>⚔️ Ação da Rodada (Triângulo: Ataque &gt; Contra &gt; Defesa &gt; Ataque)</span>
-                  <span>${hint ? `Leitura: ${hint.enemyUsingActive ? "⚡ Rival prepara Ativa!" : "Indício " + hint.accuracy + "%"}` : "Estude (+30% Info) p/ recomendações"}</span>
+                  <span>⚔️ Ação da Rodada (Ataque &gt; Contra &gt; Defesa)</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span>${hint ? `Leitura: ${hint.enemyUsingActive ? "⚡ Ativa Rival!" : "Indício " + hint.accuracy + "%"}` : "30%+ Info p/ leitura"}</span>
+                    <button type="button" class="cb-collapse-btn" data-toggle-sec="main">${combatCollapsed.main ? "Expandir ▾" : "Recolher ▴"}</button>
+                  </div>
                 </div>
+                <div class="cb-sec-body ${combatCollapsed.main ? "collapsed" : ""}">
                 <div class="cb-action-cards">
                   <button type="button" class="cb-act-btn ${bestAtk === "fisico" ? "best" : ""} ${hint?.recommended === "ataque" ? "rec" : ""}" data-rc="fisico">
                     <div class="cb-act-top"><strong>🥊 Ataque Físico</strong>${bestBadge("fisico") || recBadge("ataque")}</div>
@@ -1107,24 +1136,35 @@ ${RUN.classId ? `<div class="skill-list-item">
                     </button>
                   `).join("")}
                 </div>
+                </div>
               </div>
 
               <!-- 3. SELOS DE COMANDO (SP) & PARAR DE LUTAR -->
               <div class="cb-top-grid">
                 <div class="cb-section" style="margin:0;">
-                  <div class="cb-sec-title"><span>⚡ Selos de Comando (Instantâneo)</span><span>${p.systemPoints} restantes</span></div>
+                  <div class="cb-sec-title">
+                    <span>⚡ Selos de Comando (${p.systemPoints})</span>
+                    <button type="button" class="cb-collapse-btn" data-toggle-sec="sp">${combatCollapsed.sp ? "Expandir ▾" : "Recolher ▴"}</button>
+                  </div>
+                  <div class="cb-sec-body ${combatCollapsed.sp ? "collapsed" : ""}">
                   <div class="action-grid" style="margin:0;">
                     <button type="button" class="btn btn-rose" data-sp-now="vencer" ${p.systemPoints <= 0 ? "disabled" : ""} title="+3 em todos os atributos e ▲ no próximo ataque">⚡ Vencer (1 SP)</button>
                     <button type="button" class="btn btn-green" data-sp-now="cura_hp" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% HP na hora">💚 +40% HP (1 SP)</button>
                     <button type="button" class="btn btn-cyan" data-sp-now="cura_nx" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% Nexus na hora">🔷 +40% NX (1 SP)</button>
                     <button type="button" class="btn" data-sp-now="recuar" ${p.systemPoints <= 0 ? "disabled" : ""} title="Fuga garantida imediata">💨 Voltar (1 SP)</button>
                   </div>
+                  </div>
                 </div>
                 <div class="cb-section" style="margin:0;">
-                  <div class="cb-sec-title"><span>🚪 Parar de Lutar (Sem Selo)</span><span>Passa o turno</span></div>
+                  <div class="cb-sec-title">
+                    <span>🚪 Parar de Lutar (Sem Selo)</span>
+                    <button type="button" class="cb-collapse-btn" data-toggle-sec="stop">${combatCollapsed.stop ? "Expandir ▾" : "Recolher ▴"}</button>
+                  </div>
+                  <div class="cb-sec-body ${combatCollapsed.stop ? "collapsed" : ""}">
                   <div class="action-grid" style="margin:0;">
                     <button type="button" class="btn btn-cyan" data-rc="conversar" title="Usa Charme para pausar a luta e ganhar Afinidade">💬 Conversar (Charme ${p.attrs.charme})</button>
                     <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem Selo)</button>
+                  </div>
                   </div>
                 </div>
               </div>
@@ -1330,6 +1370,13 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.doNightAction(RUN, b.dataset.night, 0);
       renderRunStage();
     }));
+    // Recolher/Expandir seções de combate
+    runStage.querySelectorAll("[data-toggle-sec]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.toggleSec;
+      combatCollapsed[k] = !combatCollapsed[k];
+      renderRunStage();
+    }));
+
     // Auto-scroll no log de combate
     const rcLog = runStage.querySelector("#run-combat-log");
     if (rcLog) rcLog.scrollTop = rcLog.scrollHeight;
