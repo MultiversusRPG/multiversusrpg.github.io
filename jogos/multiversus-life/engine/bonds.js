@@ -252,7 +252,7 @@ window.MVLife.Bonds = (() => {
     // 2) Ecos de Vidas Passadas (salvas no Hall de Memórias)
     try {
       const hall = JSON.parse(localStorage.getItem("mv_life_hall_v1") || "[]");
-      if (Array.isArray(hall) && hall.length && slotIdx >= 0 && Math.random() < 0.35) {
+      if (Array.isArray(hall) && hall.length && slotIdx >= 0 && Math.random() < 0.56) {
         const past = pick(hall);
         if (past && past.name && past.name !== state.name) {
           const target = rivals[slotIdx--];

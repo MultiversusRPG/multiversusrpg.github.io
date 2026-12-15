@@ -1,29 +1,164 @@
 {
   "minionsByUniverse": {
     "One Piece": [
-      { "id": "m_op_pirate",  "name": "Pirata Saqueador",        "icon": "🏴‍☠️", "tier": "fraco", "hp": 54, "pg": 24, "xp": 22, "uni": 8 },
-      { "id": "m_op_marine",  "name": "Oficial da Marinha",      "icon": "⚓",   "tier": "medio", "hp": 72, "pg": 30, "xp": 30, "uni": 11 },
-      { "id": "m_op_pacif",   "name": "Protótipo Pacifista",     "icon": "🤖",   "tier": "forte", "hp": 96, "pg": 38, "xp": 42, "uni": 15 }
+      {
+        "id": "m_op_pirate",
+        "name": "Pirata Saqueador",
+        "icon": "🏴‍☠️",
+        "tier": "fraco",
+        "hp": 54,
+        "pg": 24,
+        "xp": 22,
+        "uni": 8
+      },
+      {
+        "id": "m_op_marine",
+        "name": "Oficial da Marinha",
+        "icon": "⚓",
+        "tier": "medio",
+        "hp": 72,
+        "pg": 30,
+        "xp": 30,
+        "uni": 11
+      },
+      {
+        "id": "m_op_pacif",
+        "name": "Protótipo Pacifista",
+        "icon": "🤖",
+        "tier": "forte",
+        "hp": 96,
+        "pg": 38,
+        "xp": 42,
+        "uni": 15
+      }
     ],
     "Naruto": [
-      { "id": "m_nar_bandit", "name": "Shinobi Renegado",        "icon": "🌀",   "tier": "fraco", "hp": 52, "pg": 25, "xp": 22, "uni": 8 },
-      { "id": "m_nar_puppet", "name": "Marionete de Veneno",     "icon": "🎭",   "tier": "medio", "hp": 70, "pg": 32, "xp": 30, "uni": 11 },
-      { "id": "m_nar_anbu",   "name": "Caçador Anbu Corrompido", "icon": "🦊",   "tier": "forte", "hp": 92, "pg": 40, "xp": 42, "uni": 15 }
+      {
+        "id": "m_nar_bandit",
+        "name": "Shinobi Renegado",
+        "icon": "🌀",
+        "tier": "fraco",
+        "hp": 52,
+        "pg": 25,
+        "xp": 22,
+        "uni": 8
+      },
+      {
+        "id": "m_nar_puppet",
+        "name": "Marionete de Veneno",
+        "icon": "🎭",
+        "tier": "medio",
+        "hp": 70,
+        "pg": 32,
+        "xp": 30,
+        "uni": 11
+      },
+      {
+        "id": "m_nar_anbu",
+        "name": "Caçador Anbu Corrompido",
+        "icon": "🦊",
+        "tier": "forte",
+        "hp": 92,
+        "pg": 40,
+        "xp": 42,
+        "uni": 15
+      }
     ],
     "Bleach": [
-      { "id": "m_ble_hollow", "name": "Hollow Faminto",          "icon": "💀",   "tier": "fraco", "hp": 55, "pg": 24, "xp": 22, "uni": 8 },
-      { "id": "m_ble_gillian","name": "Menos Grande (Gillian)",  "icon": "👁️",   "tier": "medio", "hp": 84, "pg": 33, "xp": 34, "uni": 12 },
-      { "id": "m_ble_fracc",  "name": "Fracción Arrancar",       "icon": "⚔️",   "tier": "forte", "hp": 96, "pg": 41, "xp": 44, "uni": 15 }
+      {
+        "id": "m_ble_hollow",
+        "name": "Hollow Faminto",
+        "icon": "💀",
+        "tier": "fraco",
+        "hp": 55,
+        "pg": 24,
+        "xp": 22,
+        "uni": 8
+      },
+      {
+        "id": "m_ble_gillian",
+        "name": "Menos Grande (Gillian)",
+        "icon": "👁️",
+        "tier": "medio",
+        "hp": 84,
+        "pg": 33,
+        "xp": 34,
+        "uni": 12
+      },
+      {
+        "id": "m_ble_fracc",
+        "name": "Fracción Arrancar",
+        "icon": "⚔️",
+        "tier": "forte",
+        "hp": 96,
+        "pg": 41,
+        "xp": 44,
+        "uni": 15
+      }
     ],
     "Dragon Ball": [
-      { "id": "m_dbz_saiba",  "name": "Saibaman Selvagem",       "icon": "🟢",   "tier": "fraco", "hp": 50, "pg": 26, "xp": 22, "uni": 8 },
-      { "id": "m_dbz_soldier","name": "Soldado Imperial",        "icon": "🔫",   "tier": "medio", "hp": 74, "pg": 32, "xp": 30, "uni": 11 },
-      { "id": "m_dbz_droid",  "name": "Androide de Treino",      "icon": "⚡",   "tier": "forte", "hp": 98, "pg": 40, "xp": 44, "uni": 16 }
+      {
+        "id": "m_dbz_saiba",
+        "name": "Saibaman Selvagem",
+        "icon": "🟢",
+        "tier": "fraco",
+        "hp": 50,
+        "pg": 26,
+        "xp": 22,
+        "uni": 8
+      },
+      {
+        "id": "m_dbz_soldier",
+        "name": "Soldado Imperial",
+        "icon": "🔫",
+        "tier": "medio",
+        "hp": 74,
+        "pg": 32,
+        "xp": 30,
+        "uni": 11
+      },
+      {
+        "id": "m_dbz_droid",
+        "name": "Androide de Treino",
+        "icon": "⚡",
+        "tier": "forte",
+        "hp": 98,
+        "pg": 40,
+        "xp": 44,
+        "uni": 16
+      }
     ],
     "Lobby Original": [
-      { "id": "m_dx_diabrete","name": "Diabrete de Hades",       "icon": "😈",   "tier": "fraco", "hp": 52, "pg": 24, "xp": 22, "uni": 9 },
-      { "id": "m_dx_sweeper", "name": "Sweeper da Rua de Trás",  "icon": "☣️",   "tier": "medio", "hp": 78, "pg": 33, "xp": 32, "uni": 12 },
-      { "id": "m_dx_sentinel","name": "Sentinela da CPJAUR",     "icon": "🛰️",   "tier": "forte", "hp": 98, "pg": 41, "xp": 44, "uni": 16 }
+      {
+        "id": "m_dx_diabrete",
+        "name": "Diabrete de Hades",
+        "icon": "😈",
+        "tier": "fraco",
+        "hp": 52,
+        "pg": 24,
+        "xp": 22,
+        "uni": 9
+      },
+      {
+        "id": "m_dx_sweeper",
+        "name": "Sweeper da Rua de Trás",
+        "icon": "☣️",
+        "tier": "medio",
+        "hp": 78,
+        "pg": 33,
+        "xp": 32,
+        "uni": 12
+      },
+      {
+        "id": "m_dx_sentinel",
+        "name": "Sentinela da CPJAUR",
+        "icon": "🛰️",
+        "tier": "forte",
+        "hp": 98,
+        "pg": 41,
+        "xp": 44,
+        "uni": 16
+      }
     ]
   },
   "miniBosses": [
@@ -38,12 +173,28 @@
       "xp": 115,
       "uni": 35,
       "skills": [
-        { "name": "Arremetida Espectral", "mult": 1.30, "aoe": true, "log": "O Coveiro galopa esmagando todos os alvos na linha de frente!" },
-        { "name": "Vala Comum", "mult": 1.45, "aoe": false, "log": "O golpe pesado de ferro negro racha o chão sob você!" }
+        {
+          "name": "Arremetida Espectral",
+          "mult": 1.3,
+          "aoe": true,
+          "log": "O Coveiro galopa esmagando todos os alvos na linha de frente!"
+        },
+        {
+          "name": "Vala Comum",
+          "mult": 1.45,
+          "aoe": false,
+          "log": "O golpe pesado de ferro negro racha o chão sob você!"
+        }
       ],
       "dropItem": {
-        "id": "it_mb_coveiro", "name": "Pá Espectral do Coveiro", "icon": "⛏️", "rarity": "A",
-        "universe": "Dimensão X • Ruína", "pg": 14, "hp": 22, "pierce": 0.12,
+        "id": "it_mb_coveiro",
+        "name": "Pá Espectral do Coveiro",
+        "icon": "⛏️",
+        "rarity": "A",
+        "universe": "Dimensão X • Ruína",
+        "pg": 14,
+        "hp": 22,
+        "pierce": 0.12,
         "desc": "Troféu de Mini-Boss: relíquia pesada forjada na Névoa (+14 PG, +22 HP, +12% Perfuração)."
       }
     },
@@ -58,12 +209,28 @@
       "xp": 115,
       "uni": 35,
       "skills": [
-        { "name": "Cero Predatório", "mult": 1.40, "aoe": true, "log": "Vane dispara um feixe carmesim de Reiatsu varrendo a área!" },
-        { "name": "Dilaceração Óssea", "mult": 1.35, "aoe": false, "log": "As garras da carapaça óssea rasgam sua guarda!" }
+        {
+          "name": "Cero Predatório",
+          "mult": 1.4,
+          "aoe": true,
+          "log": "Vane dispara um feixe carmesim de Reiatsu varrendo a área!"
+        },
+        {
+          "name": "Dilaceração Óssea",
+          "mult": 1.35,
+          "aoe": false,
+          "log": "As garras da carapaça óssea rasgam sua guarda!"
+        }
       ],
       "dropItem": {
-        "id": "it_mb_vane", "name": "Máscara Óssea de Adjuchas", "icon": "🎭", "rarity": "A",
-        "universe": "Bleach", "pg": 15, "nx": 22, "lifesteal": 0.06,
+        "id": "it_mb_vane",
+        "name": "Máscara Óssea de Adjuchas",
+        "icon": "🎭",
+        "rarity": "A",
+        "universe": "Bleach",
+        "pg": 15,
+        "nx": 22,
+        "lifesteal": 0.06,
         "desc": "Troféu de Mini-Boss: fragmento do Hueco Mundo (+15 PG, +22 NX, 6% Roubo de Vida)."
       }
     },
@@ -78,12 +245,28 @@
       "xp": 115,
       "uni": 38,
       "skills": [
-        { "name": "Barragem de Canhões", "mult": 1.32, "aoe": true, "log": "Disparos pesados cobrem toda a área de combate!" },
-        { "name": "Soru + Shigan de Haki", "mult": 1.42, "aoe": false, "log": "Investida supersônica revestida em Haki de Armamento!" }
+        {
+          "name": "Barragem de Canhões",
+          "mult": 1.32,
+          "aoe": true,
+          "log": "Disparos pesados cobrem toda a área de combate!"
+        },
+        {
+          "name": "Soru + Shigan de Haki",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "Investida supersônica revestida em Haki de Armamento!"
+        }
       ],
       "dropItem": {
-        "id": "it_mb_viceadm", "name": "Casaco da Justiça Absoluta", "icon": "🧥", "rarity": "A",
-        "universe": "One Piece", "hp": 32, "def": 12, "pg": 9,
+        "id": "it_mb_viceadm",
+        "name": "Casaco da Justiça Absoluta",
+        "icon": "🧥",
+        "rarity": "A",
+        "universe": "One Piece",
+        "hp": 32,
+        "def": 12,
+        "pg": 9,
         "desc": "Troféu de Mini-Boss: manto de elite naval (+32 HP, +12 Def, +9 PG)."
       }
     },
@@ -98,12 +281,27 @@
       "xp": 115,
       "uni": 36,
       "skills": [
-        { "name": "Assassinato Silencioso na Névoa", "mult": 1.45, "aoe": false, "log": "Um corte invisível surge de dentro da neblina densa!" },
-        { "name": "Dragão de Água", "mult": 1.28, "aoe": true, "log": "Uma onda comprimida varre todos os combatentes!" }
+        {
+          "name": "Assassinato Silencioso na Névoa",
+          "mult": 1.45,
+          "aoe": false,
+          "log": "Um corte invisível surge de dentro da neblina densa!"
+        },
+        {
+          "name": "Dragão de Água",
+          "mult": 1.28,
+          "aoe": true,
+          "log": "Uma onda comprimida varre todos os combatentes!"
+        }
       ],
       "dropItem": {
-        "id": "it_mb_nukenin", "name": "Lâmina Serrilhada da Névoa", "icon": "⚔️", "rarity": "A",
-        "universe": "Naruto", "pg": 16, "pierce": 0.16,
+        "id": "it_mb_nukenin",
+        "name": "Lâmina Serrilhada da Névoa",
+        "icon": "⚔️",
+        "rarity": "A",
+        "universe": "Naruto",
+        "pg": 16,
+        "pierce": 0.16,
         "desc": "Troféu de Mini-Boss: grande espada ninja (+16 PG, +16% Perfuração)."
       }
     },
@@ -118,12 +316,28 @@
       "xp": 120,
       "uni": 35,
       "skills": [
-        { "name": "Canhão Galick", "mult": 1.44, "aoe": true, "log": "O feixe roxo de Ki rasga o céu inteiro!" },
-        { "name": "Chuva de Esferas de Ki", "mult": 1.30, "aoe": true, "log": "Dezenas de explosões saturam o terreno!" }
+        {
+          "name": "Canhão Galick",
+          "mult": 1.44,
+          "aoe": true,
+          "log": "O feixe roxo de Ki rasga o céu inteiro!"
+        },
+        {
+          "name": "Chuva de Esferas de Ki",
+          "mult": 1.3,
+          "aoe": true,
+          "log": "Dezenas de explosões saturam o terreno!"
+        }
       ],
       "dropItem": {
-        "id": "it_mb_saiyan", "name": "Armadura Saiyajin de Elite", "icon": "🛡️", "rarity": "A",
-        "universe": "Dragon Ball", "hp": 28, "pg": 12, "def": 9,
+        "id": "it_mb_saiyan",
+        "name": "Armadura Saiyajin de Elite",
+        "icon": "🛡️",
+        "rarity": "A",
+        "universe": "Dragon Ball",
+        "hp": 28,
+        "pg": 12,
+        "def": 9,
         "desc": "Troféu de Mini-Boss: traje flexível espacial (+28 HP, +12 PG, +9 Def)."
       }
     }
@@ -134,19 +348,40 @@
       "name": "Parabellumdramon (Dragão das Armas)",
       "icon": "🐉",
       "universe": "Dimensão X • Continente Negro",
-      "hp": 390,
-      "pg": 92,
-      "def": 18,
+      "hp": 332,
+      "pg": 81,
+      "def": 16,
       "xp": 240,
       "uni": 75,
       "skills": [
-        { "name": "Arsenal Vivo — Barragem Total", "mult": 1.42, "aoe": true, "log": "Os quatro braços de artilharia de Parabellumdramon incendeiam toda a zona!" },
-        { "name": "Domínio de Pólvora Amaldiçoada", "mult": 1.55, "aoe": true, "log": "Uma onda de fogo biomecânico corrói defesas em área!" },
-        { "name": "Disparo de Calibre Ultimate", "mult": 1.65, "aoe": false, "log": "Um tiro concentrado perfura a linha de frente!" }
+        {
+          "name": "Arsenal Vivo — Barragem Total",
+          "mult": 1.42,
+          "aoe": true,
+          "log": "Os quatro braços de artilharia de Parabellumdramon incendeiam toda a zona!"
+        },
+        {
+          "name": "Domínio de Pólvora Amaldiçoada",
+          "mult": 1.55,
+          "aoe": true,
+          "log": "Uma onda de fogo biomecânico corrói defesas em área!"
+        },
+        {
+          "name": "Disparo de Calibre Ultimate",
+          "mult": 1.65,
+          "aoe": false,
+          "log": "Um tiro concentrado perfura a linha de frente!"
+        }
       ],
       "dropItem": {
-        "id": "it_boss_parabellum", "name": "Canhão-Escama de Parabellumdramon", "icon": "🔥", "rarity": "MV",
-        "universe": "Dimensão X • Boss", "pg": 26, "pierce": 0.24, "hp": 30,
+        "id": "it_boss_parabellum",
+        "name": "Canhão-Escama de Parabellumdramon",
+        "icon": "🔥",
+        "rarity": "MV",
+        "universe": "Dimensão X • Boss",
+        "pg": 26,
+        "pierce": 0.24,
+        "hp": 30,
         "desc": "Relíquia MV de Boss: artilharia viva do Continente Negro (+26 PG, +24% Perfuração, +30 HP)."
       }
     },
@@ -155,19 +390,40 @@
       "name": "Red (Guardião Armadura Mewtwo)",
       "icon": "🔮",
       "universe": "Lobby Original • Guardião",
-      "hp": 380,
-      "pg": 96,
-      "def": 16,
+      "hp": 323,
+      "pg": 84,
+      "def": 14,
       "xp": 250,
       "uni": 80,
       "skills": [
-        { "name": "Psíquico do Guardião", "mult": 1.48, "aoe": true, "log": "Telecinese absoluta esmaga a gravidade sobre toda a equipe!" },
-        { "name": "Esfera de Aura Sombria", "mult": 1.62, "aoe": false, "log": "Energia condensada pela armadura da CPJAUR explode no alvo!" },
-        { "name": "Barreira Mental do Andar", "mult": 1.25, "aoe": true, "log": "Ondas mentais drenam foco e empurram os invasores!" }
+        {
+          "name": "Psíquico do Guardião",
+          "mult": 1.48,
+          "aoe": true,
+          "log": "Telecinese absoluta esmaga a gravidade sobre toda a equipe!"
+        },
+        {
+          "name": "Esfera de Aura Sombria",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Energia condensada pela armadura da CPJAUR explode no alvo!"
+        },
+        {
+          "name": "Barreira Mental do Andar",
+          "mult": 1.25,
+          "aoe": true,
+          "log": "Ondas mentais drenam foco e empurram os invasores!"
+        }
       ],
       "dropItem": {
-        "id": "it_boss_red", "name": "Elmo de Contenção de Mewtwo", "icon": "👑", "rarity": "MV",
-        "universe": "Lobby • Boss", "pg": 24, "nx": 48, "def": 14,
+        "id": "it_boss_red",
+        "name": "Elmo de Contenção de Mewtwo",
+        "icon": "👑",
+        "rarity": "MV",
+        "universe": "Lobby • Boss",
+        "pg": 24,
+        "nx": 48,
+        "def": 14,
         "desc": "Relíquia MV de Boss: amplificador psíquico da 2ª Era do Lobby (+24 PG, +48 NX, +14 Def)."
       }
     },
@@ -176,19 +432,40 @@
       "name": "Gul'Drak (Dragão Verdadeiro Lich)",
       "icon": "☠️",
       "universe": "Dimensão X • Ruína",
-      "hp": 410,
-      "pg": 90,
-      "def": 18,
+      "hp": 349,
+      "pg": 79,
+      "def": 16,
       "xp": 245,
       "uni": 75,
       "skills": [
-        { "name": "Sopro da Névoa Negra", "mult": 1.45, "aoe": true, "log": "Chamas cadavéricas da Ruína envolvem toda a equipe!" },
-        { "name": "Garra dos Cobiçados", "mult": 1.58, "aoe": false, "log": "Gul'Drak drena vitalidade com um golpe colossal!" },
-        { "name": "Rugido do Rei Destruído", "mult": 1.35, "aoe": true, "log": "O grito de Gul'Drak abala a estrutura do Lobby!" }
+        {
+          "name": "Sopro da Névoa Negra",
+          "mult": 1.45,
+          "aoe": true,
+          "log": "Chamas cadavéricas da Ruína envolvem toda a equipe!"
+        },
+        {
+          "name": "Garra dos Cobiçados",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "Gul'Drak drena vitalidade com um golpe colossal!"
+        },
+        {
+          "name": "Rugido do Rei Destruído",
+          "mult": 1.35,
+          "aoe": true,
+          "log": "O grito de Gul'Drak abala a estrutura do Lobby!"
+        }
       ],
       "dropItem": {
-        "id": "it_boss_guldrak", "name": "Coração Lich de Gul'Drak", "icon": "🖤", "rarity": "MV",
-        "universe": "Ruína • Boss", "pg": 25, "hp": 42, "lifesteal": 0.12,
+        "id": "it_boss_guldrak",
+        "name": "Coração Lich de Gul'Drak",
+        "icon": "🖤",
+        "rarity": "MV",
+        "universe": "Ruína • Boss",
+        "pg": 25,
+        "hp": 42,
+        "lifesteal": 0.12,
         "desc": "Relíquia MV de Boss: núcleo imortal dracônico (+25 PG, +42 HP, 12% Roubo de Vida)."
       }
     },
@@ -197,19 +474,40 @@
       "name": "Veritas (Vasto Lorde da Coroa Óssea)",
       "icon": "👑",
       "universe": "Bleach • Hueco Mundo",
-      "hp": 375,
-      "pg": 98,
-      "def": 16,
+      "hp": 319,
+      "pg": 86,
+      "def": 14,
       "xp": 250,
       "uni": 78,
       "skills": [
-        { "name": "Gran Rey Cero", "mult": 1.52, "aoe": true, "log": "A Reiatsu roxo-escura distorce o espaço ao redor de todos!" },
-        { "name": "Decreto do Vasto Lorde", "mult": 1.62, "aoe": false, "log": "Um corte frio e preguiçoso atravessa sua guarda!" },
-        { "name": "Pressão do Trono Ósseo", "mult": 1.35, "aoe": true, "log": "O peso espiritual faz o chão afundar!" }
+        {
+          "name": "Gran Rey Cero",
+          "mult": 1.52,
+          "aoe": true,
+          "log": "A Reiatsu roxo-escura distorce o espaço ao redor de todos!"
+        },
+        {
+          "name": "Decreto do Vasto Lorde",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Um corte frio e preguiçoso atravessa sua guarda!"
+        },
+        {
+          "name": "Pressão do Trono Ósseo",
+          "mult": 1.35,
+          "aoe": true,
+          "log": "O peso espiritual faz o chão afundar!"
+        }
       ],
       "dropItem": {
-        "id": "it_boss_veritas", "name": "Coroa Óssea de Veritas", "icon": "💀", "rarity": "MV",
-        "universe": "Bleach • Boss", "pg": 28, "nx": 42, "pierce": 0.20,
+        "id": "it_boss_veritas",
+        "name": "Coroa Óssea de Veritas",
+        "icon": "💀",
+        "rarity": "MV",
+        "universe": "Bleach • Boss",
+        "pg": 28,
+        "nx": 42,
+        "pierce": 0.2,
         "desc": "Relíquia MV de Boss: autoridade suprema de Vasto Lorde (+28 PG, +42 NX, +20% Perfuração)."
       }
     },
@@ -218,19 +516,41 @@
       "name": "Mahito / Dark Soul (Soberano de Aki)",
       "icon": "🟣",
       "universe": "Kurushimu • Maldição Especial",
-      "hp": 385,
-      "pg": 94,
-      "def": 17,
+      "hp": 327,
+      "pg": 83,
+      "def": 15,
       "xp": 250,
       "uni": 80,
       "skills": [
-        { "name": "Transfiguração Ociosa em Massa", "mult": 1.46, "aoe": true, "log": "A forma distorcida de Mahito atinge todos os alvos simultaneamente!" },
-        { "name": "Auto-Encarnação da Perfeição", "mult": 1.58, "aoe": true, "log": "Uma barreira negra de mãos fecha o espaço inteiro!" },
-        { "name": "Toque da Alma", "mult": 1.60, "aoe": false, "log": "O golpe atinge diretamente sua essência espiritual!" }
+        {
+          "name": "Transfiguração Ociosa em Massa",
+          "mult": 1.46,
+          "aoe": true,
+          "log": "A forma distorcida de Mahito atinge todos os alvos simultaneamente!"
+        },
+        {
+          "name": "Auto-Encarnação da Perfeição",
+          "mult": 1.58,
+          "aoe": true,
+          "log": "Uma barreira negra de mãos fecha o espaço inteiro!"
+        },
+        {
+          "name": "Toque da Alma",
+          "mult": 1.6,
+          "aoe": false,
+          "log": "O golpe atinge diretamente sua essência espiritual!"
+        }
       ],
       "dropItem": {
-        "id": "it_boss_mahito", "name": "Selo de Transfiguração de Aki", "icon": "🧿", "rarity": "MV",
-        "universe": "Kurushimu • Boss", "pg": 25, "nx": 44, "def": 14, "pierce": 0.16,
+        "id": "it_boss_mahito",
+        "name": "Selo de Transfiguração de Aki",
+        "icon": "🧿",
+        "rarity": "MV",
+        "universe": "Kurushimu • Boss",
+        "pg": 25,
+        "nx": 44,
+        "def": 14,
+        "pierce": 0.16,
         "desc": "Relíquia MV de Boss: essência condensada de Grau Especial (+25 PG, +44 NX, +14 Def, +16% Perfuração)."
       }
     }

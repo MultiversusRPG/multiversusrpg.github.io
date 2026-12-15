@@ -875,21 +875,20 @@ window.MVLife.Run = (() => {
 
 
   function determineClassFromStats(stats, rules) {
-    const s = stats || {};
-    const arc = (s.arcanismo || 0) * 1.18;
-    const atl = (s.atletismo || 0) * 1.24;
-    const exp = (s.experiencia || 0) * 0.94;
-    const von = (s.vontade || 0) * 1.26;
-    const ami = (s.amizade || 0) * 0.88;
-    const sau = (s.saude || 50) * 0.65;
+    const arc = Number(stats.arcanismo) || 20;
+    const atl = Number(stats.atletismo) || 20;
+    const exp = Number(stats.experiencia) || 20;
+    const von = Number(stats.vontade) || 20;
+    const ami = Number(stats.amizade) || 20;
+    // Todos os scores com soma de pesos = 2.00 + leve desempate natural para distribuir todas as 7 classes
     const scores = [
-      { id: "berserker",    val: atl * 1.15 + von * 0.85 },
-      { id: "vanguarda",    val: atl * 0.80 + von * 0.90 + sau * 0.55 },
-      { id: "arcanista",    val: arc * 1.35 + von * 0.65 },
-      { id: "cacador",      val: atl * 0.72 + exp * 0.78 + sau * 0.55 },
-      { id: "sombra",       val: exp * 0.85 + arc * 0.55 + atl * 0.60 },
-      { id: "estrategista", val: exp * 1.05 + arc * 0.65 + von * 0.35 },
-      { id: "diplomata",    val: ami * 1.15 + von * 0.55 + exp * 0.30 }
+      { id: "vanguarda",    val: atl * 0.90 + von * 0.80 + ami * 0.30 },
+      { id: "berserker",    val: atl * 1.10 + von * 0.60 + arc * 0.30 },
+      { id: "arcanista",    val: arc * 1.25 + von * 0.55 + exp * 0.20 },
+      { id: "cacador",      val: atl * 0.70 + exp * 0.85 + von * 0.45 },
+      { id: "sombra",       val: exp * 0.85 + atl * 0.65 + arc * 0.50 },
+      { id: "estrategista", val: exp * 1.15 + arc * 0.55 + ami * 0.30 },
+      { id: "diplomata",    val: ami * 1.25 + von * 0.45 + exp * 0.30 }
     ];
     scores.sort((a, b) => b.val - a.val);
     const bestId = scores[0].id;

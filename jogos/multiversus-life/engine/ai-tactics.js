@@ -10,19 +10,20 @@ window.MVLife.AITactics = (() => {
     const a = f.attrs || {};
     const cls = String(classIdHint || f.classId || f.cls?.id || "").toLowerCase();
     let triple = 30;
-    if (cls === "diplomata")        triple = (a.charme || 10) * 1.15 + (a.comando || 10) * 1.10 + (a.mente || 10) * 0.85;
-    else if (cls === "estrategista")triple = (a.mente || 10) * 1.15 + (a.sentidos || 10) * 1.05 + (a.poder || 10) * 0.90;
-    else if (cls === "arcanista")   triple = (a.poder || 10) * 1.15 + (a.mente || 10) * 1.00 + (a.comando || 10) * 0.90;
-    else if (cls === "cacador")     triple = (a.sentidos || 10) * 1.10 + (a.coordenacao || 10) * 1.05 + (a.corpo || 10) * 0.90;
-    else if (cls === "sombra")      triple = (a.coordenacao || 10) * 1.12 + (a.sentidos || 10) * 1.03 + (a.mente || 10) * 0.90;
-    else if (cls === "vanguarda")   triple = (a.corpo || 10) * 1.05 + (a.comando || 10) * 1.00 + (a.coordenacao || 10) * 0.95;
-    else if (cls === "berserker")   triple = (a.corpo || 10) * 1.05 + (a.coordenacao || 10) * 0.95 + (a.poder || 10) * 0.90;
+    // Pesos calibrados compensando Saúde=100 em Coordenação/Sentidos
+    if (cls === "diplomata")         triple = (a.charme || 10) * 1.06 + (a.comando || 10) * 1.06 + (a.mente || 10) * 0.94;
+    else if (cls === "estrategista") triple = (a.mente || 10) * 1.12 + (a.sentidos || 10) * 0.94 + (a.poder || 10) * 1.02;
+    else if (cls === "arcanista")    triple = (a.poder || 10) * 1.24 + (a.mente || 10) * 1.12 + (a.comando || 10) * 1.04;
+    else if (cls === "cacador")      triple = (a.sentidos || 10) * 0.92 + (a.coordenacao || 10) * 0.92 + (a.corpo || 10) * 0.94;
+    else if (cls === "sombra")       triple = (a.coordenacao || 10) * 0.94 + (a.sentidos || 10) * 0.92 + (a.mente || 10) * 0.94;
+    else if (cls === "vanguarda")    triple = (a.corpo || 10) * 1.02 + (a.comando || 10) * 1.00 + (a.coordenacao || 10) * 0.94;
+    else if (cls === "berserker")    triple = (a.corpo || 10) * 1.10 + (a.coordenacao || 10) * 0.96 + (a.poder || 10) * 1.06;
     else {
       const top3 = [a.corpo, a.coordenacao, a.sentidos, a.mente, a.charme, a.comando, a.poder]
         .map((x) => Number(x) || 10).sort((x, y) => y - x).slice(0, 3);
       triple = top3[0] + top3[1] + top3[2];
     }
-    const basePg = Math.round(triple * 2.15) + (f.bonusPg || 0);
+    const basePg = Math.round(triple * 2.12) + (f.bonusPg || 0);
     return Math.max(f.pg || 0, basePg);
   }
   const getPg = (f, cls = "") => computeEffectivePg(f, cls);

@@ -5,6 +5,15 @@ window.MVLife.BulkSim = (() => {
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pct = (n, d) => d ? ((n / d) * 100).toFixed(1) + "%" : "0.0%";
   const tickUi = () => new Promise((r) => setTimeout(r, 10));
+  function rollWeightedPotential() {
+    const r = Math.random() * 100;
+    if (r < 20) return "C";
+    if (r < 50) return "B";
+    if (r < 75) return "A";
+    if (r < 90) return "S";
+    if (r < 97) return "SS";
+    return "MV";
+  }
 
   async function runBulkLifeAnalysis({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 200, onProgress = null) {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
@@ -26,7 +35,7 @@ window.MVLife.BulkSim = (() => {
         const ori = pick(rules.origins);
         const loc = pick(rules.locations);
         const st = window.MVLife.Run.createNewRun({
-          name: `SimLife#${i + 1}`, originId: ori.id, locationId: loc.id,
+          name: `SimLife#${i + 1}`, originId: ori.id, locationId: loc.id, potential: rollWeightedPotential(),
           rules, eventsData, namesData, liveSync, areasData, expansionData
         });
         st._isSim = true;
@@ -137,13 +146,13 @@ window.MVLife.BulkSim = (() => {
         const ori = pick(rules.origins);
         const loc = pick(rules.locations);
         const st = window.MVLife.Run.createNewRun({
-          name: `SimWar#${i + 1}`, originId: ori.id, locationId: loc.id,
+          name: `SimWar#${i + 1}`, originId: ori.id, locationId: loc.id, potential: rollWeightedPotential(),
           rules, eventsData, namesData, liveSync, areasData, expansionData
         });
         st._isSim = true;
 
         for (let c = 0; c < 18 && st.phase === "cycles"; c++) {
-          const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "experiencia", "procurar_mestre", "procurar_itens"]);
+          const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "experiencia", "social", "procurar_mestre", "procurar_itens", "descansar"]);
           window.MVLife.Run.stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
           if (st.pendingEvent) window.MVLife.Run.resolveCycleEvent(st, 0, rules, expansionData);
         }
@@ -170,7 +179,7 @@ window.MVLife.BulkSim = (() => {
               st.pveWorld.miniBoss.alive = false; st.pveWorld.miniBoss.hp = 0; st.pveWorld.miniBossKilled = true;
               miniBossKills++; window.MVLife.PvE.grantXp(st, 115);
             }
-            if (st.pveWorld.boss?.alive && st.pveWorld.boss.zone === st.currentZone && (st.fighter?.pg || 45) >= 85) {
+            if (st.pveWorld.boss?.alive && st.pveWorld.boss.zone === st.currentZone && (st.fighter?.pg || 45) >= 74) {
               st.pveWorld.boss.alive = false; st.pveWorld.boss.hp = 0; st.pveWorld.bossKilled = true;
               bossKills++; window.MVLife.PvE.grantXp(st, 240);
             }
@@ -362,13 +371,13 @@ window.MVLife.BulkSim = (() => {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const classes = rules.classes || [];
     const clsMod = {
-      vanguarda:    { atk: 0.98, def: 10 },
-      berserker:    { atk: 1.07, def: -6 },
-      arcanista:    { atk: 1.04, def: 1  },
-      cacador:      { atk: 1.02, def: 3  },
-      sombra:       { atk: 1.03, def: 2  },
+      vanguarda:    { atk: 0.99, def: 8  },
+      berserker:    { atk: 1.05, def: -2 },
+      arcanista:    { atk: 1.04, def: 4  },
+      cacador:      { atk: 0.96, def: 2  },
+      sombra:       { atk: 0.97, def: 2  },
       estrategista: { atk: 1.02, def: 5  },
-      diplomata:    { atk: 1.00, def: 7  }
+      diplomata:    { atk: 1.00, def: 6  }
     };
     const lines = ["=== 🏆 TORNEIO 7x7 DAS CLASSES (COM IA TÁTICA & EQUILÍBRIO POR ASSINATURA) ==="];
     classes.forEach((clsA) => {
