@@ -26,8 +26,6 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./css/mv-spotify.css?v=1797314880402" />
-  <link rel="stylesheet" href="./css/mv-sheet-mobile.css?v=1797314880402" />
 </head>
 <body>
   <nav class="topbar">
@@ -254,105 +252,6 @@
 
   <script src="./js/ost-player.js?v=1797217489957"></script>
   <script src="./js/main.js?v=1797217489957"></script>
-  <script src="./js/mv-spotify.js?v=1797314486153"></script>
-  
-
-  <script src="./js/mv-spotify.js?v=1797314880402"></script>
-  <script src="./js/mv-sheet-mobile.js?v=1797314880402"></script>
-  <script>
-  (function initCentralExtras() {
-    // Encontra a barra de abas superior da Central (procurando o botão "Passe" ou "Net_Market")
-    const refBtn = Array.from(document.querySelectorAll("button, a")).find((el) => /Passe|Net_Market/i.test(el.textContent || ""));
-    const navBar = refBtn ? refBtn.parentElement : document.querySelector("nav, header");
-    const mainArea = document.querySelector("main") || document.body;
-
-    // Cria containers das duas novas abas (escondidos inicialmente)
-    const secMusic = document.createElement("section");
-    secMusic.id = "central-tab-music";
-    secMusic.className = "mvs-shell";
-    secMusic.style.display = "none";
-
-    const secSheet = document.createElement("section");
-    secSheet.id = "central-tab-sheet";
-    secSheet.style.cssText = "display:none;max-width:1100px;margin:18px auto;padding:0 12px;";
-    secSheet.innerHTML = '<div id="mv-sheet-mobile-root"></div>';
-
-    mainArea.appendChild(secMusic);
-    mainArea.appendChild(secSheet);
-
-    const hideOriginalContent = (hide) => {
-      Array.from(mainArea.children).forEach((ch) => {
-        if (ch === secMusic || ch === secSheet) return;
-        if (hide) {
-          if (ch.dataset.prevDisp === undefined) ch.dataset.prevDisp = ch.style.display || "";
-          ch.style.display = "none";
-        } else if (ch.dataset.prevDisp !== undefined) {
-          ch.style.display = ch.dataset.prevDisp;
-          delete ch.dataset.prevDisp;
-        }
-      });
-    };
-
-    const btnClass = refBtn ? refBtn.className.replace(/\bactive\b/g, "").trim() : "mvs-btn";
-    const mkTabBtn = (id, label, onOpen) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.id = id;
-      b.className = btnClass;
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        if (navBar) Array.from(navBar.children).forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        onOpen();
-      });
-      return b;
-    };
-
-    const btnMusic = mkTabBtn("nav-tab-music", "🎵 Músicas", () => {
-      hideOriginalContent(true);
-      secSheet.style.display = "none";
-      secMusic.style.display = "block";
-      window.MVSpotify?.mountFull("central-tab-music");
-    });
-
-    const btnSheet = mkTabBtn("nav-tab-sheet", "📱 Minha Ficha", () => {
-      hideOriginalContent(true);
-      secMusic.style.display = "none";
-      secSheet.style.display = "block";
-      window.MVSheetMobile?.init("mv-sheet-mobile-root");
-    });
-
-    if (navBar) {
-      // Insere logo após "Passe" (antes de "Multiversus Life")
-      const lifeBtn = Array.from(navBar.children).find((el) => /Multiversus Life/i.test(el.textContent || ""));
-      if (lifeBtn) {
-        navBar.insertBefore(btnMusic, lifeBtn);
-        navBar.insertBefore(btnSheet, lifeBtn);
-      } else {
-        navBar.appendChild(btnMusic);
-        navBar.appendChild(btnSheet);
-      }
-      // Ao clicar em qualquer aba original da Central, esconde Músicas/Ficha e devolve o conteúdo original
-      Array.from(navBar.children).forEach((el) => {
-        if (el === btnMusic || el === btnSheet) return;
-        el.addEventListener("click", () => {
-          btnMusic.classList.remove("active");
-          btnSheet.classList.remove("active");
-          secMusic.style.display = "none";
-          secSheet.style.display = "none";
-          hideOriginalContent(false);
-        });
-      });
-    }
-
-    window.MVSpotify?.mountMiniTracker();
-
-    // Se a URL chegou com #sheet=..., abre direto a aba Minha Ficha!
-    if ((window.location.hash || "").startsWith("#sheet=")) {
-      btnSheet.click();
-    }
-  })();
-  </script>
 
 </body>
 </html>

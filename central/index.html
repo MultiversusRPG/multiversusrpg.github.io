@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./central.css?v=1797231835861" />
+  <link rel="stylesheet" href="../css/mv-spotify.css?v=1797315528999" />
 </head>
 <body>
   <header class="app-bar">
@@ -162,5 +163,63 @@
   <script src="./central.js?v=1797233958822"></script>
   <script src="./auth-supabase.js?v=1797233958822"></script>
   <script src="./nexalitas-pix.js?v=1797233958822"></script>
+
+  <script src="../js/mv-spotify.js?v=1797315528999"></script>
+  <script>
+  (function initCentralSpotify() {
+    const refBtn = Array.from(document.querySelectorAll("button, a")).find((el) => /Passe|Net_Market/i.test(el.textContent || ""));
+    const navBar = refBtn ? refBtn.parentElement : document.querySelector("nav, header");
+    const mainArea = document.querySelector("main") || document.body;
+
+    const secMusic = document.createElement("section");
+    secMusic.id = "central-tab-music";
+    secMusic.className = "mvs-shell";
+    secMusic.style.display = "none";
+    mainArea.appendChild(secMusic);
+
+    const hideOriginal = (hide) => {
+      Array.from(mainArea.children).forEach((ch) => {
+        if (ch === secMusic) return;
+        if (hide) {
+          if (ch.dataset.prevDisp === undefined) ch.dataset.prevDisp = ch.style.display || "";
+          ch.style.display = "none";
+        } else if (ch.dataset.prevDisp !== undefined) {
+          ch.style.display = ch.dataset.prevDisp;
+          delete ch.dataset.prevDisp;
+        }
+      });
+    };
+
+    const btnMusic = document.createElement("button");
+    btnMusic.type = "button";
+    btnMusic.id = "nav-tab-music";
+    btnMusic.className = refBtn ? refBtn.className.replace(/\bactive\b/g, "").trim() : "mvs-btn";
+    btnMusic.textContent = "🎵 Músicas";
+    btnMusic.addEventListener("click", () => {
+      if (navBar) Array.from(navBar.children).forEach((x) => x.classList.remove("active"));
+      btnMusic.classList.add("active");
+      hideOriginal(true);
+      secMusic.style.display = "block";
+      window.MVSpotify?.mountFull("central-tab-music");
+    });
+
+    if (navBar) {
+      const lifeBtn = Array.from(navBar.children).find((el) => /Multiversus Life/i.test(el.textContent || ""));
+      if (lifeBtn) navBar.insertBefore(btnMusic, lifeBtn);
+      else navBar.appendChild(btnMusic);
+
+      Array.from(navBar.children).forEach((el) => {
+        if (el === btnMusic) return;
+        el.addEventListener("click", () => {
+          btnMusic.classList.remove("active");
+          secMusic.style.display = "none";
+          hideOriginal(false);
+        });
+      });
+    }
+
+    window.MVSpotify?.mountMiniTracker();
+  })();
+  </script>
 </body>
 </html>

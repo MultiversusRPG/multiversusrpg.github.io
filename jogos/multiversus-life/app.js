@@ -842,9 +842,9 @@
       ? '<div class="hud-ctrl-group">' +
           '<button type="button" class="tl-btn ' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "active" : "") + '" data-hud-play="1">' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "⏸" : "▶") + '</button>' +
           '<button type="button" class="tl-btn" data-hud-step="1">+1</button>' +
-          '<button type="button" class="tl-btn ' + (autoSpeed === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
-          '<button type="button" class="tl-btn ' + (autoSpeed === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
-          '<button type="button" class="tl-btn ' + (autoSpeed === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
+          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
+          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +
+          '<button type="button" class="tl-btn ' + ((window._mvSpeed || 1) === 4 ? "active" : "") + '" data-hud-spd="4">4x</button>' +
         '</div>'
       : '';
 
@@ -2203,6 +2203,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     const spBtn = e.target.closest("[data-hud-spd]");
     if (spBtn) {
       const spd = spBtn.dataset.hudSpd;
+      window._mvSpeed = Number(spd) || 1;
       document.querySelector('[data-spd="' + spd + '"]')?.click();
       return;
     }
