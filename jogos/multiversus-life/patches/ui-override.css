@@ -1,0 +1,75 @@
+/* ============================================================================
+   CAMADA DE OVERRIDE VISUAL — MULTIVERSUS LIFE
+   Carregada por último no index.html para ajustar visual sem quebrar o motor.
+   ============================================================================ */
+
+/* 1. Corrige Epílogo branco / sem contraste (inclusive ao se render!) */
+.epilogue-card,
+.epilogue-box,
+.epilogue-wrap,
+.side-card,
+#pane-run .card {
+  background: linear-gradient(160deg, rgba(10, 17, 36, 0.96), rgba(4, 8, 20, 0.98)) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+#pane-run [style*="background:#fff"],
+#pane-run [style*="background: #fff"],
+#pane-run [style*="background:white"],
+#pane-run [style*="background: white"] {
+  background: rgba(10, 18, 38, 0.95) !important;
+  color: #f8fafc !important;
+}
+
+/* 2. Libera clique visual nos cards de Foco (sem parecer travado) */
+.focus-card-v2,
+.focus-btn {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* 3. Modal de Combate em Tela Cheia mais limpo e sem esmagar o chat */
+.cb-fullscreen-overlay {
+  padding: 14px !important;
+  z-index: 950 !important;
+}
+.cb-fullscreen-inner {
+  max-width: 1260px !important;
+}
+.cb-fullscreen-inner .cb-split,
+.cb-fullscreen-inner .combat-split-grid,
+.cb-fullscreen-inner .cb-layout {
+  display: grid !important;
+  grid-template-columns: minmax(300px, 380px) 1fr !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+@media (max-width: 900px) {
+  .cb-fullscreen-inner .cb-split,
+  .cb-fullscreen-inner .combat-split-grid,
+  .cb-fullscreen-inner .cb-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* 4. Botão flutuante de Raio-X em Tempo Real (Live Diagnostics) */
+#mv-live-diag-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  background: rgba(6, 12, 28, 0.92);
+  color: #bae6fd;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+#mv-live-diag-btn:hover {
+  border-color: #e8b95a;
+  color: #fef3c7;
+}

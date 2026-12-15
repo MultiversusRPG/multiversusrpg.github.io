@@ -1536,7 +1536,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           (window.MVLife?.Endgame?.buildJewelsAndCasualtiesEpilogueHtml ? window.MVLife.Endgame.buildJewelsAndCasualtiesEpilogueHtml(RUN) : '') +
           '<div class="action-grid">' +
             '<button type="button" id="btn-gen-legend-card" class="btn btn-cyan">📸 Gerar Card da Lenda (PNG Discord)</button>' +
-            '<button type="button" id="btn-reg-destroyer" class="btn btn-rose">💀 Salvar como Destruidor de Sistemas</button>' +
+            ((RUN.wonWar || RUN.defeatedSystemDestroyer || (RUN.endgame?.jewelsOwned?.length >= 4)) && !RUN.playerSurrenderedWar ? '<button type="button" id="btn-reg-destroyer" class="btn btn-rose">💀 Salvar como Destruidor de Sistemas</button>' : '') +
             '<button type="button" id="btn-save-memory" class="btn btn-green">💾 Salvar Run nas Memórias</button>' +
             '<button type="button" id="btn-go-legacy" class="btn btn-purple">🏆 Ver Conquistas &amp; Vínculos</button>' +
             '<button type="button" id="btn-run-restart" class="btn btn-cyan">🔄 Iniciar Nova Run</button>' +
@@ -2883,6 +2883,19 @@ ${RUN.classId ? `<div class="skill-list-item">
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
+    }
+  });
+
+  /* UNLOCK_FOCUS_CLICK */
+  document.addEventListener("click", (e) => {
+    const fBtn = e.target.closest("[data-focus], [data-foc]");
+    if (fBtn && RUN?.phase === "cycles") {
+      const val = fBtn.dataset.focus || fBtn.dataset.foc;
+      if (val && RUN.activeFocus !== val) {
+        RUN.activeFocus = val;
+        window.MVLife.Run.saveRun(RUN);
+        renderRunStage();
+      }
     }
   });
 })();

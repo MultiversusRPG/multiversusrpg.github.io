@@ -13,9 +13,9 @@ window.MVLife.Stats = (() => {
 
   function buildFighter(config, rules) {
     if (typeof rules === "undefined" || !rules) { rules = config?.rules || window.MVLife?._RULES || { origins: [], classes: [], potentials: [], locations: [], ranks: [] }; }
-    const origin = rules.origins.find((o) => o.id === config.originId) || rules.origins[0];
-    const cls = rules.classes.find((c) => c.id === config.classId) || rules.classes[0];
-    const pot = rules.potentials.find((p) => p.code === config.potential) || rules.potentials[2];
+    const origin = (rules.origins || []).find((o) => o.id === config.originId) || (rules.origins || [])[0] || { id: "humano", name: "Humano", mods: {} };
+    const cls = (rules.classes || []).find((c) => c.id === config.classId) || (rules.classes || [])[0] || { id: "vanguarda", name: "Vanguarda", base: { corpo: 10, coordenacao: 10, sentidos: 10, mente: 10, charme: 10, comando: 10, poder: 10 } };
+    const pot = (rules.potentials || []).find((p) => p.code === config.potential) || (rules.potentials || [])[2] || { code: config.potential || "B", maxPct: 120 };
     const loc = (rules.locations || []).find((l) => l.id === config.locationId) || (rules.locations || [])[0] || { id: "fissuras", name: "Fissuras" };
 
     // 7 Estatísticas Contínuas (0 a 220, limitadas pelo teto do Potencial)

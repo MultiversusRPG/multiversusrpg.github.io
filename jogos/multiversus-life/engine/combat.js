@@ -244,13 +244,13 @@ window.MVLife.Combat = (() => {
   }
 
   function resolveTurn(state, playerChoice, aiChoiceOverride = null) {
-    /* BASIC_ATK_3NX */
-    const _pBefore = { hp: combat.player.hp, nx: combat.player.nexus };
-    const _eBefore = { hp: combat.enemy.hp, nx: combat.enemy.nexus };
-    const _isBasicP = ["atk_corpo", "atk_poder", "atk_sentidos"].includes(playerActionId);
-    if (_isBasicP) {
-      combat.player.nexus = Math.max(0, (combat.player.nexus || 0) - 3);
+    /* BASIC_ATK_3NX_FIXED */
+    const _pBefore = { hp: state.player?.hp || 0, nx: state.player?.nexus || 0 };
+    const _eBefore = { hp: state.enemy?.hp || 0, nx: state.enemy?.nexus || 0 };
+    if (["atk_corpo", "atk_poder", "atk_sentidos"].includes(playerChoice)) {
+      state.player.nexus = Math.max(0, (state.player.nexus || 0) - 3);
     }
+    
     const p = state.player;
     const e = state.enemy;
     const log = [];
@@ -472,6 +472,29 @@ window.MVLife.Combat = (() => {
       state.winner = e.hp <= 0 && p.hp > 0 ? "player" : (p.hp <= 0 && e.hp > 0 ? "enemy" : "empate");
       log.push(`🏁 FIM DO CONFRONTO (Turno ${state.turn}): Vencedor = ${state.winner === "player" ? p.name : state.winner === "enemy" ? e.name : "Empate"}.`);
     }
+
+    
+    // Recuo Tático do Inimigo (<32% HP, diferente de Rendição!) + Pop-up Colorido da Rodada
+    if (!state.ended && (state.turn || 0) >= 2 && !state.enemy?.isSystemDestroyer) {
+      const eRatio = (state.enemy?.hp || 0) / Math.max(1, state.enemy?.hpMax || 100);
+      const clsE = String(state.enemy?.classId || state.enemy?.cls?.id || "").toLowerCase();
+      if (eRatio > 0 && eRatio <= 0.32 && clsE !== "berserker" && Math.random() < 0.34) {
+        state.ended = true;
+        state.winner = "enemy_retreat";
+        (state.history = state.history || []).unshift("🏃 [RECUO TÁTICO] Ferido (" + Math.round(eRatio * 100) + "% HP), " + (state.enemy?.name || "o rival") + " recuou do confronto para sobreviver!");
+      }
+    }
+    const pDmgTaken = Math.max(0, _pBefore.hp - (state.player?.hp || 0));
+    const pHealed   = Math.max(0, (state.player?.hp || 0) - _pBefore.hp);
+    const pNxSpent  = Math.max(0, _pBefore.nx - (state.player?.nexus || 0));
+    const eDmgTaken = Math.max(0, _eBefore.hp - (state.enemy?.hp || 0));
+    const eHealed   = Math.max(0, (state.enemy?.hp || 0) - _eBefore.hp);
+    state.lastRoundPopup = {
+      round: state.turn || 1,
+      pDmgTaken, pHealed, pNxSpent, eDmgTaken, eHealed,
+      headline: state.winner === "enemy_retreat" ? "🏃 O Rival Recuou Taticamente!" : (state.ended ? (state.winner === "player" ? "🏆 Vitória no Confronto!" : "💀 Queda em Combate!") : ("⚔️ Resultado da Rodada " + (state.turn || 1))),
+      lines: (state.history || []).slice(0, 3)
+    };
 
     return { log, aiChoice };
   }

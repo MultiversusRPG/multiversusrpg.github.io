@@ -1257,6 +1257,16 @@ window.MVLife.Run = (() => {
   }
 
   function endNightAndRest(state) {
+    /* NIGHT_NPC_CLASH_HOOK */
+    if (window.MVLife?.AITactics?.runStrategicWarTurn) {
+      window.MVLife.AITactics.runStrategicWarTurn(state);
+      // 2º turno de chance de confronto se ainda houver muitos vivos (garante guerra viva com baixas reais!)
+      if ((state.rivals || []).filter((r) => r.alive && !r.surrendered).length >= 5) {
+        window.MVLife.AITactics.runStrategicWarTurn(state);
+      }
+    }
+    if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
+    if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(state);
     const f = state.fighter;
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
     f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator));
