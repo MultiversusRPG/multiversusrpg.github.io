@@ -615,6 +615,26 @@ window.MVLife.Run = (() => {
         qs.activeId = null; qs.stage = 0;
         qs.completed[ch.questAbort] = { route: "aborted", label: "Encerrada", endingId: null };
       }
+      if (ch.recruitKidnapped && window.MVLife?.Intel?.createKidnappedAlly) {
+        state.kidnappedAlly = window.MVLife.Intel.createKidnappedAlly(state, rules, ch.recruitKidnapped.name, ch.recruitKidnapped.rel);
+        if (window.MVLife?.Bonds?.registerInteraction) {
+          window.MVLife.Bonds.registerInteraction(state, { name: state.kidnappedAlly.name }, { delta: 5, forceType: ch.recruitKidnapped.rel, memory: "Resgatado da simulação do Lobby!" });
+        }
+        chips.push("🫂 Sequestrado: " + state.kidnappedAlly.name + " (" + state.kidnappedAlly.potential + ")");
+      }
+      if (ch.intelBoost && window.MVLife?.Intel) {
+        const ib = ch.intelBoost;
+        const rv = (state.rivals || []).find((r) => r.id === ib.rivalId);
+        if (rv) {
+          if (ib.info) rv.info = Math.min(100, (rv.info || 0) + ib.info);
+          if (ib.aff) rv.affinity = Math.min(10, (rv.affinity || 0) + ib.aff);
+          if (ib.revealWish) rv.wishRevealed = true;
+          if (ib.expDelta) rv.exposureOnPlayer = Math.max(0, Math.min(100, (rv.exposureOnPlayer || 0) + ib.expDelta));
+        }
+        if (ib.tradeAll) {
+          (state.rivals || []).filter((r) => r.alive && r.id !== ib.rivalId).forEach((o) => { o.info = Math.min(100, (o.info || 0) + 12); });
+        }
+      }
       if (ch.questFinish) {
         qs.activeId = null; qs.stage = 0;
         qs.completed[ch.questFinish.qId] = ch.questFinish;
@@ -839,6 +859,7 @@ window.MVLife.Run = (() => {
     state.phase = "adventure_day";
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
     if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
+    if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(state, rules);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
     return state;
@@ -1519,6 +1540,7 @@ window.MVLife.Run = (() => {
       f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.16));
     }
     pushChron(state, `🏕️ Você construiu/fortificou sua Base em ${state.currentZone} (Nível ${state.playerBase.level}). Defesa e recuperação reforçadas neste setor!`, [`Base Nv.${state.playerBase.level}`]);
+    if (window.MVLife?.Intel?.runNpcIntelTurn) window.MVLife.Intel.runNpcIntelTurn(state);
     state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
     saveRun(state);
@@ -1620,8 +1642,47 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+
+  function surrenderPlayerCombat(state) {
+    const c = state.activeCombat;
+    if (!c) return state;
+    if (c.rivalRef?.isSystemDestroyer) {
+      pushChron(state, "⚠️ O Destruidor de Sistemas não aceita rendição!", ["Sem Rendição"]);
+      saveRun(state);
+      return state;
+    }
+    if (window.MVLife?.ClassActions?.cleanupAfterCombat) window.MVLife.ClassActions.cleanupAfterCombat(state);
+    state.playerSurrenderedWar = true;
+    state.activeCombat = null;
+    pushChron(state, `🏳️ [Rendição] Você abaixou sua guarda diante de ${c.rivalRef?.name || "seu rival"} para sobreviver à Guerra do Lobby.`, ["Rendição"]);
+    if (window.MVLife?.Quests?.startPlayableEpilogue) {
+      window.MVLife.Quests.startPlayableEpilogue(state, "");
+    } else {
+      state.phase = "ended";
+    }
+    saveRun(state);
+    return state;
+  }
+
+  function resolveDramaticWish(state, wishAct) {
+    const w = state.playerWish?.label || "Liberdade";
+    const msgs = {
+      fulfill: `✦ [Desejo Realizado] Você pronunciou "${w}" no Trono do Lobby — a Dimensão X estremeceu atendendo ao seu chamado!`,
+      shatter: `⚡ [Núcleo Estilhaçado] Você quebrou o prêmio da CPJAUR diante de todos, recusando-se a ser peça do Sistema!`,
+      mercy:   `🕊️ [Desejo de Compaixão] Você usou sua vitória para libertar todos os competidores que se renderam!`
+    };
+    pushChron(state, msgs[wishAct] || msgs.fulfill, ["Clímax do Desejo"]);
+    if (window.MVLife?.Quests?.startPlayableEpilogue) {
+      window.MVLife.Quests.startPlayableEpilogue(state, "");
+    } else {
+      state.phase = "ended";
+    }
+    saveRun(state);
+    return state;
+  }
+
   return {
-    exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

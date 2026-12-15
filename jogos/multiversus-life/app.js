@@ -1431,6 +1431,8 @@ ${RUN.classId ? `<div class="skill-list-item">
           `}
         </div>
       `;
+    } else if (RUN.phase === "wish_climax" && window.MVLife?.Intel) {
+      mainActionHtml = window.MVLife.Intel.buildDramaticWishSceneHtml(RUN);
     } else if (RUN.phase === "epilogue_playable" && window.MVLife?.Quests) {
       const epD = window.MVLife.Quests.buildEpilogueStepData(RUN);
       mainActionHtml = `
@@ -2351,6 +2353,98 @@ ${RUN.classId ? `<div class="skill-list-item">
     const btBtn = e.target.closest("[data-war-betray]");
     if (btBtn && RUN) {
       RUN = window.MVLife.Run.betrayWarAlliance(RUN, btBtn.dataset.warBetray);
+      renderRunStage();
+      return;
+    }
+  });
+
+  // mv-pack-g-wired
+  function openDossierModal(rivalId) {
+    if (!popupEl || !popupBody || !RUN || !window.MVLife?.Intel) return;
+    const rv = (RUN.rivals || []).find((r) => r.id === rivalId);
+    if (!rv) return;
+    popupBody.innerHTML = window.MVLife.Intel.buildFullDossierHtml(RUN, rv);
+    popupEl.classList.remove("hidden");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!RUN || !window.MVLife?.Intel) return;
+
+    if (e.target.closest("#btn-close-dossier")) {
+      popupEl?.classList.add("hidden");
+      return;
+    }
+    const dosBtn = e.target.closest("[data-open-dossier]");
+    if (dosBtn) { openDossierModal(dosBtn.dataset.openDossier); return; }
+
+    const invBtn = e.target.closest("[data-intel-inv]");
+    if (invBtn) {
+      const res = window.MVLife.Intel.investigateTarget(RUN, invBtn.dataset.intelInv);
+      if (!res.ok) { alert(res.msg); return; }
+      popupEl?.classList.add("hidden");
+      if (res.contactEvent) RUN.pendingEvent = res.contactEvent;
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-intel-hide")) {
+      window.MVLife.Intel.hideAndReduceExposure(RUN);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-intel-contact")) {
+      const ev = window.MVLife.Intel.buildSpontaneousContactEvent(RUN, null);
+      if (!ev) { alert("Não há outro competidor vivo nesta mesma zona agora."); return; }
+      RUN.pendingEvent = ev;
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const myBaseBtn = e.target.closest("[data-mybase]");
+    if (myBaseBtn) {
+      const res = window.MVLife.Intel.managePlayerBase(RUN, myBaseBtn.dataset.mybase);
+      if (!res.ok) { alert(res.msg); return; }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const bAct = e.target.closest("[data-base-act]");
+    if (bAct) {
+      const [rId, mode] = bAct.dataset.baseAct.split(":");
+      const res = window.MVLife.Intel.interactRivalBase(RUN, rId, mode);
+      if (!res.ok) { alert(res.msg); return; }
+      popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const sendK = e.target.closest("[data-send-kidnapped]");
+    if (sendK) {
+      if (!confirm("Enviar seu Sequestrado para lutar por você? (Ele não tem Selos e NÃO pode se render — pode morrer!)")) return;
+      const res = window.MVLife.Intel.sendKidnappedToFight(RUN, sendK.dataset.sendKidnapped);
+      if (!res.ok) { alert(res.msg); return; }
+      popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+
+    if (e.target.closest("#btn-cb-surrender")) {
+      if (!confirm("Deseja se RENDER agora para sobreviver à guerra?")) return;
+      RUN = window.MVLife.Run.surrenderPlayerCombat(RUN);
+      renderRunStage();
+      return;
+    }
+
+    const wBtn = e.target.closest("[data-wish-final]");
+    if (wBtn) {
+      RUN = window.MVLife.Run.resolveDramaticWish(RUN, wBtn.dataset.wishFinal);
       renderRunStage();
       return;
     }

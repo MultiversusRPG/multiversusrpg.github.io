@@ -49,7 +49,7 @@ window.MVLife.Quests = (() => {
       continente_negro: "q4_maestro",
       cidade_progresso: "q5_infernalis"
     };
-    const allIds = ["q1_viego", "q2_dragon", "q3_fenrir", "q4_maestro", "q5_infernalis"].filter((id) => !qs.completed[id]);
+    const allIds = ["q1_viego", "q2_dragon", "q3_fenrir", "q4_maestro", "q5_infernalis", "q6_kidnapped"].filter((id) => !qs.completed[id]);
     if (!allIds.length) return null;
     const chosen = (prefMap[loc] && allIds.includes(prefMap[loc]) && Math.random() < 0.7) ? prefMap[loc] : pick(allIds);
     qs.activeId = chosen;
@@ -177,6 +177,35 @@ window.MVLife.Quests = (() => {
         choices: [
           { label: "🔓 Quebrar o foco da ilusão e libertar os membros do Tártaro", effects: { amizade: 14, vontade: 14, saude: -12 }, temp: { justica: 2, compaixao: 2 }, questFinish: { qId, route: "free", label: "Libertador do Tártaro", endingId: "q4_tartaro_free" }, log: "A ilusão caiu! Você fugiu da selva como herói dos sobreviventes." },
           { label: "👁️ Aceitar o pacto do Maestro em troca de poder espiritual proibido", effects: { arcanismo: 20, experiencia: 10 }, temp: { ambicao: 3, obsessao: 1 }, questFinish: { qId, route: "pact", label: "Discípulo do Maestro", endingId: "q4_maestro_pact" }, log: "Aizen concedeu conhecimento do Hueco Mundo à sua mente (+20 Arc, +10 Exp)." }
+        ]
+      };
+    }
+
+
+    // 6) MEU SEQUESTRADO (NPC percebe a simulação do Lobby -> Ficha extra C..A na Guerra!)
+    if (qId === "q6_kidnapped") {
+      if (stage === 1) return {
+        id: "q6_s1", npcName: "Quest Teia • Meu Sequestrado (1/3)",
+        renderedText: "[Quest Teia 1/3 — A Falha na Matrix do Lobby] Em um beco silencioso, um jovem chamado Kael segura seu braço tremendo: 'Os céus se repetem... os registros de tempo pulam! Nós estamos presos numa réplica do Universo Nexus controlada pelo Lobby! Você também percebeu, não percebeu?'",
+        choices: [
+          { label: "Ouvir Kael em segredo e confirmar a suspeita sobre a simulação", effects: { experiencia: 10, amizade: 6 }, temp: { compaixao: 1, justica: 1 }, questAdvance: { qId, nextStage: 2 }, log: "Você escutou Kael e começou a investigar a brecha da simulação juntos." },
+          { label: "Afastar-se achando que é loucura (encerra a Quest)", effects: { vontade: 4 }, questAbort: qId, log: "Você ignorou o aviso e seguiu sua vida." }
+        ]
+      };
+      if (stage === 2) return {
+        id: "q6_s2", npcName: "Quest Teia • Meu Sequestrado (2/3)",
+        renderedText: "[Quest Teia 2/3 — Caçada da Divisão Zeta] Kael mostra linhas de código invisíveis rasgando o horizonte — mas sensores da CPJAUR detectaram o despertar dele e estão vindo apagá-lo!",
+        choices: [
+          { label: "Esconder Kael e quebrar o rastreador da CPJAUR (Alto risco)", effects: { arcanismo: 8, vontade: 8, saude: -10 }, temp: { justica: 2, compaixao: 2 }, questAdvance: { qId, nextStage: 3 }, log: "Você destruiu o rastreador e tirou Kael da mira imediata da simulação!" },
+          { label: "Fugir com ele pelas rotas ocultas da Fissura", effects: { experiencia: 10, atletismo: 6, saude: -5 }, temp: { compaixao: 1 }, questAdvance: { qId, nextStage: 3 }, log: "Vocês escaparam juntos pelos desvios da Fissura." }
+        ]
+      };
+      return {
+        id: "q6_s3", npcName: "Quest Teia • Meu Sequestrado (Final)",
+        renderedText: "[Quest Teia 3/3 — Meu Sequestrado] Salvo do apagamento, Kael olha para você com determinação: 'Se o Lobby vai te puxar para a Guerra, eu vou com você — mesmo sem Selos e sem poder me render, posso lutar ao seu lado como sua carta oculta!'",
+        choices: [
+          { label: "💞 Tirar Kael do ciclo como Amante e Parceiro de Guerra (Recruta 2ª Ficha C..A!)", effects: { amizade: 16, vontade: 8 }, temp: { compaixao: 3 }, recruitKidnapped: { name: "Kael", rel: "amante" }, questFinish: { qId, route: "lover", label: "Meu Sequestrado (Amante)", endingId: "q6_kidnapped_free" }, log: "Kael jurou ficar ao seu lado em romance e entrou na sua equipe como 2ª ficha aliada!" },
+          { label: "🤝 Recrutar Kael como Camarada Fiel para a Guerra (Recruta 2ª Ficha C..A!)", effects: { amizade: 12, experiencia: 10 }, temp: { justica: 2 }, recruitKidnapped: { name: "Kael", rel: "camarada" }, questFinish: { qId, route: "ally", label: "Meu Sequestrado (Camarada)", endingId: "q6_kidnapped_free" }, log: "Kael se tornou seu parceiro secreto — ficha aliada C..A pronta para a Guerra!" }
         ]
       };
     }

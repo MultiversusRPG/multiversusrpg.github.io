@@ -119,6 +119,18 @@
       "title": "💥 Queda do Destruidor de Sistemas",
       "cat": "Chefe Extra #8",
       "hint": "Derrote o 8º Competidor Extra (Destruidor de Sistemas) na Guerra."
+    },
+    {
+      "id": "q6_kidnapped_free",
+      "title": "🫂 Fuga da Simulação (Meu Sequestrado)",
+      "cat": "Quest: Meu Sequestrado",
+      "hint": "Liberte o NPC que descobriu a simulação do Lobby e sobreviva com ele."
+    },
+    {
+      "id": "war_surrendered",
+      "title": "🏳️ Sobrevivente da Rendição",
+      "cat": "Guerra: Rendição",
+      "hint": "Escolha render-se em um combate decisivo para continuar vivo."
     }
   ],
   "iconicAnimeEvents": [
