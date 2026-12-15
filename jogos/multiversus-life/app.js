@@ -783,7 +783,7 @@
 
     const potText = RUN.potentialRevealed ? `Potencial ${RUN.potential}` : "Potencial ??? (Estude p/ revelar)";
     const avHtml = RUN.avatarUrl
-      ? `<img src="${RUN.avatarUrl}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.remove()" />`
+      ? `<img src="${safeRunAv}" class="avatar-preview" style="width:52px;height:52px;margin:0;" onerror="this.remove()" />`
       : "";
 
     // Caixas de Atributos em Rank com indicação de influência (Print 2)
@@ -1495,6 +1495,31 @@ ${RUN.classId ? `<div class="skill-list-item">
   const realStage = document.getElementById("real-stage");
   function safeImgUrl(u) { const s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; }
   const LS_PLAYER_PROFILE = "mv_life_player_profile_v1";
+
+  function sanitizeSavedAvatars() {
+    try {
+      const prof = JSON.parse(localStorage.getItem(LS_PLAYER_PROFILE) || "null");
+      if (prof && prof.avatarUrl && !safeImgUrl(prof.avatarUrl)) {
+        prof.avatarUrl = "";
+        localStorage.setItem(LS_PLAYER_PROFILE, JSON.stringify(prof));
+      }
+      const runSave = JSON.parse(localStorage.getItem("mv_life_run_save_v1") || "null");
+      if (runSave && runSave.avatarUrl && !safeImgUrl(runSave.avatarUrl)) {
+        runSave.avatarUrl = "";
+        localStorage.setItem("mv_life_run_save_v1", JSON.stringify(runSave));
+      }
+      const hall = JSON.parse(localStorage.getItem("mv_life_hall_v1") || "null");
+      if (Array.isArray(hall)) {
+        let changed = false;
+        hall.forEach((h) => {
+          if (h && h.avatarUrl && !safeImgUrl(h.avatarUrl)) { h.avatarUrl = ""; changed = true; }
+        });
+        if (changed) localStorage.setItem("mv_life_hall_v1", JSON.stringify(hall));
+      }
+    } catch (_) {}
+  }
+  sanitizeSavedAvatars();
+
   let realDraft = { step: 1, name: "", avatarUrl: "", origin: null, cls: null, pot: null };
 
   let realGlobeCtrl = null;

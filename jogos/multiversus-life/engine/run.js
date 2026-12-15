@@ -13,8 +13,9 @@ window.MVLife.Run = (() => {
     const pot = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99 };
     const s = state.stats || {};
     const avg = ((s.arcanismo || 10) + (s.atletismo || 10) + (s.experiencia || 10) + (s.vontade || 10)) / 4;
-    const jitter = rnd(-18, 28);
-    const pct = Math.max(0, Math.min(pot.maxPct, Math.round(avg + jitter)));
+    const potPull = pot.maxPct * 0.45;
+    const jitter = rnd(-16, 30);
+    const pct = Math.max(0, Math.min(pot.maxPct, Math.round(avg * 0.65 + potPull + jitter)));
     return window.MVLife.Stats.getRankFromPct(pct, rules).code;
   }
 
@@ -208,10 +209,14 @@ window.MVLife.Run = (() => {
     }
 
     // Pool combinado: eventos gerais + exclusivos do local + exclusivos da origem
+    const animeEvs = (expansionData && Array.isArray(expansionData.animeCycleEvents)) ? expansionData.animeCycleEvents : [];
+    const regExtra = (expansionData && expansionData.extraRegionalEvents && expansionData.extraRegionalEvents[state.locationId]) ? expansionData.extraRegionalEvents[state.locationId] : [];
     const pool = [
       ...(eventsData.cycleEvents || []),
       ...(eventsData.locationEvents?.[state.locationId] || []),
-      ...(eventsData.originEvents?.[state.originId] || [])
+      ...regExtra,
+      ...(eventsData.originEvents?.[state.originId] || []),
+      ...animeEvs
     ];
 
     const mustTrigger = state.cycle >= 10 && !state.hadEvent;
@@ -345,16 +350,24 @@ window.MVLife.Run = (() => {
 
   function determineClassFromStats(stats, rules) {
     const s = stats || {};
+    const arc = (s.arcanismo || 0) * 1.18;
+    const atl = (s.atletismo || 0) * 1.24;
+    const exp = (s.experiencia || 0) * 0.94;
+    const von = (s.vontade || 0) * 1.26;
+    const ami = (s.amizade || 0) * 0.88;
+    const sau = (s.saude || 50) * 0.65;
     const scores = [
-      { id: "arcanista",    val: (s.arcanismo || 0) * 1.25 + (s.experiencia || 0) * 0.4 },
-      { id: "berserker",    val: (s.atletismo || 0) * 1.15 + (s.arcanismo || 0) * 0.5 },
-      { id: "vanguarda",    val: (s.atletismo || 0) * 0.85 + (s.vontade || 0) * 0.85 + (s.saude || 0) * 0.3 },
-      { id: "estrategista", val: (s.experiencia || 0) * 1.2 + (s.vontade || 0) * 0.5 },
-      { id: "diplomata",    val: (s.amizade || 0) * 1.25 + (s.vontade || 0) * 0.45 },
-      { id: "cacador",      val: (s.experiencia || 0) * 0.75 + (s.atletismo || 0) * 0.75 + (s.saude || 0) * 0.35 },
-      { id: "sombra",       val: (s.atletismo || 0) * 0.7 + (s.experiencia || 0) * 0.7 + (s.amizade || 0) * 0.4 }
-    ].sort((a, b) => b.val - a.val);
-    return rules.classes.find((c) => c.id === scores[0].id) || rules.classes[0];
+      { id: "berserker",    val: atl * 1.15 + von * 0.85 },
+      { id: "vanguarda",    val: atl * 0.80 + von * 0.90 + sau * 0.55 },
+      { id: "arcanista",    val: arc * 1.35 + von * 0.65 },
+      { id: "cacador",      val: atl * 0.72 + exp * 0.78 + sau * 0.55 },
+      { id: "sombra",       val: exp * 0.85 + arc * 0.55 + atl * 0.60 },
+      { id: "estrategista", val: exp * 1.05 + arc * 0.65 + von * 0.35 },
+      { id: "diplomata",    val: ami * 1.15 + von * 0.55 + exp * 0.30 }
+    ];
+    scores.sort((a, b) => b.val - a.val);
+    const bestId = scores[0].id;
+    return rules.classes.find((c) => c.id === bestId) || rules.classes[0];
   }
 
   function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {
