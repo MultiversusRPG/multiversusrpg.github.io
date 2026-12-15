@@ -264,9 +264,9 @@
         "icon": "🧥",
         "rarity": "A",
         "universe": "One Piece",
-        "hp": 32,
-        "def": 12,
-        "pg": 9,
+        "hp": 22,
+        "def": 8,
+        "pg": 13,
         "desc": "Troféu de Mini-Boss: manto de elite naval (+32 HP, +12 Def, +9 PG)."
       }
     },
@@ -300,9 +300,11 @@
         "icon": "⚔️",
         "rarity": "A",
         "universe": "Naruto",
-        "pg": 16,
+        "pg": 14,
         "pierce": 0.16,
-        "desc": "Troféu de Mini-Boss: grande espada ninja (+16 PG, +16% Perfuração)."
+        "desc": "Troféu de Mini-Boss: grande espada ninja (+16 PG, +16% Perfuração).",
+        "hp": 18,
+        "def": 6
       }
     },
     {
@@ -335,9 +337,9 @@
         "icon": "🛡️",
         "rarity": "A",
         "universe": "Dragon Ball",
-        "hp": 28,
-        "pg": 12,
-        "def": 9,
+        "hp": 22,
+        "pg": 14,
+        "def": 7,
         "desc": "Troféu de Mini-Boss: traje flexível espacial (+28 HP, +12 PG, +9 Def)."
       }
     }

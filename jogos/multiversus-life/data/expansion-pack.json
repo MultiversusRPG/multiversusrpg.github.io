@@ -233,7 +233,11 @@
       "nexusFlat": 10,
       "pgBonus": 3,
       "defBonus": 3,
-      "desc": "Reserva vital lendária (+22 HP Máx, +10 NX, +3 PG/Def)."
+      "desc": "Reserva vital lendária (+22 HP Máx, +10 NX, +3 PG/Def).",
+      "pg": 10,
+      "hp": 28,
+      "def": 6,
+      "nx": 14
     },
     {
       "id": "it_scouter",
@@ -244,7 +248,11 @@
       "nexusFlat": 8,
       "pgBonus": 5,
       "defBonus": 2,
-      "desc": "Lê níveis de poder (+5 PG, +8 NX e facilita leitura)."
+      "desc": "Lê níveis de poder (+5 PG, +8 NX e facilita leitura).",
+      "pg": 7,
+      "hp": 12,
+      "def": 3,
+      "nx": 8
     },
     {
       "id": "it_kunai_selo",
@@ -255,7 +263,11 @@
       "nexusFlat": 12,
       "pgBonus": 6,
       "defBonus": 4,
-      "desc": "Permite reposicionamento rápido (+6 PG, +4 Def, +12 NX)."
+      "desc": "Permite reposicionamento rápido (+6 PG, +4 Def, +12 NX).",
+      "pg": 13,
+      "hp": 14,
+      "def": 5,
+      "nx": 12
     },
     {
       "id": "it_pergaminho",
@@ -266,7 +278,11 @@
       "nexusFlat": 20,
       "pgBonus": 7,
       "defBonus": 3,
-      "desc": "Técnicas seladas de alto nível (+7 PG, +20 NX, +10 HP)."
+      "desc": "Técnicas seladas de alto nível (+7 PG, +20 NX, +10 HP).",
+      "pg": 17,
+      "hp": 22,
+      "def": 6,
+      "nx": 24
     },
     {
       "id": "it_zanpakuto",
@@ -277,7 +293,11 @@
       "nexusFlat": 15,
       "pgBonus": 7,
       "defBonus": 3,
-      "desc": "Lâmina espiritual que escala com sua alma (+7 PG, +15 NX)."
+      "desc": "Lâmina espiritual que escala com sua alma (+7 PG, +15 NX).",
+      "pg": 14,
+      "hp": 16,
+      "def": 5,
+      "nx": 10
     },
     {
       "id": "it_mascara_vizard",
@@ -288,7 +308,11 @@
       "nexusFlat": 12,
       "pgBonus": 8,
       "defBonus": 4,
-      "desc": "Amplifica poder bruto em trocas diretas (+8 PG, +18 HP)."
+      "desc": "Amplifica poder bruto em trocas diretas (+8 PG, +18 HP).",
+      "pg": 19,
+      "hp": 26,
+      "def": 7,
+      "nx": 16
     },
     {
       "id": "it_fruta_menor",
@@ -299,7 +323,11 @@
       "nexusFlat": 10,
       "pgBonus": 7,
       "defBonus": 6,
-      "desc": "Altera a estrutura corporal (+24 HP, +7 PG, +6 Def)."
+      "desc": "Altera a estrutura corporal (+24 HP, +7 PG, +6 Def).",
+      "pg": 18,
+      "hp": 30,
+      "def": 8,
+      "nx": 18
     },
     {
       "id": "it_log_pose",
@@ -310,7 +338,11 @@
       "nexusFlat": 12,
       "pgBonus": 4,
       "defBonus": 5,
-      "desc": "Guia seguro entre ilhas caóticas (+10 HP, +12 NX, +5 Def)."
+      "desc": "Guia seguro entre ilhas caóticas (+10 HP, +12 NX, +5 Def).",
+      "pg": 6,
+      "hp": 16,
+      "def": 4,
+      "nx": 10
     }
   ],
   "regionalStarters": {

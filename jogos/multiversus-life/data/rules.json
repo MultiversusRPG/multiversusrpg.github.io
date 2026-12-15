@@ -380,7 +380,10 @@
       "tag": "fisica",
       "pgBonus": 4,
       "defBonus": 8,
-      "desc": "+8 Redução Real e +4 PG em trocas físicas."
+      "desc": "+8 Redução Real e +4 PG em trocas físicas.",
+      "hp": 22,
+      "def": 6,
+      "pg": 3
     },
     {
       "id": "p_passo",
@@ -388,7 +391,10 @@
       "tag": "evasiva",
       "pgBonus": 6,
       "defBonus": 4,
-      "desc": "+6 PG em Contra-Ataque/Coordenação e +4 Redução."
+      "desc": "+6 PG em Contra-Ataque/Coordenação e +4 Redução.",
+      "pg": 7,
+      "def": 3,
+      "hp": 8
     },
     {
       "id": "p_circ",
@@ -396,7 +402,10 @@
       "tag": "magica",
       "pgBonus": 8,
       "defBonus": 2,
-      "desc": "+8 PG em golpes de Poder/Arcanismo."
+      "desc": "+8 PG em golpes de Poder/Arcanismo.",
+      "pg": 5,
+      "nx": 22,
+      "hp": 10
     },
     {
       "id": "p_olho",
@@ -404,7 +413,10 @@
       "tag": "tatica",
       "pgBonus": 7,
       "defBonus": 3,
-      "desc": "+7 PG e ajuda na penetração de defesa."
+      "desc": "+7 PG e ajuda na penetração de defesa.",
+      "pg": 6,
+      "def": 2,
+      "hp": 10
     },
     {
       "id": "p_aura",
@@ -412,7 +424,10 @@
       "tag": "social",
       "pgBonus": 5,
       "defBonus": 5,
-      "desc": "+5 PG e +5 Redução por pressão psicológica."
+      "desc": "+5 PG e +5 Redução por pressão psicológica.",
+      "pg": 6,
+      "hp": 14,
+      "def": 3
     }
   ],
   "actives": [
@@ -435,10 +450,10 @@
       "nexusCost": 12,
       "kind": "instant",
       "attr": "poder",
-      "bonusPg": 26,
+      "bonusPg": 18,
       "penetration": 0.3,
       "desc": "Impacto Anti-Fortaleza pesado. Estilhaça barreiras e guardas.",
-      "cost": 23
+      "cost": 24
     },
     {
       "id": "a_varredura",
@@ -447,10 +462,10 @@
       "nexusCost": 11,
       "kind": "instant",
       "attr": "poder",
-      "bonusPg": 22,
+      "bonusPg": 18,
       "penetration": 0.1,
       "desc": "Onda Anti-Exército em área. Excelente contra múltiplos alvos.",
-      "cost": 23
+      "cost": 24
     },
     {
       "id": "a_sobreguarda",

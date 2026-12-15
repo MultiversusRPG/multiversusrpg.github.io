@@ -372,11 +372,12 @@
       "icon": "💠",
       "universe": "Dimensão X • Arcano",
       "scale": "anti-unidade",
-      "cost": 20,
-      "bonusPg": 20,
-      "pierce": 0.42,
+      "cost": 26,
+      "bonusPg": 17,
+      "pierce": true,
       "homing": true,
-      "desc": "Disparo mágico teleguiado criado para rasgar barreiras: ignora evasão e perfura 42% da defesa mágica/física do alvo."
+      "desc": "Disparo mágico teleguiado criado para rasgar barreiras: ignora evasão e perfura 42% da defesa mágica/física do alvo.",
+      "mult": 1.22
     },
     {
       "id": "act_kokusen",
@@ -384,11 +385,12 @@
       "icon": "⚡",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 21,
-      "bonusPg": 27,
+      "cost": 25,
+      "bonusPg": 19,
       "pierce": 0.25,
       "nxRefund": 5,
-      "desc": "Impacto de energia amaldiçoada em 0,000001s: dano espacial crítico e entra em Zona (recupera +5 NX após o golpe)."
+      "desc": "Impacto de energia amaldiçoada em 0,000001s: dano espacial crítico e entra em Zona (recupera +5 NX após o golpe).",
+      "mult": 1.26
     },
     {
       "id": "act_energia_reversa",
@@ -396,10 +398,11 @@
       "icon": "💚",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 23,
-      "bonusPg": 6,
-      "healPct": 0.26,
-      "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 26% do HP Máximo em combate e limpa queimaduras."
+      "cost": 20,
+      "bonusPg": 14,
+      "healPct": 26,
+      "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 26% do HP Máximo em combate e limpa queimaduras.",
+      "mult": 1.18
     },
     {
       "id": "act_dominio_simples",
@@ -419,11 +422,12 @@
       "icon": "🎯",
       "universe": "Shamium • Cowboy",
       "scale": "anti-unidade",
-      "cost": 18,
-      "bonusPg": 21,
+      "cost": 23,
+      "bonusPg": 16,
       "pierce": 0.34,
       "homing": true,
-      "desc": "Disparo teleguiado dos lendários Cowboys de Shamium: perfura 34% da guarda e marca o ponto vital."
+      "desc": "Disparo teleguiado dos lendários Cowboys de Shamium: perfura 34% da guarda e marca o ponto vital.",
+      "mult": 1.22
     },
     {
       "id": "act_shamium_shaolin",
@@ -431,10 +435,11 @@
       "icon": "🌪️",
       "universe": "Shamium • Shaolin",
       "scale": "anti-exercito",
-      "cost": 20,
-      "bonusPg": 19,
+      "cost": 24,
+      "bonusPg": 17,
       "shieldPct": 0.14,
-      "desc": "Sequência marcial de harmonia das Montanhas de Shamium: golpeia em onda e reforça sua postura defensiva."
+      "desc": "Sequência marcial de harmonia das Montanhas de Shamium: golpeia em onda e reforça sua postura defensiva.",
+      "mult": 1.23
     },
     {
       "id": "act_shamium_shinobi",
@@ -442,12 +447,13 @@
       "icon": "🗡️",
       "universe": "Shamium • Shinobi",
       "scale": "anti-unidade",
-      "cost": 18,
-      "bonusPg": 18,
+      "cost": 23,
+      "bonusPg": 16,
       "pierce": 0.28,
       "dotPct": 0.05,
       "duration": 3,
-      "desc": "Investida invisível dos Shinobis de Shamium: perfura guarda e aplica sangramento contínuo (5% HP por 3t)."
+      "desc": "Investida invisível dos Shinobis de Shamium: perfura guarda e aplica sangramento contínuo (5% HP por 3t).",
+      "mult": 1.22
     },
     {
       "id": "act_olimpo_raio",
@@ -455,10 +461,11 @@
       "icon": "🌩️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 25,
-      "bonusPg": 28,
+      "cost": 26,
+      "bonusPg": 20,
       "pierce": 0.22,
-      "desc": "Descarga divina invocada dos céus da Grécia: alto poder destrutivo capaz de rachar defesas fortificadas."
+      "desc": "Descarga divina invocada dos céus da Grécia: alto poder destrutivo capaz de rachar defesas fortificadas.",
+      "mult": 1.28
     },
     {
       "id": "act_egide_atena",
@@ -466,11 +473,12 @@
       "icon": "🛡️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 23,
-      "bonusPg": 10,
+      "cost": 21,
+      "bonusPg": 12,
       "duration": 3,
-      "shieldPct": 0.32,
-      "desc": "Escudo sagrado por 3 turnos: reduz 32% de todo dano recebido e sustenta a linha contra chefes."
+      "shieldPct": 24,
+      "desc": "Escudo sagrado por 3 turnos: reduz 32% de todo dano recebido e sustenta a linha contra chefes.",
+      "mult": 1.16
     },
     {
       "id": "act_pacto_enxofre",
@@ -478,11 +486,12 @@
       "icon": "🩸",
       "universe": "Dimensão X • Profano",
       "scale": "anti-fortaleza",
-      "cost": 20,
-      "bonusPg": 30,
+      "cost": 25,
+      "bonusPg": 18,
       "pierce": 0.35,
       "selfHpPct": 0.07,
-      "desc": "Poder do Pacto de Enxofre: consome 7% do próprio HP para disparar um feixe carmesim que atravessa barreiras."
+      "desc": "Poder do Pacto de Enxofre: consome 7% do próprio HP para disparar um feixe carmesim que atravessa barreiras.",
+      "mult": 1.24
     },
     {
       "id": "act_hex_overload",
@@ -501,11 +510,12 @@
       "icon": "🌌",
       "universe": "Fissuras • Eltoriel",
       "scale": "anti-unidade",
-      "cost": 21,
-      "bonusPg": 22,
+      "cost": 25,
+      "bonusPg": 17,
       "pierce": 0.32,
       "nxDrain": 6,
-      "desc": "Projeta uma estaca de espaço rompido que perfura armaduras e drena 6 NX do oponente."
+      "desc": "Projeta uma estaca de espaço rompido que perfura armaduras e drena 6 NX do oponente.",
+      "mult": 1.23
     },
     {
       "id": "act_furia_legiao",
@@ -537,8 +547,8 @@
       "icon": "🟣",
       "category": "MAGICA",
       "universe": "Kurushimu • Jujutsu",
-      "pg": 9,
-      "def": 6,
+      "pg": 6,
+      "def": 4,
       "hp": 14,
       "desc": "Reveste o corpo em energia amaldiçoada densa (+9 PG, +6 Def, +14 HP)."
     },
@@ -569,10 +579,11 @@
       "icon": "⚖️",
       "category": "SOCIAL",
       "universe": "Grécia",
-      "def": 9,
-      "hp": 18,
+      "def": 4,
+      "hp": 16,
       "nx": 10,
-      "desc": "Poder da Lei dos Votos grega (+9 Def, +18 HP, +10 NX)."
+      "desc": "Poder da Lei dos Votos grega (+9 Def, +18 HP, +10 NX).",
+      "pg": 5
     },
     {
       "id": "pas_proteses_elt",
@@ -590,10 +601,10 @@
       "icon": "🌋",
       "category": "COMBATE",
       "universe": "Dimensão X",
-      "hp": 40,
-      "def": 7,
+      "hp": 16,
+      "def": 3,
       "desc": "Vigor forjado nas cinzas das eras antigas (+26 HP, +7 Def).",
-      "pg": 11
+      "pg": 6
     },
     {
       "id": "pas_pele_maldicao",
@@ -612,9 +623,11 @@
       "icon": "🛰️",
       "category": "TECNICA",
       "universe": "CPJAUR",
-      "def": 10,
+      "def": 5,
       "nx": 14,
-      "desc": "Protocolo defensivo anti-anomalia (+10 Def, +14 NX)."
+      "desc": "Protocolo defensivo anti-anomalia (+10 Def, +14 NX).",
+      "pg": 5,
+      "hp": 16
     },
     {
       "id": "pas_foco_zoldrack",
@@ -624,7 +637,9 @@
       "universe": "Dimensão X • Arcano",
       "pg": 7,
       "pierce": 0.14,
-      "desc": "Comprime feitiços em linha fina (+7 PG, +14% Perfuração)."
+      "desc": "Comprime feitiços em linha fina (+7 PG, +14% Perfuração).",
+      "hp": 12,
+      "def": 2
     },
     {
       "id": "pas_ecos_fissura",
@@ -632,9 +647,11 @@
       "icon": "✨",
       "category": "MAGICA",
       "universe": "Fissuras",
-      "nx": 28,
+      "nx": 12,
       "pg": 6,
-      "desc": "Ressonância contínua com o Nexus (+28 NX, +6 PG)."
+      "desc": "Ressonância contínua com o Nexus (+28 NX, +6 PG).",
+      "hp": 14,
+      "def": 3
     }
   ],
   "items": [
@@ -644,10 +661,12 @@
       "icon": "📘",
       "rarity": "A",
       "universe": "Dimensão X • Arcano",
-      "pg": 9,
-      "nx": 18,
+      "pg": 12,
+      "nx": 16,
       "pierce": 0.15,
-      "desc": "Tomo de magia ofensiva pura (+9 PG, +18 NX, +15% Perfuração)."
+      "desc": "Tomo de magia ofensiva pura (+9 PG, +18 NX, +15% Perfuração).",
+      "hp": 16,
+      "def": 5
     },
     {
       "id": "it_dedo_aki",
@@ -655,10 +674,11 @@
       "icon": "🟣",
       "rarity": "S",
       "universe": "Kurushimu • Jujutsu",
-      "pg": 15,
-      "nx": 26,
-      "hp": -10,
-      "desc": "Relíquia amaldiçoada de grau especial (+15 PG, +26 NX, -10 HP pelo risco)."
+      "pg": 18,
+      "nx": 16,
+      "hp": 24,
+      "desc": "Relíquia amaldiçoada de grau especial (+15 PG, +26 NX, -10 HP pelo risco).",
+      "def": 7
     },
     {
       "id": "it_pacto_enxofre",
@@ -666,10 +686,12 @@
       "icon": "🩸",
       "rarity": "S",
       "universe": "Dimensão X • Profano",
-      "pg": 16,
+      "pg": 19,
       "pierce": 0.18,
-      "hp": -8,
-      "desc": "Medalhão de ferro negro e enxofre (+16 PG, +18% Perfuração, -8 HP)."
+      "hp": 18,
+      "desc": "Medalhão de ferro negro e enxofre (+16 PG, +18% Perfuração, -8 HP).",
+      "def": 6,
+      "nx": 18
     },
     {
       "id": "it_revolver_sham",
@@ -677,9 +699,12 @@
       "icon": "🔫",
       "rarity": "A",
       "universe": "Shamium • Cowboy",
-      "pg": 11,
+      "pg": 13,
       "pierce": 0.14,
-      "desc": "Arma gravada das Crias de Shamium (+11 PG, +14% Perfuração)."
+      "desc": "Arma gravada das Crias de Shamium (+11 PG, +14% Perfuração).",
+      "hp": 14,
+      "def": 4,
+      "nx": 10
     },
     {
       "id": "it_escudo_sparta",
@@ -697,9 +722,11 @@
       "icon": "🔋",
       "rarity": "A",
       "universe": "Eltoriel • Nexus",
-      "nx": 36,
-      "pg": 7,
-      "desc": "Bateria rara trazida do Universo Nexus (+36 NX, +7 PG)."
+      "nx": 18,
+      "pg": 12,
+      "desc": "Bateria rara trazida do Universo Nexus (+36 NX, +7 PG).",
+      "hp": 18,
+      "def": 5
     },
     {
       "id": "it_cubo_hex",
@@ -718,10 +745,11 @@
       "icon": "🧥",
       "rarity": "B",
       "universe": "Cidade do Progresso",
-      "hp": 18,
-      "def": 6,
-      "nx": 12,
-      "desc": "Sobretudo reforçado contra névoa ácida e Sweepers (+18 HP, +6 Def, +12 NX)."
+      "hp": 16,
+      "def": 5,
+      "nx": 8,
+      "desc": "Sobretudo reforçado contra névoa ácida e Sweepers (+18 HP, +6 Def, +12 NX).",
+      "pg": 8
     },
     {
       "id": "it_mel_encantado",
@@ -729,9 +757,11 @@
       "icon": "🍯",
       "rarity": "B+",
       "universe": "Inglaterra • Encantado",
-      "hp": 32,
-      "nx": 14,
-      "desc": "Produzido por alta magia de encantamento no norte inglês (+32 HP, +14 NX)."
+      "hp": 20,
+      "nx": 10,
+      "desc": "Produzido por alta magia de encantamento no norte inglês (+32 HP, +14 NX).",
+      "pg": 9,
+      "def": 5
     },
     {
       "id": "it_lamina_cruz",
@@ -739,10 +769,12 @@
       "icon": "⚔️",
       "rarity": "A+",
       "universe": "Kurushimu • New Tokyo",
-      "pg": 13,
+      "pg": 15,
       "pierce": 0.1,
-      "def": 4,
-      "desc": "Katana de esgrima escarlate (+13 PG, +10% Perfuração, +4 Def)."
+      "def": 6,
+      "desc": "Katana de esgrima escarlate (+13 PG, +10% Perfuração, +4 Def).",
+      "hp": 20,
+      "nx": 10
     },
     {
       "id": "it_anel_votos",
@@ -750,10 +782,11 @@
       "icon": "💍",
       "rarity": "B+",
       "universe": "Grécia • Athenas",
-      "nx": 20,
-      "def": 7,
-      "pg": 4,
-      "desc": "Símbolo da assembleia grega (+20 NX, +7 Def, +4 PG)."
+      "nx": 12,
+      "def": 5,
+      "pg": 10,
+      "desc": "Símbolo da assembleia grega (+20 NX, +7 Def, +4 PG).",
+      "hp": 16
     },
     {
       "id": "it_implante_mk4",
@@ -783,10 +816,12 @@
       "icon": "🧐",
       "rarity": "B+",
       "universe": "CPJAUR",
-      "pg": 8,
-      "nx": 16,
+      "pg": 10,
+      "nx": 12,
       "pierce": 0.08,
-      "desc": "Lente analítica de campo da CPJAUR (+8 PG, +16 NX, +8% Perfuração)."
+      "desc": "Lente analítica de campo da CPJAUR (+8 PG, +16 NX, +8% Perfuração).",
+      "hp": 14,
+      "def": 5
     }
   ]
 }

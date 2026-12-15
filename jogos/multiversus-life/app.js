@@ -3072,4 +3072,106 @@ ${RUN.classId ? `<div class="skill-list-item">
       flashWarBeat(RUN?.phase === "adventure_night" ? "🌌 A noite avança para a madrugada..." : "🌆 O período avança no Lobby...");
     }
   }, true);
+
+  /* GM_SANDBOX_BRIDGE */
+  function goToRunScreen() {
+    if (typeof showPane === "function") showPane("run");
+    else document.querySelector('[data-go="run"]')?.click();
+  }
+  function ensureSandboxRun(cfg = {}) {
+    if (!RUN || cfg.forceNew) {
+      RUN = window.MVLife.Run.createNewRun({
+        name: cfg.name || "GM_Sandbox",
+        originId: cfg.originId || "humano",
+        classId: cfg.classId || null,
+        potential: cfg.potential || "A",
+        locationId: cfg.locationId || "grecia",
+        rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData
+      });
+      RUN.stats = { arcanismo: 68, atletismo: 68, experiencia: 68, vontade: 68, amizade: 62, saude: 100, unidades: 85 };
+      RUN.potentialRevealed = true;
+      RUN.cycle = 10;
+    }
+    return RUN;
+  }
+
+  window.MVLife._GMBridge = {
+    async reloadPacks() {
+      try {
+        const ra = await fetch("./data/quests-pack-a.json?v=" + Date.now());
+        if (ra.ok) window.MVLife._PACK_A = await ra.json();
+      } catch (_) {}
+    },
+    launchQuestTest(qId, stage = 1, kind = "web") {
+      stopTimeline?.();
+      ensureSandboxRun({ forceNew: !RUN || RUN.phase !== "cycles" });
+      RUN.phase = "cycles";
+      const qs = window.MVLife?.Quests?.ensureQuestState?.(RUN);
+      if (kind === "global") {
+        RUN.pendingEvent = window.MVLife.Quests.buildGlobalStepEvent(RUN, qId, Math.min(3, Math.max(1, stage)));
+      } else {
+        if (qs) { qs.activeId = qId; qs.stage = stage; }
+        RUN.pendingEvent = window.MVLife.Quests.buildWebQuestEvent(qId, stage, RUN);
+      }
+      if (!RUN.pendingEvent) { alert("Etapa " + stage + " não existe para " + qId + "."); return; }
+      window.MVLife.Run.saveRun(RUN);
+      goToRunScreen();
+      renderRunStage();
+    },
+    launchSpecialEvent(kind) {
+      stopTimeline?.();
+      if (kind === "crossroads") {
+        if (!RUN || RUN.phase === "cycles") this.launchWarSandbox({ day: 3 });
+        RUN.phase = "adventure_day";
+        RUN.pendingEvent = window.MVLife?.WarNarrative?.buildWarCrossroadsEvent?.(RUN);
+      } else {
+        ensureSandboxRun({ forceNew: !RUN || RUN.phase !== "cycles" });
+        RUN.phase = "cycles";
+        if (kind === "hounds") RUN.pendingEvent = window.MVLife?.Endgame?.buildCpjaurHoundsEvent?.(RUN);
+        if (kind === "devils") RUN.pendingEvent = window.MVLife?.Endgame?.buildDataAndDevilsEvent?.(RUN);
+      }
+      window.MVLife.Run.saveRun(RUN);
+      goToRunScreen();
+      renderRunStage();
+    },
+    launchWarSandbox({ originId = "humano", classId = "vanguarda", potential = "A", day = 1 } = {}) {
+      stopTimeline?.();
+      ensureSandboxRun({ forceNew: true, originId, potential });
+      window.MVLife.Run.enterAdventure(RUN, rules, eventsData, namesData, LIVE_SYNC, classId, areasData);
+      window.MVLife.Run.startDay1FromTutorial(RUN);
+      RUN.day = Math.max(1, Math.min(14, Number(day) || 1));
+      RUN.phase = "adventure_day";
+      RUN.warPeriod = "manha";
+      window.MVLife.Run.saveRun(RUN);
+      goToRunScreen();
+      renderRunStage();
+    },
+    launchCombatTest(mode) {
+      stopTimeline?.();
+      if (!RUN || RUN.phase === "cycles" || !RUN.fighter) {
+        this.launchWarSandbox({ day: 3 });
+      }
+      if (mode === "pvp") {
+        const rv = (RUN.rivals || []).find((r) => r.alive) || RUN.rivals?.[0];
+        if (!rv) return;
+        rv.hideoutFound = true; rv.areaId = RUN.currentAreaId; rv.zone = RUN.currentZone;
+        RUN.phase = "adventure_night";
+        window.MVLife.Run.doNightAction(RUN, "cacar", 0);
+      } else if (mode === "miniboss" || mode === "boss") {
+        window.MVLife?.PvE?.ensurePveState?.(RUN);
+        if (mode === "miniboss" && RUN.pveWorld?.miniBoss) { RUN.pveWorld.miniBoss.alive = true; RUN.pveWorld.miniBoss.zone = RUN.currentZone; }
+        if (mode === "boss" && RUN.pveWorld?.boss) { RUN.pveWorld.boss.alive = true; RUN.pveWorld.boss.zone = RUN.currentZone; }
+        const res = window.MVLife.PvE.startPveEncounter(RUN, mode, { withTeam: false });
+        if (!res.ok) alert(res.msg);
+      } else if (mode === "jewel") {
+        const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+        const jm = (eg.jewelsMap || [])[0];
+        if (jm) { jm.zone = RUN.currentZone; jm.discovered = true; jm.claimed = false; jm.lost = false; jm.despawned = false; }
+        window.MVLife.Endgame.startJewelMicroStep(RUN, jm.id);
+      }
+      window.MVLife.Run.saveRun(RUN);
+      goToRunScreen();
+      renderRunStage();
+    }
+  };
 })();

@@ -1,0 +1,46 @@
+{
+  "version": "Beta v2.4 — Guerra 14 Dias, Fluxo Narrativo & Deep Quests",
+  "updatedAt": "2026-12-15",
+  "patches": [
+    {
+      "id": "v2.4",
+      "date": "15/12/2026",
+      "title": "Rebalanceamento Total + Rework GM (Patch Detector & Sandbox)",
+      "changes": [
+        "Balanceamento numérico de todas as 27 Ativas, 23 Passivas e 32 Itens (Big 4 + Base + Pacote D + Bosses).",
+        "Database GM atualizada dinamicamente para ler Deep Quests (6 etapas) e detectar alterações entre patches.",
+        "Novo Sandbox do GM: teste qualquer Quest Teia (etapa 1..6), Evento Global, Combate PvP, Boss MV ou Guerra 14d em 1 clique."
+      ]
+    },
+    {
+      "id": "v2.3",
+      "date": "15/12/2026",
+      "title": "Deep Quests Teia (6 Etapas) + Fluxo Narrativo da Guerra",
+      "changes": [
+        "Rework de 'A Redenção de Viego' (q1_viego) e 'O Dragão Verdadeiro de Delfos' (q2_dragon) para 6 etapas, combates reais e 4 finais com impacto direto no Lobby.",
+        "Limite de 2 Quests Teia por vida para dar peso narrativo real.",
+        "Novo módulo WarNarrative: Aberturas Manhã/Noite, Encruzilhadas da Tarde, Ecos Noturnos, Cena da Madrugada, Card de Choque (↔) e Crônica de 280 registros."
+      ]
+    },
+    {
+      "id": "v2.2",
+      "date": "15/12/2026",
+      "title": "Guerra de 14 Dias Fixos & Economia de Recursos",
+      "changes": [
+        "Guerra padronizada em 14 dias fixos com colapso cadenciado (Dias 3, 5, 7, 9, 11, 12 e 13) e Feast no Dia 14.",
+        "Custo das Ativas elevado (18–34 NX) e ataques básicos custando 3 NX para eliminar spam.",
+        "Regeneração comedida (+12% HP/+14% NX no descanso comum, +17%/+20% na Base) e Destruidor #8 reforçado."
+      ]
+    },
+    {
+      "id": "v2.1",
+      "date": "15/12/2026",
+      "title": "Menu Unificado da Guerra + Laboratório de Balanceamento",
+      "changes": [
+        "Unificação das ações de Manhã e Noite em um único painel onde toda ação consome turno.",
+        "Micro-Quests das 4 Joias (1/3 -> 3/3) corrigidas em resolveDayEvent e migração automática de Bosses no colapso.",
+        "Adicionados Balanceadores Definitivos de Habilidades, Itens e Quests no Simulador."
+      ]
+    }
+  ]
+}
