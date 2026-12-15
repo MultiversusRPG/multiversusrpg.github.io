@@ -499,3 +499,19 @@ body.in-title-menu.gm-mode .title-shell {
   font-family: "Orbitron", sans-serif; font-size: 11px !important; letter-spacing: 0.8px;
   padding-bottom: 6px; border-bottom: 1px solid var(--hairline); margin-bottom: 10px !important;
 }
+
+/* Separação Total: no Modo Jogador (padrão), a barra de dev (.topbar) NUNCA aparece! */
+body:not(.gm-mode) .topbar { display: none !important; }
+body:not(.gm-mode) .wrap { max-width: 1320px; padding-top: 16px; }
+body:not(.gm-mode).in-title-menu .wrap { max-width: 100% !important; padding: 0 !important; }
+
+/* Botão discreto de GM no menu */
+.title-gm-secret {
+  width: 30px; height: 30px; border-radius: 7px; cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.14); background: rgba(15, 23, 42, 0.4);
+  color: rgba(148, 163, 184, 0.45); font-size: 13px; display: inline-flex;
+  align-items: center; justify-content: center; transition: all 0.2s;
+}
+.title-gm-secret:hover, body.gm-mode .title-gm-secret {
+  border-color: var(--gold); color: var(--gold); background: rgba(232, 185, 90, 0.15); opacity: 1;
+}

@@ -410,6 +410,7 @@ window.MVLife.AI = (() => {
   }
 
   function savePastLife(entry) {
+    if (window.MVLife._SIM_MODE) return;
     try {
       const list = JSON.parse(localStorage.getItem(PAST_LIVES_KEY) || "[]");
       list.unshift(entry);

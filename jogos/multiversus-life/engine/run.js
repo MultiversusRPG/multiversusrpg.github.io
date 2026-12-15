@@ -127,7 +127,8 @@ window.MVLife.Run = (() => {
     return state;
   }
 
-  function saveRun(state) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
+  function saveRun(state) {
+    if (window.MVLife._SIM_MODE || state?._isSim) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
   function loadRun() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
   function clearRun() { localStorage.removeItem(SAVE_KEY); }
 
@@ -803,6 +804,9 @@ window.MVLife.Run = (() => {
 
   // Simulador automático de Run Completa (sem sobrescrever o save do jogador)
   function simulateFullRun({ rules, eventsData, namesData, liveSync, areasData }) {
+    const prevSim = window.MVLife._SIM_MODE;
+    window.MVLife._SIM_MODE = true; // fullRun
+    try {
     const ori = pick(rules.origins);
     const cls = pick(rules.classes);
     const pot = pick(["C", "B", "A", "A", "S", "SS"]);
@@ -869,10 +873,14 @@ window.MVLife.Run = (() => {
     else localStorage.removeItem(SAVE_KEY);
 
     return buildRunReport(st);
+    } finally { window.MVLife._SIM_MODE = prevSim; }
   }
 
 
   function simulateWar({ rules, eventsData, namesData, liveSync, areasData }) {
+    const prevSim = window.MVLife._SIM_MODE;
+    window.MVLife._SIM_MODE = true; // warSim
+    try {
     const MapMod = window.MVLife?.Map;
     const totalDays = rnd(7, 14);
     const used = [];
@@ -995,10 +1003,14 @@ window.MVLife.Run = (() => {
     const champ = survivors[0];
     log.push(`\n👑 CAMPEÃO DA GUERRA: ${champ ? `${champ.name} (${champ.origin.name}/${champ.cls.name} | Pot ${champ.potential.code} | Abates: ${champ.kills} | Selos: ${champ.systemPoints})` : "Nenhum sobrevivente"}`);
     return log.join("\n");
+    } finally { window.MVLife._SIM_MODE = prevSim; }
   }
 
 
   function simulateEventBatch({ rules, eventsData, namesData, liveSync, areasData, expansionData }, count = 50) {
+    const prevSim = window.MVLife._SIM_MODE;
+    window.MVLife._SIM_MODE = true; // evBatch
+    try {
     const locStats = {};
     const clsCount = {};
     const oriCount = {};
@@ -1076,6 +1088,7 @@ window.MVLife.Run = (() => {
     lines.push(`\n[4. DISTRIBUIÇÃO DE FINAIS NO EPÍLOGO]`);
     lines.push(Object.entries(endCount).map(([k,v]) => `${k}: ${v} (${Math.round(v/count*100)}%)`).join(" | "));
     return lines.join("\n");
+    } finally { window.MVLife._SIM_MODE = prevSim; }
   }
 
   return {

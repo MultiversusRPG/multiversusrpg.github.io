@@ -46,6 +46,7 @@ window.MVLife.Meta = (() => {
   function getMetaProgress() { return loadJSON(KEY_PROGRESS, { origins: [], locations: [], endings: [] }); }
 
   function unlockAchievement(id, unlockedList) {
+    if (window.MVLife._SIM_MODE) return;
     const map = getUnlockedAchievements();
     if (!map[id]) {
       map[id] = { unlockedAt: new Date().toLocaleDateString("pt-BR") };
@@ -56,6 +57,7 @@ window.MVLife.Meta = (() => {
   }
 
   function recordBond(bond) {
+    if (window.MVLife._SIM_MODE) return;
     const list = getBondsArchive();
     const exists = list.find((b) => b.npcName === bond.npcName && b.playerName === bond.playerName && b.type === bond.type);
     if (!exists) {
@@ -65,6 +67,7 @@ window.MVLife.Meta = (() => {
   }
 
   function saveRunMemory(state) {
+    if (window.MVLife._SIM_MODE) return null;
     const list = getSavedRuns();
     const ep = state.epilogue || {};
     const entry = {
@@ -254,7 +257,7 @@ window.MVLife.Meta = (() => {
     if (state.originId && !prog.origins.includes(state.originId)) prog.origins.push(state.originId);
     if (state.locationId && !prog.locations.includes(state.locationId)) prog.locations.push(state.locationId);
     if (endingType && !prog.endings.includes(endingType)) prog.endings.push(endingType);
-    saveJSON(KEY_PROGRESS, prog);
+    if (!window.MVLife._SIM_MODE) saveJSON(KEY_PROGRESS, prog);
 
     unlockAchievement("first_run", newlyUnlocked);
     if (outcomeMode === "claim" || outcomeMode === "split") unlockAchievement("win_feast", newlyUnlocked);

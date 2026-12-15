@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=1797310257352" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=1797311300805" />
+  <link rel="stylesheet" href="./theme-v2.css?v=1797312073541" />
 </head>
 <body>
 
@@ -61,7 +61,7 @@
               <span class="title-pill">Dimensão X • Beta</span>
               <div style="display:flex;gap:6px;align-items:center;">
                 <a href="../../" class="title-gm-chip" style="text-decoration:none;">← Central</a>
-                <button type="button" id="btn-title-gm" class="title-gm-chip" title="Ativar/Desativar ferramentas de Mestre (Simulador, Construtor, Database)">⚙ GM</button>
+                <button type="button" id="btn-title-gm" class="title-gm-secret" title="Acesso Restrito do Mestre (Ctrl+Shift+G)">⚙</button>
               </div>
             </div>
 
@@ -265,6 +265,8 @@
           <button type="button" id="btn-sim-war" class="btn btn-rose">⚔️ Simular Guerra (7 Seres)</button>
           <button type="button" id="btn-sim-exp" class="btn btn-purple">🔥 Testar Expansão &amp; 20 Guerras</button>
           <button type="button" id="btn-sim-events" class="btn btn-cyan">📊 Simular Eventos (50 Vidas)</button>
+          <button type="button" id="btn-sim-bugs" class="btn btn-green">🩺 Diagnóstico Geral de Bugs</button>
+          <button type="button" id="btn-reset-save" class="btn btn-rose">🧹 Resetar Save &amp; Histórico</button>
           <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
         </div>
         <div id="sim-loading" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#050a18;border:1px solid var(--cyan);">
@@ -312,14 +314,15 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
+  <script src="./engine/diagnostics.js?v=1797312073541"></script>
   <script src="./engine/stats.js?v=1797280301868"></script>
-  <script src="./engine/ai.js?v=1797281698985"></script>
+  <script src="./engine/ai.js?v=1797312073541"></script>
   <script src="./engine/combat.js?v=1797310257352"></script>
-  <script src="./engine/meta.js?v=1797281698985"></script>
+  <script src="./engine/meta.js?v=1797312073541"></script>
   <script src="./engine/map.js?v=1797279564342"></script>
-  <script src="./engine/run.js?v=1797311747269"></script>
+  <script src="./engine/run.js?v=1797312073541"></script>
   <script src="./engine/globe-picker.js?v=1797237284441"></script>
   <script src="./engine/backdrop.js?v=1797310833061"></script>
-  <script src="./app.js?v=1797311747269"></script>
+  <script src="./app.js?v=1797312073541"></script>
 </body>
 </html>

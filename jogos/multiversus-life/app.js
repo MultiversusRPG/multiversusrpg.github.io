@@ -583,6 +583,7 @@
   if (selReact) selReact.innerHTML = rules.actives.map((a) => `<option value="${a.id}">${a.name} (${a.nexusCost} NX)</option>`).join("");
 
   // ======================== FASE 2: INTERFACE DA RUN ========================
+  window.MVLife?.Diagnostics?.runOneTimeCleanupIfNeeded?.();
   let RUN = window.MVLife.Run.loadRun();
   const runStage = document.getElementById("run-stage");
 
@@ -1868,17 +1869,56 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
   }
 
-  function toggleGmMode() {
-    const on = document.body.classList.toggle("gm-mode");
-    localStorage.setItem("mv_life_gm_mode", on ? "1" : "0");
-    if (on) {
-      renderGmPanel();
-      document.getElementById("gm-modal")?.classList.remove("hidden");
-    } else {
-      document.getElementById("gm-modal")?.classList.add("hidden");
-    }
+  const GM_AUTH_KEY = "mv_life_gm_auth_v1";
+  const GM_PASS_DEFAULT = "multiversusgm";
+
+  function enterGmMode() {
+    document.body.classList.add("gm-mode");
     window.MVLife?.Backdrop?.resize?.();
   }
+
+  function exitGmMode() {
+    document.body.classList.remove("gm-mode");
+    document.getElementById("gm-modal")?.classList.add("hidden");
+    const curPane = document.querySelector(".tab-pane.active")?.id || "";
+    if (["pane-builder", "pane-duel", "pane-sim"].includes(curPane)) openTab("menu");
+    window.MVLife?.Backdrop?.resize?.();
+  }
+
+  function openGmPasswordGate() {
+    if (document.body.classList.contains("gm-mode")) { exitGmMode(); return; }
+    if (localStorage.getItem(GM_AUTH_KEY) === "1") { enterGmMode(); return; }
+    if (!popupEl || !popupBody) return;
+    popupBody.innerHTML =
+      '<span class="beta-badge">ACESSO RESTRITO • MESTRE (GM)</span>' +
+      '<h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 6px;">Painel de Mestre</h3>' +
+      '<p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px;">Digite a senha de GM para liberar Simulador, Construtor, Duelo Tático e Database.</p>' +
+      '<form id="gm-pass-form" style="display:flex;flex-direction:column;gap:10px;">' +
+        '<input type="password" id="gm-pass-inp" placeholder="Senha de Mestre" style="padding:10px;border-radius:8px;border:1px solid var(--hairline);background:#040814;color:#fff;" autofocus required />' +
+        '<label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="gm-pass-save" checked /> Salvar senha neste navegador</label>' +
+        '<div id="gm-pass-err" style="font-size:12px;color:#fb7185;display:none;">Senha incorreta.</div>' +
+        '<div style="display:flex;gap:8px;margin-top:4px;">' +
+          '<button type="button" id="gm-pass-cancel" class="btn">Cancelar</button>' +
+          '<button type="submit" class="btn btn-cyan" style="flex:1;">🔓 Entrar no Modo GM</button>' +
+        '</div>' +
+      '</form>';
+    popupEl.classList.remove("hidden");
+    popupBody.querySelector("#gm-pass-cancel").addEventListener("click", () => popupEl.classList.add("hidden"));
+    popupBody.querySelector("#gm-pass-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = popupBody.querySelector("#gm-pass-inp").value.trim();
+      const saveIt = popupBody.querySelector("#gm-pass-save").checked;
+      if (val === GM_PASS_DEFAULT) {
+        if (saveIt) localStorage.setItem(GM_AUTH_KEY, "1");
+        popupEl.classList.add("hidden");
+        enterGmMode();
+      } else {
+        popupBody.querySelector("#gm-pass-err").style.display = "block";
+      }
+    });
+  }
+
+  function toggleGmMode() { openGmPasswordGate(); }
 
   // Botões do Menu Principal
   document.getElementById("btn-title-continue")?.addEventListener("click", () => {
@@ -1934,8 +1974,29 @@ ${RUN.classId ? `<div class="skill-list-item">
   });
 
   // Inicialização limpa no Menu Principal
-  if (localStorage.getItem("mv_life_gm_mode") === "1") document.body.classList.add("gm-mode");
+  document.body.classList.remove("gm-mode");
   document.body.classList.add("in-title-menu");
   refreshTitleMenu();
   window.MVLife?.Backdrop?.start?.("mv-title-canvas");
+
+  document.getElementById("btn-exit-gm")?.addEventListener("click", exitGmMode);
+  document.getElementById("btn-sim-bugs")?.addEventListener("click", () => {
+    const outBox = document.getElementById("sim-report");
+    outBox.value = window.MVLife.Diagnostics.runBugAudit({ rules, eventsData, namesData, areasData, expansionData, liveSync: LIVE_SYNC });
+  });
+  document.getElementById("btn-reset-save")?.addEventListener("click", () => {
+    if (!confirm("Resetar Run atual, Conquistas, Vínculos e Histórico de Jornadas deste navegador?")) return;
+    window.MVLife.Diagnostics.resetPlayerProgress(true);
+    RUN = null;
+    refreshTitleMenu();
+    renderLegacyTab();
+    const outBox = document.getElementById("sim-report");
+    if (outBox) outBox.value = "✔ Save, Conquistas, Vínculos e Histórico resetados com sucesso! Pronto para jogar limpo.";
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "g") {
+      e.preventDefault();
+      openGmPasswordGate();
+    }
+  });
 })();
