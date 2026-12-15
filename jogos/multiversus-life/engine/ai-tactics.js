@@ -155,7 +155,7 @@ window.MVLife.AITactics = (() => {
     const stillAlive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
     if (stillAlive.length <= 2) return;
 
-    const clashProb = stillAlive.length >= 5 ? 0.62 : (stillAlive.length >= 4 ? 0.45 : 0.26);
+    const clashProb = stillAlive.length >= 6 ? 0.38 : (stillAlive.length >= 4 ? 0.28 : 0.16);
     if (Math.random() > clashProb) return;
 
     let pair = null;
@@ -180,8 +180,8 @@ window.MVLife.AITactics = (() => {
     const stA = resolveFightStyle(a);
     const stB = resolveFightStyle(b);
 
-    const scoreA = getPg(fa) + (fa.defense || 0) * 0.4 + ((fa.hp || 80) / Math.max(1, fa.hpMax || 100)) * 18 + rnd(-10, 12);
-    const scoreB = getPg(fb) + (fb.defense || 0) * 0.4 + ((fb.hp || 80) / Math.max(1, fb.hpMax || 100)) * 18 + rnd(-10, 12);
+    const scoreA = getPg(fa) + (a.isSystemDestroyer ? 26 : 0) + (fa.defense || 0) * 0.4 + ((fa.hp || 80) / Math.max(1, fa.hpMax || 100)) * 18 + rnd(-10, 12);
+    const scoreB = getPg(fb) + (b.isSystemDestroyer ? 26 : 0) + (fb.defense || 0) * 0.4 + ((fb.hp || 80) / Math.max(1, fb.hpMax || 100)) * 18 + rnd(-10, 12);
     const winner = scoreA >= scoreB ? a : b;
     const loser = scoreA >= scoreB ? b : a;
     const fw = getF(winner);

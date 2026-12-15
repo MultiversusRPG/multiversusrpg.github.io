@@ -70,7 +70,7 @@ window.MVLife.WarV2 = (() => {
         <span class="beta-badge">DIA 0 • BRIEFING DA CPJAUR • GUERRA DO LOBBY</span>
         <h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:10px 0 8px;">Bem-vindo à Arena do Lobby (Competidor #${state.playerCompNum || 1})</h3>
         <p style="font-size:13px;color:#cbd5e1;line-height:1.55;margin-bottom:12px;">
-          Sete convocados despertaram em <b>7 áreas separadas</b> do mapa linear de 9 zonas. Você não sabe quem são os outros competidores até investigá-los — nos boletins eles aparecem apenas como <b>Competidor #1 a #7</b>.
+          Durante <b>14 dias</b>, sete convocados disputam o Lobby em <b>7 áreas separadas</b> do mapa linear de 9 zonas. Você não sabe quem são os outros competidores até investigá-los — nos boletins eles aparecem apenas como <b>Competidor #1 a #7</b>.
         </p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;">
           <div style="padding:10px;border-radius:10px;background:rgba(4,8,20,0.8);border:1px solid var(--hairline);">

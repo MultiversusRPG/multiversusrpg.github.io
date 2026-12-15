@@ -1,61 +1,368 @@
 {
   "originTraits": {
     "humano": [
-      { "id": "ot_hum_adapt", "name": "Adaptação Rápida", "icon": "🧭", "desc": "+1 Coord, +1 Sent, +1 Mente, +16 HP e +10% PG em lutas prolongadas.", "bonus": { "hp": 16, "pgPct": 0.08 } },
-      { "id": "ot_hum_will",  "name": "Espírito Indomável", "icon": "🔥", "desc": "Recusa-se a cair: +22 HP, +6 PG e bônus de resistência quando abaixo de 40% HP.", "bonus": { "hp": 22, "pg": 6, "def": 4 } },
-      { "id": "ot_hum_tact",  "name": "Gênio Tático", "icon": "♟️", "desc": "Leitura limpa de batalha: +20 NX Máximo, +5 Defesa e +8% Perfuração.", "bonus": { "nx": 20, "def": 5, "pierce": 0.08 } }
+      {
+        "id": "ot_hum_adapt",
+        "name": "Adaptação Rápida",
+        "icon": "🧭",
+        "desc": "+1 Coord, +1 Sent, +1 Mente, +16 HP e +10% PG em lutas prolongadas.",
+        "bonus": {
+          "hp": 16,
+          "pgPct": 0.08
+        }
+      },
+      {
+        "id": "ot_hum_will",
+        "name": "Espírito Indomável",
+        "icon": "🔥",
+        "desc": "Recusa-se a cair: +22 HP, +6 PG e bônus de resistência quando abaixo de 40% HP.",
+        "bonus": {
+          "hp": 22,
+          "pg": 6,
+          "def": 4
+        }
+      },
+      {
+        "id": "ot_hum_tact",
+        "name": "Gênio Tático",
+        "icon": "♟️",
+        "desc": "Leitura limpa de batalha: +20 NX Máximo, +5 Defesa e +8% Perfuração.",
+        "bonus": {
+          "nx": 20,
+          "def": 5,
+          "pierce": 0.08
+        }
+      }
     ],
     "mago": [
-      { "id": "ot_mag_circ", "name": "Circuitos Arcanos", "icon": "🔮", "desc": "+12 HP, +28 Energia Nexus e fluxo refinado para conjuração contínua.", "bonus": { "hp": 12, "nx": 28, "pg": 4 } },
-      { "id": "ot_mag_zold", "name": "Linhagem de Zoldrack", "icon": "💠", "desc": "Especialista em penetração mágica: +10 PG em Ativas e +16% Perfuração.", "bonus": { "nx": 16, "pg": 8, "pierce": 0.16 } },
-      { "id": "ot_mag_ench", "name": "Arquimago de Encantamento", "icon": "✨", "desc": "Runas defensivas permanentes: +22 NX, +8 Defesa e +10 HP.", "bonus": { "hp": 10, "nx": 22, "def": 8 } }
+      {
+        "id": "ot_mag_circ",
+        "name": "Circuitos Arcanos",
+        "icon": "🔮",
+        "desc": "+12 HP, +28 Energia Nexus e fluxo refinado para conjuração contínua.",
+        "bonus": {
+          "hp": 12,
+          "nx": 28,
+          "pg": 4
+        }
+      },
+      {
+        "id": "ot_mag_zold",
+        "name": "Linhagem de Zoldrack",
+        "icon": "💠",
+        "desc": "Especialista em penetração mágica: +10 PG em Ativas e +16% Perfuração.",
+        "bonus": {
+          "nx": 16,
+          "pg": 8,
+          "pierce": 0.16
+        }
+      },
+      {
+        "id": "ot_mag_ench",
+        "name": "Arquimago de Encantamento",
+        "icon": "✨",
+        "desc": "Runas defensivas permanentes: +22 NX, +8 Defesa e +10 HP.",
+        "bonus": {
+          "hp": 10,
+          "nx": 22,
+          "def": 8
+        }
+      }
     ],
     "monstro": [
-      { "id": "ot_mon_vig",  "name": "Vigor Predatório", "icon": "🐺", "desc": "+26 HP Máximo, +8 PG bruto e instinto de caça implacável.", "bonus": { "hp": 26, "pg": 8 } },
-      { "id": "ot_mon_cara", "name": "Carapaça Abissal", "icon": "🛡️", "desc": "Pele blindada das Fissuras: +34 HP Máximo e +9 Defesa física/mágica.", "bonus": { "hp": 34, "def": 9 } },
-      { "id": "ot_mon_fome", "name": "Fome de Almas", "icon": "🩸", "desc": "Drena vitalidade no impacto: +14 HP, +7 PG e 10% de Roubo de Vida.", "bonus": { "hp": 14, "pg": 7, "lifesteal": 0.10 } }
+      {
+        "id": "ot_mon_vig",
+        "name": "Vigor Predatório",
+        "icon": "🐺",
+        "desc": "+26 HP Máximo, +8 PG bruto e instinto de caça implacável.",
+        "bonus": {
+          "hp": 26,
+          "pg": 8
+        }
+      },
+      {
+        "id": "ot_mon_cara",
+        "name": "Carapaça Abissal",
+        "icon": "🛡️",
+        "desc": "Pele blindada das Fissuras: +34 HP Máximo e +9 Defesa física/mágica.",
+        "bonus": {
+          "hp": 34,
+          "def": 9
+        }
+      },
+      {
+        "id": "ot_mon_fome",
+        "name": "Fome de Almas",
+        "icon": "🩸",
+        "desc": "Drena vitalidade no impacto: +14 HP, +7 PG e 10% de Roubo de Vida.",
+        "bonus": {
+          "hp": 14,
+          "pg": 7,
+          "lifesteal": 0.1
+        }
+      }
     ],
     "divindade": [
-      { "id": "ot_div_cent", "name": "Centelha Primordial", "icon": "👑", "desc": "+18 HP, +24 NX e +9 PG herdado de planos superiores.", "bonus": { "hp": 18, "nx": 24, "pg": 9 } },
-      { "id": "ot_div_olim", "name": "Autoridade do Olimpo", "icon": "⚡", "desc": "Presença esmagadora: +12 PG e +10% Perfuração contra mortais e barreiras.", "bonus": { "pg": 12, "nx": 14, "pierce": 0.10 } },
-      { "id": "ot_div_imor", "name": "Corpo Imortal", "icon": "🌟", "desc": "Sustentação divina: +28 HP, +7 Defesa e +14 NX Máximo.", "bonus": { "hp": 28, "def": 7, "nx": 14 } }
+      {
+        "id": "ot_div_cent",
+        "name": "Centelha Primordial",
+        "icon": "👑",
+        "desc": "+18 HP, +24 NX e +9 PG herdado de planos superiores.",
+        "bonus": {
+          "hp": 18,
+          "nx": 24,
+          "pg": 9
+        }
+      },
+      {
+        "id": "ot_div_olim",
+        "name": "Autoridade do Olimpo",
+        "icon": "⚡",
+        "desc": "Presença esmagadora: +12 PG e +10% Perfuração contra mortais e barreiras.",
+        "bonus": {
+          "pg": 12,
+          "nx": 14,
+          "pierce": 0.1
+        }
+      },
+      {
+        "id": "ot_div_imor",
+        "name": "Corpo Imortal",
+        "icon": "🌟",
+        "desc": "Sustentação divina: +28 HP, +7 Defesa e +14 NX Máximo.",
+        "bonus": {
+          "hp": 28,
+          "def": 7,
+          "nx": 14
+        }
+      }
     ]
   },
   "regionalTechPools": {
     "kurushimu": [
-      { "id": "tech_juj_reforco", "name": "Reforço Amaldiçoado", "stat": "vontade", "statLabel": "Vontade", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Fluxo Amaldiçoado", "battleDesc": "Reveste os punhos em energia amaldiçoada (+PG e +Defesa).", "universe": "Dimensão X • Kurushimu" },
-      { "id": "tech_juj_dominio", "name": "Domínio Simples", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 38, "reqVal3": 70, "battleLabel": "Barreira Anti-Domínio", "battleDesc": "Anula parte do impacto de habilidades ativas inimigas.", "universe": "Dimensão X • Kurushimu" },
-      { "id": "tech_juj_reversa", "name": "Fluxo de Energia Reversa", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 42, "reqVal3": 74, "battleLabel": "Regeneração Positiva", "battleDesc": "Converte energia negativa em cura emergencial em batalha.", "universe": "Dimensão X • Kurushimu" }
+      {
+        "id": "tech_juj_reforco",
+        "name": "Reforço Amaldiçoado",
+        "stat": "vontade",
+        "statLabel": "Vontade",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Fluxo Amaldiçoado",
+        "battleDesc": "Reveste os punhos em energia amaldiçoada (+PG e +Defesa).",
+        "universe": "Dimensão X • Kurushimu"
+      },
+      {
+        "id": "tech_juj_dominio",
+        "name": "Domínio Simples",
+        "stat": "arcanismo",
+        "statLabel": "Arcanismo",
+        "reqVal2": 38,
+        "reqVal3": 70,
+        "battleLabel": "Barreira Anti-Domínio",
+        "battleDesc": "Anula parte do impacto de habilidades ativas inimigas.",
+        "universe": "Dimensão X • Kurushimu"
+      },
+      {
+        "id": "tech_juj_reversa",
+        "name": "Fluxo de Energia Reversa",
+        "stat": "arcanismo",
+        "statLabel": "Arcanismo",
+        "reqVal2": 42,
+        "reqVal3": 74,
+        "battleLabel": "Regeneração Positiva",
+        "battleDesc": "Converte energia negativa em cura emergencial em batalha.",
+        "universe": "Dimensão X • Kurushimu"
+      }
     ],
     "cidade_progresso": [
-      { "id": "tech_sha_shaolin", "name": "Estilo Shaolin de Shamium", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Harmonia dos Cem Ventos", "battleDesc": "Disciplina marcial que equilibra impacto e guarda.", "universe": "Dimensão X • Shamium" },
-      { "id": "tech_sha_cowboy",  "name": "Mira dos Cowboys de Shamium", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Disparo de Precisão", "battleDesc": "Rastreamento e tiro preciso que perfura aberturas.", "universe": "Dimensão X • Shamium" },
-      { "id": "tech_sha_shinobi", "name": "Passos Shinobi de Shamium", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Emboscada da Penumbra", "battleDesc": "Furtividade letal que reduz a resposta do rival.", "universe": "Dimensão X • Shamium" }
+      {
+        "id": "tech_sha_shaolin",
+        "name": "Estilo Shaolin de Shamium",
+        "stat": "atletismo",
+        "statLabel": "Atletismo",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Harmonia dos Cem Ventos",
+        "battleDesc": "Disciplina marcial que equilibra impacto e guarda.",
+        "universe": "Dimensão X • Shamium"
+      },
+      {
+        "id": "tech_sha_cowboy",
+        "name": "Mira dos Cowboys de Shamium",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Disparo de Precisão",
+        "battleDesc": "Rastreamento e tiro preciso que perfura aberturas.",
+        "universe": "Dimensão X • Shamium"
+      },
+      {
+        "id": "tech_sha_shinobi",
+        "name": "Passos Shinobi de Shamium",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Emboscada da Penumbra",
+        "battleDesc": "Furtividade letal que reduz a resposta do rival.",
+        "universe": "Dimensão X • Shamium"
+      }
     ],
     "grecia": [
-      { "id": "tech_gre_votos",   "name": "Magia da Lei dos Votos", "stat": "vontade", "statLabel": "Vontade", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Juramento Inquebrável", "battleDesc": "Promessas canalizadas em escudo místico e poder.", "universe": "Dimensão X • Grécia" },
-      { "id": "tech_gre_olimp",   "name": "Invocação Olímpica", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 38, "reqVal3": 70, "battleLabel": "Centelha Divina", "battleDesc": "Canaliza relâmpagos e bênçãos do Olimpo.", "universe": "Dimensão X • Grécia" },
-      { "id": "tech_gre_argos",   "name": "Rito do Deserto de Argos", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 36, "reqVal3": 66, "battleLabel": "Leitura de Maldições", "battleDesc": "Identifica fraquezas ocultas sob pressão.", "universe": "Dimensão X • Grécia" }
+      {
+        "id": "tech_gre_votos",
+        "name": "Magia da Lei dos Votos",
+        "stat": "vontade",
+        "statLabel": "Vontade",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Juramento Inquebrável",
+        "battleDesc": "Promessas canalizadas em escudo místico e poder.",
+        "universe": "Dimensão X • Grécia"
+      },
+      {
+        "id": "tech_gre_olimp",
+        "name": "Invocação Olímpica",
+        "stat": "arcanismo",
+        "statLabel": "Arcanismo",
+        "reqVal2": 38,
+        "reqVal3": 70,
+        "battleLabel": "Centelha Divina",
+        "battleDesc": "Canaliza relâmpagos e bênçãos do Olimpo.",
+        "universe": "Dimensão X • Grécia"
+      },
+      {
+        "id": "tech_gre_argos",
+        "name": "Rito do Deserto de Argos",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 36,
+        "reqVal3": 66,
+        "battleLabel": "Leitura de Maldições",
+        "battleDesc": "Identifica fraquezas ocultas sob pressão.",
+        "universe": "Dimensão X • Grécia"
+      }
     ],
     "italia": [
-      { "id": "tech_ita_legiao",  "name": "Doutrina Legionária", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Improviso de Roma", "battleDesc": "Combina aço e feitiçaria com postura implacável.", "universe": "Dimensão X • Itália" },
-      { "id": "tech_ita_fuyu",    "name": "Forja dos Fuyenses", "stat": "vontade", "statLabel": "Vontade", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Frio de Reggio", "battleDesc": "Resiliência glacial forjada nas muralhas do norte.", "universe": "Dimensão X • Itália" }
+      {
+        "id": "tech_ita_legiao",
+        "name": "Doutrina Legionária",
+        "stat": "atletismo",
+        "statLabel": "Atletismo",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Improviso de Roma",
+        "battleDesc": "Combina aço e feitiçaria com postura implacável.",
+        "universe": "Dimensão X • Itália"
+      },
+      {
+        "id": "tech_ita_fuyu",
+        "name": "Forja dos Fuyenses",
+        "stat": "vontade",
+        "statLabel": "Vontade",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Frio de Reggio",
+        "battleDesc": "Resiliência glacial forjada nas muralhas do norte.",
+        "universe": "Dimensão X • Itália"
+      }
     ],
     "eltoriel": [
-      { "id": "tech_elt_cyber",   "name": "Interface Neural de Eltoriel", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Overclock Tático", "battleDesc": "Otimiza mira, tempo de reação e saída energética.", "universe": "Dimensão X • Eltoriel" },
-      { "id": "tech_elt_aereo",   "name": "Doutrina de Domínio Aéreo", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Vetor de Precisão", "battleDesc": "Ataques angulares de alta mobilidade.", "universe": "Dimensão X • Eltoriel" }
+      {
+        "id": "tech_elt_cyber",
+        "name": "Interface Neural de Eltoriel",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Overclock Tático",
+        "battleDesc": "Otimiza mira, tempo de reação e saída energética.",
+        "universe": "Dimensão X • Eltoriel"
+      },
+      {
+        "id": "tech_elt_aereo",
+        "name": "Doutrina de Domínio Aéreo",
+        "stat": "atletismo",
+        "statLabel": "Atletismo",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Vetor de Precisão",
+        "battleDesc": "Ataques angulares de alta mobilidade.",
+        "universe": "Dimensão X • Eltoriel"
+      }
     ],
     "fissuras": [
-      { "id": "tech_fis_portal",  "name": "Leitura de Portais", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Salto de Fenda", "battleDesc": "Usa micro-distorções para desviar e contra-atacar.", "universe": "Dimensão X • Fissuras" },
-      { "id": "tech_fis_cristal", "name": "Sintonia de Cristais Nexus", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 35, "reqVal3": 65, "battleLabel": "Dreno de Cristal", "battleDesc": "Otimiza o consumo de Energia Nexus em combate.", "universe": "Dimensão X • Fissuras" }
+      {
+        "id": "tech_fis_portal",
+        "name": "Leitura de Portais",
+        "stat": "arcanismo",
+        "statLabel": "Arcanismo",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Salto de Fenda",
+        "battleDesc": "Usa micro-distorções para desviar e contra-atacar.",
+        "universe": "Dimensão X • Fissuras"
+      },
+      {
+        "id": "tech_fis_cristal",
+        "name": "Sintonia de Cristais Nexus",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 35,
+        "reqVal3": 65,
+        "battleLabel": "Dreno de Cristal",
+        "battleDesc": "Otimiza o consumo de Energia Nexus em combate.",
+        "universe": "Dimensão X • Fissuras"
+      }
     ],
     "continente_negro": [
-      { "id": "tech_cn_salem",    "name": "Rito de Nova Salem", "stat": "arcanismo", "statLabel": "Arcanismo", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Chama Herética", "battleDesc": "Feitiçaria selvagem que corroi defesas.", "universe": "Dimensão X • Continente Negro" },
-      { "id": "tech_cn_uzuru",    "name": "Instinto do Clã Uzuru", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 36, "reqVal3": 68, "battleLabel": "Bote Predatório", "battleDesc": "Pressão bestial em curta distância.", "universe": "Dimensão X • Continente Negro" }
+      {
+        "id": "tech_cn_salem",
+        "name": "Rito de Nova Salem",
+        "stat": "arcanismo",
+        "statLabel": "Arcanismo",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Chama Herética",
+        "battleDesc": "Feitiçaria selvagem que corroi defesas.",
+        "universe": "Dimensão X • Continente Negro"
+      },
+      {
+        "id": "tech_cn_uzuru",
+        "name": "Instinto do Clã Uzuru",
+        "stat": "atletismo",
+        "statLabel": "Atletismo",
+        "reqVal2": 36,
+        "reqVal3": 68,
+        "battleLabel": "Bote Predatório",
+        "battleDesc": "Pressão bestial em curta distância.",
+        "universe": "Dimensão X • Continente Negro"
+      }
     ],
     "inglaterra": [
-      { "id": "tech_ing_naval",   "name": "Tática Naval Britânica", "stat": "experiencia", "statLabel": "Experiência", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Barragem Calculada", "battleDesc": "Coordena cadência de ataques com controle de campo.", "universe": "Dimensão X • Inglaterra" },
-      { "id": "tech_ing_vapor",   "name": "Engrenagens de Birmingham", "stat": "atletismo", "statLabel": "Atletismo", "reqVal2": 35, "reqVal3": 66, "battleLabel": "Pressão de Aço", "battleDesc": "Armamento industrial pesado com impacto firme.", "universe": "Dimensão X • Inglaterra" }
+      {
+        "id": "tech_ing_naval",
+        "name": "Tática Naval Britânica",
+        "stat": "experiencia",
+        "statLabel": "Experiência",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Barragem Calculada",
+        "battleDesc": "Coordena cadência de ataques com controle de campo.",
+        "universe": "Dimensão X • Inglaterra"
+      },
+      {
+        "id": "tech_ing_vapor",
+        "name": "Engrenagens de Birmingham",
+        "stat": "atletismo",
+        "statLabel": "Atletismo",
+        "reqVal2": 35,
+        "reqVal3": 66,
+        "battleLabel": "Pressão de Aço",
+        "battleDesc": "Armamento industrial pesado com impacto firme.",
+        "universe": "Dimensão X • Inglaterra"
+      }
     ]
   },
   "actives": [
@@ -65,7 +372,7 @@
       "icon": "💠",
       "universe": "Dimensão X • Arcano",
       "scale": "anti-unidade",
-      "cost": 10,
+      "cost": 20,
       "bonusPg": 20,
       "pierce": 0.42,
       "homing": true,
@@ -77,7 +384,7 @@
       "icon": "⚡",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 11,
+      "cost": 21,
       "bonusPg": 27,
       "pierce": 0.25,
       "nxRefund": 5,
@@ -89,7 +396,7 @@
       "icon": "💚",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 12,
+      "cost": 23,
       "bonusPg": 6,
       "healPct": 0.26,
       "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 26% do HP Máximo em combate e limpa queimaduras."
@@ -100,7 +407,7 @@
       "icon": "🌀",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-fortaleza",
-      "cost": 11,
+      "cost": 21,
       "bonusPg": 12,
       "duration": 3,
       "shieldPct": 0.28,
@@ -112,7 +419,7 @@
       "icon": "🎯",
       "universe": "Shamium • Cowboy",
       "scale": "anti-unidade",
-      "cost": 9,
+      "cost": 18,
       "bonusPg": 21,
       "pierce": 0.34,
       "homing": true,
@@ -124,7 +431,7 @@
       "icon": "🌪️",
       "universe": "Shamium • Shaolin",
       "scale": "anti-exercito",
-      "cost": 10,
+      "cost": 20,
       "bonusPg": 19,
       "shieldPct": 0.14,
       "desc": "Sequência marcial de harmonia das Montanhas de Shamium: golpeia em onda e reforça sua postura defensiva."
@@ -135,7 +442,7 @@
       "icon": "🗡️",
       "universe": "Shamium • Shinobi",
       "scale": "anti-unidade",
-      "cost": 9,
+      "cost": 18,
       "bonusPg": 18,
       "pierce": 0.28,
       "dotPct": 0.05,
@@ -148,7 +455,7 @@
       "icon": "🌩️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 13,
+      "cost": 25,
       "bonusPg": 28,
       "pierce": 0.22,
       "desc": "Descarga divina invocada dos céus da Grécia: alto poder destrutivo capaz de rachar defesas fortificadas."
@@ -159,7 +466,7 @@
       "icon": "🛡️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 12,
+      "cost": 23,
       "bonusPg": 10,
       "duration": 3,
       "shieldPct": 0.32,
@@ -171,7 +478,7 @@
       "icon": "🩸",
       "universe": "Dimensão X • Profano",
       "scale": "anti-fortaleza",
-      "cost": 10,
+      "cost": 20,
       "bonusPg": 30,
       "pierce": 0.35,
       "selfHpPct": 0.07,
@@ -183,7 +490,7 @@
       "icon": "⚙️",
       "universe": "Cidade do Progresso",
       "scale": "anti-fortaleza",
-      "cost": 11,
+      "cost": 21,
       "bonusPg": 23,
       "pierce": 0.24,
       "desc": "Descarga combinada de magia refinada e engenharia pesada da metrópole."
@@ -194,7 +501,7 @@
       "icon": "🌌",
       "universe": "Fissuras • Eltoriel",
       "scale": "anti-unidade",
-      "cost": 11,
+      "cost": 21,
       "bonusPg": 22,
       "pierce": 0.32,
       "nxDrain": 6,
@@ -206,7 +513,7 @@
       "icon": "🦅",
       "universe": "Itália • Roma",
       "scale": "anti-exercito",
-      "cost": 12,
+      "cost": 23,
       "bonusPg": 25,
       "desc": "Avanço disciplinado de aço e feitiçaria imperial que esmaga formações e alvos em campo aberto."
     },
@@ -216,7 +523,7 @@
       "icon": "🐉",
       "universe": "Delfos • Dracônico",
       "scale": "anti-exercito",
-      "cost": 14,
+      "cost": 27,
       "bonusPg": 26,
       "dotPct": 0.06,
       "duration": 3,
@@ -224,31 +531,262 @@
     }
   ],
   "passives": [
-    { "id": "pas_reforco_amald", "name": "Reforço Amaldiçoado", "icon": "🟣", "category": "MAGICA", "universe": "Kurushimu • Jujutsu", "pg": 9, "def": 6, "hp": 14, "desc": "Reveste o corpo em energia amaldiçoada densa (+9 PG, +6 Def, +14 HP)." },
-    { "id": "pas_fluxo_zona",    "name": "Fluxo da Zona (Black Flash)", "icon": "⚡", "category": "COMBATE", "universe": "Kurushimu • Jujutsu", "pg": 11, "nx": 16, "desc": "Concentração absoluta em combate (+11 PG, +16 NX Máximo)." },
-    { "id": "pas_cria_shamium",  "name": "Disciplina de Shamium", "icon": "🏔️", "category": "COMBATE", "universe": "Shamium", "pg": 8, "def": 6, "pierce": 0.08, "desc": "Treino dos três pilares de Shamium (+8 PG, +6 Def, +8% Perfuração)." },
-    { "id": "pas_voto_grego",    "name": "Voto Inquebrável", "icon": "⚖️", "category": "SOCIAL", "universe": "Grécia", "def": 9, "hp": 18, "nx": 10, "desc": "Poder da Lei dos Votos grega (+9 Def, +18 HP, +10 NX)." },
-    { "id": "pas_proteses_elt",  "name": "Próteses Neurais de Eltoriel", "icon": "🦾", "category": "TECNICA", "universe": "Eltoriel", "pg": 9, "nx": 22, "desc": "Implantes trazidos do Universo Nexus (+9 PG, +22 NX)." },
-    { "id": "pas_sangue_catac",  "name": "Sangue do Cataclismo", "icon": "🌋", "category": "COMBATE", "universe": "Dimensão X", "hp": 26, "def": 7, "desc": "Vigor forjado nas cinzas das eras antigas (+26 HP, +7 Def)." },
-    { "id": "pas_pele_maldicao", "name": "Pele de Maldição", "icon": "🌑", "category": "MAGICA", "universe": "Continente Negro", "hp": 20, "def": 5, "lifesteal": 0.07, "desc": "Absorve vitalidade no choque (+20 HP, +5 Def, 7% Roubo de Vida)." },
-    { "id": "pas_selo_cpjaur",   "name": "Contenção da CPJAUR", "icon": "🛰️", "category": "TECNICA", "universe": "CPJAUR", "def": 10, "nx": 14, "desc": "Protocolo defensivo anti-anomalia (+10 Def, +14 NX)." },
-    { "id": "pas_foco_zoldrack", "name": "Foco Perfurante (Zoldrack)", "icon": "💠", "category": "MAGICA", "universe": "Dimensão X • Arcano", "pg": 7, "pierce": 0.14, "desc": "Comprime feitiços em linha fina (+7 PG, +14% Perfuração)." },
-    { "id": "pas_ecos_fissura",  "name": "Ecos da Fissura Principal", "icon": "✨", "category": "MAGICA", "universe": "Fissuras", "nx": 28, "pg": 6, "desc": "Ressonância contínua com o Nexus (+28 NX, +6 PG)." }
+    {
+      "id": "pas_reforco_amald",
+      "name": "Reforço Amaldiçoado",
+      "icon": "🟣",
+      "category": "MAGICA",
+      "universe": "Kurushimu • Jujutsu",
+      "pg": 9,
+      "def": 6,
+      "hp": 14,
+      "desc": "Reveste o corpo em energia amaldiçoada densa (+9 PG, +6 Def, +14 HP)."
+    },
+    {
+      "id": "pas_fluxo_zona",
+      "name": "Fluxo da Zona (Black Flash)",
+      "icon": "⚡",
+      "category": "COMBATE",
+      "universe": "Kurushimu • Jujutsu",
+      "pg": 11,
+      "nx": 16,
+      "desc": "Concentração absoluta em combate (+11 PG, +16 NX Máximo)."
+    },
+    {
+      "id": "pas_cria_shamium",
+      "name": "Disciplina de Shamium",
+      "icon": "🏔️",
+      "category": "COMBATE",
+      "universe": "Shamium",
+      "pg": 8,
+      "def": 6,
+      "pierce": 0.08,
+      "desc": "Treino dos três pilares de Shamium (+8 PG, +6 Def, +8% Perfuração)."
+    },
+    {
+      "id": "pas_voto_grego",
+      "name": "Voto Inquebrável",
+      "icon": "⚖️",
+      "category": "SOCIAL",
+      "universe": "Grécia",
+      "def": 9,
+      "hp": 18,
+      "nx": 10,
+      "desc": "Poder da Lei dos Votos grega (+9 Def, +18 HP, +10 NX)."
+    },
+    {
+      "id": "pas_proteses_elt",
+      "name": "Próteses Neurais de Eltoriel",
+      "icon": "🦾",
+      "category": "TECNICA",
+      "universe": "Eltoriel",
+      "pg": 9,
+      "nx": 22,
+      "desc": "Implantes trazidos do Universo Nexus (+9 PG, +22 NX)."
+    },
+    {
+      "id": "pas_sangue_catac",
+      "name": "Sangue do Cataclismo",
+      "icon": "🌋",
+      "category": "COMBATE",
+      "universe": "Dimensão X",
+      "hp": 40,
+      "def": 7,
+      "desc": "Vigor forjado nas cinzas das eras antigas (+26 HP, +7 Def).",
+      "pg": 11
+    },
+    {
+      "id": "pas_pele_maldicao",
+      "name": "Pele de Maldição",
+      "icon": "🌑",
+      "category": "MAGICA",
+      "universe": "Continente Negro",
+      "hp": 20,
+      "def": 5,
+      "lifesteal": 0.07,
+      "desc": "Absorve vitalidade no choque (+20 HP, +5 Def, 7% Roubo de Vida)."
+    },
+    {
+      "id": "pas_selo_cpjaur",
+      "name": "Contenção da CPJAUR",
+      "icon": "🛰️",
+      "category": "TECNICA",
+      "universe": "CPJAUR",
+      "def": 10,
+      "nx": 14,
+      "desc": "Protocolo defensivo anti-anomalia (+10 Def, +14 NX)."
+    },
+    {
+      "id": "pas_foco_zoldrack",
+      "name": "Foco Perfurante (Zoldrack)",
+      "icon": "💠",
+      "category": "MAGICA",
+      "universe": "Dimensão X • Arcano",
+      "pg": 7,
+      "pierce": 0.14,
+      "desc": "Comprime feitiços em linha fina (+7 PG, +14% Perfuração)."
+    },
+    {
+      "id": "pas_ecos_fissura",
+      "name": "Ecos da Fissura Principal",
+      "icon": "✨",
+      "category": "MAGICA",
+      "universe": "Fissuras",
+      "nx": 28,
+      "pg": 6,
+      "desc": "Ressonância contínua com o Nexus (+28 NX, +6 PG)."
+    }
   ],
   "items": [
-    { "id": "it_grimorio_zold",  "name": "Grimório de Zoldrack", "icon": "📘", "rarity": "A", "universe": "Dimensão X • Arcano", "pg": 9, "nx": 18, "pierce": 0.15, "desc": "Tomo de magia ofensiva pura (+9 PG, +18 NX, +15% Perfuração)." },
-    { "id": "it_dedo_aki",       "name": "Dedo Selado de Aki", "icon": "🟣", "rarity": "S", "universe": "Kurushimu • Jujutsu", "pg": 15, "nx": 26, "hp": -10, "desc": "Relíquia amaldiçoada de grau especial (+15 PG, +26 NX, -10 HP pelo risco)." },
-    { "id": "it_pacto_enxofre",  "name": "Pacto de Enxofre (Brimstone)", "icon": "🩸", "rarity": "S", "universe": "Dimensão X • Profano", "pg": 16, "pierce": 0.18, "hp": -8, "desc": "Medalhão de ferro negro e enxofre (+16 PG, +18% Perfuração, -8 HP)." },
-    { "id": "it_revolver_sham",  "name": "Revólver de Shamium", "icon": "🔫", "rarity": "A", "universe": "Shamium • Cowboy", "pg": 11, "pierce": 0.14, "desc": "Arma gravada das Crias de Shamium (+11 PG, +14% Perfuração)." },
-    { "id": "it_escudo_sparta",  "name": "Escudo de Bronze de Sparta", "icon": "🛡️", "rarity": "B+", "universe": "Grécia • Sparta", "hp": 26, "def": 10, "desc": "Escudo forjado para conter invasões (+26 HP, +10 Def)." },
-    { "id": "it_nucleo_elt",     "name": "Núcleo Energético de Eltoriel", "icon": "🔋", "rarity": "A", "universe": "Eltoriel • Nexus", "nx": 36, "pg": 7, "desc": "Bateria rara trazida do Universo Nexus (+36 NX, +7 PG)." },
-    { "id": "it_cubo_hex",       "name": "Cubo Hexagonal de Selamento", "icon": "🧊", "rarity": "SS", "universe": "Kurushimu • Aki", "def": 12, "nx": 24, "pg": 11, "desc": "Relíquia ancestral usada para selar entidades (+12 Def, +24 NX, +11 PG)." },
-    { "id": "it_manto_back",     "name": "Manto das Backstreets", "icon": "🧥", "rarity": "B", "universe": "Cidade do Progresso", "hp": 18, "def": 6, "nx": 12, "desc": "Sobretudo reforçado contra névoa ácida e Sweepers (+18 HP, +6 Def, +12 NX)." },
-    { "id": "it_mel_encantado",  "name": "Elixir de Mel Encantado", "icon": "🍯", "rarity": "B+", "universe": "Inglaterra • Encantado", "hp": 32, "nx": 14, "desc": "Produzido por alta magia de encantamento no norte inglês (+32 HP, +14 NX)." },
-    { "id": "it_lamina_cruz",    "name": "Lâmina Escarlate da Cruz Vermelha", "icon": "⚔️", "rarity": "A+", "universe": "Kurushimu • New Tokyo", "pg": 13, "pierce": 0.10, "def": 4, "desc": "Katana de esgrima escarlate (+13 PG, +10% Perfuração, +4 Def)." },
-    { "id": "it_anel_votos",     "name": "Anel dos Votos de Athenas", "icon": "💍", "rarity": "B+", "universe": "Grécia • Athenas", "nx": 20, "def": 7, "pg": 4, "desc": "Símbolo da assembleia grega (+20 NX, +7 Def, +4 PG)." },
-    { "id": "it_implante_mk4",   "name": "Implante Neural Mark-IV", "icon": "🧠", "rarity": "A", "universe": "Eltoriel", "pg": 11, "nx": 18, "def": 5, "desc": "Chip de resposta acelerada em combate (+11 PG, +18 NX, +5 Def)." },
-    { "id": "it_fetiche_uzuru",  "name": "Fetiche do Clã Uzuru", "icon": "🧿", "rarity": "A", "universe": "Continente Negro", "hp": 22, "pg": 10, "lifesteal": 0.06, "desc": "Talismã selvagem do Continente Negro (+22 HP, +10 PG, 6% Roubo de Vida)." },
-    { "id": "it_monoculo_gama",  "name": "Monóculo da Divisão Gama", "icon": "🧐", "rarity": "B+", "universe": "CPJAUR", "pg": 8, "nx": 16, "pierce": 0.08, "desc": "Lente analítica de campo da CPJAUR (+8 PG, +16 NX, +8% Perfuração)." }
+    {
+      "id": "it_grimorio_zold",
+      "name": "Grimório de Zoldrack",
+      "icon": "📘",
+      "rarity": "A",
+      "universe": "Dimensão X • Arcano",
+      "pg": 9,
+      "nx": 18,
+      "pierce": 0.15,
+      "desc": "Tomo de magia ofensiva pura (+9 PG, +18 NX, +15% Perfuração)."
+    },
+    {
+      "id": "it_dedo_aki",
+      "name": "Dedo Selado de Aki",
+      "icon": "🟣",
+      "rarity": "S",
+      "universe": "Kurushimu • Jujutsu",
+      "pg": 15,
+      "nx": 26,
+      "hp": -10,
+      "desc": "Relíquia amaldiçoada de grau especial (+15 PG, +26 NX, -10 HP pelo risco)."
+    },
+    {
+      "id": "it_pacto_enxofre",
+      "name": "Pacto de Enxofre (Brimstone)",
+      "icon": "🩸",
+      "rarity": "S",
+      "universe": "Dimensão X • Profano",
+      "pg": 16,
+      "pierce": 0.18,
+      "hp": -8,
+      "desc": "Medalhão de ferro negro e enxofre (+16 PG, +18% Perfuração, -8 HP)."
+    },
+    {
+      "id": "it_revolver_sham",
+      "name": "Revólver de Shamium",
+      "icon": "🔫",
+      "rarity": "A",
+      "universe": "Shamium • Cowboy",
+      "pg": 11,
+      "pierce": 0.14,
+      "desc": "Arma gravada das Crias de Shamium (+11 PG, +14% Perfuração)."
+    },
+    {
+      "id": "it_escudo_sparta",
+      "name": "Escudo de Bronze de Sparta",
+      "icon": "🛡️",
+      "rarity": "B+",
+      "universe": "Grécia • Sparta",
+      "hp": 26,
+      "def": 10,
+      "desc": "Escudo forjado para conter invasões (+26 HP, +10 Def)."
+    },
+    {
+      "id": "it_nucleo_elt",
+      "name": "Núcleo Energético de Eltoriel",
+      "icon": "🔋",
+      "rarity": "A",
+      "universe": "Eltoriel • Nexus",
+      "nx": 36,
+      "pg": 7,
+      "desc": "Bateria rara trazida do Universo Nexus (+36 NX, +7 PG)."
+    },
+    {
+      "id": "it_cubo_hex",
+      "name": "Cubo Hexagonal de Selamento",
+      "icon": "🧊",
+      "rarity": "SS",
+      "universe": "Kurushimu • Aki",
+      "def": 12,
+      "nx": 24,
+      "pg": 11,
+      "desc": "Relíquia ancestral usada para selar entidades (+12 Def, +24 NX, +11 PG)."
+    },
+    {
+      "id": "it_manto_back",
+      "name": "Manto das Backstreets",
+      "icon": "🧥",
+      "rarity": "B",
+      "universe": "Cidade do Progresso",
+      "hp": 18,
+      "def": 6,
+      "nx": 12,
+      "desc": "Sobretudo reforçado contra névoa ácida e Sweepers (+18 HP, +6 Def, +12 NX)."
+    },
+    {
+      "id": "it_mel_encantado",
+      "name": "Elixir de Mel Encantado",
+      "icon": "🍯",
+      "rarity": "B+",
+      "universe": "Inglaterra • Encantado",
+      "hp": 32,
+      "nx": 14,
+      "desc": "Produzido por alta magia de encantamento no norte inglês (+32 HP, +14 NX)."
+    },
+    {
+      "id": "it_lamina_cruz",
+      "name": "Lâmina Escarlate da Cruz Vermelha",
+      "icon": "⚔️",
+      "rarity": "A+",
+      "universe": "Kurushimu • New Tokyo",
+      "pg": 13,
+      "pierce": 0.1,
+      "def": 4,
+      "desc": "Katana de esgrima escarlate (+13 PG, +10% Perfuração, +4 Def)."
+    },
+    {
+      "id": "it_anel_votos",
+      "name": "Anel dos Votos de Athenas",
+      "icon": "💍",
+      "rarity": "B+",
+      "universe": "Grécia • Athenas",
+      "nx": 20,
+      "def": 7,
+      "pg": 4,
+      "desc": "Símbolo da assembleia grega (+20 NX, +7 Def, +4 PG)."
+    },
+    {
+      "id": "it_implante_mk4",
+      "name": "Implante Neural Mark-IV",
+      "icon": "🧠",
+      "rarity": "A",
+      "universe": "Eltoriel",
+      "pg": 11,
+      "nx": 18,
+      "def": 5,
+      "desc": "Chip de resposta acelerada em combate (+11 PG, +18 NX, +5 Def)."
+    },
+    {
+      "id": "it_fetiche_uzuru",
+      "name": "Fetiche do Clã Uzuru",
+      "icon": "🧿",
+      "rarity": "A",
+      "universe": "Continente Negro",
+      "hp": 22,
+      "pg": 10,
+      "lifesteal": 0.06,
+      "desc": "Talismã selvagem do Continente Negro (+22 HP, +10 PG, 6% Roubo de Vida)."
+    },
+    {
+      "id": "it_monoculo_gama",
+      "name": "Monóculo da Divisão Gama",
+      "icon": "🧐",
+      "rarity": "B+",
+      "universe": "CPJAUR",
+      "pg": 8,
+      "nx": 16,
+      "pierce": 0.08,
+      "desc": "Lente analítica de campo da CPJAUR (+8 PG, +16 NX, +8% Perfuração)."
+    }
   ]
 }

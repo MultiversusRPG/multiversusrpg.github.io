@@ -166,7 +166,7 @@ window.MVLife.BulkSim = (() => {
         originStats[ori.id] = originStats[ori.id] || { n: 0, w: 0 }; originStats[ori.id].n++;
         potStats[st.potential] = potStats[st.potential] || { n: 0, w: 0 }; potStats[st.potential].n++;
 
-        const totalDays = st.totalDays || 9;
+        const totalDays = st.totalDays || 14;
         for (let d = 1; d <= totalDays; d++) {
           st.day = d;
           if (window.MVLife?.PvE && st.pveWorld) {
@@ -196,7 +196,7 @@ window.MVLife.BulkSim = (() => {
           }
 
           const openZ = (st.adventureMap || []).filter((z) => !z.collapsed);
-          if (d >= 4 && openZ.length > 2) {
+          if ([3, 5, 7, 9, 11, 12, 13].includes(d) && openZ.length > 2) {
             const col = openZ.find((z) => !(st.feastZones || []).includes(z.name));
             if (col) col.collapsed = true;
           }
@@ -424,28 +424,66 @@ window.MVLife.BulkSim = (() => {
   }
 
   
-  function simSkillOrItemDuel(fA, fB, rounds = 6) {
-    const pgA = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fA, fA.classId || "vanguarda") : (fA.pg || 65);
-    const pgB = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fB, fB.classId || "vanguarda") : (fB.pg || 65);
+  function extractItemBonus(it) {
+    if (!it) return { pg: 0, hp: 0, def: 0, nx: 0, pierce: 0, lifesteal: 0 };
+    const m = it.mods || it.bonus || {};
+    const statSum = (m.corpo || 0) + (m.coordenacao || 0) + (m.sentidos || 0) + (m.mente || 0) + (m.charme || 0) + (m.comando || 0) + (m.poder || 0);
+    return {
+      pg: (it.pg || 0) + (m.pg || 0) + Math.round(statSum * 2.2),
+      hp: (it.hp || 0) + (m.hp || 0) + (m.corpo || 0) * 6,
+      def: (it.def || 0) + (m.def || 0) + (m.corpo || 0) * 1.2,
+      nx: (it.nx || 0) + (m.nx || 0) + (m.poder || 0) * 4,
+      pierce: (it.pierce || 0) + (m.pierce || 0),
+      lifesteal: (it.lifesteal || 0) + (m.lifesteal || 0)
+    };
+  }
+
+  function simBalancedDuel(fA, fB, aStartsFirst, rounds = 7) {
+    const pgA = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fA, "vanguarda") : (fA.pg || 65);
+    const pgB = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(fB, "vanguarda") : (fB.pg || 65);
     let hpA = fA.hpMax || 260, hpB = fB.hpMax || 260;
-    let nxA = fA.nexusMax || 100, nxB = fB.nexusMax || 100;
+    let nxA = fA.nexusMax || 110, nxB = fB.nexusMax || 110;
+    let shA = 0, shB = 0;
     const defA = fA.defense || 8, defB = fB.defense || 8;
     const actA = (fA.actives || [])[0] || null;
+    const actB = (fB.actives || [])[0] || null;
+
+    const doTurn = (atk, def, act, myHp, myHpMax, myNx, mySh, oppDef) => {
+      let dmg = Math.max(8, Math.round(atk * 0.40 + rnd(-4, 14) - oppDef * 0.36));
+      let nx = myNx, hp = myHp, sh = mySh;
+      if (act && nx >= (act.cost || 22)) {
+        nx -= (act.cost || 22);
+        if (act.healPct) hp = Math.min(myHpMax, hp + Math.round(myHpMax * (act.healPct / 100)));
+        if (act.shieldPct) sh += Math.round(myHpMax * (act.shieldPct / 100));
+        const mult = act.mult || (1 + ((act.bonusPg || 18) / 78));
+        dmg = Math.round(dmg * mult) + (act.pierce ? Math.round(oppDef * 0.36) : 0);
+      } else {
+        nx = Math.max(0, nx - 3);
+      }
+      if (actA && atk === pgA && fA.extraLifesteal) hp = Math.min(myHpMax, hp + Math.round(dmg * (fA.extraLifesteal / 100)));
+      return { dmg, nx, hp, sh };
+    };
 
     for (let r = 1; r <= rounds && hpA > 0 && hpB > 0; r++) {
-      let dmgA = Math.max(8, Math.round(pgA * 0.42 + rnd(2, 12) - defB * 0.35));
-      if (actA && nxA >= (actA.cost || 12)) {
-        nxA -= (actA.cost || 12);
-        if (actA.healPct) hpA = Math.min(fA.hpMax, hpA + Math.round(fA.hpMax * (actA.healPct / 100)));
-        const mult = actA.mult || (1 + ((actA.bonusPg || 18) / 85));
-        dmgA = Math.round(dmgA * mult) + (actA.pierce ? Math.round(defB * 0.35) : 0);
+      if (aStartsFirst) {
+        const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB);
+        hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
+        const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
+        if (hpB > 0) {
+          const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA);
+          hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
+          const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
+        }
       } else {
-        nxA = Math.max(0, nxA - 3);
+        const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA);
+        hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
+        const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
+        if (hpA > 0) {
+          const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB);
+          hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
+          const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
+        }
       }
-      const dmgB = Math.max(8, Math.round(pgB * 0.42 + rnd(2, 12) - defA * 0.35));
-      nxB = Math.max(0, nxB - 3);
-      hpB -= dmgA;
-      if (hpB > 0) hpA -= dmgB;
     }
     return hpA > hpB || (hpA === hpB && Math.random() < 0.5);
   }
@@ -453,11 +491,11 @@ window.MVLife.BulkSim = (() => {
   async function runSkillBalanceAudit({ rules, expansionData }, onProgress = null) {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const baseStats = { arcanismo: 64, atletismo: 64, experiencia: 64, vontade: 64, amizade: 60, saude: 100, unidades: 30 };
+    const refActive = { id: "_ref_act", name: "Ativa Padrão (Ref.)", cost: 22, bonusPg: 18, mult: 1.26 };
     const actives = rules.actives || [];
     const passives = rules.passives || [];
-    const actRows = [];
-    const pasRows = [];
-    const trials = 24;
+    const actRows = [], pasRows = [];
+    const trials = 40;
 
     for (let i = 0; i < actives.length; i++) {
       const a = actives[i];
@@ -465,24 +503,30 @@ window.MVLife.BulkSim = (() => {
       let w = 0;
       for (let t = 0; t < trials; t++) {
         const fA = window.MVLife.Stats.buildFighter({ name: "TestA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [a], passives: [] }, rules);
-        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [] }, rules);
-        if (simSkillOrItemDuel(fA, fB)) w++;
+        const fB = window.MVLife.Stats.buildFighter({ name: "RefB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [refActive], passives: [] }, rules);
+        if (simBalancedDuel(fA, fB, t % 2 === 0)) w++;
       }
       const wr = (w / trials) * 100;
-      const tag = wr >= 82 ? "🔴 OP" : (wr <= 42 ? "🔵 FRACA" : "🟢 OK");
-      actRows.push({ name: a.name, cost: a.cost || 12, uni: a.universe || "Base", wr, tag });
+      const tag = wr >= 70 ? "🔴 OP" : (wr <= 32 ? "🔵 FRACA" : "🟢 OK");
+      actRows.push({ name: a.name, cost: a.cost || 22, uni: a.universe || "Base", wr, tag });
     }
 
     for (let i = 0; i < passives.length; i++) {
       const pa = passives[i];
+      const pb = extractItemBonus(pa);
       let w = 0;
       for (let t = 0; t < trials; t++) {
-        const fA = window.MVLife.Stats.buildFighter({ name: "TestA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [pa] }, rules);
-        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [], passives: [] }, rules);
-        if (simSkillOrItemDuel(fA, fB)) w++;
+        const fA = window.MVLife.Stats.buildFighter({ name: "TestA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [refActive], passives: [pa] }, rules);
+        fA.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fA, "vanguarda") || 65) + pb.pg; fA._pgBalanced = true;
+        fA.hpMax = (fA.hpMax || 260) + pb.hp; fA.defense = (fA.defense || 8) + pb.def; fA.nexusMax = (fA.nexusMax || 110) + pb.nx;
+        const fB = window.MVLife.Stats.buildFighter({ name: "RefB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [refActive], passives: [] }, rules);
+        // Benchmark neutro de passiva (+5 PG, +10 HP, +3 Def) para média real ~50%
+        fB.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fB, "vanguarda") || 65) + 5; fB._pgBalanced = true;
+        fB.hpMax = (fB.hpMax || 260) + 10; fB.defense = (fB.defense || 8) + 3;
+        if (simBalancedDuel(fA, fB, t % 2 === 0)) w++;
       }
       const wr = (w / trials) * 100;
-      const tag = wr >= 74 ? "🔴 OP" : (wr <= 40 ? "🔵 FRACA" : "🟢 OK");
+      const tag = wr >= 72 ? "🔴 OP" : (wr <= 32 ? "🔵 FRACA" : "🟢 OK");
       pasRows.push({ name: pa.name, uni: pa.universe || pa.category || "Base", wr, tag });
     }
 
@@ -491,62 +535,63 @@ window.MVLife.BulkSim = (() => {
     pasRows.sort((a, b) => b.wr - a.wr);
 
     return [
-      `=== ⚡ BALANCEADOR DEFINITIVO DE HABILIDADES (${actives.length} ATIVAS + ${passives.length} PASSIVAS • ${trials} DUELOS CADA) ===`,
+      `=== ⚡ BALANCEADOR DE HABILIDADES (${actives.length} ATIVAS + ${passives.length} PASSIVAS • vs BENCHMARK PADRÃO • 50/50 INICIATIVA) ===`,
       `
-[1. RANKING DE ATIVAS (vs Lutador-Base sem Ativa)]`,
+[1. RANKING DE ATIVAS (vs Ativa Padrão 22 NX • Média ideal: 40%–65%)]`,
       ...actRows.map((r) => `• ${r.tag} | ${r.wr.toFixed(1).padStart(5)}% WR | ${String(r.cost).padStart(2)} NX | ${r.name} (${r.uni})`),
       `
-[2. RANKING DE PASSIVAS (vs Lutador-Base sem Passiva)]`,
+[2. RANKING DE PASSIVAS (vs Passiva Padrão • Média ideal: 35%–68%)]`,
       ...pasRows.map((r) => `• ${r.tag} | ${r.wr.toFixed(1).padStart(5)}% WR | ${r.name} (${r.uni})`),
       `
 [RESUMO]`,
-      `• Ativas OP (>=82%): ${actRows.filter((x) => x.wr >= 82).length} | Fracas (<=42%): ${actRows.filter((x) => x.wr <= 42).length}`,
-      `• Passivas OP (>=74%): ${pasRows.filter((x) => x.wr >= 74).length} | Fracas (<=40%): ${pasRows.filter((x) => x.wr <= 40).length}`
+      `• Ativas OP (>=70%): ${actRows.filter((x) => x.wr >= 70).length} | Fracas (<=32%): ${actRows.filter((x) => x.wr <= 32).length}`,
+      `• Passivas OP (>=72%): ${pasRows.filter((x) => x.wr >= 72).length} | Fracas (<=32%): ${pasRows.filter((x) => x.wr <= 32).length}`
     ].join("\n");
   }
 
   async function runItemBalanceAudit({ rules, expansionData }, onProgress = null) {
     if (window.MVLife?.PacksLoader?.ensureLoaded) await window.MVLife.PacksLoader.ensureLoaded(rules, expansionData);
     const baseStats = { arcanismo: 64, atletismo: 64, experiencia: 64, vontade: 64, amizade: 60, saude: 100, unidades: 30 };
+    const refActive = { id: "_ref_act", name: "Ativa Padrão", cost: 22, bonusPg: 18, mult: 1.26 };
     const bossDrops = [
       ...(window.MVLife._PACK_H?.miniBosses || []).map((b) => b.dropItem).filter(Boolean),
       ...(window.MVLife._PACK_H?.bosses || []).map((b) => b.dropItem).filter(Boolean)
     ];
     const items = [...(expansionData?.items || []), ...bossDrops];
     const rows = [];
-    const trials = 24;
+    const trials = 40;
 
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       if (i % 6 === 0) { onProgress?.(Math.round((i / Math.max(1, items.length)) * 100), `Testando Item ${i + 1}/${items.length}...`); await tickUi(); }
+      const ib = extractItemBonus(it);
       let w = 0;
       for (let t = 0; t < trials; t++) {
-        const fA = window.MVLife.Stats.buildFighter({ name: "ItemA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, items: [it] }, rules);
-        // Aplica bônus diretos do item (PG, HP, Def, NX)
-        fA.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fA, "vanguarda") || 65) + (it.pg || 0);
-        fA._pgBalanced = true;
-        fA.hpMax = (fA.hpMax || 260) + (it.hp || 0);
-        fA.defense = (fA.defense || 8) + (it.def || 0);
-        fA.nexusMax = (fA.nexusMax || 100) + (it.nx || 0);
-        const fB = window.MVLife.Stats.buildFighter({ name: "BaseB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, items: [] }, rules);
-        if (simSkillOrItemDuel(fA, fB)) w++;
+        const fA = window.MVLife.Stats.buildFighter({ name: "ItemA", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [refActive], items: [it] }, rules);
+        fA.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fA, "vanguarda") || 65) + ib.pg; fA._pgBalanced = true;
+        fA.hpMax = (fA.hpMax || 260) + ib.hp; fA.defense = (fA.defense || 8) + ib.def; fA.nexusMax = (fA.nexusMax || 110) + ib.nx;
+        // Oponente com Item Padrão Rank A de referência (+10 PG, +16 HP, +4 Def) para medir força relativa real!
+        const fB = window.MVLife.Stats.buildFighter({ name: "RefB", originId: "humano", classId: "vanguarda", potential: "A", locationId: "fissuras", stats: baseStats, actives: [refActive], items: [] }, rules);
+        fB.pg = (window.MVLife?.AITactics?.computeEffectivePg?.(fB, "vanguarda") || 65) + 10; fB._pgBalanced = true;
+        fB.hpMax = (fB.hpMax || 260) + 16; fB.defense = (fB.defense || 8) + 4;
+        if (simBalancedDuel(fA, fB, t % 2 === 0)) w++;
       }
       const wr = (w / trials) * 100;
-      const pScore = (it.pg || 0) * 2 + Math.round((it.hp || 0) * 0.4) + (it.def || 0) * 1.5 + Math.round((it.nx || 0) * 0.5) + (it.pierce || 0) * 10;
+      const pScore = Math.round(ib.pg * 2 + ib.hp * 0.4 + ib.def * 1.5 + ib.nx * 0.5 + ib.pierce * 10);
       const rar = String(it.rarity || "B");
-      const tag = (rar === "B" && wr >= 78) ? "🔴 FORTE P/ RANK B" : ((rar === "S" || rar === "MV") && wr < 58 ? "🔵 FRACO P/ RANK" : "🟢 OK");
+      const tag = (rar.startsWith("B") && wr >= 65) ? "🔴 FORTE P/ RANK B" : ((rar === "S" || rar === "SS" || rar === "MV") && wr < 52 ? "🔵 FRACO P/ RANK" : "🟢 OK");
       rows.push({ name: it.name, rar, uni: it.universe || "Base", pScore, wr, tag });
     }
 
     onProgress?.(100, "Concluído!");
     rows.sort((a, b) => b.wr - a.wr);
     return [
-      `=== 🎒 BALANCEADOR DEFINITIVO DE ITENS NO ESTOQUE (${items.length} ITENS • ${trials} DUELOS CADA) ===`,
+      `=== 🎒 BALANCEADOR DE ITENS NO ESTOQUE (${items.length} ITENS • vs ITEM PADRÃO RANK A • 50/50 INICIATIVA) ===`,
       ...rows.map((r) => `• ${r.tag.padEnd(17)} | ${r.wr.toFixed(1).padStart(5)}% WR | Poder ${String(r.pScore).padStart(3)} | Rank ${r.rar.padEnd(2)} | ${r.name} (${r.uni})`),
       `
 [RESUMO]`,
-      `• Itens mais impactantes: ${rows.slice(0, 3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`,
-      `• Itens menos impactantes: ${rows.slice(-3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`
+      `• Top 3 Mais Fortes: ${rows.slice(0, 3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`,
+      `• Top 3 Mais Modestos: ${rows.slice(-3).map((x) => x.name + " (" + x.wr.toFixed(0) + "%)").join(", ")}`
     ].join("\n");
   }
 

@@ -990,7 +990,7 @@
         '<button type="button" class="btn btn-green" data-day="conversar" title="Consome Manhã: aproxima-se de um rival para elevar Afinidade/Aliança">💬 Conversar (+Afin.)</button>' +
         '<button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome Manhã: explora 1 cena finita desta área">🧭 Explorar (' + (run.zoneExplorations?.[run.currentZone] ?? 2) + ' rest.)</button>' +
         '<button type="button" class="btn" id="btn-day-hide-turn" title="Consome Manhã: apaga rastros e reduz sua Exposição">🕵️ Se Ocultar (-Exp.)</button>' +
-        '<button type="button" class="btn" data-day="preparar" title="Consome Manhã: descansa e recupera +22% HP / +25% NX">⛺ Descansar (+HP/+NX)</button>' +
+        '<button type="button" class="btn" data-day="preparar" title="Consome Manhã: descansa e recupera +12% HP / +14% NX (+5%/+6% na Base)">⛺ Descansar (+HP/+NX)</button>' +
         '<button type="button" class="btn btn-purple" id="btn-war-origin-act" ' + (oriDisabled ? "disabled" : "") + ' title="Consome Manhã • ' + (oriDef.desc || "") + '">' + oriDef.icon + ' Origem: ' + oriDef.label + (run.originId === "humano" && !ws.humanCrafted ? (" (" + (ws.humanForgePct || 0) + "%)") : "") + '</button>' +
         (isDayClassAct ? ('<button type="button" class="btn btn-cyan" id="btn-war-class-act" title="Consome Manhã • ' + (clsDef.actionDesc || "") + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     } else {

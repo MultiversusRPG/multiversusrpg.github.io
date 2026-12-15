@@ -438,7 +438,7 @@ window.MVLife.Endgame = (() => {
       if (jm.claimed || jm.lost || jm.despawned || jm.claimedBy) return;
       // 1) Chance de um NPC na mesma zona (ou explorando) reivindicar a Joia!
       const npcHere = aliveRivals.find((r) => r.zone === jm.zone);
-      if (npcHere && (state.day || 1) >= 2 && Math.random() < 0.10) {
+      if (npcHere && (state.day || 1) >= 3 && Math.random() < 0.06) {
         jm.claimedBy = npcHere.name;
         jm.claimedById = npcHere.id;
         const def = JEWEL_DEFS.find((d) => d.id === jm.id);
@@ -457,7 +457,7 @@ window.MVLife.Endgame = (() => {
         return;
       }
       // 2) Pequena chance (6% por dia após o Dia 3) da Joia despawnar para o Nexus!
-      if ((state.day || 1) >= 4 && Math.random() < 0.04) {
+      if ((state.day || 1) >= 6 && Math.random() < 0.025) {
         jm.despawned = true;
         state.chronicle = state.chronicle || [];
         state.chronicle.unshift({

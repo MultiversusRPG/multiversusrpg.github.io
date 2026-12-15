@@ -975,8 +975,11 @@ window.MVLife.Run = (() => {
     state.adventureMap = state.mapAreas || state.adventureMap || [];
     state.rivals = rivals;
     state.day = 1;
+    state.totalDays = 14;
     state.phase = "adventure_day";
+    state.totalDays = 14;
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
+    if (state.mapAreas && state.feastZones) state.mapAreas._feastZones = state.feastZones;
     if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
     if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(state, rules);
     if (window.MVLife?.PvE?.initPveMapState) window.MVLife.PvE.initPveMapState(state, window.MVLife._PACK_H);
@@ -1035,11 +1038,11 @@ window.MVLife.Run = (() => {
     const localRival = alive.find((r) => r.zone === state.currentZone) || alive[0];
 
     if (action === "procurar_base" && hiddenRival) {
-      hiddenRival.infoKnown = Math.min(100, (hiddenRival.infoKnown || 15) + 20);
+      hiddenRival.infoKnown = Math.min(100, (hiddenRival.infoKnown || 10) + 12); hiddenRival.info = hiddenRival.infoKnown;
       hiddenRival.hideoutFound = true;
       const msg = `Você rastreou sinais diurnos e descobriu o esconderijo de ${hiddenRival.infoKnown >= 25 ? hiddenRival.name : "um Ser"} em ${hiddenRival.zone}!`;
       state.infoHistory.push(`Dia ${state.day}: Esconderijo de ${hiddenRival.name} encontrado (${hiddenRival.zone})`);
-      pushChron(state, "🗺️ " + msg, ["Esconderijo Descoberto", "Info +20%"]);
+      pushChron(state, "🗺️ " + msg, ["Esconderijo Descoberto", "Info +12%"]);
     } else if (action === "investigar" && localRival) {
       localRival.infoKnown = Math.min(100, (localRival.infoKnown || 15) + 25);
       if (localRival.infoKnown >= 40) localRival.hideoutFound = true;
@@ -1051,9 +1054,12 @@ window.MVLife.Run = (() => {
       state.temperament.compaixao += 1;
       pushChron(state, `💬 Conversou com ${localRival.infoKnown >= 25 ? localRival.name : "um Ser"} durante o dia.`, [`Afinidade ${localRival.affinity > 0 ? "+" : ""}${localRival.affinity}`]);
     } else if (action === "preparar") {
-      state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.22));
-      state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * 0.25));
-      pushChron(state, `⛺ Reforçou seu esconderijo em ${state.currentZone}.`, ["HP +22%", "Nexus +25%"]);
+      const inBase = state.playerBase?.zone === state.currentZone;
+      const hpP = inBase ? 0.17 : 0.12;
+      const nxP = inBase ? 0.20 : 0.14;
+      state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * hpP));
+      state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * nxP));
+      pushChron(state, `⛺ Descansou ${inBase ? "na sua Base fortalecida" : "no setor"} em ${state.currentZone}.`, [`HP +${Math.round(hpP * 100)}%`, `NX +${Math.round(nxP * 100)}%`]);
     } else if (action === "explorar") {
       const curArea = window.MVLife?.Map?.getAreaById?.(state.mapAreas, state.currentAreaId);
       const areaPool = curArea?.events?.length ? curArea.events : eventsData.dayEvents;
@@ -1208,10 +1214,10 @@ window.MVLife.Run = (() => {
     if (action === "recon" && alive.length) {
       const reconPool = adjAlive.length ? adjAlive : alive;
       const target = reconPool.find((r) => !r.hideoutFound) || pick(reconPool);
-      target.infoKnown = Math.min(100, (target.infoKnown || 15) + 30);
+      target.infoKnown = Math.min(100, (target.infoKnown || 10) + 18); target.info = target.infoKnown;
       target.hideoutFound = true;
       state.infoHistory.push(`Noite ${state.day}: Reconhecimento revelou esconderijo de ${target.name} (Info ${target.infoKnown}%)`);
-      pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", "Info +30%"]);
+      pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", "Info +18%"]);
 
       // Risco real: sair para reconhecer à noite permite que outro participante te ataque!
       if (adjAlive.length && Math.random() < 0.48) {
@@ -1339,23 +1345,23 @@ window.MVLife.Run = (() => {
     /* NIGHT_NPC_CLASH_HOOK */
     if (window.MVLife?.AITactics?.runStrategicWarTurn) {
       window.MVLife.AITactics.runStrategicWarTurn(state);
-      // 2º turno de chance de confronto se ainda houver muitos vivos (garante guerra viva com baixas reais!)
-      if ((state.rivals || []).filter((r) => r.alive && !r.surrendered).length >= 5) {
-        window.MVLife.AITactics.runStrategicWarTurn(state);
-      }
+      // Em guerras de 14 dias, 1 turno estratégico por noite mantém ritmo dramático até o Feast!
     }
     if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
     if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(state);
     const f = state.fighter;
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
-    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Math.min(0.75, 0.25 + f.attrs.corpo * 0.015) * fator));
-    f.nexus = Math.min(f.nexusMax, f.nexus + Math.round((4 + Math.floor(f.attrs.poder * 1.0)) * fator));
+    const _inBaseRest = state.playerBase?.zone === state.currentZone;
+    const _travPen = state.movedOnDay === state.day ? 0.65 : 1.0;
+    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.18, 0.10 + (f.attrs?.corpo || 10) * 0.004) + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
+    f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * (0.13 + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
+    window.MVLife?.ClassActions?.onPlayerRestOrDawn?.(state, false);
     state.masterManaMax = f.nexusMax || 100;
     state.masterMana = state.masterManaMax;
     state.rivals.forEach((r) => {
       if (!r.alive) return;
-      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.25));
-      r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.30));
+      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.12));
+      r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.16));
     });
 
     const worldEvents = window.MVLife?.AI?.simulateNpcWorldTurn?.(state) || [];
@@ -1772,8 +1778,8 @@ window.MVLife.Run = (() => {
     state.playerBase = { zone: state.currentZone, level: (state.playerBase?.zone === state.currentZone ? (state.playerBase.level || 1) + 1 : 1) };
     const f = state.fighter;
     if (f) {
-      f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.14));
-      f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.16));
+      f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * 0.08));
+      f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * 0.10));
     }
     pushChron(state, `🏕️ Você construiu/fortificou sua Base em ${state.currentZone} (Nível ${state.playerBase.level}). Defesa e recuperação reforçadas neste setor!`, [`Base Nv.${state.playerBase.level}`]);
     if (window.MVLife?.Intel?.runNpcIntelTurn) window.MVLife.Intel.runNpcIntelTurn(state);
@@ -1857,16 +1863,16 @@ window.MVLife.Run = (() => {
       renderedText: `[${state.currentZone} • Restantes: ${res.remAfter}] ${sc.log}${res.extraNote || ""} Como você decide aproveitar essa descoberta?`,
       choices: [
         {
-          label: "⚡ Aprofundar a busca (Alto ganho: +14% NX, +18 Uni e pista de rival | Risco -8% HP)",
+          label: "⚡ Aprofundar a busca (Alto ganho: +10% NX, +18 Uni e pista de rival | Risco -8% HP)",
           effects: { unidades: 18, experiencia: 6, saude: -8 },
-          healNxPct: 14,
+          healNxPct: 10,
           infoGain: 14,
           log: `[${sc.title}] Você arriscou ir mais fundo em ${state.currentZone} e extraiu recursos raros (+18 Uni, +14% NX, +14% Info)!`
         },
         {
-          label: "🛡️ Aproveitar com cautela (+16% HP, +12% NX e coleta segura)",
-          healHpPct: 16,
-          healNxPct: 12,
+          label: "🛡️ Aproveitar com cautela (+8% HP, +8% NX e coleta segura)",
+          healHpPct: 8,
+          healNxPct: 8,
           effects: { vontade: 5 },
           log: `[${sc.title}] Você coletou os benefícios do local sem se expor (+16% HP, +12% NX).`
         },

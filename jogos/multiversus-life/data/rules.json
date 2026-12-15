@@ -425,7 +425,8 @@
       "attr": "coordenacao",
       "bonusPg": 18,
       "penetration": 0.2,
-      "desc": "Golpe focado Anti-Unidade. Perfura 20% da redução do alvo."
+      "desc": "Golpe focado Anti-Unidade. Perfura 20% da redução do alvo.",
+      "cost": 23
     },
     {
       "id": "a_ruptura",
@@ -436,7 +437,8 @@
       "attr": "poder",
       "bonusPg": 26,
       "penetration": 0.3,
-      "desc": "Impacto Anti-Fortaleza pesado. Estilhaça barreiras e guardas."
+      "desc": "Impacto Anti-Fortaleza pesado. Estilhaça barreiras e guardas.",
+      "cost": 23
     },
     {
       "id": "a_varredura",
@@ -447,7 +449,8 @@
       "attr": "poder",
       "bonusPg": 22,
       "penetration": 0.1,
-      "desc": "Onda Anti-Exército em área. Excelente contra múltiplos alvos."
+      "desc": "Onda Anti-Exército em área. Excelente contra múltiplos alvos.",
+      "cost": 23
     },
     {
       "id": "a_sobreguarda",
@@ -459,7 +462,8 @@
       "effectType": "buff_def",
       "value": 16,
       "attr": "mente",
-      "desc": "Duradoura (3 turnos): +16 Redução Real e regenera +4% HP por turno."
+      "desc": "Duradoura (3 turnos): +16 Redução Real e regenera +4% HP por turno.",
+      "cost": 23
     },
     {
       "id": "a_corrosao",
@@ -471,7 +475,8 @@
       "effectType": "dot",
       "value": 6,
       "attr": "poder",
-      "desc": "Duradoura (3 turnos): causa 6% de HP em queimadura por turno no alvo."
+      "desc": "Duradoura (3 turnos): causa 6% de HP em queimadura por turno no alvo.",
+      "cost": 23
     }
   ]
 }
