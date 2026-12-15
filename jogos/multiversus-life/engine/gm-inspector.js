@@ -130,8 +130,44 @@ window.MVLife.GMInspector = (() => {
     });
     run.stats = { arcanismo: 70, atletismo: 70, experiencia: 70, vontade: 70, amizade: 65, saude: 100, unidades: 100 };
     run.potentialRevealed = true;
+    run.acquiredActives = (d.rules?.actives || []).slice(0, 2);
     run._isSim = false;
     return run;
+  }
+
+
+  function runPveLoopSafe(run, maxRounds = 25) {
+    if (!run?.activePve) return { ok: false, error: "activePve não foi inicializado pelo encontro." };
+    const snap = {
+      targetName: run.activePve.enemies?.[0]?.name || "Inimigo",
+      enemyHpStart: (run.activePve.enemies || []).reduce((s, e) => s + (e.hpMax || e.hp || 0), 0),
+      enemyHpEnd: (run.activePve.enemies || []).reduce((s, e) => s + Math.max(0, e.hp || 0), 0),
+      playerHpStart: run.activePve.player?.hp || run.fighter?.hp || 0,
+      playerHpEnd: run.activePve.player?.hp || run.fighter?.hp || 0,
+      rounds: 0,
+      finished: Boolean(run.activePve.finished),
+      victory: Boolean(run.activePve.victory),
+      logs: (run.activePve.logs || []).slice(0, 8)
+    };
+    while (run.activePve && !run.activePve.finished && snap.rounds < maxRounds) {
+      snap.rounds++;
+      const p = run.activePve.player || run.fighter || {};
+      const act0 = (p.actives || [])[0];
+      const canAct = Boolean(act0 && (p.nexus || 0) >= (act0.cost || 22) && snap.rounds % 2 === 1);
+      window.MVLife.PvE.stepPveTurn(run, canAct ? "active" : "basic", canAct ? 0 : -1, 0);
+      if (run.activePve) {
+        snap.enemyHpEnd = (run.activePve.enemies || []).reduce((s, e) => s + Math.max(0, e.hp || 0), 0);
+        snap.playerHpEnd = Math.max(0, run.activePve.player?.hp || 0);
+        snap.finished = Boolean(run.activePve.finished);
+        snap.victory = Boolean(run.activePve.victory);
+        snap.logs = (run.activePve.logs || []).slice(0, 8);
+      } else {
+        snap.finished = true;
+        snap.playerHpEnd = Math.max(0, run.fighter?.hp || 0);
+        snap.victory = snap.playerHpEnd > 0 && run.phase !== "ended";
+      }
+    }
+    return { ok: true, ...snap };
   }
 
   function runQuestSimulation(qId, kind, deps) {
@@ -165,13 +201,10 @@ window.MVLife.GMInspector = (() => {
               window.MVLife._SIM_MODE = false;
               window.MVLife.Run.resolveCycleEvent(cRun, ci, d.rules, d.expansionData);
               if (cRun.phase !== "pve_combat" || !cRun.activePve) throw new Error("Não abriu pve_combat");
-              let rds = 0;
-              while (cRun.activePve && !cRun.activePve.finished && rds < 14) {
-                rds++;
-                window.MVLife.PvE.stepPveTurn(cRun, rds % 2 === 1 ? "active" : "basic", 0, 0);
-              }
-              const resLbl = cRun.activePve?.victory ? `Vitória em ${rds}t` : (cRun.activePve?.finished ? `Derrota/Fim em ${rds}t` : `Em curso (${rds}t)`);
-              tags.push(`⚔️ Combate Real OK (${ch.questCombat.enemy?.name}: ${resLbl})`);
+              const simCb = runPveLoopSafe(cRun, 25);
+              if (!simCb.ok) throw new Error(simCb.error);
+              const resLbl = simCb.victory ? `🏆 Vitória em ${simCb.rounds}t` : (simCb.finished ? `💀 Derrota em ${simCb.rounds}t` : `Em curso (${simCb.rounds}t)`);
+              tags.push(`⚔️ Combate Real OK (${simCb.targetName}: ${resLbl} | Inimigo ${simCb.enemyHpEnd}/${simCb.enemyHpStart} HP | Jogador ${simCb.playerHpEnd}/${simCb.playerHpStart} HP)`);
             } catch (e) {
               errors++;
               tags.push(`❌ ERRO COMBATE: ${e.message}`);
@@ -324,14 +357,14 @@ window.MVLife.GMInspector = (() => {
           if (mode === "boss") { run.pveWorld.boss.alive = true; run.pveWorld.boss.zone = run.currentZone; }
           const res = window.MVLife.PvE.startPveEncounter(run, mode, { withTeam: false });
           if (!res.ok) throw new Error(res.msg);
-          let rds = 0;
-          while (run.activePve && !run.activePve.finished && rds < 14) {
-            rds++;
-            window.MVLife.PvE.stepPveTurn(run, rds % 2 === 1 ? "active" : "basic", 0, 0);
-          }
-          lines.push(`Alvo: ${run.activePve.enemies?.[0]?.name || mode} | Rodadas: ${rds} | Desfecho: ${run.activePve.victory ? "🏆 Vitória" : "💀 Derrota/Fim"}`);
-          (run.activePve.logs || []).slice(0, 6).forEach((l) => lines.push(`  • ${l}`));
-          lines.push(`\n✔ Encontro ${mode.toUpperCase()} operacional!`);
+          const simCb = runPveLoopSafe(run, 25);
+          if (!simCb.ok) throw new Error(simCb.error);
+          const statusLbl = simCb.victory ? "🏆 Vitória" : (simCb.finished ? "💀 Derrota (Jogador caiu)" : "⏳ Luta longa (parcelável com Recuo)");
+          lines.push(`Alvo: ${simCb.targetName} | Rodadas: ${simCb.rounds} | Desfecho: ${statusLbl}`);
+          lines.push(`HP Inimigo: ${simCb.enemyHpStart} → ${simCb.enemyHpEnd} | HP Jogador: ${simCb.playerHpStart} → ${simCb.playerHpEnd}`);
+          lines.push("");
+          (simCb.logs || []).slice(0, 6).forEach((l) => lines.push(`  • ${l}`));
+          lines.push(`\n✔ Encontro ${mode.toUpperCase()} 100% operacional (dano real contabilizado)!`);
         } else if (mode === "jewel") {
           window.MVLife.Endgame.initWarJewels(run);
           const eg = window.MVLife.Endgame.ensureEndgameState(run);

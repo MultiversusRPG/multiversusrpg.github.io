@@ -527,8 +527,8 @@ window.MVLife.Quests.applyQuestRewards = function applyQuestRewards(state, rw) {
   if (window.MVLife?.Endgame) {
     const eg = window.MVLife.Endgame.ensureEndgameState(state);
     if (rw.bountyReset) { eg.bounty = 0; notes.push("🛰️ Cartaz CPJAUR Limpo"); }
-    if (rw.bountyAdd) window.MVLife.Endgame.recordReputation(state, { bountyAdd: rw.bountyAdd });
-    if (rw.dragonAdd) window.MVLife.Endgame.recordReputation(state, { dragonAdd: rw.dragonAdd });
+    if (rw.bountyAdd) { window.MVLife.Endgame.recordReputation(state, { bountyAdd: rw.bountyAdd }); notes.push(`🛰️ +${Number(rw.bountyAdd).toLocaleString("pt-BR")} Cartaz CPJAUR`); }
+    if (rw.dragonAdd) { window.MVLife.Endgame.recordReputation(state, { dragonAdd: rw.dragonAdd }); notes.push(`🦅 +${rw.dragonAdd} Patente D.R.A.G.O.N.`); }
   }
   return notes;
 };
