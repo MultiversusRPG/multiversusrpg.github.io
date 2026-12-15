@@ -758,3 +758,464 @@ window.MVLife.Quests.buildQuestEpiloguesHtml = function buildQuestEpiloguesHtml(
       <div class="q-epilogues-grid">${cards}</div>
     </div>`;
 };
+
+// ==================== REWORK v2.7 DOS 3 EVENTOS GLOBAIS (COMBATE REAL + TESTES RPG) ====================
+window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobalStepEvent(state, globalId, step = 1) {
+  const s = Number(step) || 1;
+  const st = state?.stats || { atletismo: 50, arcanismo: 50, experiencia: 50, vontade: 50, amizade: 50 };
+
+  if (globalId === "g_baki") {
+    if (s === 1) {
+      return {
+        id: "gbaki_1",
+        npcName: "🔥 Evento Global • Torneio do Baki (Luta 1/3)",
+        renderedText: "[EVENTO GLOBAL • TORNEIO CLANDESTINO DO BAKI — LUTA 1/3] A arena subterrânea sob a cidade ferve com gritos e apostas! Um lutador peso-pesado entra na jaula apontando para você. Vencer rende fama e poder real, mas perder pode custar caro.",
+        choices: [
+          {
+            label: "⚔️ Entrar na jaula contra o Campeão Subterrâneo (Combate Real!)",
+            questCombat: {
+              enemy: {
+                name: "Campeão Subterrâneo (1ª Luta)", icon: "🥊",
+                hp: 155, pg: 50, def: 9, xp: 90, uni: 26,
+                skills: [
+                  { name: "Gancho Demolidor", mult: 1.34, aoe: false, log: "Um soco seco faz o piso da jaula tremer!" }
+                ]
+              },
+              onWin: {
+                globalNext: { id: "g_baki", nextStep: 2 },
+                effects: { atletismo: 10, vontade: 6, unidades: 24 },
+                temp: { obsessao: 2 },
+                log: "Vitória esmagadora na 1ª luta! A plateia urrou seu nome e abriu caminho para a semifinal!"
+              }
+            },
+            log: "Você atravessou o portão de ferro da jaula subterrânea!"
+          },
+          {
+            label: "🎲 Apostar na luta e estudar os estilos marciais das arquibancadas (Teste Experiência)",
+            statCheck: {
+              stat: "experiencia", target: 54,
+              onFail: {
+                effects: { unidades: -12, experiencia: 5 },
+                globalEnd: "g_baki",
+                log: "Sua aposta furou quando o favorito caiu no 1º round (-12 Uni), mas você saiu inteiro."
+              }
+            },
+            effects: { unidades: 28, experiencia: 10 },
+            temp: { ambicao: 1 },
+            globalEnd: "g_baki",
+            log: "Você leu os movimentos da jaula com precisão e dobrou sua aposta sem arriscar um osso (+28 Uni, +10 Exp)!"
+          }
+        ]
+      };
+    }
+    if (s === 2) {
+      return {
+        id: "gbaki_2",
+        npcName: "🔥 Evento Global • Torneio do Baki (Semifinal 2/3)",
+        renderedText: "[EVENTO GLOBAL • TORNEIO DO BAKI — SEMIFINAL 2/3] Os holofotes iluminam a jaula! Seu adversário na semifinal é um Mestre Kaioh de artes marciais ancestrais, capaz de redirecionar força bruta com um toque.",
+        choices: [
+          {
+            label: "⚔️ Enfrentar o Mestre Kaioh em duelo direto (Combate Real!)",
+            questCombat: {
+              enemy: {
+                name: "Mestre Kaioh da Arena (Semifinal)", icon: "🥋",
+                hp: 195, pg: 58, def: 12, xp: 120, uni: 34,
+                skills: [
+                  { name: "Shaori (Absorção & Contra-Golpe)", mult: 1.38, aoe: false, log: "O Mestre Kaioh relaxa o corpo e devolve todo o impacto!" },
+                  { name: "Palma dos Cem Anos", mult: 1.34, aoe: false, log: "Um golpe de chi atravessa sua guarda!" }
+                ]
+              },
+              onWin: {
+                globalNext: { id: "g_baki", nextStep: 3 },
+                effects: { atletismo: 12, vontade: 8, unidades: 34 },
+                temp: { obsessao: 2 },
+                log: "Você superou o Mestre Kaioh na semifinal! Apenas o monstro da jaula separa você do título!"
+              }
+            },
+            log: "O Mestre Kaioh faz uma reverência fria — a semifinal começou!"
+          },
+          {
+            label: "🧠 Quebrar o ritmo do Kaioh com finta técnica (Teste Atletismo — falha força Combate!)",
+            statCheck: {
+              stat: "atletismo", target: 66,
+              onFail: {
+                questCombat: {
+                  enemy: {
+                    name: "Mestre Kaioh da Arena (Semifinal)", icon: "🥋",
+                    hp: 195, pg: 58, def: 12, xp: 120, uni: 34,
+                    skills: [{ name: "Shaori (Contra-Golpe)", mult: 1.38, aoe: false, log: "O Kaioh leu sua finta e contra-atacou!" }]
+                  },
+                  onWin: {
+                    globalNext: { id: "g_baki", nextStep: 3 },
+                    effects: { atletismo: 10, vontade: 6 },
+                    log: "Sua finta falhou, mas você venceu o Mestre Kaioh na raça e chegou à final!"
+                  }
+                },
+                log: "O Mestre Kaioh antecipou sua finta — agora a luta vai até o fim!"
+              }
+            },
+            effects: { atletismo: 12, experiencia: 10, saude: -6 },
+            globalNext: { id: "g_baki", nextStep: 3 },
+            log: "Você quebrou a postura do Shaori num golpe limpo e garantiu vaga na Grande Final!"
+          },
+          {
+            label: "🏳️ Retirar-se agora com a fama e o prêmio conquistado (+22 Uni, +Ami)",
+            effects: { unidades: 22, amizade: 8, experiencia: 6 },
+            temp: { justica: 1 },
+            globalEnd: "g_baki",
+            log: "Você deixou a jaula vivo e aplaudido após vencer a 1ª rodada (+22 Uni)."
+          }
+        ]
+      };
+    }
+    return {
+      id: "gbaki_3",
+      npcName: "🔥 Evento Global • Torneio do Baki (Final 3/3)",
+      renderedText: "[EVENTO GLOBAL • TORNEIO DO BAKI — GRANDE FINAL 3/3] O silêncio toma a arena subterrânea. A pressão muscular no centro da jaula parece dobrar a gravidade: O Ogro da Arena sorri aguardando o último desafiante.",
+      choices: [
+        {
+          label: "⚔️ Desafiar O Ogro da Arena pelo cinturão (Combate Real de Chefe! +Faixa Rank A+ & +1 SP)",
+          questCombat: {
+            enemy: {
+              name: "O Ogro da Arena (Final do Continente)", icon: "👹",
+              hp: 250, pg: 67, def: 14, xp: 165, uni: 60,
+              skills: [
+                { name: "Costas do Demônio", mult: 1.45, aoe: false, log: "Os músculos das costas do Ogro formam um rosto demoníaco — impacto brutal!" },
+                { name: "Chicote de Aço", mult: 1.38, aoe: true, log: "Um golpe ultrassônico estoura o ar da jaula inteira!" }
+              ],
+              dropItem: {
+                id: "it_gbaki_belt",
+                name: "Faixa do Campeão Subterrâneo",
+                icon: "🥋",
+                rarity: "A+",
+                universe: "Global • Torneio Baki",
+                pg: 16, hp: 28, def: 9,
+                desc: "Troféu máximo conquistado ao derrotar o Ogro na jaula (+16 PG, +28 HP, +9 Def)."
+              }
+            },
+            onWin: {
+              globalNext: { id: "g_baki", winAll: true, endingId: "g_baki_champ" },
+              questRewards: { grantSystemPoint: 1 },
+              effects: { atletismo: 18, vontade: 14, unidades: 60 },
+              temp: { obsessao: 3 },
+              log: "HISTÓRICO! Você derrubou O Ogro da Arena em combate real e sagrou-se Campeão do Torneio do Baki (+1 SP + Faixa A+)!"
+            }
+          },
+          log: "O Ogro estala os dedos e o portão da jaula se tranca — a Grande Final começou!"
+        },
+        {
+          label: "🏳️ Encerrar sua participação como Finalista Honrado (+35 Uni, +10 Ami)",
+          effects: { unidades: 35, amizade: 10, experiencia: 8 },
+          temp: { justica: 1 },
+          globalEnd: "g_baki",
+          log: "Você saiu inteiro como finalista respeitado do Torneio Subterrâneo (+35 Uni)."
+        }
+      ]
+    };
+  }
+
+  if (globalId === "g_ruin") {
+    if (s === 1) {
+      return {
+        id: "gruin_1",
+        npcName: "🖤 Evento Global • A Ruína de Viego (1/3)",
+        renderedText: "[EVENTO GLOBAL • SURVIVAL DA RUÍNA — ETAPA 1/3] A cicatriz verde no céu da Dimensão X se rasga! A Névoa Negra de Viego desce sobre as ruas corrompendo mortos e maldições em segundos. O sinal de evacuação da D.R.A.G.O.N. pisca do outro lado da praça!",
+        choices: [
+          {
+            label: "⚔️ Abrir caminho à força contra os Espectros da Névoa (Combate Real!)",
+            questCombat: {
+              enemy: {
+                name: "Horda de Espectros da Névoa", icon: "👻",
+                hp: 165, pg: 52, def: 9, xp: 95, uni: 24,
+                skills: [{ name: "Garras da Ruína", mult: 1.35, aoe: true, log: "Mãos espectrais emergem da névoa verde drenando calor!" }]
+              },
+              onWin: {
+                globalNext: { id: "g_ruin", nextStep: 2 },
+                effects: { atletismo: 10, vontade: 8 },
+                temp: { justica: 2 },
+                log: "Você dispersou os Espectros da Névoa e alcançou a zona de contenção!"
+              }
+            },
+            log: "Os Espectros avançam pela névoa verde — combate real iniciado!"
+          },
+          {
+            label: "🏃 Romper o cerco em velocidade máxima (Teste Atletismo)",
+            statCheck: {
+              stat: "atletismo", target: 56,
+              onFail: {
+                effects: { atletismo: 6, saude: -12 },
+                globalNext: { id: "g_ruin", nextStep: 2 },
+                log: "A Névoa alcançou seus calcanhares queimando sua vitalidade (-12 Saúde), mas você atravessou o primeiro cerco!"
+              }
+            },
+            effects: { atletismo: 10, vontade: 6, saude: -4 },
+            temp: { justica: 1 },
+            globalNext: { id: "g_ruin", nextStep: 2 },
+            log: "Você cruzou a praça antes que a Névoa fechasse as saídas!"
+          },
+          {
+            label: "🧿 Queimar 18 Unidades em talismãs de contenção para atravessar seguro",
+            effects: { unidades: -18, saude: -4 },
+            globalNext: { id: "g_ruin", nextStep: 2 },
+            log: "Os talismãs repeliram a Névoa Negra enquanto você avançava (-18 Uni)."
+          }
+        ]
+      };
+    }
+    if (s === 2) {
+      return {
+        id: "gruin_2",
+        npcName: "🖤 Evento Global • A Ruína de Viego (2/3)",
+        renderedText: "[EVENTO GLOBAL • SURVIVAL DA RUÍNA — ETAPA 2/3] A Névoa Negra invade sua mente com ecos do luto infinito de Viego por Isobel. Sobreviventes ao redor começam a cair de joelhos paralisados pelo desespero.",
+        choices: [
+          {
+            label: "🧠 Sustentar a sanidade e guiar os sobreviventes (Teste Vontade)",
+            statCheck: {
+              stat: "vontade", target: 60,
+              onFail: {
+                effects: { vontade: 6, saude: -12 },
+                globalNext: { id: "g_ruin", nextStep: 3 },
+                log: "O luto primordial esmagou seu fôlego (-12 Saúde), mas você recusou ceder e alcançou a torre do transmissor!"
+              }
+            },
+            effects: { vontade: 12, amizade: 8, saude: -4 },
+            temp: { justica: 2, compaixao: 2 },
+            globalNext: { id: "g_ruin", nextStep: 3 },
+            log: "Sua determinação afastou os sussurros do Fim e salvou dezenas de civis no caminho!"
+          },
+          {
+            label: "✨ Erguer uma barreira arcana contra a corrupção (Teste Arcanismo)",
+            statCheck: {
+              stat: "arcanismo", target: 60,
+              onFail: {
+                effects: { arcanismo: 6, saude: -11 },
+                globalNext: { id: "g_ruin", nextStep: 3 },
+                log: "A barreira rachou sob o peso da Ruína (-11 Saúde), mas segurou tempo suficiente para avançar!"
+              }
+            },
+            effects: { arcanismo: 12, experiencia: 8 },
+            temp: { justica: 1 },
+            globalNext: { id: "g_ruin", nextStep: 3 },
+            log: "Seu selo arcano purificou um corredor inteiro através da Névoa Negra!"
+          },
+          {
+            label: "🧿 Queimar 18 Unidades em selos de proteção da D.R.A.G.O.N.",
+            effects: { unidades: -18, saude: -4 },
+            globalNext: { id: "g_ruin", nextStep: 3 },
+            log: "Os selos mantiveram sua mente blindada até a torre do transmissor (-18 Uni)."
+          }
+        ]
+      };
+    }
+    return {
+      id: "gruin_3",
+      npcName: "🖤 Evento Global • A Ruína de Viego (Final 3/3)",
+      renderedText: "[EVENTO GLOBAL • SURVIVAL DA RUÍNA — ETAPA 3/3] Você alcança o transmissor da D.R.A.G.O.N. no topo da torre — mas um Cavaleiro Arruinado de Viego emerge da névoa verde para destruir a antena antes que o sinal chegue ao Aliado!",
+      choices: [
+        {
+          label: "⚔️ Enfrentar o Cavaleiro Arruinado de Viego (Combate Real de Chefe! +Relíquia A+, +35 D.R.A.G.O.N. & +1 SP)",
+          questCombat: {
+            enemy: {
+              name: "Cavaleiro Arruinado da Névoa", icon: "🖤",
+              hp: 230, pg: 63, def: 13, xp: 150, uni: 42,
+              skills: [
+                { name: "Espada da Ruína Espectral", mult: 1.42, aoe: false, log: "Uma lâmina verde-esmeralda rasga a torre!" },
+                { name: "Mortalha do Rei", mult: 1.35, aoe: true, log: "A Névoa sufoca toda a plataforma do transmissor!" }
+              ],
+              dropItem: {
+                id: "it_gruin_beacon",
+                name: "Selo de Contenção da D.R.A.G.O.N.",
+                icon: "🦅",
+                rarity: "A+",
+                universe: "Global • Ruína",
+                pg: 14, hp: 24, nx: 20, def: 8,
+                desc: "Concedido pela D.R.A.G.O.N. aos heróis que defenderam o transmissor (+14 PG, +24 HP, +20 NX, +8 Def)."
+              }
+            },
+            onWin: {
+              globalNext: { id: "g_ruin", winAll: true, endingId: "g_ruin_ally" },
+              questRewards: { grantSystemPoint: 1, dragonAdd: 35 },
+              effects: { vontade: 14, experiencia: 12, unidades: 40 },
+              temp: { justica: 3 },
+              log: "O Cavaleiro Arruinado foi banido e o sinal chegou ao Aliado! A D.R.A.G.O.N. condecorou você (+1 SP, +35 Patente + Selo A+)!"
+            }
+          },
+          log: "O Cavaleiro Arruinado ergue sua montante verde — a batalha pela torre começou!"
+        },
+        {
+          label: "📡 Calibrar o transmissor sob ataque e evacuar (Teste Experiência 64)",
+          statCheck: {
+            stat: "experiencia", target: 64,
+            onFail: {
+              effects: { experiencia: 8, saude: -16 },
+              globalNext: { id: "g_ruin", winAll: true, endingId: "g_ruin_ally" },
+              log: "O sinal saiu distorcido enquanto você escapava ferido da torre (-16 Saúde), mas a D.R.A.G.O.N. recebeu o alerta!"
+            }
+          },
+          effects: { experiencia: 14, vontade: 10, unidades: 24 },
+          questRewards: { dragonAdd: 20 },
+          temp: { justica: 2 },
+          globalNext: { id: "g_ruin", winAll: true, endingId: "g_ruin_ally" },
+          log: "Frequência travada no último segundo! O sinal de emergência chegou limpo ao Aliado (+20 D.R.A.G.O.N.)!"
+        }
+      ]
+    };
+  }
+
+  // g_shadows — Expedição à Terra das Sombras (3 Camadas com Combate Real + Extração!)
+  if (s === 1) {
+    return {
+      id: "gshad_1",
+      npcName: "🌑 Evento Global • Terra das Sombras (Camada 1/3)",
+      renderedText: "[EVENTO GLOBAL • EXPEDIÇÃO À TERRA DAS SOMBRAS — CAMADA 1/3] Além das muralhas de Roma e Delfos, o solo envenenado da antiga guerra de Sunna brilha com relíquias intocadas — mas predadores corrompidos patrulham a fronteira.",
+      choices: [
+        {
+          label: "⚔️ Caçar os Predadores das Sombras e tomar a 1ª relíquia (Combate Real!)",
+          questCombat: {
+            enemy: {
+              name: "Matilha Corrompida das Sombras", icon: "🌑",
+              hp: 165, pg: 53, def: 9, xp: 95, uni: 30,
+              skills: [{ name: "Mordida Venenosa de Sunna", mult: 1.35, aoe: false, log: "Feras sombrias atacam em enxame no solo tóxico!" }]
+            },
+            onWin: {
+              globalNext: { id: "g_shadows", nextStep: 2 },
+              effects: { arcanismo: 10, atletismo: 10, unidades: 28 },
+              temp: { ambicao: 2 },
+              log: "Você limpou a Camada 1 em combate real e recolheu relíquias da era de Sunna (+28 Uni)!"
+            }
+          },
+          log: "Olhos rubros se abrem na fumaça negra — combate na Camada 1!"
+        },
+        {
+          label: "🕵️ Infiltrar a Camada 1 evitando confrontos (Teste Experiência, -10 Saúde do veneno)",
+          statCheck: {
+            stat: "experiencia", target: 58,
+            onFail: {
+              effects: { arcanismo: 6, unidades: 16, saude: -18 },
+              globalNext: { id: "g_shadows", nextStep: 2 },
+              log: "O veneno do solo atingiu seus pulmões (-18 Saúde), mas você avançou com parte do saque."
+            }
+          },
+          effects: { arcanismo: 10, experiencia: 10, unidades: 24, saude: -10 },
+          globalNext: { id: "g_shadows", nextStep: 2 },
+          log: "Você deslizou pelas ruínas silenciosas e saqueou a Camada 1 (+24 Uni, -10 Saúde)."
+        },
+        {
+          label: "🏃 Recuar imediatamente para a fronteira segura",
+          effects: { experiencia: 6 },
+          globalEnd: "g_shadows",
+          log: "Você decidiu não arriscar a vida nas Terras das Sombras."
+        }
+      ]
+    };
+  }
+  if (s === 2) {
+    return {
+      id: "gshad_2",
+      npcName: "🌑 Evento Global • Terra das Sombras (Camada 2/3)",
+      renderedText: "[EVENTO GLOBAL • EXPEDIÇÃO À TERRA DAS SOMBRAS — CAMADA 2/3] Os restos de dragões que marcharam sob o estandarte de Sunna cobrem o vale. Um Wyvern Menor Corrompido pousa sobre um baú de relíquias!",
+      choices: [
+        {
+          label: "⚔️ Abater o Wyvern Corrompido de Sunna (Combate Real!)",
+          questCombat: {
+            enemy: {
+              name: "Wyvern Corrompido de Sunna", icon: "🐉",
+              hp: 205, pg: 60, def: 12, xp: 130, uni: 38,
+              skills: [
+                { name: "Chama Negra Residual", mult: 1.40, aoe: true, log: "Fogo amaldiçoado queima até o ar do vale!" }
+              ]
+            },
+            onWin: {
+              globalNext: { id: "g_shadows", nextStep: 3 },
+              effects: { arcanismo: 12, atletismo: 12, unidades: 36 },
+              temp: { ambicao: 2 },
+              log: "O Wyvern caiu! Você abriu o baú imperial e avistou o Abismo da Camada 3 (+36 Uni)!"
+            }
+          },
+          log: "O Wyvern Corrompido abre as asas despedaçadas — combate na Camada 2!"
+        },
+        {
+          label: "🏃 Extrair agora com o lucro da Camada 1 (+12 Uni, seguro)",
+          effects: { unidades: 12, experiencia: 6 },
+          globalEnd: "g_shadows",
+          log: "Você saiu das Terras das Sombras vivo e com os bolsos cheios (+12 Uni)."
+        }
+      ]
+    };
+  }
+  return {
+    id: "gshad_3",
+    npcName: "🌑 Evento Global • Terra das Sombras (Camada 3/3)",
+    renderedText: "[EVENTO GLOBAL • EXPEDIÇÃO À TERRA DAS SOMBRAS — CAMADA 3/3] No coração envenenado das Terras Negras pulsa um fragmento da coroa de guerra da Imperatriz Sunna, guardado por um Colosso Abissal!",
+    choices: [
+      {
+        label: "⚔️ Desafiar o Guardião Abissal de Sunna (Combate Real de Chefe! +Relíquia de Sunna Rank S + 55 Uni)",
+        questCombat: {
+          enemy: {
+            name: "Guardião Abissal de Sunna", icon: "👑",
+            hp: 245, pg: 66, def: 14, xp: 165, uni: 55,
+            skills: [
+              { name: "Decreto da Imperatriz", mult: 1.44, aoe: true, log: "Gravidade esmagadora comprime todo o abismo!" },
+              { name: "Lança de Cinzas", mult: 1.38, aoe: false, log: "Uma estaca incandescente atravessa o veneno!" }
+            ],
+            dropItem: {
+              id: "it_gshadows_sunna",
+              name: "Brasa Imperial de Sunna",
+              icon: "🔥",
+              rarity: "S",
+              universe: "Global • Terra das Sombras",
+              pg: 18, hp: 26, nx: 22, def: 8,
+              desc: "Relíquia arrancada da Camada 3 das Terras das Sombras (+18 PG, +26 HP, +22 NX, +8 Def)."
+            }
+          },
+          onWin: {
+            globalNext: { id: "g_shadows", winAll: true, endingId: "g_shadow_walker" },
+            effects: { arcanismo: 16, atletismo: 14, unidades: 55 },
+            temp: { ambicao: 3, obsessao: 2 },
+            log: "LENDÁRIO! Você derrotou o Guardião Abissal na Camada 3 e saiu das Terras das Sombras com a Brasa Imperial de Sunna (Rank S)!"
+          }
+        },
+        log: "O Guardião Abissal se ergue das cinzas — batalha final nas Terras das Sombras!"
+      },
+      {
+        label: "🔮 Furtar o núcleo sob manto arcano (Teste Arcanismo 68 — falha força Combate!)",
+        statCheck: {
+          stat: "arcanismo", target: 68,
+          onFail: {
+            questCombat: {
+              enemy: {
+                name: "Guardião Abissal de Sunna", icon: "👑",
+                hp: 245, pg: 66, def: 14, xp: 165, uni: 55,
+                skills: [{ name: "Decreto da Imperatriz", mult: 1.44, aoe: true, log: "O Guardião percebeu sua magia e atacou!" }]
+              },
+              onWin: {
+                globalNext: { id: "g_shadows", winAll: true, endingId: "g_shadow_walker" },
+                effects: { arcanismo: 12, unidades: 40 },
+                log: "O furto falhou, mas você venceu o Guardião e sobreviveu à Camada 3!"
+              }
+            },
+            log: "O selo de Sunna disparou — o Guardião Abissal partiu para cima de você!"
+          }
+        },
+        effects: { arcanismo: 14, experiencia: 12, unidades: 48, saude: -12 },
+        globalNext: { id: "g_shadows", winAll: true, endingId: "g_shadow_walker" },
+        log: "Você extraiu o núcleo arcano das sombras sem acordar o Guardião (+48 Uni, -12 Saúde)!"
+      },
+      {
+        label: "🏃 Extrair agora mantendo todo o tesouro das Camadas 1 e 2 (+16 Uni)",
+        effects: { unidades: 16, experiencia: 8 },
+        globalEnd: "g_shadows",
+        log: "Você recuou antes do abismo final carregando um saque respeitável (+16 Uni)."
+      }
+    ]
+  };
+};
+
+// Substitui buildGlobalStepEvent na API pública
+window.MVLife.Quests.buildGlobalStepEvent = window.MVLife.Quests.buildPolishedGlobalStepEvent;
+window.MVLife.Quests.ENDING_TO_ACH = window.MVLife.Quests.ENDING_TO_ACH || {};
+Object.assign(window.MVLife.Quests.ENDING_TO_ACH, {
+  g_baki_champ:    "ach_gbaki_champ",
+  g_ruin_ally:     "ach_gruin_ally",
+  g_shadow_walker: "ach_gshadows_walker"
+});

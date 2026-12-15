@@ -194,6 +194,8 @@ window.MVLife.GMInspector = (() => {
           if (ch.effects) tags.push("Stats " + JSON.stringify(ch.effects));
           if (ch.questAbort) tags.push("Encerra Quest");
           if (ch.questAdvance) tags.push(`→ Etapa ${ch.questAdvance.nextStage}`);
+          if (ch.globalNext) tags.push(ch.globalNext.winAll ? `🏁 Final Global: ${ch.globalNext.endingId || ch.globalNext.id}` : `→ Etapa ${ch.globalNext.nextStep}`);
+          if (ch.globalEnd) tags.push("Encerra Evento Global");
           if (ch.statCheck) {
             const pct = window.MVLife.Quests.calcStatCheckChance(run, ch.statCheck);
             const fEnd = ch.statCheck.onFail?.questFinish?.label;
@@ -505,6 +507,40 @@ window.MVLife.GMInspector = (() => {
       push("origens", "Base + F", "Classe", c.id, c.name, (c.fixedSkill || "") + (sp ? (" • Ação: " + sp.actionLabel) : ""), { ...c, warSpecial: sp });
     });
 
+    /* BASE_EVENTS_CATALOG */
+    const evD = eventsData || window.MVLife?._EVENTS || {};
+    const addEvList = (arr, kindLbl, prefix) => {
+      (arr || []).forEach((ev, idx) => {
+        if (!ev) return;
+        const txt = ev.text || ev.renderedText || ev.prompt || "";
+        const id = ev.id || (prefix + "_" + (idx + 1));
+        const name = ev.npcName || ev.title || (txt ? txt.slice(0, 48) + "..." : id);
+        push("eventos", "Base (events.json)", kindLbl, id, name, txt.slice(0, 125), ev);
+      });
+    };
+    addEvList(evD.cycleEvents, "Cotidiano • Geral", "ev_cyc");
+    addEvList(evD.generalEvents || evD.general, "Cotidiano • Geral", "ev_gen");
+    addEvList(evD.dayEvents, "Guerra • Diurno", "ev_day");
+    if (evD.locationEvents && typeof evD.locationEvents === "object") {
+      Object.entries(evD.locationEvents).forEach(([loc, arr]) => addEvList(arr, "Continente • " + loc, "ev_loc_" + loc));
+    }
+    if (evD.byLocation && typeof evD.byLocation === "object") {
+      Object.entries(evD.byLocation).forEach(([loc, arr]) => addEvList(arr, "Continente • " + loc, "ev_loc_" + loc));
+    }
+    if (evD.originEvents && typeof evD.originEvents === "object") {
+      Object.entries(evD.originEvents).forEach(([ori, arr]) => addEvList(arr, "Origem • " + ori, "ev_ori_" + ori));
+    }
+    if (evD.byOrigin && typeof evD.byOrigin === "object") {
+      Object.entries(evD.byOrigin).forEach(([ori, arr]) => addEvList(arr, "Origem • " + ori, "ev_ori_" + ori));
+    }
+    // Caso events.json guarde eventos em arrays com campo scope/location/origin dentro de cycleEvents
+    if (Array.isArray(evD.events)) {
+      evD.events.forEach((ev, idx) => {
+        const k = ev.origin ? ("Origem • " + ev.origin) : (ev.location ? ("Continente • " + ev.location) : "Cotidiano • Geral");
+        addEvList([ev], k, "ev_all_" + idx);
+      });
+    }
+
     const pc = window.MVLife._PACK_C || {};
     (pc.generalEvents || []).forEach((ev) => push("eventos", "Pacote C", "Evento Geral", ev.id, ev.npcName || ev.id, (ev.text || "").slice(0, 120), ev));
     Object.entries(pc.regionalEvents || {}).forEach(([reg, list]) => {
@@ -740,6 +776,7 @@ window.MVLife.GMInspector = (() => {
     let curTab = container._gmTab || "patches";
     let curPatch = "ALL";
     let curQuery = "";
+    let curEvScope = "ALL";
     let sbOutput = container._gmSbOutput || "";
     let verifyOut = container._gmVerifyOut || "";
     const openIds = new Set();
@@ -766,6 +803,14 @@ window.MVLife.GMInspector = (() => {
       const filtered = rows.filter((r) => {
         if (curTab !== "overview" && curTab !== "patches" && curTab !== "sandbox" && r.tab !== curTab) return false;
         if (curPatch !== "ALL" && r.patch !== curPatch) return false;
+        if (curTab === "eventos" && curEvScope !== "ALL") {
+          const kl = String(r.kind || "").toLowerCase();
+          if (curEvScope === "geral" && !kl.includes("geral") && !kl.includes("cotidiano")) return false;
+          if (curEvScope === "continente" && !kl.includes("continente") && !kl.includes("regional")) return false;
+          if (curEvScope === "origem" && !kl.includes("origem")) return false;
+          if (curEvScope === "big4" && !kl.includes("big 4")) return false;
+          if (curEvScope === "guerra" && !kl.includes("guerra")) return false;
+        }
         if (curQuery && !r.searchBlob.includes(curQuery)) return false;
         return true;
       });
@@ -787,6 +832,7 @@ window.MVLife.GMInspector = (() => {
           </div>`;
       } else {
         bodyHtml = `
+          ${curTab === "eventos" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","📜 Todos"],["geral","🎭 Cotidianos/Gerais"],["continente","🌍 Por Continente"],["origem","🧬 Por Origem"],["big4","⚡ Big 4"],["guerra","⚔️ Guerra"]].map(([eid, elbl]) => '<button type="button" class="gm-tab-pill ' + (curEvScope === eid ? "active" : "") + '" data-gm-evscope="' + eid + '">' + elbl + '</button>').join("") + '</div>' : ""}
           <div class="gm-list-bar">
             <small style="color:#94a3b8;">Exibindo <b>${filtered.length}</b> registro(s) — clique em qualquer card para expandir:</small>
             <button type="button" id="btn-gm-exp-all" class="btn" style="padding:5px 10px;font-size:11px;">↕ Expandir / Recolher Todos</button>
@@ -833,6 +879,7 @@ window.MVLife.GMInspector = (() => {
       inp?.addEventListener("input", (e) => { curQuery = e.target.value.trim().toLowerCase(); if (["overview","patches","sandbox"].includes(curTab) && curQuery) curTab = "quests"; draw(); const ni = container.querySelector("#gm-search-inp"); ni?.focus(); ni?.setSelectionRange(ni.value.length, ni.value.length); });
       container.querySelector("#gm-patch-sel")?.addEventListener("change", (e) => { curPatch = e.target.value; draw(); });
       container.querySelectorAll("[data-gm-tab]").forEach((b) => b.addEventListener("click", () => { curTab = b.dataset.gmTab; draw(); }));
+      container.querySelectorAll("[data-gm-evscope]").forEach((b) => b.addEventListener("click", () => { curEvScope = b.dataset.gmEvscope; draw(); }));
       container.querySelectorAll("[data-gm-jump]").forEach((b) => b.addEventListener("click", () => { curTab = b.dataset.gmJump; draw(); }));
       container.querySelectorAll("[data-gm-toggle]").forEach((h) => h.addEventListener("click", () => { const k = h.dataset.gmToggle; if (openIds.has(k)) openIds.delete(k); else openIds.add(k); draw(); }));
       container.querySelector("#btn-gm-exp-all")?.addEventListener("click", () => {

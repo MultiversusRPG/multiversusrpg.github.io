@@ -391,21 +391,110 @@ window.MVLife.Meta = (() => {
 })();
 
 
-// ==================== RENDERIZADOR ANTI-SPOILER + CATEGORIAS (AUTO-CONTIDO) ====================
+
+// ==================== CÓDICE DE COLEÇÃO + 3 CONQUISTAS GLOBAIS + RENDERIZADOR v2.7 ====================
+(() => {
+  const list = window.MVLife?.Meta?.ACHIEVEMENTS;
+  if (Array.isArray(list)) {
+    [
+      { id: "ach_gbaki_champ",     icon: "🥊", cat: "guerra",   title: "Rei da Jaula Subterrânea", desc: "Derrote O Ogro da Arena em combate real e vença o Evento Global 'Torneio do Baki'." },
+      { id: "ach_gruin_ally",      icon: "🖤", cat: "segredos", title: "Sobrevivente da Ruína",    desc: "Sobreviva ao Evento Global 'A Ruína de Viego' e transmita o alerta da D.R.A.G.O.N." },
+      { id: "ach_gshadows_walker", icon: "🌑", cat: "segredos", title: "Caminhante do Abismo",     desc: "Vença a Camada 3 do Evento Global 'Terra das Sombras' e conquiste a Brasa de Sunna." }
+    ].forEach((a) => {
+      if (!list.some((x) => x.id === a.id)) list.push({ ...a, name: a.title });
+    });
+    window.MVLife.Meta.normalizeAchievements?.();
+  }
+})();
+
+const COLL_KEY = "mv_life_codex_collection_v1";
+
+window.MVLife.Meta.loadCollection = function loadCollection() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COLL_KEY) || "null");
+    if (raw && typeof raw === "object") {
+      return {
+        items: Array.isArray(raw.items) ? raw.items : [],
+        actives: Array.isArray(raw.actives) ? raw.actives : [],
+        passives: Array.isArray(raw.passives) ? raw.passives : [],
+        quests: Array.isArray(raw.quests) ? raw.quests : [],
+        endings: Array.isArray(raw.endings) ? raw.endings : []
+      };
+    }
+  } catch (_) {}
+  return { items: [], actives: [], passives: [], quests: [], endings: [] };
+};
+
+window.MVLife.Meta.recordCollectionFromRun = function recordCollectionFromRun(run) {
+  if (!run || run._isSim || window.MVLife?._SIM_MODE) return;
+  const col = window.MVLife.Meta.loadCollection();
+  const add = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
+  (run.acquiredItems || []).forEach((i) => add(col.items, i.id || i.name));
+  (run.fighter?.items || []).forEach((i) => add(col.items, i.id || i.name));
+  (run.acquiredActives || []).forEach((a) => add(col.actives, a.id || a.name));
+  (run.fighter?.actives || []).forEach((a) => add(col.actives, a.id || a.name));
+  (run.acquiredPassives || []).forEach((p) => add(col.passives, p.id || p.name));
+  (run.fighter?.passives || []).forEach((p) => add(col.passives, p.id || p.name));
+  Object.entries(run.quests?.completed || {}).forEach(([qId, info]) => {
+    add(col.quests, qId);
+    if (info?.endingId) add(col.endings, info.endingId);
+  });
+  Object.entries(run.quests?.globalCompleted || {}).forEach(([, info]) => {
+    if (info?.endingId) add(col.endings, info.endingId);
+  });
+  try { localStorage.setItem(COLL_KEY, JSON.stringify(col)); } catch (_) {}
+};
+
 window.MVLife.Meta.renderAchievementsHtml = function renderAchievementsHtml(metaArg) {
   window.MVLife.Meta.normalizeAchievements?.();
   const meta = metaArg || window.MVLife.Meta._lastMeta || { achievements: {} };
   window.MVLife.Meta._lastMeta = meta;
   const unlockedMap = meta.achievements || meta || {};
 
+  // Sincroniza coleção com a run ativa (se houver)
+  try {
+    const curRun = JSON.parse(localStorage.getItem("mv_life_run_save_v1") || "null");
+    if (curRun) window.MVLife.Meta.recordCollectionFromRun(curRun);
+  } catch (_) {}
+
+  const col = window.MVLife.Meta.loadCollection();
+  const rules = window.MVLife?._RULES || {};
+  const exp = window.MVLife?._EXPANSION || {};
+  const packA = window.MVLife?._PACK_A || {};
+  const totalItems = Math.max(22, (exp.items || []).length);
+  const totalActives = Math.max(27, (rules.actives || []).length);
+  const totalPassives = Math.max(23, (rules.passives || []).length);
+  const totalEndings = Math.max(25, (packA.endings || []).length);
+  const pct = (a, b) => Math.min(100, Math.round((a / Math.max(1, b)) * 100));
+
+  const codexStrip =
+    '<div class="codex-strip">' +
+      '<div class="codex-head"><strong>📚 CÓDICE DE DESCOBERTAS DO MULTIVERSO</strong><small>Tudo que você já desbloqueou jogando suas runs</small></div>' +
+      '<div class="codex-grid">' +
+        [
+          ["🕸️", "Quests Teia", col.quests.length, 6],
+          ["📜", "Finais & Rotas", col.endings.length, totalEndings],
+          ["🎒", "Itens Encontrados", col.items.length, totalItems],
+          ["⚡", "Ativas Dominadas", col.actives.length, totalActives],
+          ["🛡️", "Passivas Despertas", col.passives.length, totalPassives]
+        ].map(([ico, lbl, cur, tot]) =>
+          '<div class="codex-card">' +
+            '<div class="cx-top"><span>' + ico + ' ' + lbl + '</span><strong>' + cur + '/' + tot + '</strong></div>' +
+            '<div class="cx-bar"><div class="cx-fill" style="width:' + pct(cur, tot) + '%;"></div></div>' +
+          '</div>'
+        ).join("") +
+      '</div>' +
+    '</div>';
+
   const antiSpoiler = window._mvAchAntiSpoiler !== false; // ATIVO por padrão
   const revealedSet = window._mvAchRevealed || (window._mvAchRevealed = new Set());
   const curCat = window._mvAchCat || "all";
   const allAchs = window.MVLife.Meta.ACHIEVEMENTS || [];
   const filtered = curCat === "all" ? allAchs : allAchs.filter((a) => (a.cat || "jornada") === curCat);
+  const doneCount = allAchs.filter((a) => Boolean(unlockedMap[a.id])).length;
 
   const cats = [
-    ["all", "🏆 Todas (" + allAchs.length + ")"],
+    ["all", "🏆 Todas (" + doneCount + "/" + allAchs.length + ")"],
     ["jornada", "🌱 Jornada"],
     ["guerra", "⚔️ Guerra & Bosses"],
     ["quests", "🕸️ Quests Teia"],
@@ -430,19 +519,22 @@ window.MVLife.Meta.renderAchievementsHtml = function renderAchievementsHtml(meta
     const isHidden = !done && antiSpoiler && !revealedSet.has(a.id);
     const catBadge = a.cat === "quests" ? "🕸️ Quest Teia"
       : (a.cat === "guerra" ? "⚔️ Guerra" : (a.cat === "segredos" ? "🔮 Segredo" : "🌱 Jornada"));
-    return '<div class="ach-card ' + (done ? "unlocked" : "locked") + '">' +
-      '<div class="ach-ico">' + (a.icon || "🏅") + "</div>" +
-      '<div style="flex:1;min-width:0;">' +
-        '<div class="ach-top-line"><strong>' + ttl + '</strong><span class="ach-cat-tag">' + catBadge + "</span></div>" +
+    const dateStr = (done && typeof done === "object" && done.date) ? done.date : (typeof done === "string" ? done : "");
+    const statusTxt = done ? (dateStr ? ("✔ Conquistada em " + dateStr) : "✔ Conquistada") : "🔒 Bloqueada";
+
+    return '<div class="ach-card-v2 ' + (done ? "unlocked" : "locked") + '">' +
+      '<div class="ach-medal">' + (a.icon || "🏅") + '</div>' +
+      '<div class="ach-body-v2">' +
+        '<div class="ach-meta-row"><span class="ach-cat-tag">' + catBadge + '</span><span class="ach-status-pill ' + (done ? "ok" : "no") + '">' + statusTxt + '</span></div>' +
+        '<div class="ach-title-v2">' + ttl + '</div>' +
         (isHidden
-          ? '<div class="ach-spoiler-box"><span>🔒 Requisito oculto (Anti-Spoiler)</span><button type="button" class="ach-reveal-btn" data-ach-reveal="' + a.id + '">👁️ Revelar</button></div>'
-          : "<p>" + (a.desc || "") + "</p>") +
-        "<small>" + (done ? ("✔ Desbloqueada em " + (done.date || "OK")) : "🔒 Bloqueada") + "</small>" +
-      "</div>" +
-    "</div>";
+          ? '<div class="ach-spoiler-box"><span>🔒 Requisito oculto</span><button type="button" class="ach-reveal-btn" data-ach-reveal="' + a.id + '">👁️ Revelar</button></div>'
+          : '<p class="ach-desc-v2">' + (a.desc || "") + '</p>') +
+      '</div>' +
+    '</div>';
   }).join("");
 
-  return '<div id="mv-ach-dynamic-root" style="grid-column:1/-1;width:100%;">' + toolbar + '<div class="ach-grid-wrap">' + cards + "</div></div>";
+  return '<div id="mv-ach-dynamic-root" style="grid-column:1/-1;width:100%;">' + codexStrip + toolbar + '<div class="ach-grid-wrap">' + cards + "</div></div>";
 };
 
 if (typeof document !== "undefined" && !window._mvAchEventsBound) {

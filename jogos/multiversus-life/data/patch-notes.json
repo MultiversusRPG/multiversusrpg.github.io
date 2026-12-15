@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.6 — Todas as 6 Deep Quests (6 Etapas) + 42 Conquistas com Anti-Spoiler + Fix PvE Boss",
+  "version": "Beta v2.7 — 3 Eventos Globais c/ Combate Real, Códice de Coleção, Visual Conquistas & Eventos Completos no GM",
   "updatedAt": "2026-12-15",
   "patches": [
+    {
+      "id": "v2.7",
+      "date": "15/12/2026",
+      "title": "Rework Eventos Globais (Combate Real) + Códice de Coleção + Conquistas Polidas + Eventos Base no GM",
+      "changes": [
+        "Os 3 Eventos Globais (Torneio do Baki, A Ruína de Viego e Terra das Sombras) agora possuem Combates Reais, testes RPG (statCheck), chefes com drops exclusivos e 3 novas Conquistas (45 total).",
+        "Aba de Legado ganhou Códice de Coleção (Quests Teia, Finais, Itens, Ativas e Passivas descobertas) e cards de conquista redesenhados com medalhão e sem 'Desbloqueada em OK'.",
+        "Database GM (aba Eventos) agora exibe 100% dos eventos cotidianos, por continente, por origem e de guerra de data/events.json + Pacote C com sub-filtros."
+      ]
+    },
     {
       "id": "v2.6",
       "date": "15/12/2026",

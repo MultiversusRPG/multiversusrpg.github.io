@@ -776,6 +776,9 @@ window.MVLife.Run = (() => {
         qs.globalsDone.push(ch.globalEnd);
         qs.globalState = null;
       }
+      if (ch.globalNext?.endingId && window.MVLife?.Quests?.unlockQuestEndingAchievement) {
+        window.MVLife.Quests.unlockQuestEndingAchievement(ch.globalNext.endingId, state.achievementsUnlocked);
+      }
       if (ch.globalNext) {
         // Verifica morte real ANTES de seguir para a próxima etapa do Evento Global!
         const nextHealth = (state.stats.saude || 50) + (ch.effects?.saude || 0);

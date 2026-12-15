@@ -456,3 +456,66 @@ div:has(> div .old-dest6-marker) { display: none !important; }
   font-weight: 700; cursor: pointer; flex-shrink: 0;
 }
 .ach-reveal-btn:hover { background: rgba(192, 132, 252, 0.35); }
+
+/* ACH_CARD_V2_AND_CODEX */
+.codex-strip {
+  margin-bottom: 14px; padding: 14px 16px; border-radius: 13px;
+  background: linear-gradient(155deg, rgba(10, 18, 40, 0.96), rgba(4, 8, 20, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+.codex-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 10px;
+}
+.codex-head strong { font-family: "Orbitron", sans-serif; font-size: 12px; color: #fef3c7; letter-spacing: 0.5px; }
+.codex-head small { font-size: 11px; color: #94a3b8; }
+.codex-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 9px;
+}
+.codex-card {
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(4, 8, 20, 0.9); border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.cx-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11.5px; color: #cbd5e1; margin-bottom: 6px;
+}
+.cx-top strong { font-family: "Orbitron", sans-serif; color: #bae6fd; font-size: 12.5px; }
+.cx-bar { height: 6px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); overflow: hidden; }
+.cx-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #e8b95a); transition: width 0.3s ease; }
+
+.ach-grid-wrap {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)) !important;
+  gap: 11px !important;
+}
+.ach-card-v2 {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 14px; border-radius: 13px;
+  background: linear-gradient(160deg, rgba(10, 17, 36, 0.96), rgba(4, 8, 20, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.ach-card-v2:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.45); }
+.ach-card-v2.unlocked {
+  border-color: rgba(74, 222, 128, 0.65);
+  background: linear-gradient(155deg, rgba(14, 42, 34, 0.92), rgba(5, 12, 22, 0.98));
+  box-shadow: 0 4px 18px rgba(34, 197, 94, 0.12);
+}
+.ach-medal {
+  width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.28);
+}
+.ach-card-v2.unlocked .ach-medal {
+  background: rgba(34, 197, 94, 0.18); border-color: #4ade80;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.28);
+}
+.ach-body-v2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ach-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ach-title-v2 { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+.ach-card-v2.unlocked .ach-title-v2 { color: #fef3c7; }
+.ach-desc-v2 { margin: 0; font-size: 12px; color: #94a3b8; line-height: 1.48; }
+.ach-card-v2.unlocked .ach-desc-v2 { color: #cbd5e1; }
+.ach-status-pill { font-size: 10px; font-weight: 700; }
+.ach-status-pill.ok { color: #4ade80; }
+.ach-status-pill.no { color: #64748b; }
