@@ -1271,8 +1271,12 @@ ${RUN.classId ? `<div class="skill-list-item">
         ? '<img src="' + (RUN.activeCombat.enemy.avatarImg || RUN.activeCombat.enemy.avatarUrl) + '" class="cb-av-pic" onerror="this.remove()" />'
         : '';
       const _cbPlAv = safeRunAv ? '<img src="' + safeRunAv + '" class="cb-av-pic" onerror="this.remove()" />' : '';
+      const _cc = RUN.activeCombat.lastClashCard;
+      const _postureTip = window.MVLife?.WarNarrative?.getPostureHint ? window.MVLife.WarNarrative.getPostureHint(RUN.activeCombat) : "";
       const _rp = RUN.activeCombat.lastRoundPopup;
-      const _roundBannerHtml = (_rp && !window._mvHideRoundPop) ? (
+      const _roundBannerHtml = (_cc && !window._mvHideRoundPop && window.MVLife?.WarNarrative?.buildClashCardHtml)
+        ? ('<div class="cb-clash-wrap">' + window.MVLife.WarNarrative.buildClashCardHtml(_cc, false) + '</div>')
+        : (_rp && !window._mvHideRoundPop) ? (
         '<div class="cb-round-pop">' +
           '<div class="cb-rp-head"><strong>' + _rp.headline + '</strong><button type="button" class="cb-collapse-btn" id="btn-close-rpop">✕</button></div>' +
           '<div class="cb-rp-chips">' +
@@ -1342,7 +1346,7 @@ ${RUN.classId ? `<div class="skill-list-item">
             <button type="button" id="btn-cb-toggle-min" class="btn" style="padding:5px 10px;font-size:11.5px;">🗕 Minimizar (Ver Ficha)</button>
           </div>
         </div>
-        ${_roundBannerHtml}
+        ${_postureTip ? '<div class="cb-posture-bar">👁️ <b>Leitura de Postura:</b> ' + _postureTip + '</div>' : ''}${_roundBannerHtml}
         <div class="side-card" style="border-color:var(--rose);margin:0;">
           <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
 
@@ -3049,4 +3053,23 @@ ${RUN.classId ? `<div class="skill-list-item">
       return;
     }
   });
+
+  /* WAR_BEAT_TRANSITION */
+  function flashWarBeat(msg = "⏳ Avançando período...") {
+    let el = document.getElementById("mv-war-beat");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "mv-war-beat";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window._mvBeatTimer);
+    window._mvBeatTimer = setTimeout(() => el.classList.remove("show"), 420);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-day], [data-night], #btn-day-hide-turn, #btn-war-origin-act, #btn-war-class-act")) {
+      flashWarBeat(RUN?.phase === "adventure_night" ? "🌌 A noite avança para a madrugada..." : "🌆 O período avança no Lobby...");
+    }
+  }, true);
 })();

@@ -751,6 +751,10 @@ window.MVLife.Run = (() => {
           }
         }
       }
+      if (ch.questRewards && window.MVLife?.Quests?.applyQuestRewards) {
+        const rwNotes = window.MVLife.Quests.applyQuestRewards(state, ch.questRewards);
+        if (rwNotes.length) chips.push(...rwNotes.slice(0, 3));
+      }
       if (ch.questFinish) {
         qs.activeId = null; qs.stage = 0;
         qs.completed[ch.questFinish.qId] = ch.questFinish;
@@ -983,6 +987,7 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Bonds?.injectWarCastEnhancements) window.MVLife.Bonds.injectWarCastEnhancements(state, rules, expansionData);
     if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(state, rules);
     if (window.MVLife?.PvE?.initPveMapState) window.MVLife.PvE.initPveMapState(state, window.MVLife._PACK_H);
+    if (window.MVLife?.Quests?.applyQuestPerksToWarFighter) window.MVLife.Quests.applyQuestPerksToWarFighter(state);
     if (window.MVLife?.Endgame?.initWarJewels) window.MVLife.Endgame.initWarJewels(state);
     state.log.push(`🌐 EXPERIMENTO INICIADO (${state.totalDays} dias até o FEAST). 6 Seres rivais entraram na arena.`);
     saveRun(state);
@@ -1085,9 +1090,18 @@ window.MVLife.Run = (() => {
   function advanceWarPeriod(state) {
     if (!state) return state;
     if (state.phase === "adventure_day") {
+      // Encruzilhada da Tarde (65% dos dias no modo jogável -> dá peso narrativo e múltiplas decisões por dia!)
+      if (!window.MVLife._SIM_MODE && !state._isSim && state.crossroadsDay !== state.day && !state.pendingEvent && window.MVLife?.WarNarrative?.buildWarCrossroadsEvent && Math.random() < 0.65) {
+        state.crossroadsDay = state.day;
+        state.warPeriod = "tarde";
+        state.pendingEvent = window.MVLife.WarNarrative.buildWarCrossroadsEvent(state);
+        saveRun(state);
+        return state;
+      }
       maybeDuskEvent(state);
       state.phase = "adventure_night";
       state.warPeriod = "noite";
+      if (!window.MVLife._SIM_MODE && !state._isSim) window.MVLife?.WarNarrative?.logPeriodOpening?.(state, "noite");
     } else if (state.phase === "adventure_night") {
       endNightAndRest(state);
     }
@@ -1110,6 +1124,10 @@ window.MVLife.Run = (() => {
     if (ch.affinity && rival) rival.affinity = Math.max(-5, Math.min(5, (rival.affinity || 0) + ch.affinity));
     if (ch.unidades) state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + ch.unidades);
     if (ch.healHpPct && state.fighter) state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * ch.healHpPct / 100));
+    if (ch.nxPctDelta && state.fighter) state.fighter.nexus = Math.max(0, Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * ch.nxPctDelta / 100)));
+    if (ch.exposureAdd) {
+      (state.rivals || []).forEach((r) => { if (r.alive) r.exposureOnPlayer = Math.max(0, Math.min(100, (r.exposureOnPlayer || 0) + ch.exposureAdd)); });
+    }
     if (ch.healNxPct && state.fighter) state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * ch.healNxPct / 100));
     if (ch.spCheck && state.stats.experiencia >= ch.spCheck && state.fighter) state.fighter.systemPoints += 1;
     if (ch.saude) state.stats.saude = Math.max(0, Math.min(100, (state.stats.saude || 80) + ch.saude));
@@ -1276,6 +1294,20 @@ window.MVLife.Run = (() => {
   }
 
   function finishCombatInRun(state) {
+    const _cbRef = state.activeCombat;
+    if (_cbRef?.richLog?.length) {
+      state.chronicle = state.chronicle || [];
+      _cbRef.richLog.slice().reverse().forEach((cc) => {
+        state.chronicle.unshift({
+          meta: `Dia ${state.day || 1} · Noite · Rodada ${cc.round}`,
+          text: `${cc.pActLbl} ↔ ${cc.eActLbl} — ${cc.clashScene}`,
+          chips: [cc.clashBadge, `Nós HP ${cc.us.hpDelta}`, `Eles HP ${cc.them.hpDelta}`],
+          kind: "clash",
+          clash: cc
+        });
+      });
+      if (state.chronicle.length > 280) state.chronicle.length = 280;
+    }
     const c = state.activeCombat;
     if (!c) return state;
     state.combatHistory.push(`Dia ${state.day}: vs ${c.enemy.name} (Pot ${c.enemy.potential.code}) → ${c.winner.toUpperCase()} em ${c.turn}t`);
@@ -1351,11 +1383,15 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(state);
     const f = state.fighter;
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
+    const _hpBeforeRest = f.hp; const _nxBeforeRest = f.nexus;
     const _inBaseRest = state.playerBase?.zone === state.currentZone;
     const _travPen = state.movedOnDay === state.day ? 0.65 : 1.0;
     f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.18, 0.10 + (f.attrs?.corpo || 10) * 0.004) + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
     f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * (0.13 + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
     window.MVLife?.ClassActions?.onPlayerRestOrDawn?.(state, false);
+    if (!window.MVLife._SIM_MODE && !state._isSim) {
+      window.MVLife?.WarNarrative?.appendNightEchoesAndDawn?.(state, { hpRec: Math.max(0, f.hp - _hpBeforeRest), nxRec: Math.max(0, f.nexus - _nxBeforeRest), inBase: _inBaseRest });
+    }
     state.masterManaMax = f.nexusMax || 100;
     state.masterMana = state.masterManaMax;
     state.rivals.forEach((r) => {
@@ -1402,6 +1438,8 @@ window.MVLife.Run = (() => {
       state.log.push(`🔥 O FEAST COMEÇOU!`);
     } else {
       state.phase = "adventure_day";
+      state.warPeriod = "manha";
+      if (!window.MVLife._SIM_MODE && !state._isSim) window.MVLife?.WarNarrative?.logPeriodOpening?.(state, "manha");
     }
   }
 
@@ -1767,6 +1805,7 @@ window.MVLife.Run = (() => {
 
 
   function startDay1FromTutorial(state) {
+    window.MVLife?.WarNarrative?.logPeriodOpening?.(state, "manha");
     state.warTutorialDone = true;
     state.warPeriod = "manha";
     pushChron(state, "🌅 Dia 1 — Manhã: As portas do Lobby se abrem. A guerra começou!", ["Manhã • Dia 1"]);

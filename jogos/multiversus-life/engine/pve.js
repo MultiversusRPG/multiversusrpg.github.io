@@ -504,6 +504,9 @@ window.MVLife.PvE = (() => {
         const ow = cb.questOnWin;
         const qs = window.MVLife?.Quests?.ensureQuestState ? window.MVLife.Quests.ensureQuestState(state) : null;
         if (ow.questAdvance && qs) { qs.activeId = ow.questAdvance.qId; qs.stage = ow.questAdvance.nextStage; rewards.push(`Quest ${qs.stage}/3`); }
+        if (ow.questRewards && window.MVLife?.Quests?.applyQuestRewards) {
+          rewards.push(...window.MVLife.Quests.applyQuestRewards(state, ow.questRewards));
+        }
         if (ow.questFinish && qs) { qs.activeId = null; qs.stage = 0; qs.completed[ow.questFinish.qId] = ow.questFinish; rewards.push(`✦ ${ow.questFinish.label}`); }
         for (const [k, v] of Object.entries(ow.effects || {})) {
           if (k === "unidades") state.stats.unidades = Math.max(0, (state.stats.unidades || 0) + v);

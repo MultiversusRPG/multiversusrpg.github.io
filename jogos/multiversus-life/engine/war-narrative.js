@@ -1,0 +1,513 @@
+window.MVLife = window.MVLife || {};
+
+window.MVLife.WarNarrative = (() => {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+  function healthTag(hp, hpMax) {
+    const r = (hp || 0) / Math.max(1, hpMax || 100);
+    if (r >= 0.85) return "Ileso";
+    if (r >= 0.55) return "Escoriado";
+    if (r >= 0.30) return "Ferido";
+    return "Crítico";
+  }
+
+  function aliveCompetitorsCount(state) {
+    return 1 + (state.rivals || []).filter((r) => r.alive && !r.surrendered).length;
+  }
+
+  function pushPeriodEntry(state, periodLabel, text, chips = [], extra = {}) {
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Dia ${state.day || 1} · ${periodLabel}`,
+      text,
+      chips,
+      kind: extra.kind || "period",
+      clash: extra.clash || null,
+      prompt: extra.prompt || "",
+      choiceLabel: extra.choiceLabel || ""
+    });
+    if (state.chronicle.length > 280) state.chronicle.length = 280;
+  }
+
+  // -------------------- 1. ABERTURAS ATMOSFÉRICAS DE PERÍODO --------------------
+  function logPeriodOpening(state, period) {
+    const alive = aliveCompetitorsCount(state);
+    const f = state.fighter || { hp: 100, hpMax: 100, systemPoints: 0 };
+    const status = healthTag(f.hp, f.hpMax);
+    const sp = f.systemPoints ?? state.systemPoints ?? 0;
+    const z = state.currentZone || "Lobby";
+
+    if (period === "manha") {
+      const openers = [
+        `O sol nasceu sobre ${z}. Por regra não escrita do Lobby, poucos ousam lutar à luz do dia.`,
+        `A névoa da manhã cobre ${z}. A arena parece calma, mas os sensores da CPJAUR nunca desligam.`,
+        `Luz fria corta os telhados de ${z}. Cada decisão de hoje cobra preço à noite.`
+      ];
+      pushPeriodEntry(
+        state,
+        "De dia",
+        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. System Points: ${sp}.`,
+        [`☀️ Dia ${state.day}/${state.totalDays || 14}`, `Estado: ${status}`, `SP: ${sp}`],
+        { kind: "period_day" }
+      );
+    } else if (period === "noite") {
+      const openers = [
+        `A noite caiu sobre ${z}. Daqui em diante, é a hora da caçada.`,
+        `As sombras tomaram as ruas de ${z}. Quem sair sem plano vira presa fácil.`,
+        `O céu escureceu sobre ${z}. Energia Nexus pulsa ao longe — rivais estão em movimento.`
+      ];
+      pushPeriodEntry(
+        state,
+        "Noite",
+        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. System Points: ${sp}.`,
+        [`🌙 Noite ${state.day}/${state.totalDays || 14}`, `Estado: ${status}`],
+        { kind: "period_night" }
+      );
+    }
+  }
+
+  // -------------------- 2. ENCRUZILHADAS DA TARDE (DILEMAS DRAMÁTICOS) --------------------
+  function buildWarCrossroadsEvent(state) {
+    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    const rv = alive.length ? pick(alive) : null;
+    const rvLbl = rv ? ((rv.infoKnown || rv.info || 0) >= 25 ? rv.name : `Competidor #${rv.compNum || "?"}`) : "um rival";
+    const allyName = state.kidnappedAlly?.name || (state.worldBonds || [])[0]?.name || null;
+    const z = state.currentZone || "Lobby";
+
+    const pool = [
+      {
+        id: "cw_rubble",
+        title: "Encruzilhada · Sob os Escombros",
+        text: `Debaixo de um prédio comercial em ${z} que desabou após um confronto da noite passada, você ouve uma voz humana pedindo socorro. A assinatura de energia de outro competidor ainda paira por perto.`,
+        choices: [
+          {
+            label: "🤝 Erguer os escombros e resgatar a vítima (+Justiça, +Compaixão | HP -6%, Exposição +6%)",
+            effects: { saude: -6, vontade: 4, amizade: 5 },
+            temp: { justica: 2, compaixao: 2 },
+            exposureAdd: 6,
+            log: "Você levantou a pilha de concreto. As câmeras da CPJAUR piscaram — salvou uma vida, mas expôs sua assinatura."
+          },
+          {
+            label: "👁️ Usar o clamor como isca e vigiar quem se aproxima (+Ambição | +14% Info de rival)",
+            effects: { experiencia: 5 },
+            temp: { ambicao: 2 },
+            infoGain: 14,
+            log: `Você manteve silêncio absoluto nos telhados e observou rastros deixados por ${rvLbl} (+14% Info).`
+          },
+          {
+            label: "🚶 Afastar-se em silêncio sem deixar rastro (-5% Exposição)",
+            exposureAdd: -5,
+            effects: { vontade: 3 },
+            log: "Você engoliu o impulso de intervir e preservou seu sigilo na arena."
+          }
+        ]
+      },
+      {
+        id: "cw_hospital",
+        title: "Encruzilhada · Apagão no Setor",
+        text: `As luzes de um abrigo médico próximo a ${z} se apagaram de repente. O território arcano de algum competidor está drenando a rede elétrica inteira da região.`,
+        choices: [
+          {
+            label: "🔷 Canalizar sua própria Energia Nexus no gerador (+Justiça | NX -14%, +Vontade, +Patente)",
+            effects: { vontade: 6, amizade: 4 },
+            nxPctDelta: -14,
+            temp: { justica: 3 },
+            endgameHook: { dragonAdd: 8 },
+            log: "Você sustentou o gerador até estabilizar. Seus dedos ficaram dormentes, mas a ala médica nunca escureceu."
+          },
+          {
+            label: "⚡ Rastrear o fluxo de drenagem até o esconderijo inimigo (+Obsessão | Descobre esconderijo +12% Info)",
+            effects: { arcanismo: 4, experiencia: 4 },
+            temp: { obsessao: 2 },
+            infoGain: 12,
+            findHideout: true,
+            log: `Seguindo os cabos carregados de éter, você localizou o rastro do esconderijo de ${rvLbl}!`
+          },
+          {
+            label: "🔋 Absorver a sobra de energia residual da rede (+Ambição | +10% NX, Exposição +4%)",
+            healNxPct: 10,
+            temp: { ambicao: 2 },
+            exposureAdd: 4,
+            log: "Você drenou parte do excedente arcano da rede antes que ela colapsasse (+10% NX)."
+          }
+        ]
+      },
+      {
+        id: "cw_informant",
+        title: "Encruzilhada · O Informante Clandestino",
+        text: `Um corretor encapuzado se aproxima num beco de ${z} afirmando conhecer a identidade e hábitos de ${rvLbl}. O preço não é baixo.`,
+        choices: [
+          {
+            label: "💰 Pagar 18 Unidades pelo dossiê completo (-18 Uni | +18% Info + Esconderijo)",
+            effects: { unidades: -18, experiencia: 4 },
+            infoGain: 18,
+            findHideout: true,
+            log: `O corretor deslizou um cartão criptografado com dados precisos de ${rvLbl} (+18% Info, esconderijo revelado).`
+          },
+          {
+            label: "🔥 Arrancar a informação sob ameaça (+Ambição, +Obsessão | +14% Info, mas Exposição +8%)",
+            effects: { vontade: 5 },
+            temp: { ambicao: 2, obsessao: 1 },
+            infoGain: 14,
+            exposureAdd: 8,
+            log: "O informante contou tudo tremendo — mas, à noite, vendeu seu rastro para outra equipe (+14% Info, Exposição +8%)."
+          },
+          {
+            label: "🛡️ Recusar e despistar o corretor (Seguro | -4% Exposição)",
+            exposureAdd: -4,
+            effects: { experiencia: 3 },
+            log: "Informação barata demais costuma ser armadilha. Você desapareceu pela saída lateral."
+          }
+        ]
+      },
+      {
+        id: "cw_ruined_shop",
+        title: "Encruzilhada · A Loja Destruída",
+        text: `Numa travessa de ${z} marcada por crateras da noite anterior, um comerciante local está sentado diante de uma porta de aço retorcida. Ele olha para você e pergunta se sabe quem destruiu tudo.`,
+        choices: [
+          {
+            label: "🦅 Repassar o canal de indenização da D.R.A.G.O.N. (+Compaixão, +Amizade | +8 Patente)",
+            effects: { amizade: 6 },
+            temp: { compaixao: 2, justica: 1 },
+            endgameHook: { dragonAdd: 8 },
+            log: "O dono guardou o bilhete com alívio. A reconstrução demoraria, mas não ficaria desamparado."
+          },
+          {
+            label: "🔍 Examinar os resíduos mágicos nas crateras (+12% Info sobre rival)",
+            effects: { arcanismo: 4, experiencia: 4 },
+            infoGain: 12,
+            log: `As marcas de impacto revelaram a assinatura de combate de ${rvLbl} (+12% Info).`
+          },
+          {
+            label: "🎒 Vasculhar suprimentos intactos nos fundos (+14 Uni, +6% HP | +Ambição)",
+            effects: { unidades: 14 },
+            healHpPct: 6,
+            temp: { ambicao: 2 },
+            log: "Você recolheu suprimentos abandonados entre os destroços (+14 Uni, +6% HP)."
+          }
+        ]
+      },
+      {
+        id: "cw_signal",
+        title: allyName ? `Contato Encriptado · Sinal de ${allyName}` : "Contato Encriptado · Frequência da Oficina",
+        text: allyName
+          ? `Seu comunicador vibra com uma chamada curta de ${allyName}. A linha chia com interferência do Lobby, mas traz um relato rápido sobre movimentações na arena.`
+          : `Um terminal abandonado em ${z} capta uma transmissão curta de seus contatos externos relatando movimentações anômalas do experimento.`,
+        choices: [
+          {
+            label: "📡 Relatar seu progresso e trocar coordenadas (+15% Info + Esconderijo revelado)",
+            effects: { experiencia: 5, amizade: 4 },
+            infoGain: 15,
+            findHideout: true,
+            log: `O contato cruzou os dados e apontou a região do esconderijo de ${rvLbl}. Logo antes de desligar, perguntou se você estava inteiro.`
+          },
+          {
+            label: "💚 Pedir apoio logístico rápido (+10% HP, +8% NX)",
+            healHpPct: 10,
+            healNxPct: 8,
+            temp: { compaixao: 1 },
+            log: "Um pacote de emergência com estimulantes e selos básicos foi sinalizado num beco próximo (+10% HP, +8% NX)."
+          },
+          {
+            label: "🔇 Encerrar o sinal imediatamente para não ser rastreado (-6% Exposição)",
+            exposureAdd: -6,
+            effects: { vontade: 4 },
+            log: "Você cortou a frequência antes que os sensores da CPJAUR triangulassem sua posição (-6% Exposição)."
+          }
+        ]
+      },
+      {
+        id: "cw_quiet_moment",
+        title: "Encruzilhada · O Peso da Guerra",
+        text: `Durante uma breve trégua sob uma marquise em ${z}, o silêncio pesa mais do que o combate. Você olha para as próprias mãos e se pergunta até onde vai para conquistar o Desejo.`,
+        choices: [
+          {
+            label: "🔥 Reafirmar sua determinação absoluta (+Obsessão | +6% HP, +10% NX)",
+            effects: { vontade: 6 },
+            healHpPct: 6,
+            healNxPct: 10,
+            temp: { obsessao: 2 },
+            log: "Sua respiração firmou. Nenhum obstáculo no Lobby vai fazer você recuar (+6% HP, +10% NX)."
+          },
+          {
+            label: "⚖️ Prometer vencer sem perder quem você é (+Justiça, +Compaixão | +10% HP)",
+            effects: { vontade: 5, amizade: 4 },
+            healHpPct: 10,
+            temp: { justica: 2, compaixao: 1 },
+            log: "Você ancorou a mente no que importa e recuperou o fôlego (+10% HP)."
+          },
+          {
+            label: "🧠 Revisar friamente as fraquezas dos rivais (+Ambição | +10% Info, -3% Exposição)",
+            effects: { experiencia: 6 },
+            infoGain: 10,
+            exposureAdd: -3,
+            temp: { ambicao: 2 },
+            log: "Reorganizando suas anotações, você conectou peças soltas sobre os oponentes (+10% Info)."
+          }
+        ]
+      }
+    ];
+
+    const chosen = pick(pool);
+    return {
+      id: `${chosen.id}_d${state.day || 1}`,
+      npcName: chosen.title,
+      rivalRef: rv?.name || "Desconhecido",
+      isCrossroads: true,
+      renderedText: chosen.text,
+      choices: chosen.choices
+    };
+  }
+
+  // -------------------- 3. ECOS DA NOITE & CENA DA MADRUGADA --------------------
+  function appendNightEchoesAndDawn(state, { hpRec = 0, nxRec = 0, inBase = false } = {}) {
+    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    const z = state.currentZone || "Lobby";
+
+    // Ecos da Noite (rumor de outro competidor + chance de espionagem na base!)
+    if (alive.length) {
+      const mover = pick(alive);
+      const clsName = mover.cls?.name || mover.classId || "Competidor";
+      const echoes = [
+        `A noite toda você ouviu ondas de choque distantes vindas de ${mover.zone}. Um competidor de classe ${clsName} está varrendo o setor.`,
+        `Clarões de Energia Nexus iluminaram o horizonte perto de ${mover.zone} antes de se apagarem de súbito.`,
+        `Drones silenciosos da CPJAUR sobrevoaram ${z} registrando resíduos de combate da noite.`
+      ];
+      pushPeriodEntry(state, "Noite", pick(echoes), ["Eco da Arena"], { kind: "night_echo" });
+
+      if (Math.random() < 0.42) {
+        const spy = pick(alive);
+        spy.exposureOnPlayer = Math.min(100, (spy.exposureOnPlayer || 0) + 6);
+        pushPeriodEntry(
+          state,
+          "Noite",
+          "Parece que alguém espionou o perímetro da sua posição durante a noite. Ficou um rastro tênue de presença.",
+          ["👁️ Espionagem", "Exposição +6%"],
+          { kind: "night_warn" }
+        );
+      }
+    }
+
+    // Cena da Madrugada (atmosfera + interação de aliado + números claros!)
+    const allyName = state.kidnappedAlly?.name || (state.worldBonds || [])[0]?.name || null;
+    const dawnScenes = [
+      `Corvos se enfileiravam nos fios de energia em ${z}. O ar da madrugada está gelado.`,
+      `Você lavou os rastros da noite numa bica improvisada em ${z}. O silêncio antes do amanhecer parece suspenso no tempo.`,
+      `Neblina baixa desliza pelas ruas vazias de ${z}. Por alguns minutos, quase dá para esquecer que é uma guerra.`,
+      allyName
+        ? `${allyName} estendeu um cantil quente em silêncio e vigiou a primeira metade da madrugada por você.`
+        : `Você checou cada saída de emergência de ${z} enquanto recuperava o fôlego antes do nascer do sol.`
+    ];
+
+    const chips = [];
+    if (hpRec > 0) chips.push(`💚 HP +${hpRec}`);
+    if (nxRec > 0) chips.push(`🔷 NX +${nxRec}`);
+    if (inBase) chips.push("🏕️ Bônus da Base");
+    // Madrugada reduz ligeiramente a exposição geral (-2%)
+    (state.rivals || []).forEach((r) => {
+      if (r.alive && (r.exposureOnPlayer || 0) > 0) r.exposureOnPlayer = Math.max(0, r.exposureOnPlayer - 2);
+    });
+    chips.push("🌫️ Exposição -2%");
+
+    pushPeriodEntry(state, "Madrugada", pick(dawnScenes), chips, { kind: "dawn" });
+  }
+
+  // -------------------- 4. DICA DE POSTURA & CARD DE CHOQUE DO COMBATE --------------------
+  function getPostureHint(combat) {
+    if (!combat) return "";
+    const hints = {
+      ataque: [
+        "O olhar do rival percorre seus pés — pronto para avançar com tudo.",
+        "O rival tensiona os ombros e acumula Energia Nexus para um golpe frontal."
+      ],
+      contra: [
+        "A postura do rival se abaixa. Ele espera sem se mover, medindo seu avanço.",
+        "O rival mede a distância com calma fria, pronto para punir qualquer abertura."
+      ],
+      defesa: [
+        "O rival recupera o fôlego e ergue uma guarda fechada.",
+        "Um brilho protetor envolve o rival — ele se prepara para absorver impacto."
+      ],
+      ativa: [
+        "O ar ao redor do rival distorce! Energia Nexus densa se concentra para uma Habilidade Ativa!",
+        "Runas e faíscas surgem sob os pés do rival — uma técnica pesada está prestes a disparar!"
+      ]
+    };
+    const intent = String(combat.enemyIntent || "ataque").toLowerCase();
+    const key = intent.includes("ativa") || intent.includes("skill") ? "ativa"
+      : (intent.includes("contra") ? "contra" : (intent.includes("def") ? "defesa" : "ataque"));
+    const list = hints[key] || hints.ataque;
+    return list[(combat.turn || 0) % list.length];
+  }
+
+  function prettyActionLabel(actId, combat) {
+    const id = String(actId || "ataque");
+    if (id === "atk_corpo") return "Avançar · Corpo";
+    if (id === "atk_poder") return "Avançar · Poder";
+    if (id === "atk_sentidos") return "Avançar · Sentidos";
+    if (id === "contra" || id === "contra_atacar") return "Contra-atacar";
+    if (id === "defesa" || id === "defender") return "Defender / Sondar";
+    if (id.startsWith("active:") || id.startsWith("act_")) {
+      const idx = Number(id.split(":")[1]);
+      const a = combat?.player?.actives?.[idx];
+      return a ? `⚡ ${a.name}` : "⚡ Habilidade Ativa";
+    }
+    const byId = (combat?.player?.actives || []).find((a) => a.id === id);
+    if (byId) return `⚡ ${byId.name}`;
+    return id.replace(/_/g, " ");
+  }
+
+  function enrichTurnResult(combat, playerActionId, beforeSnap) {
+    if (!combat) return;
+    const p = combat.player || {};
+    const e = combat.enemy || {};
+    const pDmgTaken = Math.max(0, (beforeSnap.pHp || 0) - (p.hp || 0));
+    const pHealed   = Math.max(0, (p.hp || 0) - (beforeSnap.pHp || 0));
+    const pNxSpent  = Math.max(0, (beforeSnap.pNx || 0) - (p.nexus || 0));
+    const eDmgTaken = Math.max(0, (beforeSnap.eHp || 0) - (e.hp || 0));
+    const eNxSpent  = Math.max(0, (beforeSnap.eNx || 0) - (e.nexus || 0));
+
+    const pActLbl = prettyActionLabel(playerActionId, combat);
+    const eActLbl = prettyActionLabel(combat.lastEnemyActionId || combat.enemyIntent || "ataque", combat);
+
+    // Determina desfecho dramático do Choque (Vitória / Empate / Derrota / Virada)
+    let clashType = "tie";
+    let clashBadge = "⚡ EMPATE • ONDA DE CHOQUE";
+    let clashScene = `${p.name || "Você"} e ${e.name || "o rival"} se chocaram de frente! A onda de choque estilhaçou o ambiente ao redor.`;
+
+    if (eDmgTaken >= pDmgTaken + 14) {
+      clashType = "win";
+      clashBadge = "🏆 VITÓRIA NO CHOQUE";
+      clashScene = pick([
+        `Você leu a brecha com precisão! O impacto fez ${e.name || "o rival"} recuar sob a pressão.`,
+        `Seu golpe superou a técnica inimiga e atravessou a guarda de ${e.name || "o rival"} com força total!`
+      ]);
+    } else if (pDmgTaken >= eDmgTaken + 14) {
+      clashType = "lose";
+      clashBadge = "💥 DESVANTAGEM NA TROCA";
+      clashScene = pick([
+        `A investida de ${e.name || "o rival"} envolveu sua posição — você cambaleou tentando conter o impacto!`,
+        `${e.name || "O rival"} puniu sua abertura com um contra-golpe seco que abalou sua guarda.`
+      ]);
+    } else if (pDmgTaken > 0 && eDmgTaken > 0 && Math.abs(eDmgTaken - pDmgTaken) <= 8) {
+      clashType = "tie";
+      clashBadge = "⚡ EMPATE • CHOQUE DIRETO";
+      clashScene = pick([
+        `As duas técnicas colidiram no centro da arena — faíscas de Energia Nexus rasgaram o chão e ambos recuaram feridos!`,
+        `Troca equilibrada no fio da navalha: nem você nem ${e.name || "o rival"} cederam um único passo.`
+      ]);
+    } else if (eDmgTaken > pDmgTaken) {
+      clashType = "comeback";
+      clashBadge = "✦ LEVE VANTAGEM";
+      clashScene = `Sob pressão, você girou para fora da linha de ataque e acertou um golpe limpo em ${e.name || "o rival"}.`;
+    }
+
+    // Fala do rival (usa personalidade se houver)
+    const bark = window.MVLife?.Bonds?.getCombatBark
+      ? window.MVLife.Bonds.getCombatBark(e, clashType === "lose" ? "hit" : "start")
+      : "";
+    const rivalQuote = bark || pick([
+      "“Mostre do que realmente é feito.”",
+      "“Previsível. Vamos acabar com isso rápido.”",
+      "“Esse nível de Energia Nexus não vai bastar!”"
+    ]);
+
+    // Revelação orgânica de Info pelo combate (+6% a +10% Info por rodada!)
+    let revealMsg = "";
+    const prevInfo = Number(p.infoKnown || e.infoKnown || e.info || 0);
+    const newInfo = Math.min(100, prevInfo + rnd(6, 10));
+    p.infoKnown = newInfo;
+    e.infoKnown = newInfo;
+    e.info = newInfo;
+    if (prevInfo < 25 && newInfo >= 25) {
+      revealMsg = `🔍 Pista decifrada em combate! Identidade revelada: ${e.name}.`;
+    } else if (prevInfo < 75 && newInfo >= 75) {
+      const sk = (e.actives || []).slice(0, 2).map((a) => a.name).join(", ") || "Técnica oculta";
+      revealMsg = `🔍 Leitura completa alcançada (${newInfo}% Info)! Habilidades catalogadas: ${sk}.`;
+    }
+
+    // Exposição gerada pelo choque
+    const expGain = (pActLbl.includes("⚡") || eActLbl.includes("⚡")) ? 4 : 2;
+    e.exposureOnPlayer = Math.min(100, (e.exposureOnPlayer || 0) + expGain);
+
+    // Tensão de equipe de sigilo da CPJAUR em lutas prolongadas (Rodada 5+ com ambos feridos)
+    let cpjaurInterrupt = "";
+    if (!combat.ended && (combat.turn || 0) >= 5 && !e.isSystemDestroyer) {
+      const pR = (p.hp || 0) / Math.max(1, p.hpMax || 100);
+      const eR = (e.hp || 0) / Math.max(1, e.hpMax || 100);
+      if (pR < 0.65 && eR < 0.65 && Math.random() < 0.30) {
+        combat.ended = true;
+        combat.winner = "enemy_retreat";
+        cpjaurInterrupt = "🚨 Sentindo a aproximação da equipe de contenção da CPJAUR, os dois lados romperam contato e recuaram nas sombras!";
+        (combat.history = combat.history || []).unshift(cpjaurInterrupt);
+      }
+    }
+
+    const readingText = clashType === "win" ? "Leitura: Vantagem (+10%)"
+      : (clashType === "lose" ? "Leitura: Desvantagem (-8%)" : "Leitura: Empate (±0)");
+
+    const clashCard = {
+      round: combat.turn || 1,
+      pStatus: healthTag(p.hp, p.hpMax),
+      eStatus: healthTag(e.hp, e.hpMax),
+      pActLbl,
+      eActLbl,
+      clashType,
+      clashBadge,
+      clashScene,
+      rivalName: newInfo >= 25 ? (e.name || "Rival") : "Competidor Desconhecido",
+      rivalQuote,
+      readingText,
+      revealMsg,
+      cpjaurInterrupt,
+      us: { hpDelta: pHealed > 0 ? `+${pHealed}` : (pDmgTaken > 0 ? `-${pDmgTaken}` : "0"), nxDelta: pNxSpent > 0 ? `-${pNxSpent}` : "0", expGain },
+      them: { hpDelta: eDmgTaken > 0 ? `-${eDmgTaken}` : "0", nxDelta: eNxSpent > 0 ? `-${eNxSpent}` : "0" }
+    };
+
+    combat.lastClashCard = clashCard;
+    combat.richLog = combat.richLog || [];
+    combat.richLog.unshift(clashCard);
+    if (combat.richLog.length > 30) combat.richLog.length = 30;
+  }
+
+  // -------------------- 5. RENDERIZAÇÃO HTML DO CARD DE CHOQUE (COMBATE & CRÔNICA) --------------------
+  function buildClashCardHtml(cc, compact = false) {
+    if (!cc) return "";
+    return `
+      <div class="clash-card ${cc.clashType || "tie"} ${compact ? "compact" : ""}">
+        <div class="cc-top">
+          <span class="cc-badge ${cc.clashType || "tie"}">${cc.clashBadge}</span>
+          <small class="cc-meta">Rodada ${cc.round} · Nós: <b>${cc.pStatus}</b> · Inimigo: <b>${cc.eStatus}</b></small>
+        </div>
+        <div class="cc-versus">
+          <div class="cc-side me"><small>VOCÊ</small><strong>${cc.pActLbl}</strong></div>
+          <div class="cc-arrow">↔</div>
+          <div class="cc-side foe"><small>${cc.rivalName}</small><strong>${cc.eActLbl}</strong></div>
+        </div>
+        <div class="cc-quote"><b>${cc.rivalName}:</b> ${cc.rivalQuote}</div>
+        <div class="cc-scene">${cc.clashScene}</div>
+        ${cc.cpjaurInterrupt ? `<div class="cc-alert">${cc.cpjaurInterrupt}</div>` : ""}
+        ${cc.revealMsg ? `<div class="cc-reveal">${cc.revealMsg}</div>` : ""}
+        <div class="cc-reading">${cc.readingText}</div>
+        <div class="cc-stats-split">
+          <div class="cc-st-col">
+            <span class="cc-st-lbl">NÓS</span>
+            <span class="rp-chip ${String(cc.us.hpDelta).startsWith("+") ? "heal" : "dmg"}">HP ${cc.us.hpDelta}</span>
+            <span class="rp-chip nx">NX ${cc.us.nxDelta}</span>
+            <span class="rp-chip warn">Exp. +${cc.us.expGain}%</span>
+          </div>
+          <div class="cc-st-col">
+            <span class="cc-st-lbl">ELES</span>
+            <span class="rp-chip dmg">HP ${cc.them.hpDelta}</span>
+            ${cc.them.nxDelta !== "0" ? `<span class="rp-chip nx">NX ${cc.them.nxDelta}</span>` : ""}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return {
+    healthTag, logPeriodOpening, buildWarCrossroadsEvent,
+    appendNightEchoesAndDawn, getPostureHint, enrichTurnResult, buildClashCardHtml
+  };
+})();

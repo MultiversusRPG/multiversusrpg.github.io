@@ -334,5 +334,973 @@
         }
       ]
     }
+  ],
+  "deepQuests": {
+    "q1_viego": {
+      "id": "q1_viego",
+      "name": "A Redenção de Viego",
+      "summary": "Alenys (Isobel), Milena Seishiro & O Aliado — 6 etapas, 2 combates reais e 4 finais com impacto no Lobby",
+      "stages": [
+        {
+          "id": "q1_s1",
+          "npcName": "Quest Teia • A Redenção de Viego (1/6)",
+          "renderedText": "[Ato I • 1/6 — O Dossiê do Segundo Sequestro] Nas ruínas de uma Fissura ligada à CPJAUR, você decifra um arquivo selado: quando Isobel (a esposa de Viego, o Primordial do Fim) morreu, sua alma foi puxada ao Lobby e recriada como Jogadora sem memórias sob o nome Alenys Seishiro — hoje desaparecida com sua filha secreta, Milena.",
+          "choices": [
+            {
+              "label": "🔍 Seguir as coordenadas ocultas rumo a Shamium (Inicia Arco Principal)",
+              "effects": {
+                "experiencia": 8,
+                "vontade": 4
+              },
+              "temp": {
+                "compaixao": 1,
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 2
+              },
+              "log": "Você criptografou o dossiê da CPJAUR e traçou rota até Shamium atrás de Alenys e Milena."
+            },
+            {
+              "label": "🦅 Compartilhar a pista com um contato da D.R.A.G.O.N. antes de partir (+Patente)",
+              "effects": {
+                "experiencia": 6,
+                "amizade": 5
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questRewards": {
+                "dragonAdd": 12
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 2
+              },
+              "log": "Um agente da D.R.A.G.O.N. empalideceu ao ler o nome 'Alenys' — o próprio Aliado procura por ela!"
+            },
+            {
+              "label": "💰 Vender o dossiê no mercado negro (+28 Uni — encerra a Quest)",
+              "effects": {
+                "unidades": 28
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAbort": "q1_viego",
+              "log": "Você vendeu os registros sobre Isobel e seguiu sua vida sem se envolver com Primordiais."
+            }
+          ]
+        },
+        {
+          "id": "q1_s2",
+          "npcName": "Quest Teia • A Redenção de Viego (2/6)",
+          "renderedText": "[Ato II • 2/6 — Os Sussurros de Shamium] Chegando à fronteira de Shamium, você descobre por que mãe e filha vivem escondidas: na antiga lei local, ter filhos era crime, e o antigo companheiro de Alenys — o Shogun Viegon Walker — foi morto e transformado pela Mãe Amorfa. Caçadores da CPJAUR estão farejando o bairro.",
+          "choices": [
+            {
+              "label": "🕵️ Infiltrar os telhados à noite para avisar Alenys antes dos caçadores",
+              "effects": {
+                "experiencia": 9,
+                "atletismo": 6
+              },
+              "temp": {
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 3
+              },
+              "log": "Você localizou a casa discreta de Alenys e Milena minutos antes de o cerco se fechar."
+            },
+            {
+              "label": "🎭 Plantar pistas falsas nos postos da CPJAUR para ganhar tempo (-10 Uni, +Exp)",
+              "effects": {
+                "experiencia": 12,
+                "unidades": -10
+              },
+              "temp": {
+                "justica": 1,
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 3
+              },
+              "log": "Você desviou metade da patrulha para os portões errados e chegou à casa de Alenys com vantagem tática."
+            },
+            {
+              "label": "👁️ Observar os caçadores à distância para descobrir quem os contratou",
+              "effects": {
+                "experiencia": 10,
+                "arcanismo": 6
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 3
+              },
+              "log": "Você identificou selos da Divisão Ômega da CPJAUR misturados a resíduos fúnebres dos Sem Rosto."
+            }
+          ]
+        },
+        {
+          "id": "q1_s3",
+          "npcName": "Quest Teia • A Redenção de Viego (3/6)",
+          "renderedText": "[Ato III • 3/6 — O Cerco em Shamium] As lanternas cortam a névoa: um esquadrão de Caçadores da Fissura cerca o pátio onde Alenys protege Milena atrás de uma barricada improvisada!",
+          "choices": [
+            {
+              "label": "⚔️ Intervir de frente contra os Caçadores da Fissura (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Caçadores da Fissura (Divisão Ômega)",
+                  "icon": "🗡️",
+                  "hp": 155,
+                  "pg": 50,
+                  "def": 9,
+                  "xp": 90,
+                  "uni": 25,
+                  "skills": [
+                    {
+                      "name": "Cerco de Lâminas Ômega",
+                      "mult": 1.32,
+                      "aoe": false,
+                      "log": "Os agentes avançam em formação sincronizada!"
+                    },
+                    {
+                      "name": "Disparo de Contenção",
+                      "mult": 1.28,
+                      "aoe": false,
+                      "log": "Um projétil anti-anomalia estilhaça a barricada!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q1_viego",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 8,
+                    "amizade": 6
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "compaixao": 2
+                  },
+                  "questRewards": {
+                    "bountyAdd": 120000
+                  },
+                  "log": "Você derrotou os Caçadores em combate real e tirou Alenys e Milena de Shamium em segurança!"
+                }
+              },
+              "log": "Você se colocou entre as lâminas da CPJAUR e Alenys!"
+            },
+            {
+              "label": "🔮 Erguer uma ilusão arcana para evacuar mãe e filha pelos subterrâneos",
+              "effects": {
+                "arcanismo": 10,
+                "experiencia": 8,
+                "saude": -6
+              },
+              "temp": {
+                "compaixao": 2
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 4
+              },
+              "log": "Sua distração arcana despistou o cerco e abriu uma rota limpa pelas galerias."
+            },
+            {
+              "label": "🤝 Negociar passagem sob blefe usando credenciais falsas (-14 Uni)",
+              "effects": {
+                "unidades": -14,
+                "amizade": 8,
+                "experiencia": 8
+              },
+              "temp": {
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 4
+              },
+              "log": "Você confundiu o comandante da patrulha e retirou Alenys e Milena sem derramar sangue."
+            }
+          ]
+        },
+        {
+          "id": "q1_s4",
+          "npcName": "Quest Teia • A Redenção de Viego (4/6)",
+          "renderedText": "[Ato IV • 4/6 — A Criança da Esperança] Num abrigo seguro fora de Shamium, a febre arcana de Milena revela um segredo que nem Viego conhece: durante o cativeiro do Primordial no Lobby, genes dele foram transferidos para Milena pela centelha da Esperança — tornando-a uma Sequestrada Primordial viva! Nesse instante, um mensageiro da D.R.A.G.O.N. entrega o recado do Aliado: encontrar Alenys antes da guerra formal contra Viego é a única chance de evitar o fim do mundo.",
+          "choices": [
+            {
+              "label": "💞 Acolher Alenys e prometer que Milena não será usada como arma por ninguém",
+              "effects": {
+                "amizade": 12,
+                "vontade": 8
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 5
+              },
+              "log": "Alenys segurou sua mão com firmeza — pela primeira vez desde que perdeu Viegon, ela voltou a confiar em alguém."
+            },
+            {
+              "label": "🔬 Estudar a ressonância primordial de Milena com rigor arcano",
+              "effects": {
+                "arcanismo": 12,
+                "experiencia": 10,
+                "saude": -5
+              },
+              "temp": {
+                "obsessao": 2
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 5
+              },
+              "log": "Você compreendeu como a Névoa de Viego ressoa com a centelha de Esperança no sangue da menina."
+            },
+            {
+              "label": "🕊️ Preparar um canal seguro com a D.R.A.G.O.N. para a mediação do Aliado",
+              "effects": {
+                "experiencia": 10,
+                "vontade": 10
+              },
+              "temp": {
+                "justica": 3
+              },
+              "questRewards": {
+                "dragonAdd": 18
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 5
+              },
+              "log": "A rede do Aliado confirmou a rota diplomática — mas uma presença fúnebre já rastreou o abrigo."
+            }
+          ]
+        },
+        {
+          "id": "q1_s5",
+          "npcName": "Quest Teia • A Redenção de Viego (5/6)",
+          "renderedText": "[Ato V • 5/6 — O Eco do Shogun Sem Rosto] A temperatura despenca e o céu fica cinza. Um arauto mascarado — eco da aura do Tarô da Morte deixada pelo antigo Viegon — surge diante do abrigo para testar se você é digno de guardar o destino de Alenys e Milena!",
+          "choices": [
+            {
+              "label": "⚔️ Enfrentar o Eco do Shogun Sem Rosto (Combate Real de Chefe!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Eco do Shogun Sem Rosto (Arauto da Névoa)",
+                  "icon": "☠️",
+                  "hp": 215,
+                  "pg": 62,
+                  "def": 12,
+                  "xp": 135,
+                  "uni": 36,
+                  "skills": [
+                    {
+                      "name": "Corte do Tarô da Morte",
+                      "mult": 1.4,
+                      "aoe": false,
+                      "log": "Uma lâmina prateada sem rosto rasga o espaço!"
+                    },
+                    {
+                      "name": "Névoa de Ruína",
+                      "mult": 1.32,
+                      "aoe": true,
+                      "log": "Bruma negra drena o calor e a esperança do abrigo!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q1_viego",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "arcanismo": 10,
+                    "vontade": 10
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "obsessao": 1
+                  },
+                  "log": "A máscara rachou e se desfez em silêncio — por um segundo, o Eco baixou a katana em respeito a Alenys e Milena."
+                }
+              },
+              "log": "O Eco do Shogun Sem Rosto desembainha a katana — o duelo começou!"
+            },
+            {
+              "label": "🛡️ Selar a barreira do abrigo queimando recursos e vigor (-22 Uni, -12 Saúde)",
+              "effects": {
+                "unidades": -22,
+                "saude": -12,
+                "vontade": 12,
+                "arcanismo": 8
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questAdvance": {
+                "qId": "q1_viego",
+                "nextStage": 6
+              },
+              "log": "Sua barreira resistiu até o amanhecer, forçando o Eco da Névoa a se dissipar."
+            }
+          ]
+        },
+        {
+          "id": "q1_s6",
+          "npcName": "Quest Teia • A Redenção de Viego (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — O Destino do Primordial do Fim] O cerco acabou e a convocação do Lobby se aproxima. Alenys olha para Milena dormindo e depois para você. Sua decisão aqui moldará o destino do mundo — e mudará o poder que você leva para a Guerra de 14 dias:",
+          "choices": [
+            {
+              "label": "🕊️ Rota Redenção: Entregar a prova ao Aliado para redimir Viego (+Lágrima da Esperança, +1 SP no Lobby, +40 D.R.A.G.O.N.)",
+              "effects": {
+                "experiencia": 12,
+                "vontade": 14,
+                "amizade": 8
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 2
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "dragonAdd": 40,
+                "grantPerk": {
+                  "id": "bencao_esperanca",
+                  "label": "Bênção da Esperança (+12 PG, +28 HP, +20 NX no Lobby)"
+                },
+                "grantItem": {
+                  "id": "it_q1_tears_hope",
+                  "name": "Lágrima da Esperança (Viego)",
+                  "icon": "🕊️",
+                  "rarity": "S",
+                  "universe": "Dimensão X • Primordiais",
+                  "pg": 14,
+                  "hp": 28,
+                  "nx": 20,
+                  "def": 6,
+                  "desc": "Relíquia nascida da redenção de Isobel/Alenys (+14 PG, +28 HP, +20 NX, +6 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q1_viego",
+                "route": "viego_redeem",
+                "label": "Redenção de Viego",
+                "endingId": "q1_viego_redeem"
+              },
+              "log": "O Aliado recebeu a prova viva de Isobel e Milena. Pela primeira vez em eras, a Esperança superou a Ruína (+1 SP no Lobby + Relíquia S)!"
+            },
+            {
+              "label": "💞 Rota Romance: Ficar ao lado de Alenys e proteger Milena (Vínculo Amante + Voto de Shamium: +35 HP, +10 Def)",
+              "effects": {
+                "amizade": 18,
+                "vontade": 10
+              },
+              "temp": {
+                "compaixao": 4
+              },
+              "questRewards": {
+                "grantBond": {
+                  "name": "Alenys Seishiro",
+                  "relationType": "amante",
+                  "affinity": 5,
+                  "origin": "Shamium"
+                },
+                "grantPerk": {
+                  "id": "voto_shamium",
+                  "label": "Voto de Shamium (+35 HP, +10 Def no Lobby)"
+                }
+              },
+              "questFinish": {
+                "qId": "q1_viego",
+                "route": "romance",
+                "label": "Romance com Alenys",
+                "endingId": "q1_romance"
+              },
+              "log": "Alenys jurou esperar seu retorno do Lobby ao lado de Milena. Seu vínculo fortaleceu sua resistência (+35 HP, +10 Def)!"
+            },
+            {
+              "label": "⚔️ Rota Herdeiro da Névoa: Despertar o eco primordial em combate (+Ativa Exclusiva 'Lâmina do Rei Destruído' | +450K Cartaz CPJAUR)",
+              "effects": {
+                "arcanismo": 14,
+                "atletismo": 12,
+                "vontade": 10
+              },
+              "temp": {
+                "obsessao": 4
+              },
+              "questRewards": {
+                "bountyAdd": 450000,
+                "grantActive": {
+                  "id": "act_ruined_blade_q1",
+                  "name": "Lâmina do Rei Destruído",
+                  "icon": "👑",
+                  "universe": "Dimensão X • Primordial",
+                  "cost": 24,
+                  "bonusPg": 28,
+                  "mult": 1.44,
+                  "pierce": true,
+                  "healPct": 12,
+                  "desc": "Golpe de Névoa Primordial que perfura defesas e drena 12% de HP (24 NX)."
+                }
+              },
+              "questFinish": {
+                "qId": "q1_viego",
+                "route": "mist_heir",
+                "label": "Herdeiro da Névoa",
+                "endingId": "q1_mist_heir"
+              },
+              "log": "Você absorveu o eco residual da Névoa de Viego! Desbloqueou a Ativa 'Lâmina do Rei Destruído', mas virou alvo prioritário da CPJAUR (+450K Cartaz)!"
+            },
+            {
+              "label": "🌑 Rota Divisão Ômega: Entregar as coordenadas à CPJAUR (Limpa Cartaz, +90 Uni, +1 SP + Selo Ômega)",
+              "effects": {
+                "unidades": 90,
+                "experiencia": 10
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "bountyReset": true,
+                "grantSystemPoint": 1,
+                "grantPerk": {
+                  "id": "selo_omega",
+                  "label": "Favor da Divisão Ômega (+12 PG, +10 Def no Lobby)"
+                },
+                "grantItem": {
+                  "id": "it_q1_omega_seal",
+                  "name": "Selo da Divisão Ômega",
+                  "icon": "🛰️",
+                  "rarity": "A+",
+                  "universe": "CPJAUR • Ômega",
+                  "pg": 12,
+                  "def": 10,
+                  "nx": 14,
+                  "desc": "Concedido pela CPJAUR por entregar um segredo de nível Primordial (+12 PG, +10 Def, +14 NX)."
+                }
+              },
+              "questFinish": {
+                "qId": "q1_viego",
+                "route": "cpjaur_betray",
+                "label": "Agente da Divisão Ômega",
+                "endingId": "q1_cpjaur"
+              },
+              "log": "A CPJAUR apagou sua ficha criminal e concedeu equipamentos da Divisão Ômega — mas o olhar de Alenys jamais sairá da sua memória."
+            }
+          ]
+        }
+      ]
+    },
+    "q2_dragon": {
+      "id": "q2_dragon",
+      "name": "O Dragão Verdadeiro de Delfos",
+      "summary": "Delfos, Roma & Tribo Fenrir — 6 etapas, até 3 combates reais e 4 finais com impacto no Lobby",
+      "stages": [
+        {
+          "id": "q2_s1",
+          "npcName": "Quest Teia • O Dragão de Delfos (1/6)",
+          "renderedText": "[Ato I • 1/6 — As Muralhas de Delfos] Ao norte da Grécia, a fortaleza militar de Delfos emitiu um chamado de emergência: um Dragão Verdadeiro — um wyvern ancestral fugido do cativeiro em Roma — incendiou rotas de suprimento nas montanhas. Os generais Hector e Tadeu recrutam aventureiros no portão.",
+          "choices": [
+            {
+              "label": "🛡️ Aceitar o contrato da Guilda de Delfos e marchar com os batedores",
+              "effects": {
+                "atletismo": 8,
+                "experiencia": 6
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 2
+              },
+              "log": "Você recebeu o selo de caçada de Delfos e partiu pelas florestas nortenhas."
+            },
+            {
+              "label": "🧭 Rastrear o wyvern sozinho pelas ruínas do deserto grego (+Exp)",
+              "effects": {
+                "experiencia": 10,
+                "vontade": 5
+              },
+              "temp": {
+                "ambicao": 1,
+                "obsessao": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 2
+              },
+              "log": "Ignorando a burocracia das guildas, você seguiu marcas de escamas e chamas direto para o norte."
+            },
+            {
+              "label": "🚶 Ignorar a caçada e seguir sua rotina (encerra a Quest)",
+              "effects": {
+                "saude": 5
+              },
+              "questAbort": "q2_dragon",
+              "log": "Você deixou o conflito de Delfos para as tropas locais."
+            }
+          ]
+        },
+        {
+          "id": "q2_s2",
+          "npcName": "Quest Teia • O Dragão de Delfos (2/6)",
+          "renderedText": "[Ato II • 2/6 — Fronteira em Chamas] Nas montanhas ao norte de Delfos, você descobre a verdade: não é uma caçada simples, mas uma guerra territorial brutal entre o Dragão Verdadeiro e os guerreiros selvagens da Tribo Fenrir vindos da Terra das Sombras! Ambas as forças estão exaustas após anos de cativeiro.",
+          "choices": [
+            {
+              "label": "🔥 Acompanhar os rastros de fogo até os penhascos onde o Dragão pousa",
+              "effects": {
+                "experiencia": 10,
+                "arcanismo": 6
+              },
+              "temp": {
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 3
+              },
+              "log": "Você notou um detalhe estranho nas pegadas: as patas dianteiras do dragão parecem fundidas às asas — e ele evita matar civis quando não é cercado."
+            },
+            {
+              "label": "🐺 Investigar os totens da Tribo Fenrir na divisa da Terra das Sombras",
+              "effects": {
+                "experiencia": 9,
+                "atletismo": 7
+              },
+              "temp": {
+                "justica": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 3
+              },
+              "log": "Você entendeu o ódio territorial entre Fenrir e o Dragão — dois sobreviventes de cativeiro que recusam qualquer corrente."
+            },
+            {
+              "label": "🏛️ Interceptar sinais de batedores estrangeiros escondidos no desfiladeiro",
+              "effects": {
+                "experiencia": 11,
+                "vontade": 5
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 3
+              },
+              "log": "Você descobriu estandartes ocultos de Roma: legionários do Imperador Kaiser vieram recapturar o Dragão!"
+            }
+          ]
+        },
+        {
+          "id": "q2_s3",
+          "npcName": "Quest Teia • O Dragão de Delfos (3/6)",
+          "renderedText": "[Ato III • 3/6 — Correntes de Roma] No desfiladeiro abaixo do pico, uma tropa clandestina da Legião Romana monta arpões arcanos da antiga Guerra de Sunna para abater e acorrentar o Dragão Verdadeiro novamente!",
+          "choices": [
+            {
+              "label": "⚔️ Atacar a Vanguarda Legionária de Roma e destruir os arpões (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Vanguarda Legionária de Roma (Caça-Dragões)",
+                  "icon": "🏛️",
+                  "hp": 165,
+                  "pg": 52,
+                  "def": 11,
+                  "xp": 95,
+                  "uni": 28,
+                  "skills": [
+                    {
+                      "name": "Arpão Arcano de Sunna",
+                      "mult": 1.35,
+                      "aoe": false,
+                      "log": "Correntes rúnicas romanas voam em alta velocidade!"
+                    },
+                    {
+                      "name": "Formação Testudo",
+                      "mult": 1.25,
+                      "aoe": false,
+                      "log": "Escudos tecnomágicos avançam esmagando a trilha!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q2_dragon",
+                    "nextStage": 4
+                  },
+                  "effects": {
+                    "atletismo": 10,
+                    "vontade": 8,
+                    "unidades": 24
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "compaixao": 2
+                  },
+                  "log": "Você desbaratou a tropa clandestina de Roma e despedaçou as correntes anti-dragão!"
+                }
+              },
+              "log": "Você desceu o desfiladeiro enfrentando a Legião Romana!"
+            },
+            {
+              "label": "🧨 Sabotar os arpões em furtividade durante a troca de guarda",
+              "effects": {
+                "experiencia": 11,
+                "arcanismo": 6,
+                "saude": -5
+              },
+              "temp": {
+                "compaixao": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 4
+              },
+              "log": "Os mecanismos de disparo travaram na hora H — o Dragão percebeu sua intervenção lá do alto."
+            },
+            {
+              "label": "🤝 Negociar informações com o centurião romano em troca de ouro (+26 Uni)",
+              "effects": {
+                "unidades": 26,
+                "experiencia": 6
+              },
+              "temp": {
+                "ambicao": 3
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 4
+              },
+              "log": "Você embolsou o ouro romano e descobriu a localização exata da caverna do ninho (+26 Uni)."
+            }
+          ]
+        },
+        {
+          "id": "q2_s4",
+          "npcName": "Quest Teia • O Dragão de Delfos (4/6)",
+          "renderedText": "[Ato IV • 4/6 — O Ninho e as Asas Fundidas] Na caverna no topo do pico, o Dragão Verdadeiro apoia o peso sobre as articulações das asas — revelando sua anomalia congênita — enquanto protege um único ovo luminoso. Ele fala com voz grave e inteligente: 'Sobrevivi à Guerra de Sunna e escapei das correntes de Roma por um milagre da Esperança. Só quero curar minha linhagem e erguer minha ninhada em paz...'",
+          "choices": [
+            {
+              "label": "🤝 Abaixar a arma e oferecer ajuda para proteger o ninho e buscar uma cura",
+              "effects": {
+                "amizade": 12,
+                "arcanismo": 8
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 5
+              },
+              "log": "O wyvern inclinou a cabeça ancestral em respeito raro — uma trégua verdadeira nasceu ali."
+            },
+            {
+              "label": "👁️ Analisar friamente as falhas anatômicas das asas e as rotas da caverna",
+              "effects": {
+                "experiencia": 12,
+                "vontade": 8
+              },
+              "temp": {
+                "obsessao": 2
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 5
+              },
+              "log": "Você mapeou cada ângulo cego da caverna e a pilha de relíquias guardadas atrás do ovo."
+            },
+            {
+              "label": "📜 Propor um tratado de fronteira envolvendo Delfos e Roma",
+              "effects": {
+                "amizade": 8,
+                "experiencia": 10
+              },
+              "temp": {
+                "justica": 2,
+                "ambicao": 1
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 5
+              },
+              "log": "O Dragão desconfiou de impérios humanos, mas aceitou ouvir sua proposta antes do anoitecer."
+            }
+          ]
+        },
+        {
+          "id": "q2_s5",
+          "npcName": "Quest Teia • O Dragão de Delfos (5/6)",
+          "renderedText": "[Ato V • 5/6 — O Cerco da Matilha Fenrir] Um uivo divino sacode as rochas de Delfos! Guerreiros fanáticos da Tribo Fenrir escalaram a encosta sob a névoa da Terra das Sombras para esmagar o ninho antes que o ovo choque!",
+          "choices": [
+            {
+              "label": "⚔️ Lutar ao lado do Dragão contra a Matilha de Elite Fenrir (Combate Real!)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Matilha de Elite da Tribo Fenrir",
+                  "icon": "🐺",
+                  "hp": 195,
+                  "pg": 58,
+                  "def": 11,
+                  "xp": 120,
+                  "uni": 30,
+                  "skills": [
+                    {
+                      "name": "Presas da Terra das Sombras",
+                      "mult": 1.38,
+                      "aoe": false,
+                      "log": "Guerreiros lobo saltam da escuridão em bando!"
+                    },
+                    {
+                      "name": "Uivo do Norte Primordial",
+                      "mult": 1.3,
+                      "aoe": true,
+                      "log": "O uivo gélido paralisa os músculos e racha as pedras!"
+                    }
+                  ]
+                },
+                "onWin": {
+                  "questAdvance": {
+                    "qId": "q2_dragon",
+                    "nextStage": 6
+                  },
+                  "effects": {
+                    "atletismo": 12,
+                    "vontade": 10,
+                    "amizade": 8
+                  },
+                  "temp": {
+                    "justica": 2,
+                    "compaixao": 2
+                  },
+                  "log": "Você e o Dragão repeliram o cerco da Tribo Fenrir! O ninho sobreviveu intacto."
+                }
+              },
+              "log": "Você ergueu a guarda na entrada da caverna contra os guerreiros de Fenrir!"
+            },
+            {
+              "label": "💨 Aproveitar o confronto entre Fenrir e o Dragão para se posicionar no interior do ninho",
+              "effects": {
+                "experiencia": 12,
+                "atletismo": 6
+              },
+              "temp": {
+                "ambicao": 3
+              },
+              "questAdvance": {
+                "qId": "q2_dragon",
+                "nextStage": 6
+              },
+              "log": "Enquanto o Dragão afugentava os lobos no penhasco, você ficou a sós diante do ovo e do tesouro."
+            }
+          ]
+        },
+        {
+          "id": "q2_s6",
+          "npcName": "Quest Teia • O Dragão de Delfos (Final 6/6)",
+          "renderedText": "[Ato Final • 6/6 — O Destino da Linhagem Dracônica] A fumaça se dissipa sobre o pico de Delfos. O Dragão Verdadeiro — marcado pela guerra, mas livre — aguarda seu desfecho diante do ovo reluzente e das relíquias ancestrais:",
+          "choices": [
+            {
+              "label": "🐉 Rota Montador: Selar o Pacto de Delfos (Vínculo Dragão + Ativa 'Sopro Dracônico de Delfos' + +25 HP/+18 NX no Lobby)",
+              "effects": {
+                "amizade": 16,
+                "vontade": 12,
+                "arcanismo": 8
+              },
+              "temp": {
+                "compaixao": 3,
+                "justica": 1
+              },
+              "questRewards": {
+                "grantBond": {
+                  "name": "Dragão Verdadeiro de Delfos",
+                  "relationType": "camarada",
+                  "affinity": 5,
+                  "origin": "Grécia"
+                },
+                "grantPerk": {
+                  "id": "pacto_draconico",
+                  "label": "Pacto de Delfos (+25 HP, +18 NX e +10 PG no Lobby)"
+                },
+                "grantActive": {
+                  "id": "act_delphi_breath_q2",
+                  "name": "Sopro Dracônico de Delfos",
+                  "icon": "🐉",
+                  "universe": "Grécia • Dracônico",
+                  "cost": 24,
+                  "bonusPg": 26,
+                  "mult": 1.42,
+                  "pierce": true,
+                  "desc": "Chamas ancestrais herdadas do Pacto de Delfos que rompem armaduras (24 NX)."
+                }
+              },
+              "questFinish": {
+                "qId": "q2_dragon",
+                "route": "rider",
+                "label": "Montador de Dragão",
+                "endingId": "q2_rider"
+              },
+              "log": "Você selou o Pacto da Esperança com o Dragão Verdadeiro! Tornou-se um Montador de Dragão e herdou o 'Sopro Dracônico de Delfos'!"
+            },
+            {
+              "label": "⚔️ Rota Caçador: Desafiar o Dragão Verdadeiro pelo tesouro (Combate Real de Boss! +Escama Rank S + 65 Uni)",
+              "questCombat": {
+                "enemy": {
+                  "name": "Dragão Verdadeiro de Delfos",
+                  "icon": "🐉",
+                  "hp": 255,
+                  "pg": 68,
+                  "def": 14,
+                  "xp": 160,
+                  "uni": 65,
+                  "skills": [
+                    {
+                      "name": "Sopro Dracônico Ancestral",
+                      "mult": 1.44,
+                      "aoe": true,
+                      "log": "Chamas douradas do wyvern envolvem toda a caverna!"
+                    },
+                    {
+                      "name": "Investida de Asas Fundidas",
+                      "mult": 1.38,
+                      "aoe": false,
+                      "log": "O impacto das escamas ancestrais faz a montanha tremer!"
+                    }
+                  ],
+                  "dropItem": {
+                    "id": "it_dragon_scale_q2",
+                    "name": "Escama do Dragão Verdadeiro",
+                    "icon": "🐉",
+                    "rarity": "S",
+                    "universe": "Grécia • Delfos",
+                    "pg": 18,
+                    "hp": 30,
+                    "def": 10,
+                    "desc": "Troféu lendário conquistado ao derrotar o Dragão de Delfos (+18 PG, +30 HP, +10 Def)."
+                  }
+                },
+                "onWin": {
+                  "questFinish": {
+                    "qId": "q2_dragon",
+                    "route": "slayer",
+                    "label": "Caçador de Dragões",
+                    "endingId": "q2_slayer"
+                  },
+                  "effects": {
+                    "atletismo": 16,
+                    "arcanismo": 10,
+                    "unidades": 65
+                  },
+                  "temp": {
+                    "obsessao": 3
+                  },
+                  "log": "Batalha lendária! Você abateu o Dragão Verdadeiro de Delfos e tomou sua Escama Ancestral (Rank S) e tesouro (+65 Uni)!"
+                }
+              },
+              "log": "O Dragão Verdadeiro ruge fazendo a montanha estremecer — o combate final começou!"
+            },
+            {
+              "label": "🥚 Rota Ladrão do Ovo: Furtar o Ovo Ancestral nas sombras (+Artefato Ovo Rank S, +40 Uni | +300K Cartaz)",
+              "effects": {
+                "experiencia": 16,
+                "unidades": 40
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "bountyAdd": 300000,
+                "grantItem": {
+                  "id": "it_q2_dragon_egg",
+                  "name": "Ovo Dracônico Pulsante",
+                  "icon": "🥚",
+                  "rarity": "S",
+                  "universe": "Grécia • Delfos",
+                  "pg": 15,
+                  "nx": 28,
+                  "def": 8,
+                  "desc": "Ovo ancestral furtado do pico de Delfos que pulsa com calor arcano (+15 PG, +28 NX, +8 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q2_dragon",
+                "route": "thief",
+                "label": "Ladrão do Ovo Ancestral",
+                "endingId": "q2_thief"
+              },
+              "log": "Você desapareceu pelas ravinas carregando o Ovo Dracônico Pulsante (Rank S) — mas o rugido de fúria ecoou por toda a Grécia!"
+            },
+            {
+              "label": "🏛️ Rota Tratado Roma-Delfos: Selar acordo diplomático de fronteira (+1 SP no Lobby, +60 Uni + Armadura da Legião)",
+              "effects": {
+                "unidades": 60,
+                "amizade": 10,
+                "experiencia": 10
+              },
+              "temp": {
+                "justica": 2,
+                "ambicao": 2
+              },
+              "questRewards": {
+                "grantSystemPoint": 1,
+                "grantItem": {
+                  "id": "it_q2_roman_drake_armor",
+                  "name": "Armadura da Legião Dracônica",
+                  "icon": "🏛️",
+                  "rarity": "A+",
+                  "universe": "Roma • Delfos",
+                  "pg": 12,
+                  "hp": 24,
+                  "def": 12,
+                  "desc": "Forjada pelo pacto entre Delfos e o Império Romano (+12 PG, +24 HP, +12 Def)."
+                }
+              },
+              "questFinish": {
+                "qId": "q2_dragon",
+                "route": "treaty",
+                "label": "Diplomata de Delfos",
+                "endingId": "q2_treaty"
+              },
+              "log": "Delfos e Roma ratificaram a zona neutra do pico — você recebeu honrarias militares (+1 SP no Lobby + Armadura A+)!"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "endings": [
+    {
+      "id": "q1_mist_heir",
+      "title": "Herdeiro da Névoa",
+      "category": "Quest Teia",
+      "desc": "Absorveu o eco primordial de Viego em Shamium."
+    },
+    {
+      "id": "q1_cpjaur",
+      "title": "Agente da Divisão Ômega",
+      "category": "Quest Teia",
+      "desc": "Entregou o segredo de Alenys e Milena à CPJAUR."
+    },
+    {
+      "id": "q2_treaty",
+      "title": "Diplomata de Delfos",
+      "category": "Quest Teia",
+      "desc": "Selou o tratado de fronteira entre o Dragão, Delfos e Roma."
+    }
   ]
 }

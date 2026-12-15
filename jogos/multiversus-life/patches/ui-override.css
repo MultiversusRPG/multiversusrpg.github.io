@@ -178,3 +178,80 @@
 .side-card:has(.old-dest6-marker),
 div:has(> h4 .old-dest6-marker),
 div:has(> div .old-dest6-marker) { display: none !important; }
+
+/* WAR_NARRATIVE_CLASH_CSS */
+.cb-posture-bar {
+  padding: 8px 14px; border-radius: 10px; font-size: 12px; color: #fde68a;
+  background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.40);
+}
+.clash-card {
+  padding: 13px 16px; border-radius: 13px;
+  background: linear-gradient(155deg, rgba(10, 18, 40, 0.98), rgba(5, 9, 22, 0.99));
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  animation: rpPopIn 0.28s ease;
+}
+.clash-card.win      { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, 0.16); }
+.clash-card.lose     { border-color: #fb7185; box-shadow: 0 0 18px rgba(251, 113, 133, 0.18); }
+.clash-card.tie      { border-color: #f59e0b; box-shadow: 0 0 18px rgba(245, 158, 11, 0.16); }
+.clash-card.comeback { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.16); }
+.clash-card.compact  { padding: 10px 12px; margin-top: 4px; }
+
+.cc-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cc-badge {
+  font-family: "Orbitron", sans-serif; font-size: 10.5px; font-weight: 800;
+  padding: 3px 10px; border-radius: 999px; letter-spacing: 0.4px;
+}
+.cc-badge.win      { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid #4ade80; }
+.cc-badge.lose     { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid #fb7185; }
+.cc-badge.tie      { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid #f59e0b; }
+.cc-badge.comeback { background: rgba(56, 189, 248, 0.22); color: #bae6fd; border: 1px solid #38bdf8; }
+.cc-meta { font-size: 11px; color: #94a3b8; }
+
+.cc-versus {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+  padding: 8px 12px; border-radius: 10px; margin-bottom: 8px;
+  background: rgba(4, 8, 20, 0.85); border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.cc-side { display: flex; flex-direction: column; gap: 2px; }
+.cc-side.me  { text-align: left; }
+.cc-side.foe { text-align: right; }
+.cc-side small { font-size: 9.5px; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase; }
+.cc-side strong { font-size: 13px; color: #f8fafc; }
+.cc-side.me strong { color: #bae6fd; }
+.cc-side.foe strong { color: #fda4af; }
+.cc-arrow { font-size: 18px; color: var(--gold); font-weight: 800; }
+
+.cc-quote { font-size: 12px; color: #fde68a; font-style: italic; margin-bottom: 5px; }
+.cc-scene { font-size: 12.5px; color: #f1f5f9; line-height: 1.48; margin-bottom: 6px; }
+.cc-alert {
+  padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 11.5px;
+  background: rgba(244, 63, 94, 0.18); border: 1px solid #fb7185; color: #ffe4e6;
+}
+.cc-reveal {
+  padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 11.5px;
+  background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; color: #bae6fd;
+}
+.cc-reading { font-size: 11px; color: #94a3b8; margin-bottom: 7px; font-weight: 600; }
+.cc-stats-split {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding-top: 7px; border-top: 1px dashed rgba(148, 163, 184, 0.22);
+}
+.cc-st-col { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.cc-st-lbl { font-family: "Orbitron", sans-serif; font-size: 10px; color: #cbd5e1; margin-right: 2px; }
+.rp-chip.warn { background: rgba(245, 158, 11, 0.18); border: 1px solid #f59e0b; color: #fde68a; }
+
+/* Crônica bem mais longa e confortável de rolar */
+.chronicle-list, .chron-list, #chron-list {
+  max-height: 640px !important; overflow-y: auto !important;
+}
+
+/* Toast suave de passagem de período */
+#mv-war-beat {
+  position: fixed; left: 50%; top: 18px; transform: translate(-50%, -12px);
+  z-index: 9998; padding: 8px 16px; border-radius: 999px;
+  background: rgba(6, 12, 28, 0.95); border: 1px solid #e8b95a; color: #fef3c7;
+  font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+#mv-war-beat.show { opacity: 1; transform: translate(-50%, 0); }

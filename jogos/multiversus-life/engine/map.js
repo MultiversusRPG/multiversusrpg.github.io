@@ -60,18 +60,20 @@ window.MVLife.Map = (() => {
   // Colapsa 1 área aleatória proporcionalmente ao tempo total da aventura (garantindo que encolha até 1-2 áreas no Feast)
   function collapseStep(mapAreas, currentDay, totalDays) {
     /* CADENCE_14_DAYS */
-    if ((totalDays || 14) >= 12) {
+    const _areas = arguments[0] || [];
+    const _day = Number(arguments[1]) || 1;
+    const _totalDays = Number(arguments[2]) || 14;
+    if (_totalDays >= 12) {
       const collapseDays = [3, 5, 7, 9, 11, 12, 13];
-      const openAreas = (mapAreas || []).filter((a) => !a.collapsed);
-      if (!collapseDays.includes(day) || openAreas.length <= 2) {
+      const openAreas = _areas.filter((a) => !a.collapsed);
+      if (!collapseDays.includes(_day) || openAreas.length <= 2) {
         return { collapsedArea: null, fallbackArea: openAreas[0] || null };
       }
-      // Preserva sempre as 2 áreas finais (feastZones) se definidas no mapa
-      const feastNames = Array.isArray(mapAreas._feastZones) ? mapAreas._feastZones : [];
+      const feastNames = Array.isArray(_areas._feastZones) ? _areas._feastZones : [];
       const candidates = openAreas.filter((a) => !feastNames.includes(a.name));
       const victim = candidates.length ? candidates[0] : openAreas[0];
       victim.collapsed = true;
-      const remain = (mapAreas || []).filter((a) => !a.collapsed);
+      const remain = _areas.filter((a) => !a.collapsed);
       return { collapsedArea: victim, fallbackArea: remain[0] || null };
     }
 

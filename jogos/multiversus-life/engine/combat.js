@@ -245,6 +245,7 @@ window.MVLife.Combat = (() => {
 
   function resolveTurn(state, playerChoice, aiChoiceOverride = null) {
     /* BASIC_ATK_3NX_FIXED */
+    const _wnSnap = { pHp: state.player?.hp || 0, pNx: state.player?.nexus || 0, eHp: state.enemy?.hp || 0, eNx: state.enemy?.nexus || 0 };
     const _pBefore = { hp: state.player?.hp || 0, nx: state.player?.nexus || 0 };
     const _eBefore = { hp: state.enemy?.hp || 0, nx: state.enemy?.nexus || 0 };
     if (["atk_corpo", "atk_poder", "atk_sentidos"].includes(playerChoice)) {
@@ -489,6 +490,7 @@ window.MVLife.Combat = (() => {
     const pNxSpent  = Math.max(0, _pBefore.nx - (state.player?.nexus || 0));
     const eDmgTaken = Math.max(0, _eBefore.hp - (state.enemy?.hp || 0));
     const eHealed   = Math.max(0, (state.enemy?.hp || 0) - _eBefore.hp);
+    if (window.MVLife?.WarNarrative?.enrichTurnResult) window.MVLife.WarNarrative.enrichTurnResult(state, playerChoice, _wnSnap);
     state.lastRoundPopup = {
       round: state.turn || 1,
       pDmgTaken, pHealed, pNxSpent, eDmgTaken, eHealed,

@@ -79,8 +79,9 @@ window.MVLife.Quests = (() => {
           { label: "Criar uma distração arcana para tirá-las de lá sem lutar", effects: { arcanismo: 8, experiencia: 8, saude: -4 }, temp: { compaixao: 1 }, questAdvance: { qId, nextStage: 3 }, log: "Sua distração abriu rota de fuga limpa para Alenys e Milena." }
         ]
       };
-      return {
-        id: "q1_s3", npcName: "Quest Teia • A Redenção de Viego (Final)",
+
+  return {
+    id: "q1_s3", npcName: "Quest Teia • A Redenção de Viego (Final)",
         renderedText: isDark
           ? "[Quest Teia 3/3 — Alenys] Alenys percebe a aura fria e obsessiva em seu olhar. Ela puxa Milena para trás em posição de guarda: 'Você não veio nos proteger... veio nos usar!'"
           : "[Quest Teia 3/3 — O Destino de Alenys & Milena] A salvo, Alenys agradece com lágrimas nos olhos. Ela não lembra de Viego, apenas que quer paz para Milena. Qual destino você escolhe?",
@@ -472,6 +473,8 @@ window.MVLife.Quests = (() => {
   }
 
   function inspectWebQuestStages(qId, sampleState) {
+    const _dq = window.MVLife?._PACK_A?.deepQuests?.[qId];
+    if (_dq && Array.isArray(_dq.stages)) return JSON.parse(JSON.stringify(_dq.stages));
     return [1, 2, 3].map((st) => buildWebQuestStage(sampleState || { stats: {}, temperament: {} }, qId, st));
   }
 
@@ -482,3 +485,61 @@ window.MVLife.Quests = (() => {
     buildEndingsAlbumHtml
   };
 })();
+
+
+// Export direto das recompensas de Deep Quests (6+ etapas)
+window.MVLife.Quests.applyQuestRewards = function applyQuestRewards(state, rw) {
+  if (!state || !rw) return [];
+  const notes = [];
+  if (rw.grantSystemPoint) {
+    state.systemPoints = (state.systemPoints || 0) + rw.grantSystemPoint;
+    if (state.fighter) state.fighter.systemPoints = (state.fighter.systemPoints || 0) + rw.grantSystemPoint;
+    notes.push(`⚡ +${rw.grantSystemPoint} System Point`);
+  }
+  if (rw.grantItem) {
+    state.acquiredItems = state.acquiredItems || [];
+    if (!state.acquiredItems.some((i) => i.id === rw.grantItem.id)) {
+      state.acquiredItems.push({ ...rw.grantItem });
+      notes.push(`🎒 ${rw.grantItem.name}`);
+    }
+  }
+  if (rw.grantActive) {
+    state.acquiredActives = state.acquiredActives || [];
+    if (!state.acquiredActives.some((a) => a.id === rw.grantActive.id)) {
+      state.acquiredActives.push({ ...rw.grantActive });
+      notes.push(`⚡ Ativa: ${rw.grantActive.name}`);
+    }
+  }
+  if (rw.grantBond) {
+    state.worldBonds = state.worldBonds || [];
+    if (!state.worldBonds.some((b) => b.name === rw.grantBond.name)) {
+      state.worldBonds.push({ ...rw.grantBond, id: "bond_q_" + Date.now() });
+      notes.push(`💞 Vínculo: ${rw.grantBond.name}`);
+    }
+  }
+  if (rw.grantPerk) {
+    state.questPerks = state.questPerks || [];
+    if (!state.questPerks.some((p) => p.id === rw.grantPerk.id)) {
+      state.questPerks.push({ ...rw.grantPerk });
+      notes.push(`✦ ${rw.grantPerk.label}`);
+    }
+  }
+  if (window.MVLife?.Endgame) {
+    const eg = window.MVLife.Endgame.ensureEndgameState(state);
+    if (rw.bountyReset) { eg.bounty = 0; notes.push("🛰️ Cartaz CPJAUR Limpo"); }
+    if (rw.bountyAdd) window.MVLife.Endgame.recordReputation(state, { bountyAdd: rw.bountyAdd });
+    if (rw.dragonAdd) window.MVLife.Endgame.recordReputation(state, { dragonAdd: rw.dragonAdd });
+  }
+  return notes;
+};
+
+window.MVLife.Quests.applyQuestPerksToWarFighter = function applyQuestPerksToWarFighter(state) {
+  if (!state?.fighter || !Array.isArray(state.questPerks)) return;
+  const f = state.fighter;
+  state.questPerks.forEach((pk) => {
+    if (pk.id === "bencao_esperanca") { f.pg = (f.pg || 55) + 12; f.hpMax += 28; f.hp += 28; f.nexusMax += 20; f.nexus += 20; }
+    if (pk.id === "voto_shamium")     { f.hpMax += 35; f.hp += 35; f.defense = (f.defense || 8) + 10; }
+    if (pk.id === "selo_omega")       { f.pg = (f.pg || 55) + 12; f.defense = (f.defense || 8) + 10; }
+    if (pk.id === "pacto_draconico")  { f.pg = (f.pg || 55) + 10; f.hpMax += 25; f.hp += 25; f.nexusMax += 18; f.nexus += 18; }
+  });
+};
