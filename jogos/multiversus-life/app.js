@@ -840,7 +840,7 @@
 
     const playControls = isCycles
       ? '<div class="hud-ctrl-group">' +
-          '<button type="button" class="tl-btn ' + (Boolean(autoTimer) ? "active" : "") + '" data-hud-play="1">' + (Boolean(autoTimer) ? "⏸" : "▶") + '</button>' +
+          '<button type="button" class="tl-btn ' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "active" : "") + '" data-hud-play="1">' + ((typeof autoTimer !== "undefined" ? Boolean(autoTimer) : Boolean(window._mvPlaying)) ? "⏸" : "▶") + '</button>' +
           '<button type="button" class="tl-btn" data-hud-step="1">+1</button>' +
           '<button type="button" class="tl-btn ' + (autoSpeed === 1 ? "active" : "") + '" data-hud-spd="1">1x</button>' +
           '<button type="button" class="tl-btn ' + (autoSpeed === 2 ? "active" : "") + '" data-hud-spd="2">2x</button>' +

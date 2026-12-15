@@ -470,6 +470,7 @@ window.MVLife.Run = (() => {
     const ev = state.pendingEvent;
     if (!ev) return state;
     const ch = ev.choices[choiceIdx] || ev.choices[0];
+    const chips = [];
     if (ch.costUnidades && state.stats.unidades < ch.costUnidades) {
       state.log.push(`⚠ Unidades insuficientes (${state.stats.unidades}/${ch.costUnidades}).`);
       return state;
@@ -587,7 +588,7 @@ window.MVLife.Run = (() => {
     Object.entries(ch.temp || {}).forEach(([k, v]) => {
       state.temperament[k] = (state.temperament[k] || 0) + v;
     });
-    const chips = Object.entries(ch.effects || {}).map(([k, v]) => `${k} ${v > 0 ? "+" + v : v}`);
+    chips.push(...Object.entries(ch.effects || {}).map(([k, v]) => `${k} ${v > 0 ? "+" + v : v}`));
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { kitSlots: 3 };
     const totalKit = (state.acquiredPassives?.length || 0) + (state.acquiredActives?.length || 0);
     if (ch.grantAnime && expansionData && totalKit < potObj.kitSlots && Math.random() < 0.55) {
