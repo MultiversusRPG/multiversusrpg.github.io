@@ -39,7 +39,7 @@ window.MVLife.ClassActions = (() => {
     berserker: {
       archetype: "Berserker / Avenger",
       icon: "🔥",
-      actionLabel: "Selo de Loucura",
+      actionLabel: "Selo de Loucura (Combate)",
       short: "+2 ▲▲ (3t) / 2x Mana",
       passiveDesc: "Dano crescente conforme perde HP (+15% PG abaixo de 50% HP).",
       actionDesc: "Ativa Selo de Loucura para o próximo combate: +2 setinhas ▲▲ por 3 rodadas, mas gasta 2x Nexus nos ataques."
@@ -421,6 +421,7 @@ window.MVLife.ClassActions = (() => {
     const oriDef = ORIGIN_SPECIALS[state.originId] || ORIGIN_SPECIALS.humano;
     const clsDef = CLASS_SPECIALS[state.classId] || CLASS_SPECIALS.vanguarda;
     const selos = getSelos(state);
+    const isNight = state.phase === "adventure_night";
     const openZones = (state.adventureMap || state.mapAreas || []).filter((z) => !z.collapsed && z.name !== state.currentZone);
     const zoneOpts = openZones.map((z) => `<option value="${z.name}">${z.name}</option>`).join("");
 
@@ -428,33 +429,44 @@ window.MVLife.ClassActions = (() => {
     if (state.originId === "humano") badges.push(`<span class="ca-pill">🛠️ Forja: ${ws.humanCrafted ? "Concluída ✔" : (ws.humanForgePct + "%")}</span>`);
     if (ws.magicTerritoryZone) badges.push(`<span class="ca-pill">🔮 Território: ${ws.magicTerritoryZone}</span>`);
     if (ws.divineDebuff) badges.push(`<span class="ca-pill neg">▼ Fadiga Divina (Descanso ${ws.divineRestPct}%)</span>`);
-    if (ws.madnessSealReady) badges.push(`<span class="ca-pill hot">🔥 Selo de Loucura Pronto (▲▲)</span>`);
     if (ws.vengeanceTargetId) badges.push(`<span class="ca-pill hot">🩸 Alvo de Vingança Marcado (▲▲)</span>`);
     if (ws.saberTrainCount) badges.push(`<span class="ca-pill">🛡️ Estilo +${ws.saberTrainCount * 6} PG</span>`);
 
     const oriBtnDisabled = (state.originId === "divindade" && ws.miracleUsed) || (state.originId === "humano" && ws.humanCrafted);
+    const isNightClassAct = state.classId === "sombra" || state.classId === "arcanista";
+    const isCombatOnlyClassAct = state.classId === "berserker";
+
+    const originBox = !isNight ? `
+          <div class="ca-box">
+            <div class="ca-title">${oriDef.icon} Origem (Consome Manhã): ${oriDef.label}</div>
+            <p>${oriDef.desc}</p>
+            <button type="button" class="btn btn-purple" id="btn-war-origin-act" ${oriBtnDisabled ? "disabled" : ""}>${oriDef.icon} Usar ${oriDef.label}</button>
+          </div>` : `
+          <div class="ca-box"><div class="ca-title">${oriDef.icon} Origem: ${oriDef.label}</div><p style="color:#64748b;">Ações de Origem (Forja, Território, Caçada, Milagre) só podem ser realizadas durante a <b>Manhã</b>.</p></div>`;
+
+    const classBox = isCombatOnlyClassAct ? `
+          <div class="ca-box">
+            <div class="ca-title">🔥 Classe (Berserker): Selo de Loucura</div>
+            <p>Ative o <b>Selo de Loucura</b> diretamente <b>dentro do Combate</b> (+2 setinhas ▲▲ por 3 rodadas, gastando 2× Nexus nos ataques).</p>
+          </div>`
+      : ((isNight && isNightClassAct) || (!isNight && !isNightClassAct)) ? `
+          <div class="ca-box">
+            <div class="ca-title">${clsDef.icon} Classe (${clsDef.archetype} • Consome ${isNight ? "Noite" : "Manhã"}): ${clsDef.actionLabel}</div>
+            <p>${clsDef.passiveDesc}<br/><span style="color:#86efac;">Ação:</span> ${clsDef.actionDesc}</p>
+            <button type="button" class="btn btn-cyan" id="btn-war-class-act">${clsDef.icon} ${clsDef.actionLabel}</button>
+          </div>` : `
+          <div class="ca-box"><div class="ca-title">${clsDef.icon} Classe: ${clsDef.actionLabel}</div><p style="color:#64748b;">Disponível apenas durante a <b>${isNightClassAct ? "Noite" : "Manhã"}</b>.</p></div>`;
 
     return `
       <div class="ca-panel">
         <div class="ca-head">
-          <strong>⚡ AÇÕES ÚNICAS DE ORIGEM, CLASSE &amp; SELOS</strong>
+          <strong>⚡ AÇÕES DE ORIGEM, CLASSE &amp; SYSTEM POINTS</strong>
           <small style="color:var(--gold);">System Points (SP): <b>${selos}</b></small>
         </div>
         ${badges.length ? `<div class="ca-badges">${badges.join("")}</div>` : ""}
-        <div class="ca-grid">
-          <div class="ca-box">
-            <div class="ca-title">${oriDef.icon} Origem: ${oriDef.label}</div>
-            <p>${oriDef.desc}</p>
-            <button type="button" class="btn btn-purple" id="btn-war-origin-act" ${oriBtnDisabled ? "disabled" : ""}>${oriDef.icon} Usar ${oriDef.label}</button>
-          </div>
-          <div class="ca-box">
-            <div class="ca-title">${clsDef.icon} Classe (${clsDef.archetype}): ${clsDef.actionLabel}</div>
-            <p>${clsDef.passiveDesc}<br/><span style="color:#86efac;">Ação:</span> ${clsDef.actionDesc}</p>
-            <button type="button" class="btn btn-cyan" id="btn-war-class-act">${clsDef.icon} ${clsDef.actionLabel}</button>
-          </div>
-        </div>
+        <div class="ca-grid">${originBox}${classBox}</div>
         <div class="ca-selo-bar">
-          <span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Movimento por System Point (Não gasta o dia • Avisa a arena):</span>
+          <span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Movimento por System Point (Instantâneo • Avisa a arena):</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
             <select id="sel-selo-tp" class="ca-sel">${zoneOpts || '<option value="">Sem zonas</option>'}</select>
             <button type="button" class="btn" id="btn-selo-tp" ${selos <= 0 || !openZones.length ? "disabled" : ""}>⚡ Teleportar (1 SP)</button>

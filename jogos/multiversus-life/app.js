@@ -906,7 +906,7 @@
       const knownRivalsHere = (run.rivals || []).filter((r) => r.alive && !r.surrendered && r.zone === z.name && (r.hideoutFound || Math.max(r.info || 0, r.infoKnown || 0) >= 50));
       const remExp = run.zoneExplorations?.[z.name] ?? 2;
       const hasBase = run.playerBase?.zone === z.name;
-      const hasJewel = (run.endgame?.jewelsMap || []).some((j) => j.zone === z.name && !j.claimed && !j.lost && !j.despawned && !j.claimedBy);
+      const hasJewel = (run.endgame?.jewelsMap || []).some((j) => j.zone === z.name && j.discovered && !j.claimed && !j.lost && !j.despawned && !j.claimedBy);
 
       return '<div class="adv-zone-card-v3 ' + th.cls + (isHere ? " current" : "") + (isAdj ? " adj" : "") + (z.collapsed ? " collapsed" : "") + (isFeastFinal ? " feast-final-zone" : "") + '">' +
         '<div class="az-top"><span class="az-num">#' + (idx + 1) + '</span><span class="az-ico">' + th.icon + '</span></div>' +
@@ -985,6 +985,29 @@
       '<div class="gm-tab-strip" style="margin:10px 0 6px;">' +
         tabs.map((t) => '<button type="button" class="gm-tab-pill ' + (curTab === t.id ? "active" : "") + '" data-war-hub="' + t.id + '">' + t.label + '</button>').join("") +
       '</div>' + panel + '</div>';
+  }
+
+
+  function buildChoicePinsHtml(ch) {
+    if (!ch) return "";
+    const pins = [];
+    if (ch.questCombat) pins.push('<span class="ch-pin fight">⚔️ Combate Real</span>');
+    const eff = ch.effects || {};
+    if (eff.arcanismo > 0)   pins.push('<span class="ch-pin arc">🔮 Arc</span>');
+    if (eff.atletismo > 0)   pins.push('<span class="ch-pin atl">💪 Atl</span>');
+    if (eff.experiencia > 0) pins.push('<span class="ch-pin exp">📚 Exp</span>');
+    if (eff.vontade > 0)     pins.push('<span class="ch-pin von">🔥 Von</span>');
+    if (eff.amizade > 0)     pins.push('<span class="ch-pin ami">💞 Vínculo</span>');
+    if (eff.unidades > 0)    pins.push('<span class="ch-pin uni">💰 +Uni</span>');
+    if (eff.unidades < 0)    pins.push('<span class="ch-pin cost">💰 Custo</span>');
+    if (eff.saude > 0)       pins.push('<span class="ch-pin heal">💚 Cura</span>');
+    if (eff.saude <= -8)     pins.push('<span class="ch-pin risk">⚠️ Risco</span>');
+    const t = ch.temp || {};
+    if (t.justica > 0)   pins.push('<span class="ch-pin al">⚖️ Justiça</span>');
+    if (t.compaixao > 0) pins.push('<span class="ch-pin al">💚 Compaixão</span>');
+    if (t.ambicao > 0)   pins.push('<span class="ch-pin al">👑 Ambição</span>');
+    if (t.obsessao > 0)  pins.push('<span class="ch-pin al">🔥 Obsessão</span>');
+    return pins.length ? '<div class="ch-pins-row">' + pins.slice(0, 4).join('') + '</div>' : '';
   }
 
   function renderRunStage() {
@@ -1159,7 +1182,8 @@ ${RUN.classId ? `<div class="skill-list-item">
           <h4>☀️ DIA ${RUN.day}/${RUN.totalDays} • ${RUN.currentZone} <span>HP ${Math.round((f.hp/f.hpMax)*100)}% • NX ${Math.round((f.nexus/f.nexusMax)*100)}%</span></h4>
           <div class="action-grid">
             <button type="button" class="btn btn-cyan" data-day="procurar_base" title="Descobre o esconderijo de um rival para poder atacá-lo à noite">🗺️ Procurar Esconderijo</button>
-            <button type="button" class="btn btn-cyan" data-day="investigar" title="Sobe +25% Info sobre um rival">🔍 Investigar Rival (+25% Info)</button>
+            <button type="button" class="btn btn-cyan" data-day="investigar" title="Consome a Manhã: investiga rastros de competidores ou pistas das 4 Joias ocultas">🔍 Investigar Pistas (Rivais &amp; Joias)</button>
+            <button type="button" class="btn" id="btn-day-hide-turn" title="Consome a Manhã: apaga seus rastros e reduz sua Exposição perante todos os rivais">🕵️ Se Ocultar (-Exposição)</button>
             <button type="button" class="btn btn-green" data-day="conversar" title="Tenta melhorar afinidade e construir aliança">💬 Conversar (+Afinidade)</button>
             <button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome 1 cena de exploração finita deste universo">🧭 Explorar Zona (${RUN.zoneExplorations?.[RUN.currentZone] ?? 2} restantes)</button>
             <button type="button" class="btn" data-day="preparar" title="Recupera +22% HP e +25% Nexus na base">⛺ Reforçar Base (+HP/+NX)</button>
@@ -1185,6 +1209,24 @@ ${RUN.classId ? `<div class="skill-list-item">
         ${buildWarHubTabsHtml(RUN)}
       `;
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
+      const _cbMin = Boolean(window._mvCombatMinimized);
+      const _cbEnAv = (Number(RUN.activeCombat.player?.infoKnown || 0) >= 25 && (RUN.activeCombat.enemy?.avatarImg || RUN.activeCombat.enemy?.avatarUrl))
+        ? '<img src="' + (RUN.activeCombat.enemy.avatarImg || RUN.activeCombat.enemy.avatarUrl) + '" class="cb-av-pic" onerror="this.remove()" />'
+        : '';
+      const _cbPlAv = safeRunAv ? '<img src="' + safeRunAv + '" class="cb-av-pic" onerror="this.remove()" />' : '';
+      const _rp = RUN.activeCombat.lastRoundPopup;
+      const _roundBannerHtml = (_rp && !window._mvHideRoundPop) ? (
+        '<div class="cb-round-pop">' +
+          '<div class="cb-rp-head"><strong>' + _rp.headline + '</strong><button type="button" class="cb-collapse-btn" id="btn-close-rpop">✕</button></div>' +
+          '<div class="cb-rp-chips">' +
+            (_rp.eDmgTaken > 0 ? '<span class="rp-chip dmg">⚔️ Dano Causado: -' + _rp.eDmgTaken + ' HP</span>' : '') +
+            (_rp.pDmgTaken > 0 ? '<span class="rp-chip dmg">🩸 Dano Recebido: -' + _rp.pDmgTaken + ' HP</span>' : '') +
+            (_rp.pNxSpent > 0 ? '<span class="rp-chip nx">🔷 Nexus Gasto: -' + _rp.pNxSpent + ' NX</span>' : '') +
+            (_rp.pHealed > 0 ? '<span class="rp-chip heal">💚 Cura: +' + _rp.pHealed + ' HP</span>' : '') +
+          '</div>' +
+          '<div class="cb-rp-lines">' + (_rp.lines || []).map((l) => '<div>• ' + l + '</div>').join('') + '</div>' +
+        '</div>'
+      ) : '';
       const c = RUN.activeCombat;
       const p = c.player;
       const e = c.enemy;
@@ -1231,8 +1273,20 @@ ${RUN.classId ? `<div class="skill-list-item">
         `<span class="arrow-badge ${info >= 50 ? "gold" : ""}">Info: ${info}%</span>`
       ].filter(Boolean).join("");
 
-      mainActionHtml = `
-        <div class="side-card" style="border-color:var(--rose);">
+      mainActionHtml = _cbMin
+      ? '<div class="cb-min-bar"><span>⚔️ <b>COMBATE ATIVO (Rodada ' + c.turn + ')</b> — ' + p.name + ' vs ' + (showName ? e.name : 'Competidor') + '</span><button type="button" id="btn-cb-toggle-min" class="btn btn-rose">⚔️ Expandir Combate (Tela Cheia)</button></div>'
+      : `
+        <div class="cb-fullscreen-overlay">
+        <div class="cb-fullscreen-inner">
+        <div class="cb-fs-topbar">
+          <span class="beta-badge">⚔️ ARENA DE COMBATE • RODADA ${c.turn}</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${RUN.classId === "berserker" && !p._madnessActive ? '<button type="button" id="btn-cb-madness" class="btn btn-rose" style="padding:5px 10px;font-size:11.5px;">🔥 Ativar Selo de Loucura (+2 ▲▲ / 2× NX)</button>' : ''}
+            <button type="button" id="btn-cb-toggle-min" class="btn" style="padding:5px 10px;font-size:11.5px;">🗕 Minimizar (Ver Ficha)</button>
+          </div>
+        </div>
+        ${_roundBannerHtml}
+        <div class="side-card" style="border-color:var(--rose);margin:0;">
           <h4>⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
 
           <div class="cb-split">
@@ -1404,7 +1458,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           }
             </div>
           </div>
-        </div>
+        </div></div></div>
       `;
     } else if (RUN.phase === "feast") {
       const hostiles = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
@@ -2794,6 +2848,41 @@ ${RUN.classId ? `<div class="skill-list-item">
         if (tlPlaying) stopTimeline(); else startTimeline();
         renderRunStage();
       }
+    }
+  });
+
+  /* OVERHAUL_UX_CLICKS */
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-cb-toggle-min")) {
+      window._mvCombatMinimized = !window._mvCombatMinimized;
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-close-rpop")) {
+      window._mvHideRoundPop = true;
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("[data-cb-act], [data-cb-active], [data-sp-now]")) {
+      window._mvHideRoundPop = false;
+    }
+    if (e.target.closest("#btn-cb-madness") && RUN?.activeCombat?.player) {
+      const p = RUN.activeCombat.player;
+      p._madnessActive = true;
+      p._doubleManaRounds = 3;
+      RUN.activeCombat.pendingPlayerArrow = (RUN.activeCombat.pendingPlayerArrow || 0) + 2;
+      RUN.activeCombat.history.unshift("🔥 [SELO DE LOUCURA ATIVADO!] +2 setinhas ▲▲ ativas por 3 rodadas (ataques custam 2× Nexus)!");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+    if (e.target.closest("#btn-day-hide-turn") && RUN && window.MVLife?.Intel) {
+      window.MVLife.Intel.hideAndReduceExposure(RUN);
+      RUN.phase = "adventure_night";
+      RUN.warPeriod = "noite";
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
     }
   });
 })();

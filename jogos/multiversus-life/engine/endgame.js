@@ -273,17 +273,30 @@ window.MVLife.Endgame = (() => {
       renderedText: `🚨 [BOLETIM X-FLASH • CAÇADA ATIVA] Sua recompensa de ${formatBounty(eg.bounty)} atraiu um esquadrão de Cães de Caça da Divisão Delta! Eles cercam o quarteirão com armas de contenção.`,
       choices: [
         {
-          label: `⚔️ Enfrentar os Cães de Caça de frente (${strong ? "Vantagem • Loot + Fama" : "Alto Risco!"})`,
-          effects: strong ? { atletismo: 10, vontade: 8, unidades: 30, saude: -10 } : { vontade: 6, saude: -24 },
-          temp: { obsessao: 2 },
-          endgameHook: { bountyAdd: 350000, ach: strong ? "cpjaur_hounds" : null },
-          log: strong ? "Você destroçou a emboscada dos Cães de Caça — sua recompensa disparou no X-Flash (+30 Uni)!" : "Combate brutal! Você escapou por pouco dos Cães de Caça (-24 Saúde)!"
+          label: "⚔️ Enfrentar os Cães de Caça de frente (Combate Real • Loot + Fama)",
+          questCombat: {
+            enemy: {
+              name: "Esquadrão Cães de Caça (CPJAUR • Divisão Delta)", icon: "🐕",
+              hp: Math.min(230, 120 + (eg.houndsFought || 1) * 35), pg: Math.min(68, 44 + (eg.houndsFought || 1) * 8), def: 10, xp: 95, uni: 32,
+              skills: [
+                { name: "Rede de Contenção Nexus", mult: 1.32, aoe: false, log: "Os Cães de Caça disparam correntes anti-anomalia!" },
+                { name: "Fogo Cruzado Delta", mult: 1.38, aoe: true, log: "Rajada coordenada do esquadrão cerca a rua inteira!" }
+              ]
+            },
+            onWin: {
+              effects: { atletismo: 8, vontade: 8, unidades: 30 },
+              temp: { obsessao: 2 },
+              log: "Você derrotou os Cães de Caça em combate real — sua recompensa disparou no X-Flash (+30 Uni)!"
+            }
+          },
+          endgameHook: { bountyAdd: 320000, ach: "cpjaur_hounds" },
+          log: "Você encarou os Cães de Caça da CPJAUR — combate iniciado!"
         },
         {
-          label: "🦅 Acionar canal de emergência da D.R.A.G.O.N. para extração",
-          effects: { experiencia: 8, saude: -4 },
+          label: "🦅 Acionar extração da D.R.A.G.O.N. (-14 Uni de taxa • -8 Saúde • +120K Cartaz CPJAUR)",
+          effects: { experiencia: 6, unidades: -14, saude: -8 },
           temp: { justica: 1 },
-          endgameHook: { dragonAdd: 18 },
+          endgameHook: { dragonAdd: 16, bountyAdd: 120000 },
           log: "Agentes da D.R.A.G.O.N. abriram um Portal Nexus e tiraram você do cerco (+Patente D.R.A.G.O.N.)."
         },
         {
@@ -314,10 +327,10 @@ window.MVLife.Endgame = (() => {
           log: "🔥 PACTO SELADO COM RAFAEL! Poder demoníaco incendiou suas veias, mas sua alma agora carrega o preço do Diabo!"
         },
         {
-          label: "🦅 Aliar-se ao Maioral & D.R.A.G.O.N. (Cura +25 Saúde, +35 Patente D.R.A.G.O.N. & Proteção)",
-          effects: { vontade: 12, amizade: 10, saude: 25 },
+          label: "🦅 Aliar-se ao Maioral & D.R.A.G.O.N. (+20 Saúde, +30 Patente | Custo: -20 Uni & +300K Cartaz CPJAUR)",
+          effects: { vontade: 10, amizade: 8, saude: 20, unidades: -20 },
           temp: { justica: 3 },
-          endgameHook: { factionSide: "D.R.A.G.O.N.", dragonAdd: 35 },
+          endgameHook: { factionSide: "D.R.A.G.O.N.", dragonAdd: 30, bountyAdd: 300000 },
           log: "O Maioral deu um tapa firme no seu ombro: 'Boa escolha. A D.R.A.G.O.N. vai te tirar dessa inteiro.'"
         },
         {
@@ -351,7 +364,7 @@ window.MVLife.Endgame = (() => {
       color: j.color,
       zone: shuffled[idx] || zoneNames[idx % Math.max(1, zoneNames.length)],
       progress: 0, // 0, 1, 2 -> 3 = Coletada!
-      discovered: idx === 0, // 1ª pista inicial visível ou encontrada via busca
+      discovered: false, info: 0,
       claimed: false,
       lost: false
     }));
@@ -625,7 +638,7 @@ window.MVLife.Endgame = (() => {
         : (!r.alive
           ? `💀 Morto — ${r.deathCause || "eliminado durante a Guerra do Lobby"}`
           : `⚔️ Sobreviveu até o fim (${r.zone})`);
-      return `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><b>#${r.compNum || "?"} ${r.name}</b> (${String(r.classId || "").toUpperCase()} • Pot ${r.potential}) — ${st}</div>`;
+      return `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><b>#${r.compNum || "?"} ${r.name}</b> (${String(r.classId || "").toUpperCase()} • Pot ${typeof r.potential === "object" ? (r.potential?.code || "?") : (r.potential || "?")}) — ${st}</div>`;
     }).join("") : "";
 
     if (!jewelRows && !casRows) return "";
@@ -887,7 +900,10 @@ window.MVLife.Endgame = (() => {
     syncLostJewels(state);
     const eg = ensureEndgameState(state);
 
-    const jewelCards = (eg.jewelsMap || []).map((jm) => {
+    const visibleJewels = (eg.jewelsMap || []).filter((jm) => jm.claimed || jm.lost || jm.despawned || jm.discovered || jm.zone === state.currentZone);
+    // Se o jogador entrou na zona de uma Joia, ele sente a distorção e a descobre!
+    visibleJewels.forEach((jm) => { if (jm.zone === state.currentZone && !jm.discovered) { jm.discovered = true; jm.info = Math.max(jm.info || 0, 50); } });
+    const jewelCards = visibleJewels.length ? visibleJewels.map((jm) => {
       const isHere = jm.zone === state.currentZone && !jm.claimed && !jm.lost && !jm.despawned && !jm.claimedBy;
       const stTxt = jm.claimed ? "✔ CONQUISTADA" : (jm.claimedBy ? `⚠️ COM ${jm.claimedBy}` : (jm.despawned ? "🌀 DESPAWNADA" : (jm.lost ? "💔 PERDIDA NO COLAPSO" : `📍 ${jm.zone} (${jm.progress}/3)`)));
       return `<div class="eg-jewel-card ${jm.claimed ? "owned" : (jm.lost ? "lost" : "")}" style="border-left-color:${jm.color};">
@@ -897,7 +913,7 @@ window.MVLife.Endgame = (() => {
         </div>
         ${isHere ? `<button type="button" class="bond-mini-btn" style="margin-top:5px;border-color:${jm.color};color:#fff;" data-jewel-step="${jm.id}">✦ Investigar / Sintonizar Joia (${jm.progress}/3)</button>` : ""}
       </div>`;
-    }).join("");
+    }).join("") : '<div style="font-size:11.5px;color:#94a3b8;padding:8px;">🔍 Nenhuma Joia Multiversal rastreada ainda. Use <b>Investigar Pistas</b> durante a Manhã ou explore os setores do Lobby para detectar anomalias!</div>';
 
     const allCorpses = eg.corpses || [];
     const corpsesHtml = allCorpses.length
@@ -932,8 +948,27 @@ window.MVLife.Endgame = (() => {
       </div>`;
   }
 
+
+  function investigateJewelClue(state) {
+    initWarJewels(state);
+    const eg = ensureEndgameState(state);
+    const hidden = (eg.jewelsMap || []).filter((j) => !j.claimed && !j.lost && !j.despawned && !j.claimedBy && (!j.discovered || (j.info || 0) < 100));
+    if (!hidden.length) return null;
+    const jm = hidden.find((j) => j.zone === state.currentZone) || pick(hidden);
+    jm.info = Math.min(100, (jm.info || 0) + rnd(35, 50));
+    if (jm.info >= 35) jm.discovered = true;
+    const locMsg = jm.info >= 65 ? `Localização confirmada em ${jm.zone}!` : `Rumor detectado — continue investigando para cravar o setor!`;
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Dia ${state.day || 1}`,
+      text: `💎 [Pista de Joia Multiversal] Seus sensores captaram ecos da ${jm.icon} ${jm.name} (${jm.info}% Info). ${locMsg}`,
+      chips: ["Joia Rastreada", `${jm.info}%`]
+    });
+    return jm;
+  }
+
   return {
-    getItemCap, getDragonRankObj, formatBounty, SYNERGY_DEFS, JEWEL_DEFS, TAROT_CARDS,
+    investigateJewelClue, getItemCap, getDragonRankObj, formatBounty, SYNERGY_DEFS, JEWEL_DEFS, TAROT_CARDS,
     ensureEndgameState, detectSynergies, recordReputation, buildCpjaurHoundsEvent,
     buildDataAndDevilsEvent, initWarJewels, syncLostJewels, startJewelMicroStep,
     tickNpcJewelsAndDespawn, registerCorpse, lootCorpse, equipLootedItem, getAllCommunityDestroyers, exportRunAsDestroyer, importCommunityDestroyerJson, buildJewelsAndCasualtiesEpilogueHtml, saveLegacyRelicFromRun,

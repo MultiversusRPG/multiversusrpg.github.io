@@ -1023,3 +1023,69 @@ body.mv-game-page { padding-top: 0 !important; }
   gap: 14px !important;
 }
 .war-hub-wrap { margin-top: 8px; }
+
+/* OVERHAUL_COMBAT_FULLSCREEN_CSS */
+.cb-fullscreen-overlay {
+  position: fixed; inset: 0; z-index: 940;
+  background: rgba(3, 6, 16, 0.90); backdrop-filter: blur(8px);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 18px; overflow-y: auto;
+}
+.cb-fullscreen-inner {
+  width: 100%; max-width: 1180px; margin: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cb-fs-topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 12px;
+  background: linear-gradient(90deg, rgba(16, 24, 48, 0.96), rgba(30, 12, 26, 0.96));
+  border: 1px solid rgba(244, 63, 94, 0.45);
+}
+.cb-min-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 12px; margin-bottom: 12px;
+  background: linear-gradient(90deg, rgba(45, 14, 28, 0.95), rgba(14, 22, 46, 0.95));
+  border: 1px solid #fb7185; color: #ffe4e6; font-size: 13px;
+}
+.cb-av-pic {
+  width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+  border: 1.5px solid var(--gold); flex-shrink: 0;
+}
+.cb-round-pop {
+  padding: 11px 14px; border-radius: 12px;
+  background: linear-gradient(155deg, rgba(12, 22, 46, 0.98), rgba(6, 10, 24, 0.98));
+  border: 1px solid var(--gold); animation: rpPopIn 0.25s ease;
+}
+@keyframes rpPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.cb-rp-head { display: flex; justify-content: space-between; align-items: center; color: #fef3c7; font-size: 13px; margin-bottom: 6px; }
+.cb-rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.rp-chip { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.rp-chip.dmg  { background: rgba(244, 63, 94, 0.20); border: 1px solid #fb7185; color: #fda4af; }
+.rp-chip.nx   { background: rgba(56, 189, 248, 0.20); border: 1px solid #38bdf8; color: #bae6fd; }
+.rp-chip.heal { background: rgba(34, 197, 94, 0.20); border: 1px solid #4ade80; color: #bbf7d0; }
+.cb-rp-lines { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+
+/* Buffs/Debuffs mais compactos */
+.buff-badge, .mod-pill, .cb-buff-pill {
+  padding: 2px 7px !important; font-size: 10.5px !important; border-radius: 999px !important;
+}
+
+/* Pins nas escolhas de eventos */
+.ch-pins-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ch-pin {
+  font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.3); color: #cbd5e1;
+}
+.ch-pin.fight { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #ffe4e6; }
+.ch-pin.arc   { border-color: #c084fc; color: #e9d5ff; }
+.ch-pin.atl   { border-color: #fb7185; color: #fecdd3; }
+.ch-pin.exp   { border-color: #38bdf8; color: #bae6fd; }
+.ch-pin.von   { border-color: #f59e0b; color: #fde68a; }
+.ch-pin.ami   { border-color: #f472b6; color: #fbcfe8; }
+.ch-pin.uni   { border-color: #eab308; color: #fef08a; }
+.ch-pin.heal  { border-color: #4ade80; color: #bbf7d0; }
+.ch-pin.risk  { background: rgba(244, 63, 94, 0.16); border-color: #f43f5e; color: #fda4af; }
+.ch-pin.al    { border-color: var(--gold-dim); color: #fde68a; }

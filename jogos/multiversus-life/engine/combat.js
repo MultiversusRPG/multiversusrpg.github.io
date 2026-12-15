@@ -244,6 +244,13 @@ window.MVLife.Combat = (() => {
   }
 
   function resolveTurn(state, playerChoice, aiChoiceOverride = null) {
+    /* BASIC_ATK_3NX */
+    const _pBefore = { hp: combat.player.hp, nx: combat.player.nexus };
+    const _eBefore = { hp: combat.enemy.hp, nx: combat.enemy.nexus };
+    const _isBasicP = ["atk_corpo", "atk_poder", "atk_sentidos"].includes(playerActionId);
+    if (_isBasicP) {
+      combat.player.nexus = Math.max(0, (combat.player.nexus || 0) - 3);
+    }
     const p = state.player;
     const e = state.enemy;
     const log = [];

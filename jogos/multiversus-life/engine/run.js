@@ -963,6 +963,12 @@ window.MVLife.Run = (() => {
       rv.classId = rv.classId || rv.cls?.id || "vanguarda";
       rv.originId = rv.originId || rv.origin?.id || "humano";
       rv.info = rv.infoKnown || 0;
+      if (Array.isArray(rv.actives) && rv.actives.length > 3) {
+        rv.actives = rv.actives.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      }
+      if (Array.isArray(rv.passives) && rv.passives.length > 3) {
+        rv.passives = rv.passives.slice(0, 3);
+      }
       rv.pg = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(rv, rv.classId) : Math.round(((rv.attrs?.corpo || 10) + (rv.attrs?.poder || 10) + (rv.attrs?.coordenacao || 10)) * 2.1); rv._pgBalanced = true;
     });
     if (state.fighter) { state.fighter.pg = window.MVLife?.AITactics?.computeEffectivePg ? window.MVLife.AITactics.computeEffectivePg(state.fighter, state.classId) : 60; state.fighter._pgBalanced = true; }
@@ -1222,6 +1228,15 @@ window.MVLife.Run = (() => {
     if (typeof c.masterMana === "number") state.masterMana = c.masterMana;
     if (c.winner === "player" && window.MVLife?.PvE?.grantXp) {
       window.MVLife.PvE.grantXp(state, c.rivalRef?.isSystemDestroyer ? 260 : 65, "Combate PvP vencido");
+    }
+    if (c.winner === "enemy_retreat" && c.rivalRef) {
+      const openZ = (state.adventureMap || state.mapAreas || []).filter((z) => !z.collapsed && z.name !== state.currentZone);
+      if (openZ.length) c.rivalRef.zone = pick(openZ).name;
+      pushChron(state, `🏃 [Recuo Tático] ${c.rivalRef.name} escapou vivo do combate para outro setor!`, ["Rival Recuou"]);
+      state.activeCombat = null;
+      state.phase = "adventure_day";
+      saveRun(state);
+      return state;
     }
     if (c.winner === "player" && c.rivalRef && window.MVLife?.Endgame) {
       c.rivalRef.deathCause = `Eliminado por você (${state.name}) em ${state.currentZone} (Dia ${state.day || 1})`;

@@ -408,8 +408,10 @@ window.MVLife.Intel = (() => {
 
     return `
       <span class="beta-badge">DOSSIÊ DE INTELIGÊNCIA • ${info}% DESBLOQUEADO</span>
-      <h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:8px 0 4px;">${lbl} ${rv.surrendered ? "(🏳️ RENDIDO)" : (!rv.alive ? "(💀 ELIMINADO)" : "")}</h3>
-      <div style="font-size:11.5px;color:var(--tech);margin-bottom:10px;">Exposição sua diante dele: <b style="color:${(rv.exposureOnPlayer || 0) >= 60 ? "#fb7185" : "#86efac"};">${rv.exposureOnPlayer || 0}%</b></div>
+      <div style="display:flex;align-items:center;gap:12px;margin:8px 0 6px;">
+        ${info >= 25 && (rv.avatarImg || rv.avatarUrl) ? `<img src="${rv.avatarImg || rv.avatarUrl}" style="width:62px;height:62px;border-radius:12px;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;" onerror="this.remove()" />` : ""}
+        <div><h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:0 0 3px;">${lbl} ${rv.surrendered ? "(🏳️ RENDIDO)" : (!rv.alive ? "(💀 ELIMINADO)" : "")}</h3>
+      <div style="font-size:11.5px;color:var(--tech);margin-bottom:10px;">Exposição sua diante dele: <b style="color:${(rv.exposureOnPlayer || 0) >= 60 ? "#fb7185" : "#86efac"};">${rv.exposureOnPlayer || 0}%</b></div></div></div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;">
         <div class="ca-box"><small style="color:#94a3b8;">Personalidade (25%+)</small><strong>${info >= 25 ? `${p.icon} ${p.name}` : "🔒 Desconhecida"}</strong></div>
@@ -430,15 +432,15 @@ window.MVLife.Intel = (() => {
         ${info >= 95 ? `<div class="ar-pills" style="margin-top:4px;"><span class="ar-pill hp">HP ${f.hp}/${f.hpMax}</span><span class="ar-pill nx">NX ${f.nexus}/${f.nexusMax}</span><span class="ar-pill pg">PG ${f.pg}</span><span class="ar-pill def">Def ${f.defense || 0}</span></div>` : `<p>🔒 Chegue a 95% de Info para ler os números completos da ficha.</p>`}
         <div class="ar-pills" style="margin-top:6px;">
           ${confirmedSkills.join("")}${hintedSkills.join("")}
-          ${info >= 95 ? (f.actives || []).map((a) => `<span class="ar-pill pg">⚡ ${a.name}</span>`).join("") : ""}
-          ${info >= 95 ? (f.passives || []).map((pa) => `<span class="ar-pill def">✨ ${pa.name}</span>`).join("") : ""}
+          ${info >= 95 ? (f.actives || []).slice(0, 3).map((a) => `<span class="ar-pill pg">⚡ ${a.name}</span>`).join("") : ""}
+          ${info >= 95 ? (f.passives || []).slice(0, 3).map((pa) => `<span class="ar-pill def">✨ ${pa.name}</span>`).join("") : ""}
           ${!confirmedSkills.length && !hintedSkills.length && info < 95 ? `<small style="color:#64748b;">Nenhuma skill catalogada em combate ainda.</small>` : ""}
         </div>
       </div>
 
       ${rv.alive && !rv.surrendered ? `
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <button type="button" class="btn btn-cyan" data-intel-inv="${rv.id}">🔍 Investigar (+Info)</button>
+          
           ${info >= 50 || rv.base?.discovered ? `
             <button type="button" class="btn" data-base-act="${rv.id}:spy">👁️ Espionar Base</button>
             <button type="button" class="btn btn-rose" data-base-act="${rv.id}:attack">💥 Atacar Base</button>
@@ -502,8 +504,8 @@ window.MVLife.Intel = (() => {
           <div class="align-track" style="height:7px;"><div class="align-fill" style="width:${Math.max(4, maxExp)}%;background:${expColor};"></div></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-          <button type="button" class="btn" id="btn-intel-hide">🕵️ Se Ocultar (-Exposição)</button>
-          <button type="button" class="btn btn-cyan" id="btn-intel-contact">🤝 Buscar Contato / Trocar Info na Zona</button>
+          
+          
         </div>
         <div class="intel-grid">${rivalRows}</div>
         ${baseMgmt}
@@ -543,8 +545,29 @@ window.MVLife.Intel = (() => {
       </div>`;
   }
 
+
+  function investigateArenaNaturally(state) {
+    ensureIntelState(state);
+    // 28% de chance de captar pista de uma das 4 Joias Multiversais ocultas!
+    if (window.MVLife?.Endgame?.investigateJewelClue && Math.random() < 0.28) {
+      const jFound = window.MVLife.Endgame.investigateJewelClue(state);
+      if (jFound) return { ok: true, jewel: jFound };
+    }
+    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    if (!alive.length) return { ok: false, msg: "Nenhum competidor vivo para investigar." };
+    // Prioriza rivais na mesma zona ou adjacentes, mas sem deixar o jogador escolher alvo exato!
+    const map = state.adventureMap || state.mapAreas || [];
+    const myIdx = map.findIndex((z) => z.name === state.currentZone);
+    const near = alive.filter((r) => {
+      const ri = map.findIndex((z) => z.name === r.zone);
+      return myIdx >= 0 && ri >= 0 && Math.abs(myIdx - ri) <= 1;
+    });
+    const target = (near.length && Math.random() < 0.65) ? pick(near) : pick(alive);
+    return investigateTarget(state, target.id);
+  }
+
   return {
-    WISH_LIST, ensureIntelState, investigateTarget, hideAndReduceExposure,
+    investigateArenaNaturally, WISH_LIST, ensureIntelState, investigateTarget, hideAndReduceExposure,
     runNpcIntelTurn, managePlayerBase, interactRivalBase, buildSpontaneousContactEvent,
     recordObservedSkill, checkNpcSurrender, createKidnappedAlly, sendKidnappedToFight,
     buildFullDossierHtml, buildIntelDashboardHtml, buildDramaticWishSceneHtml
