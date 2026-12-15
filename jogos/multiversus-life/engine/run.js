@@ -436,6 +436,35 @@ window.MVLife.Run = (() => {
     const focusEv = applyCycleFocusAction(state, focus, rules, eventsData, namesData, liveSync, expansionData);
     if (focusEv) return state;
 
+    // Mega Pacote A: Quests Teia (ciclos 7+), Eventos Globais (ciclos 10+) e Momentos Icônicos Big 4
+    if (window.MVLife?.Quests && state.cycle >= 7) {
+      const qs = window.MVLife.Quests.ensureQuestState(state);
+      // 1) Se tem Quest Teia ativa, 45% de chance de avançar a próxima etapa
+      if (qs.activeId && Math.random() < 0.45) {
+        const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
+        if (qEv) { state.pendingEvent = qEv; saveRun(state); return state; }
+      }
+      // 2) Se ainda não começou Quest Teia, 22% de chance de abrir uma
+      if (!qs.activeId && Object.keys(qs.completed || {}).length < 2 && Math.random() < 0.22) {
+        const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
+        if (qEv) { state.pendingEvent = qEv; saveRun(state); return state; }
+      }
+      // 3) Entre ciclos 10 e 18, chance de disparar 1 Evento Global de Alto Risco (Baki / Ruína / Terra das Sombras)
+      if (state.cycle >= 10 && qs.globalsDone.length < 1 && Math.random() < 0.22) {
+        const gEv = window.MVLife.Quests.triggerGlobalEvent(state);
+        if (gEv) { state.pendingEvent = gEv; saveRun(state); return state; }
+      }
+      // 4) Momento Icônico dos Big 4 Animes (1 por run)
+      const icoPool = (window.MVLife._PACK_A?.iconicAnimeEvents || []).filter((x) => !qs.iconicDone.includes(x.id));
+      if (icoPool.length && qs.iconicDone.length < 1 && Math.random() < 0.16) {
+        const ic = pick(icoPool);
+        qs.iconicDone.push(ic.id);
+        state.pendingEvent = { id: ic.id, universe: ic.universe, npcName: ic.title, renderedText: ic.text, choices: ic.choices };
+        saveRun(state);
+        return state;
+      }
+    }
+
     // Pool combinado: eventos gerais + exclusivos do local + exclusivos da origem
     const animeEvs = (expansionData && Array.isArray(expansionData.animeCycleEvents)) ? expansionData.animeCycleEvents : [];
     const regExtra = (expansionData && expansionData.extraRegionalEvents && expansionData.extraRegionalEvents[state.locationId]) ? expansionData.extraRegionalEvents[state.locationId] : [];
@@ -568,6 +597,52 @@ window.MVLife.Run = (() => {
         const allI = [...(expansionData?.items || []), ...(regIt ? [regIt] : [])];
         const it = allI.find((x) => x.id === cs.id);
         if (it) { state.acquiredItems.push(it); chips.push(`🎒 ${it.name}`); }
+      }
+    }
+
+    // Processamento de Quests Teia & Eventos Globais (Mega Pacote A)
+    if (window.MVLife?.Quests) {
+      const qs = window.MVLife.Quests.ensureQuestState(state);
+      if (ch.questAdvance) {
+        qs.activeId = ch.questAdvance.qId;
+        qs.stage = ch.questAdvance.nextStage;
+        chips.push("Quest Teia " + qs.stage + "/3");
+      }
+      if (ch.questAbort) {
+        qs.activeId = null; qs.stage = 0;
+        qs.completed[ch.questAbort] = { route: "aborted", label: "Encerrada", endingId: null };
+      }
+      if (ch.questFinish) {
+        qs.activeId = null; qs.stage = 0;
+        qs.completed[ch.questFinish.qId] = ch.questFinish;
+        chips.push("✦ Quest Concluída: " + ch.questFinish.label);
+      }
+      if (ch.globalEnd) {
+        qs.globalsDone.push(ch.globalEnd);
+        qs.globalState = null;
+      }
+      if (ch.globalNext) {
+        // Verifica morte real ANTES de seguir para a próxima etapa do Evento Global!
+        const nextHealth = (state.stats.saude || 50) + (ch.effects?.saude || 0);
+        if (nextHealth <= 0) {
+          state.stats.saude = 0;
+          qs.globalsDone.push(ch.globalNext.id);
+          qs.globalState = null;
+          pushChron(state, "💀 " + (ch.log || "Você caiu em um Evento Global letal!"), ["Morte em Evento Global"], ev.renderedText || "", ch.label || "");
+          state.pendingEvent = null;
+          window.MVLife.Quests.startPlayableEpilogue(state, "Caiu durante um Evento Global (" + (ev.npcName || "Alto Risco") + ")");
+          saveRun(state);
+          return state;
+        }
+        if (ch.globalNext.winAll) {
+          qs.globalsDone.push(ch.globalNext.id);
+          if (ch.globalNext.endingId) qs.globalsDone.push(ch.globalNext.endingId);
+          qs.globalState = null;
+          chips.push("🏆 Evento Global Vencido!");
+        } else {
+          // Dispara a próxima etapa imediatamente na sequência!
+          state._chainGlobal = { id: ch.globalNext.id, step: ch.globalNext.nextStep };
+        }
       }
     }
 

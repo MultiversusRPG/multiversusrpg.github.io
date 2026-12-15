@@ -1,0 +1,66 @@
+{
+  "endingsAlbum": [
+    { "id": "q1_romance",      "title": "💞 Amor Além da Guerra (Alenys)",      "cat": "Quest: Redenção de Viego", "hint": "Conquiste a confiança e o coração de Alenys na Fissura." },
+    { "id": "q1_viego_redeem", "title": "🕊️ A Redenção do Primordial",          "cat": "Quest: Redenção de Viego", "hint": "Reapresente Alenys e Milena a Viego para encerrar seu luto." },
+    { "id": "q1_alenys_wrath", "title": "🩸 Ira da Mãe Sobrevivente",            "cat": "Quest: Redenção de Viego", "hint": "Trate Alenys com crueldade ou obsessão sombria." },
+    { "id": "q2_rider",        "title": "🐉 Montador do Dragão Verdadeiro",      "cat": "Quest: Dragão Selvagem",   "hint": "Converse e faça amizade com o Dragão ao norte de Delfos." },
+    { "id": "q2_slayer",       "title": "⚔️ Caçador de Dragões",                 "cat": "Quest: Dragão Selvagem",   "hint": "Enfrente o Dragão ou recue jurando vingança pós-Lobby." },
+    { "id": "q2_thief",        "title": "🥚 Ladrão do Ovo Ancestral",            "cat": "Quest: Dragão Selvagem",   "hint": "Roube o ovo do ninho em silêncio." },
+    { "id": "q3_diplomat",     "title": "⚖️ Diplomata de Delfos e Fenrir",       "cat": "Quest: Os Fenrir",         "hint": "Negocie um acordo entre a Oráculo Starly e a Tribo Fenrir." },
+    { "id": "q3_fenrir_hero",  "title": "🐺 Salvador da Matilha Fenrir",         "cat": "Quest: Os Fenrir",         "hint": "Defenda os lobisomens refugiados contra o cerco." },
+    { "id": "q3_wolf_hunter",  "title": "🏹 Caçador de Lobisomens",              "cat": "Quest: Os Fenrir",         "hint": "Alie-se às guildas de Delfos e expulse os Fenrir." },
+    { "id": "q4_tartaro_free", "title": "🔓 Libertador da Guilda Tártaro",       "cat": "Quest: Ilusão do Maestro", "hint": "Quebre a ilusão do Maestro no Continente Negro." },
+    { "id": "q4_maestro_pact", "title": "👁️ Discípulo do Maestro",               "cat": "Quest: Ilusão do Maestro", "hint": "Aceite o pacto de poder de Aizen." },
+    { "id": "q5_backstreets",  "title": "🛡️ Guardião da Rua de Trás",            "cat": "Quest: Grupo Infernalis",  "hint": "Contenha as Anomalias Urbanas no Distrito D." },
+    { "id": "g_baki_champ",    "title": "🥊 O Mais Forte do Continente",         "cat": "Evento Global",            "hint": "Vença todas as lutas do Torneio do Baki sem recuar." },
+    { "id": "g_ruin_ally",     "title": "🌟 Mensageiro do Aliado",               "cat": "Evento Global",            "hint": "Sobreviva à Ruína de Viego e contacte a D.R.A.G.O.N." },
+    { "id": "g_shadow_walker", "title": "🌑 Sobrevivente das Sombras",           "cat": "Evento Global",            "hint": "Explore fundo a Terra das Sombras e volte vivo." },
+    { "id": "std_legend",      "title": "👑 Lenda da Dimensão X",                "cat": "Clássico",                 "hint": "Conclua o Epílogo Jogável após sobreviver à Guerra." }
+  ],
+  "iconicAnimeEvents": [
+    {
+      "id": "ico_dbz_pod",
+      "universe": "Dragon Ball",
+      "title": "A Queda da Cápsula Saiyajin",
+      "text": "[Momento Icônico • Dragon Ball] Uma cratera fumegante se abre fora da cidade: uma cápsula esférica traz um guerreiro Saiyajin de elite medindo seu poder com um rastreador.",
+      "choices": [
+        { "label": "Aceitar o duelo clássico no deserto (Risco alto, grande salto de poder)", "effects": { "atletismo": 16, "vontade": 10, "saude": -14 }, "temp": { "obsessao": 2 }, "log": "Você travou um duelo brutal sob o céu aberto — seu corpo quebrou limites (+16 Atl, +10 Von, -14 Saúde)." },
+        { "label": "Propor aliança contra a CPJAUR usando o orgulho dele (Final Alternativo)", "effects": { "amizade": 12, "experiencia": 10 }, "temp": { "ambicao": 2 }, "log": "Em vez de inimigos, o Saiyajin respeitou sua ambição e virou parceiro de treino (+12 Ami, +10 Exp)." },
+        { "label": "Desafiar para um treino conjunto no limite da morte", "effects": { "atletismo": 12, "arcanismo": 8, "saude": -8 }, "temp": { "justica": 1 }, "log": "Vocês treinaram até a exaustão sob gravidade improvisada (+12 Atl, +8 Arc, -8 Saúde)." }
+      ]
+    },
+    {
+      "id": "ico_nar_forest",
+      "universe": "Naruto",
+      "title": "A Floresta da Morte",
+      "text": "[Momento Icônico • Naruto] Em meio a uma floresta fechada, um Sannin renegado surge das sombras oferecendo uma Marca da Maldição em troca dos pergaminhos do Céu e da Terra.",
+      "choices": [
+        { "label": "Aceitar a Marca e forçar seu corpo a dominá-la (Final Alternativo)", "effects": { "arcanismo": 16, "vontade": 12, "saude": -15 }, "temp": { "ambicao": 2, "obsessao": 1 }, "log": "A marca queimou seu ombro, mas sua vontade dobrou o selo (+16 Arc, +12 Von, -15 Saúde)." },
+        { "label": "Unir forças com um rival próximo para selar o invasor", "effects": { "amizade": 12, "experiencia": 12, "saude": -6 }, "temp": { "justica": 2 }, "log": "Com trabalho em equipe, vocês expulsaram o Sannin da floresta (+12 Ami, +12 Exp)." },
+        { "label": "Furtar os dois pergaminhos na névoa e sumir sem lutar", "effects": { "experiencia": 15, "unidades": 20 }, "temp": { "ambicao": 1 }, "log": "Você completou o teste sem derramar sangue (+15 Exp, +20 Uni)." }
+      ]
+    },
+    {
+      "id": "ico_ble_sokyoku",
+      "universe": "Bleach",
+      "title": "A Execução no Sokyoku",
+      "text": "[Momento Icônico • Bleach] Uma colina espiritual se materializa na Dimensão X: uma guerreira está prestes a ser executada pela lança flamejante do Sokyoku sob ordens manipuladas.",
+      "choices": [
+        { "label": "Invadir o altar e bloquear a lança no último segundo (Clássico)", "effects": { "atletismo": 14, "vontade": 14, "saude": -12 }, "temp": { "justica": 2, "compaixao": 1 }, "log": "Você destruiu o patíbulo e salvou a prisioneira diante de todos (+14 Atl, +14 Von, -12 Saúde)." },
+        { "label": "Expor as provas do traidor antes da lâmina cair (Final Alternativo)", "effects": { "experiencia": 16, "amizade": 10 }, "temp": { "justica": 2 }, "log": "Você desmontou a conspiração em público sem iniciar uma guerra civil (+16 Exp, +10 Ami)." },
+        { "label": "Absorver parte da chama espiritual do Sokyoku", "effects": { "arcanismo": 18, "saude": -14 }, "temp": { "obsessao": 2 }, "log": "Chamas espirituais condensaram sua aura a um custo doloroso (+18 Arc, -14 Saúde)." }
+      ]
+    },
+    {
+      "id": "ico_op_sabaody",
+      "universe": "One Piece",
+      "title": "O Leilão Clandestino de Sabaody",
+      "text": "[Momento Icônico • One Piece] Em uma casa de leilões vigiada por forças de elite, um nobre arrogante tenta arrematar um aliado seu como troféu.",
+      "choices": [
+        { "label": "Subir no palco e acertar o soco lendário no rosto do nobre (Clássico)", "effects": { "vontade": 16, "atletismo": 12, "saude": -10 }, "temp": { "justica": 2, "compaixao": 2 }, "log": "O golpe ecoou pelo salão inteiro; você fugiu da retaliação como uma lenda (+16 Von, +12 Atl)." },
+        { "label": "Cobrir o lance com Unidades e virar aliado secreto da casa (Final Alternativo)", "effects": { "unidades": -18, "amizade": 14, "experiencia": 10 }, "temp": { "ambicao": 1, "compaixao": 1 }, "log": "Você comprou a liberdade sem atrair Almirantes e ganhou aliados valiosos (-18 Uni, +14 Ami, +10 Exp)." },
+        { "label": "Cortar a energia do prédio e libertar todos os cativos de uma vez", "effects": { "experiencia": 14, "amizade": 12, "saude": -8 }, "temp": { "justica": 2 }, "log": "Na escuridão total, dezenas escaparam graças ao seu plano (+14 Exp, +12 Ami)." }
+      ]
+    }
+  ]
+}

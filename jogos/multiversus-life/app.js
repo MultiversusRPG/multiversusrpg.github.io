@@ -1428,6 +1428,22 @@ ${RUN.classId ? `<div class="skill-list-item">
           `}
         </div>
       `;
+    } else if (RUN.phase === "epilogue_playable" && window.MVLife?.Quests) {
+      const epD = window.MVLife.Quests.buildEpilogueStepData(RUN);
+      mainActionHtml = `
+        <div class="side-card" style="border-color:var(--gold);background:linear-gradient(155deg, rgba(16,24,48,0.96), rgba(5,9,20,0.98));">
+          <span class="beta-badge">${epD.badge}</span>
+          <h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:10px 0 8px;">${epD.title}</h3>
+          <p style="font-size:13.5px;color:#e2e8f0;line-height:1.6;margin-bottom:14px;">${epD.text}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${epD.choices.map((c) => `
+              <button type="button" class="choice-btn" data-ep-choice="${c.id}">
+                <span class="choice-num">✦</span>
+                <div style="flex:1;"><div>${c.label}</div><small style="color:var(--gold);">${c.tag}</small></div>
+              </button>
+            `).join("")}
+          </div>
+        </div>`;
     } else if (RUN.phase === "ended") {
       const ep = RUN.epilogue || {};
       const timelineHtml = (ep.timeline || []).map((st) =>
@@ -2284,6 +2300,23 @@ ${RUN.classId ? `<div class="skill-list-item">
       RUN = window.MVLife.Run.dominateFeastZone(RUN);
       renderRunStage();
       return;
+    }
+  });
+
+  // data-ep-choice-wired
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-play-epilogue") && RUN && window.MVLife?.Quests) {
+      window.MVLife.Quests.startPlayableEpilogue(RUN, "");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+    const epBtn = e.target.closest("[data-ep-choice]");
+    if (epBtn && RUN && window.MVLife?.Quests) {
+      window.MVLife.Quests.resolveEpilogueChoice(RUN, epBtn.dataset.epChoice, window.MVLife._PACK_A);
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      refreshTitleMenu();
     }
   });
 })();
