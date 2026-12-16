@@ -70,30 +70,32 @@ window.MVLife.AITactics = (() => {
     const oppRatio = (opp.hp || 100) / Math.max(1, opp.hpMax || 100);
     const nx = Number(f.nexus || 0);
     const nxMax = Math.max(1, Number(f.nexusMax || 60));
+    const oppNx = Number(opp.nexus || 0);
     const actives = Array.isArray(f.actives) ? f.actives : [];
     const usable = actives.filter((a) => (Number(a.cost) || 10) <= nx);
 
-    rival._tacticsMem = rival._tacticsMem || { lastType: "", lastSkillId: "", seloUsed: 0 };
+    rival._tacticsMem = rival._tacticsMem || { lastType: "", lastSkillId: "", seloUsed: 0, lastRound: 0 };
     const mem = rival._tacticsMem;
 
     const finish = (type, extra = {}) => {
       mem.lastType = type;
+      mem.lastRound = rNum;
       if (extra.active?.id) mem.lastSkillId = extra.active.id;
       return { type, style: st, ...extra };
     };
 
     const healAct = usable.find((a) => a.healPct);
-    if (healAct && hpRatio < (st.id === "sustain" ? 0.55 : 0.42)) {
+    if (healAct && hpRatio < (st.id === "sustain" ? 0.58 : 0.44)) {
       return finish("active", {
         active: healAct,
-        note: `${st.icon} ${rival.name} (${st.name}) canalizou ${healAct.name} para manter o fôlego!`
+        note: `${st.icon} ${rival.name} (${st.name}) canalizou ${healAct.name} para sustentar o combate!`
       });
     }
 
     const lowOnResources = (f.systemPoints || 0) === 0 && nx < 8;
-    const outmatched = oppRatio - hpRatio > 0.22;
+    const outmatched = oppRatio - hpRatio > 0.20;
     if (rNum >= 2 && hpRatio <= st.retreatHp && outmatched && lowOnResources) {
-      const retreatChance = (st.id === "assassin" || st.id === "sustain" || st.id === "control") ? 0.55 : 0.22;
+      const retreatChance = (st.id === "assassin" || st.id === "sustain" || st.id === "control") ? 0.62 : 0.25;
       if (Math.random() < retreatChance) {
         return finish("defend", {
           note: `${st.icon} ${rival.name} (${st.name}) recuou para a guarda tática avaliando o risco.`
@@ -101,24 +103,30 @@ window.MVLife.AITactics = (() => {
       }
     }
 
-    const canSpendSelo = (f.systemPoints || 0) > 0 && !rival.isSystemDestroyer && oppRatio > 0.14 && hpRatio < 0.75;
+    const canSpendSelo = (f.systemPoints || 0) > 0
+      && !rival.isSystemDestroyer
+      && oppRatio > 0.16
+      && hpRatio < 0.72
+      && (mem.lastRound !== rNum - 1 || mem.lastType !== "selo_recover");
     if (canSpendSelo && hpRatio <= st.seloHp) {
-      const seloChance = st.id === "berserk" ? 0.55 : (st.id === "sustain" ? 0.85 : 0.72);
+      const seloChance = st.id === "berserk" ? 0.58 : (st.id === "sustain" ? 0.88 : 0.75);
       if (Math.random() < seloChance) {
         f.systemPoints -= 1;
         mem.seloUsed += 1;
-        const heal = Math.round((f.hpMax || 100) * (st.id === "sustain" ? 0.32 : 0.28));
-        const nxGain = Math.round(nxMax * 0.24);
+        const heal = Math.round((f.hpMax || 100) * (st.id === "sustain" ? 0.34 : 0.28));
+        const nxGain = Math.round(nxMax * 0.25);
         f.hp = Math.min(f.hpMax || 100, (f.hp || 0) + heal);
         f.nexus = Math.min(nxMax, nx + nxGain);
         return finish("selo_recover", {
-          note: `⚡ [SELO DE COMANDO DE EMERGÊNCIA] ${rival.name} gastou 1 Selo para se recuperar (+${heal} HP, +${nxGain} NX) e reagir!`
+          note: `⚡ [SELO DE COMANDO DE EMERGÊNCIA] ${rival.name} gastou 1 Selo para se recuperar (+${heal} HP, +${nxGain} NX) e virar o jogo!`
         });
       }
     }
 
-    const shouldDefend = (hpRatio <= st.defendHp && oppRatio > hpRatio + 0.12) || (nx < 8 && hpRatio < 0.65 && mem.lastType !== "defend");
-    if (shouldDefend && Math.random() < (st.id === "berserk" ? 0.25 : 0.68)) {
+    const shouldDefend = (hpRatio <= st.defendHp && oppRatio > hpRatio + 0.10)
+      || (nx < 8 && hpRatio < 0.68 && mem.lastType !== "defend")
+      || (st.id === "counter" && rNum % 2 === 0 && hpRatio < 0.75 && mem.lastType !== "defend");
+    if (shouldDefend && Math.random() < (st.id === "berserk" ? 0.24 : 0.72)) {
       const shieldAct = usable.find((a) => a.shieldPct && a.id !== mem.lastSkillId);
       if (shieldAct) {
         return finish("active", {
@@ -127,13 +135,14 @@ window.MVLife.AITactics = (() => {
         });
       }
       return finish("defend", {
-        note: `${st.icon} ${rival.name} (${st.name}) fechou a guarda para recuperar Nexus e ler o próximo movimento.`
+        note: `${st.icon} ${rival.name} (${st.name}) fechou a guarda para recuperar Nexus e preparar contragolpe.`
       });
     }
 
     let effectiveBias = st.activeBias;
-    if (rNum === 1 && (st.id === "burst" || st.id === "berserk")) effectiveBias += 0.10;
-    if (st.id === "counter" && rNum === 1) effectiveBias -= 0.14;
+    if (rNum === 1 && (st.id === "burst" || st.id === "berserk")) effectiveBias += 0.12;
+    if (st.id === "counter" && rNum === 1) effectiveBias -= 0.16;
+    if (st.id === "assassin" && oppNx < 10) effectiveBias += 0.10;
     if (oppRatio < 0.35) effectiveBias += 0.12;
     effectiveBias = Math.max(0.15, Math.min(0.92, effectiveBias));
 
@@ -141,13 +150,13 @@ window.MVLife.AITactics = (() => {
       const ranked = usable
         .slice()
         .sort((a, b) => {
-          const penA = a.id === mem.lastSkillId ? -8 : 0;
-          const penB = b.id === mem.lastSkillId ? -8 : 0;
-          const scoreA = (Number(b.bonusPg) || 15) + (b.aoe && oppRatio < 0.55 ? 6 : 0) + penB;
-          const scoreB = (Number(a.bonusPg) || 15) + (a.aoe && oppRatio < 0.55 ? 6 : 0) + penA;
+          const penA = a.id === mem.lastSkillId ? -10 : 0;
+          const penB = b.id === mem.lastSkillId ? -10 : 0;
+          const scoreA = (Number(b.bonusPg) || 15) + (b.aoe && oppRatio < 0.55 ? 7 : 0) + penB;
+          const scoreB = (Number(a.bonusPg) || 15) + (a.aoe && oppRatio < 0.55 ? 7 : 0) + penA;
           return scoreA - scoreB;
         });
-      const pickedSkill = ranked.length > 1 && Math.random() < 0.28 ? ranked[1] : ranked[0];
+      const pickedSkill = ranked.length > 1 && Math.random() < 0.30 ? ranked[1] : ranked[0];
       return finish("active", {
         active: pickedSkill,
         note: `${st.icon} ${rival.name} (${st.name}) disparou ${pickedSkill.name}!`
@@ -155,7 +164,7 @@ window.MVLife.AITactics = (() => {
     }
 
     const attackVerb = st.id === "assassin"
-      ? "espreitou uma brecha e golpeou com precisão"
+      ? "espreitou uma brecha e golpeou com precisão cirúrgica"
       : (st.id === "berserk" ? "avançou sem medir impacto" : "atacou buscando brechas");
     return finish("basic", {
       note: `${st.icon} ${rival.name} ${attackVerb}.`
@@ -239,8 +248,15 @@ window.MVLife.AITactics = (() => {
       }
     }
     if (!pair) {
-      const hunter = stillAlive.find((r) => ["burst", "assassin", "berserk"].includes(resolveFightStyle(r).id)) || pick(stillAlive);
-      const prey = stillAlive.filter((x) => x.id !== hunter.id).sort((a, b) => (getF(a).hp || 99) - (getF(b).hp || 99))[0];
+      const hunters = stillAlive.filter((r) => ["burst", "assassin", "berserk"].includes(resolveFightStyle(r).id));
+      const hunter = hunters.length ? pick(hunters) : pick(stillAlive);
+      const candidates = stillAlive.filter((x) => x.id !== hunter.id && !(x.allied && hunter.allied));
+      candidates.sort((x, y) => {
+        const rx = (getF(x).hp || 80) / Math.max(1, getF(x).hpMax || 100);
+        const ry = (getF(y).hp || 80) / Math.max(1, getF(y).hpMax || 100);
+        return rx - ry;
+      });
+      const prey = candidates[0];
       if (hunter && prey) pair = [hunter, prey];
     }
     if (!pair) return;

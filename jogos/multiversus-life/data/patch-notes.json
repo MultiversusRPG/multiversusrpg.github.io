@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.9.7 — Realismo Tático, Memória de Luta e Ritmo Estratégico da IA",
+  "version": "Beta v2.9.8 — Combate Reativo e Caçada Estratégica da IA",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.8",
+      "date": "16/12/2026",
+      "title": "Combate Reativo e Caçada Estratégica da IA",
+      "changes": [
+        "Aprimorada a leitura de risco, vantagem, custo de Nexus e memória tática em decideCombatAction (engine/ai-tactics.js).",
+        "Refinada a seleção de alvos e confrontos estratégicos em runStrategicWarTurn para simulações e Guerra mais coerentes."
+      ]
+    },
     {
       "id": "v2.9.7",
       "date": "16/12/2026",
