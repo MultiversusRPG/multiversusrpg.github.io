@@ -219,15 +219,7 @@ window.MVLife.SystemEffects = (() => {
         desc: "Substitui permanentemente a área atual por outra área aleatória do Multiverso."
       });
     }
-    if (EG?.hasJewel?.(state, "jewel_energy")) {
-      list.push({
-        id: "jewel_energy_info",
-        icon: "🟣",
-        label: "Joia da Energia (Ativa: -50% NX & Teleporte Livre)",
-        disabled: true,
-        desc: "Passiva ativa: metade do custo de Nexus e deslocamento livre no mapa."
-      });
-    }
+    // Joia da Energia atua diretamente na barra de Teleporte Grátis (System Points) e no custo -50% NX.
     return list;
   }
 

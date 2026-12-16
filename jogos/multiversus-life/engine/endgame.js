@@ -104,7 +104,7 @@ window.MVLife.Endgame = (() => {
       bonus: { pgPct: 0.32, def: 22, hp: 45 },
       check: (st) => (st.endgame?.jewelsOwned?.length || 0) === 3
     },
-    { id: "syn_4jewels", title: "Coroa de Karsus (4 Joias)", name: "Coroa de Karsus (4 Joias)", icon: "👑", transform: "Ascensão das 4 Entidades",
+    { id: "syn_4jewels", title: "Coroa de Karsus (4 Joias)", name: "Coroa de Karsus (4 Joias)", icon: "👑", transform: "Conquistador de Sistemas",
       reqDesc: "Reunir as 4 Joias Multiversais na Guerra (Supremacia 1v1)",
       bonus: { pgPct: 0.65, def: 38, hp: 85 },
       check: (st) => (st.endgame?.jewelsOwned?.length || 0) >= 4
@@ -1092,7 +1092,18 @@ window.MVLife.Endgame = (() => {
     if (!pool.length) return { ok: false, msg: "Não há áreas reservas disponíveis para troca." };
     const oldArea = map[curIdx];
     const nextTpl = pool[Math.floor(Math.random() * pool.length)];
-    map[curIdx] = { ...oldArea, ...nextTpl, collapsed: Boolean(oldArea.collapsed) };
+    map[curIdx] = {
+      ...oldArea,
+      ...nextTpl,
+      collapsed: Boolean(oldArea.collapsed),
+      explored: false,
+      searched: false,
+      looted: false,
+      eventsDone: []
+    };
+    if (Array.isArray(state.exploredZones)) {
+      state.exploredZones = state.exploredZones.filter((z) => z !== oldArea.name && z !== map[curIdx].name);
+    }
     state.currentAreaId = map[curIdx].id;
     state.currentZone = map[curIdx].name;
     return {

@@ -37,6 +37,7 @@
   const eventsData = await (await fetch("./data/events.json?v=" + Date.now())).json();
   const namesData = await (await fetch("./data/names.json?v=" + Date.now())).json();
   const areasData = await (await fetch("./data/adventure-areas.json?v=" + Date.now())).json();
+  window.MVLife._ADVENTURE_AREAS = areasData.areas || areasData || [];
   const expansionData = await (await fetch("./data/expansion-pack.json?v=" + Date.now())).json();
   rules.passives = [...rules.passives, ...(expansionData.animePassives || [])];
   rules.actives = [...rules.actives, ...(expansionData.animeActives || [])];
@@ -1282,16 +1283,19 @@
       ctxBtns.push('<button type="button" id="btn-trigger-devils" class="btn btn-rose">🎲 Operação Dados &amp; Diabos (Sinal Anômalo)</button>');
     }
 
-    // 3. Ações Instantâneas (Selos de Comando & Level Up — NÃO consomem turno)
+    // 3. Ações Instantâneas (System Points / Teleporte Grátis & Level Up — NÃO consomem turno)
+    window.MVLife._ACTIVE_RUN = run;
+    const freeTp = Boolean(window.MVLife?.SystemEffects?.getWarModifiers?.(run)?.freeTeleport);
     const openZones = (run.adventureMap || run.mapAreas || []).filter((z) => !z.collapsed && z.name !== run.currentZone);
     const zoneOpts = openZones.map((z) => '<option value="' + z.name + '">' + z.name + '</option>').join("");
+    const tpCostLbl = freeTp ? "Grátis • Energia" : "1 SP";
     const instantBar =
       '<div class="ca-selo-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (Selos: ' + selos + '):</span>' +
+          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (System Points: ' + selos + (freeTp ? ' • Teleporte Grátis' : '') + '):</span>' +
           '<select id="sel-selo-tp" class="ca-sel">' + (zoneOpts || '<option value="">Sem zonas</option>') + '</select>' +
-          '<button type="button" class="btn" id="btn-selo-tp" ' + (selos <= 0 || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (1 Selo)</button>' +
-          (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + (selos <= 0 || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (1 Selo)</button>') : '') +
+          '<button type="button" class="btn" id="btn-selo-tp" ' + ((!freeTp && selos <= 0) || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (' + tpCostLbl + ')</button>' +
+          (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + ((!freeTp && selos <= 0) || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (' + tpCostLbl + ')</button>') : '') +
         '</div>' +
         ((run.pendingLevelUps || 0) > 0 ? '<button type="button" class="btn btn-green" id="btn-open-levelup">🌟 Subir Nível (' + run.pendingLevelUps + ')</button>' : '<small style="color:#94a3b8;">Nv.' + (run.lobbyLevel || 1) + ' • XP ' + (run.lobbyXp || 0) + '/' + (run.lobbyXpNext || 95) + '</small>') +
       '</div>';

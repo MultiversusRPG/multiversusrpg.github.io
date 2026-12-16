@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.9 — Auto-Carregamento do arsenal-final.json & Resumo GM",
+  "version": "Beta v2.10.10 — Fix Joia do Desejo, Teleporte Grátis (System Points) & Conquistador de Sistemas",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.10",
+      "date": "16/12/2026",
+      "title": "Fix Joia do Desejo, Teleporte Grátis (System Points) & Conquistador de Sistemas",
+      "changes": [
+        "Expostos _ADVENTURE_AREAS e _ACTIVE_RUN no app.js, fazendo a ação Trocar Área da Joia do Desejo funcionar e resetar a exploração da nova área.",
+        "Atualizada a barra Instantâneas para System Points com suporte nativo a Teleporte Grátis via SystemEffects (Joia da Energia e futuros efeitos).",
+        "Atualizada a ascensão das 4 Joias (Coroa de Karsus) para Conquistador de Sistemas."
+      ]
+    },
     {
       "id": "v2.10.9",
       "date": "16/12/2026",
