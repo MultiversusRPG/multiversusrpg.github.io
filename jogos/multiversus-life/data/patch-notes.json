@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.9.6 — Refino Tático da IA de Combate & Guerra (Rodada 2)",
+  "version": "Beta v2.9.7 — Realismo Tático, Memória de Luta e Ritmo Estratégico da IA",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.7",
+      "date": "16/12/2026",
+      "title": "Realismo Tático, Memória de Luta e Ritmo Estratégico da IA",
+      "changes": [
+        "Adicionada memória tática por combate (_tacticsMem) em decideCombatAction para evitar repetições cegas e calibrar o uso de Selos e defesas por estilo e rodada (engine/ai-tactics.js).",
+        "Refinada a movimentação estratégica na Guerra em runStrategicWarTurn conforme o estilo de combate do rival e zonas abertas."
+      ]
+    },
     {
       "id": "v2.9.6",
       "date": "16/12/2026",

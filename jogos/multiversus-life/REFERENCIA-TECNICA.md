@@ -31,7 +31,7 @@ Guia de navegação do código para retomar manutenção sem depender do histór
 
 | Arquivo | Responsabilidade, elementos principais e sistemas afetados |
 |---|---|
-| [`engine/ai-tactics.js`](./engine/ai-tactics.js) | IA tática de combate e guerra: `FIGHT_STYLES`, `computeEffectivePg`, `resolveFightStyle`, `clampCombatPower`, `decideCombatAction` (com seleção de ativa e guarda tática) e `runStrategicWarTurn`. |
+| [`engine/ai-tactics.js`](./engine/ai-tactics.js) | IA tática de combate e guerra: `FIGHT_STYLES`, `computeEffectivePg`, `resolveFightStyle`, `clampCombatPower`, `decideCombatAction` (com memória de luta `_tacticsMem`, custo de Nexus e critério por estilo/rodada) e `runStrategicWarTurn`. |
 | [`engine/ai.js`](./engine/ai.js) | Decisões de turno da IA, arquétipos e simulação dos rivais: `assignArchetype`, `decideAiCombatTurn`, eventos de combate, `simulateNpcWorldTurn`, epílogo e vidas passadas (`savePastLives`/`loadPastLives`). Eventos de combate também registram nome, origem e duração dos efeitos pendentes para a UI. Afeta combate normal, ciclo dos NPCs e histórico de vidas. |
 | [`engine/arsenal.js`](./engine/arsenal.js) | Combina conteúdo do pacote D com regras/expansão, sorteia traços de origem e técnicas regionais e monta seções de itens, ativas, passivas e traços. Afeta loadout, recompensas e telas de equipamento. |
 | [`engine/backdrop.js`](./engine/backdrop.js) | Anima o canvas de fundo do título, com desenho, redimensionamento e meteoros (`start`, `resize`, `draw`, `spawnMeteor`). Afeta apenas apresentação do menu. |
