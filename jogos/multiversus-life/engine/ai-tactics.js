@@ -65,110 +65,52 @@ window.MVLife.AITactics = (() => {
     const opp = getF(opponentFighter);
     if (!f) return { type: "basic", style: FIGHT_STYLES.control };
     const st = resolveFightStyle(rival);
-    const rNum = Math.max(1, Number(round) || 1);
     const hpRatio = (f.hp || 0) / Math.max(1, f.hpMax || 100);
     const oppRatio = (opp.hp || 100) / Math.max(1, opp.hpMax || 100);
-    const nx = Number(f.nexus || 0);
-    const nxMax = Math.max(1, Number(f.nexusMax || 60));
-    const oppNx = Number(opp.nexus || 0);
+    const nx = f.nexus || 0;
     const actives = Array.isArray(f.actives) ? f.actives : [];
-    const usable = actives.filter((a) => (Number(a.cost) || 10) <= nx);
-
-    rival._tacticsMem = rival._tacticsMem || { lastType: "", lastSkillId: "", seloUsed: 0, lastRound: 0 };
-    const mem = rival._tacticsMem;
-
-    const finish = (type, extra = {}) => {
-      mem.lastType = type;
-      mem.lastRound = rNum;
-      if (extra.active?.id) mem.lastSkillId = extra.active.id;
-      return { type, style: st, ...extra };
-    };
+    const usable = actives.filter((a) => (a.cost || 10) <= nx);
 
     const healAct = usable.find((a) => a.healPct);
-    if (healAct && hpRatio < (st.id === "sustain" ? 0.58 : 0.44)) {
-      return finish("active", {
-        active: healAct,
-        note: `${st.icon} ${rival.name} (${st.name}) canalizou ${healAct.name} para sustentar o combate!`
+    if (healAct && hpRatio < 0.45) {
+      return { type: "active", active: healAct, style: st, note: `${st.icon} ${rival.name} canalizou ${healAct.name} para sobreviver!` };
+    }
+
+    const shouldRetreatEarly = (st.id === "assassin" || st.id === "sustain") && hpRatio <= st.retreatHp && oppRatio > hpRatio + 0.20 && (f.systemPoints || 0) === 0;
+    if (shouldRetreatEarly && Number(round || 1) >= 2 && Math.random() < 0.35) {
+      return { type: "defend", style: st, note: `${st.icon} ${rival.name} (${st.name}) recuou para a guarda tática temendo o próximo golpe.` };
+    }
+
+    if (hpRatio <= st.seloHp && oppRatio > 0.14 && (f.systemPoints || 0) > 0 && !rival.isSystemDestroyer) {
+      f.systemPoints -= 1;
+      const heal = Math.round((f.hpMax || 100) * 0.28);
+      f.hp = Math.min(f.hpMax || 100, (f.hp || 0) + heal);
+      f.nexus = Math.min(f.nexusMax || 60, nx + 14);
+      return {
+        type: "selo_recover",
+        style: st,
+        note: `⚡ [SELO DE COMANDO DE EMERGÊNCIA] ${rival.name} gastou 1 Selo para se recuperar (+${heal} HP, +14 NX) e continuar vivo!`
+      };
+    }
+
+    if ((hpRatio <= st.defendHp && oppRatio > hpRatio + 0.15) || (nx < 8 && Math.random() < 0.55)) {
+      const shieldAct = usable.find((a) => a.shieldPct);
+      if (shieldAct) return { type: "active", active: shieldAct, style: st, note: `${st.icon} ${rival.name} ergueu ${shieldAct.name}!` };
+      return { type: "defend", style: st, note: `${st.icon} ${rival.name} (${st.name}) fechou a guarda para sobreviver e recuperar Nexus.` };
+    }
+
+    const effectiveBias = Math.min(0.92, st.activeBias + (Number(round || 1) === 1 && st.id === "burst" ? 0.08 : 0));
+    if (usable.length && (oppRatio < 0.38 || Math.random() < effectiveBias)) {
+      const ranked = usable.slice().sort((a, b) => {
+        const scoreA = (Number(b.bonusPg) || 15) + (b.aoe && oppRatio < 0.55 ? 6 : 0);
+        const scoreB = (Number(a.bonusPg) || 15) + (a.aoe && oppRatio < 0.55 ? 6 : 0);
+        return scoreA - scoreB;
       });
+      const pickedSkill = ranked.length > 1 && Math.random() < 0.25 ? ranked[1] : ranked[0];
+      return { type: "active", active: pickedSkill, style: st, note: `${st.icon} ${rival.name} (${st.name}) disparou ${pickedSkill.name}!` };
     }
 
-    const lowOnResources = (f.systemPoints || 0) === 0 && nx < 8;
-    const outmatched = oppRatio - hpRatio > 0.20;
-    if (rNum >= 2 && hpRatio <= st.retreatHp && outmatched && lowOnResources) {
-      const retreatChance = (st.id === "assassin" || st.id === "sustain" || st.id === "control") ? 0.62 : 0.25;
-      if (Math.random() < retreatChance) {
-        return finish("defend", {
-          note: `${st.icon} ${rival.name} (${st.name}) recuou para a guarda tática avaliando o risco.`
-        });
-      }
-    }
-
-    const canSpendSelo = (f.systemPoints || 0) > 0
-      && !rival.isSystemDestroyer
-      && oppRatio > 0.16
-      && hpRatio < 0.72
-      && (mem.lastRound !== rNum - 1 || mem.lastType !== "selo_recover");
-    if (canSpendSelo && hpRatio <= st.seloHp) {
-      const seloChance = st.id === "berserk" ? 0.58 : (st.id === "sustain" ? 0.88 : 0.75);
-      if (Math.random() < seloChance) {
-        f.systemPoints -= 1;
-        mem.seloUsed += 1;
-        const heal = Math.round((f.hpMax || 100) * (st.id === "sustain" ? 0.34 : 0.28));
-        const nxGain = Math.round(nxMax * 0.25);
-        f.hp = Math.min(f.hpMax || 100, (f.hp || 0) + heal);
-        f.nexus = Math.min(nxMax, nx + nxGain);
-        return finish("selo_recover", {
-          note: `⚡ [SELO DE COMANDO DE EMERGÊNCIA] ${rival.name} gastou 1 Selo para se recuperar (+${heal} HP, +${nxGain} NX) e virar o jogo!`
-        });
-      }
-    }
-
-    const shouldDefend = (hpRatio <= st.defendHp && oppRatio > hpRatio + 0.10)
-      || (nx < 8 && hpRatio < 0.68 && mem.lastType !== "defend")
-      || (st.id === "counter" && rNum % 2 === 0 && hpRatio < 0.75 && mem.lastType !== "defend");
-    if (shouldDefend && Math.random() < (st.id === "berserk" ? 0.24 : 0.72)) {
-      const shieldAct = usable.find((a) => a.shieldPct && a.id !== mem.lastSkillId);
-      if (shieldAct) {
-        return finish("active", {
-          active: shieldAct,
-          note: `${st.icon} ${rival.name} (${st.name}) ergueu ${shieldAct.name}!`
-        });
-      }
-      return finish("defend", {
-        note: `${st.icon} ${rival.name} (${st.name}) fechou a guarda para recuperar Nexus e preparar contragolpe.`
-      });
-    }
-
-    let effectiveBias = st.activeBias;
-    if (rNum === 1 && (st.id === "burst" || st.id === "berserk")) effectiveBias += 0.12;
-    if (st.id === "counter" && rNum === 1) effectiveBias -= 0.16;
-    if (st.id === "assassin" && oppNx < 10) effectiveBias += 0.10;
-    if (oppRatio < 0.35) effectiveBias += 0.12;
-    effectiveBias = Math.max(0.15, Math.min(0.92, effectiveBias));
-
-    if (usable.length && Math.random() < effectiveBias) {
-      const ranked = usable
-        .slice()
-        .sort((a, b) => {
-          const penA = a.id === mem.lastSkillId ? -10 : 0;
-          const penB = b.id === mem.lastSkillId ? -10 : 0;
-          const scoreA = (Number(b.bonusPg) || 15) + (b.aoe && oppRatio < 0.55 ? 7 : 0) + penB;
-          const scoreB = (Number(a.bonusPg) || 15) + (a.aoe && oppRatio < 0.55 ? 7 : 0) + penA;
-          return scoreA - scoreB;
-        });
-      const pickedSkill = ranked.length > 1 && Math.random() < 0.30 ? ranked[1] : ranked[0];
-      return finish("active", {
-        active: pickedSkill,
-        note: `${st.icon} ${rival.name} (${st.name}) disparou ${pickedSkill.name}!`
-      });
-    }
-
-    const attackVerb = st.id === "assassin"
-      ? "espreitou uma brecha e golpeou com precisão cirúrgica"
-      : (st.id === "berserk" ? "avançou sem medir impacto" : "atacou buscando brechas");
-    return finish("basic", {
-      note: `${st.icon} ${rival.name} ${attackVerb}.`
-    });
+    return { type: "basic", style: st, note: `${st.icon} ${rival.name} atacou buscando brechas.` };
   }
 
   function runStrategicWarTurn(state) {
@@ -220,15 +162,8 @@ window.MVLife.AITactics = (() => {
       }
 
       if (r.orderLockedDay !== state.day && openNames.length) {
-        let moveProb = (st.id === "assassin" || st.id === "burst" || st.id === "berserk") ? 0.52 : 0.30;
-        if (st.id === "counter" || st.id === "sustain") moveProb *= 0.75;
-        if (Math.random() < moveProb) {
-          const candidates = (st.id === "assassin" || st.id === "burst")
-            ? openZones.filter((z) => !z.dangerHigh)
-            : openZones;
-          const pool = candidates.length ? candidates : openZones;
-          r.zone = pick(pool).name;
-        }
+        const moveProb = (st.id === "assassin" || st.id === "burst" || st.id === "berserk") ? 0.48 : 0.28;
+        if (Math.random() < moveProb) r.zone = pick(openNames);
       }
     });
 
@@ -248,15 +183,8 @@ window.MVLife.AITactics = (() => {
       }
     }
     if (!pair) {
-      const hunters = stillAlive.filter((r) => ["burst", "assassin", "berserk"].includes(resolveFightStyle(r).id));
-      const hunter = hunters.length ? pick(hunters) : pick(stillAlive);
-      const candidates = stillAlive.filter((x) => x.id !== hunter.id && !(x.allied && hunter.allied));
-      candidates.sort((x, y) => {
-        const rx = (getF(x).hp || 80) / Math.max(1, getF(x).hpMax || 100);
-        const ry = (getF(y).hp || 80) / Math.max(1, getF(y).hpMax || 100);
-        return rx - ry;
-      });
-      const prey = candidates[0];
+      const hunter = stillAlive.find((r) => ["burst", "assassin", "berserk"].includes(resolveFightStyle(r).id)) || pick(stillAlive);
+      const prey = stillAlive.filter((x) => x.id !== hunter.id).sort((a, b) => (getF(a).hp || 99) - (getF(b).hp || 99))[0];
       if (hunter && prey) pair = [hunter, prey];
     }
     if (!pair) return;
@@ -323,87 +251,4 @@ window.MVLife.AITactics = (() => {
   }
 
   return { FIGHT_STYLES, computeEffectivePg, resolveFightStyle, clampCombatPower, decideCombatAction, runStrategicWarTurn };
-})();
-// === PATCH v2.9.9: Perfil de Confronto, Leitura Tática & Telemetria de Guerra ===
-(() => {
-  const api = window.MVLife.AITactics;
-  if (!api) return;
-
-  const pickFighter = (r) => (r && typeof r === "object" && r.fighter) ? r.fighter : (r || {});
-  const pickStyle = (r) => {
-    if (typeof api.resolveFightStyle === "function") return api.resolveFightStyle(r);
-    const styles = api.FIGHT_STYLES || {};
-    return styles[r?.fightStyleId] || styles.control || { id: "control", name: "Tático / Controlador", retreatHp: 0.26 };
-  };
-  const pickPg = (f) => {
-    if (typeof api.computeEffectivePg === "function") return api.computeEffectivePg(f);
-    return Number(f?.pg) || 55;
-  };
-
-  function evaluateMatchupProfile(rival, opponentFighter, state = null, round = 1) {
-    const f = pickFighter(rival);
-    const opp = pickFighter(opponentFighter);
-    const st = pickStyle(rival);
-    const hpRatio = Math.max(0, Math.min(1, (Number(f.hp) || 0) / Math.max(1, Number(f.hpMax) || 100)));
-    const oppRatio = Math.max(0, Math.min(1, (Number(opp.hp) || 100) / Math.max(1, Number(opp.hpMax) || 100)));
-    const nxRatio = Math.max(0, Math.min(1, (Number(f.nexus) || 0) / Math.max(1, Number(f.nexusMax) || 60)));
-    const myPg = pickPg(f);
-    const oppPg = pickPg(opp);
-    const powerRatio = myPg / Math.max(1, oppPg);
-    const totalDays = Math.max(1, Number(state?.totalDays || 14));
-    const curDay = Math.max(1, Number(state?.day || 1));
-    const feastUrgency = Math.max(0, Math.min(1, curDay / totalDays));
-
-    const rawThreat = (oppRatio - hpRatio) * 0.55 + (1 - powerRatio) * 0.45 + (1 - nxRatio) * 0.15;
-    const threatIndex = Math.max(0, Math.min(1, Number((rawThreat + 0.35).toFixed(3))));
-    const momentum = Number(((hpRatio - oppRatio) * 0.6 + (powerRatio - 1) * 0.4 + (Number(round || 1) === 1 && st.id === "burst" ? 0.12 : 0)).toFixed(3));
-
-    return {
-      styleId: st.id,
-      styleName: st.name,
-      hpRatio: Number(hpRatio.toFixed(3)),
-      oppRatio: Number(oppRatio.toFixed(3)),
-      nxRatio: Number(nxRatio.toFixed(3)),
-      powerRatio: Number(powerRatio.toFixed(3)),
-      threatIndex,
-      momentum,
-      feastUrgency: Number(feastUrgency.toFixed(3)),
-      isDesperate: hpRatio <= (Number(st.retreatHp) || 0.26) && threatIndex >= 0.65,
-      isClosingIn: oppRatio <= 0.32 && momentum >= -0.05
-    };
-  }
-
-  function buildTacticalReadout(rival, opponentFighter, state = null, round = 1) {
-    const p = evaluateMatchupProfile(rival, opponentFighter, state, round);
-    const stance = p.isDesperate
-      ? "Sobrevivência crítica"
-      : (p.isClosingIn ? "Pressão de finalização" : (p.momentum >= 0.12 ? "Vantagem tática" : "Leitura e contenção"));
-    return {
-      ...p,
-      stance,
-      summary: `${rival?.name || "Rival"} [${p.styleName}] • ${stance} (ameaça ${Math.round(p.threatIndex * 100)}%, ímpeto ${p.momentum >= 0 ? "+" : ""}${Math.round(p.momentum * 100)}%)`
-    };
-  }
-
-  function getStrategicWarSummary(state = {}) {
-    const rivals = Array.isArray(state?.rivals) ? state.rivals : [];
-    const alive = rivals.filter((r) => r && r.alive && !r.surrendered);
-    const fallen = rivals.filter((r) => r && (!r.alive || r.surrendered));
-    const byStyle = {};
-    alive.forEach((r) => {
-      const sid = pickStyle(r).id;
-      byStyle[sid] = (byStyle[sid] || 0) + 1;
-    });
-    return {
-      day: Number(state?.day || 1),
-      totalDays: Number(state?.totalDays || 14),
-      aliveCount: alive.length,
-      fallenCount: fallen.length,
-      byStyle
-    };
-  }
-
-  api.evaluateMatchupProfile = evaluateMatchupProfile;
-  api.buildTacticalReadout = buildTacticalReadout;
-  api.getStrategicWarSummary = getStrategicWarSummary;
 })();

@@ -2080,11 +2080,17 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${statusNexus.percent}%"></div></div>
               </div>
             ` : ""}
-            ${barRow("Arcanismo", s.arcanismo, capHud, "#a855f7")}
-            ${barRow("Atletismo", s.atletismo, capHud, "#ef4444")}
-            ${barRow("Experiência", s.experiencia, capHud, "#38bdf8")}
-            ${barRow("Vontade", s.vontade, capHud, "#f59e0b")}
-            ${barRow("Amizade", s.amizade, capHud, "#ec4899")}
+            ${(() => {
+              const potObjSide = (rules?.potentials || []).find((p) => p.code === RUN.potential) || { maxPct: 100 };
+              const capHud = Math.max(100, potObjSide.maxPct || 100);
+              return [
+                barRow("Arcanismo", s.arcanismo, capHud, "#a855f7"),
+                barRow("Atletismo", s.atletismo, capHud, "#ef4444"),
+                barRow("Experiência", s.experiencia, capHud, "#38bdf8"),
+                barRow("Vontade", s.vontade, capHud, "#f59e0b"),
+                barRow("Amizade", s.amizade, capHud, "#ec4899")
+              ].join("\n            ");
+            })()}
             ${barRow("Saúde", s.saude, 100, "#22c55e")}
             ${barRow("Unidades", s.unidades, 100, "#eab308")}
             ${window.MVLife?.WarV2?.buildAlignmentHtml ? window.MVLife.WarV2.buildAlignmentHtml(RUN.temperament) : ""}

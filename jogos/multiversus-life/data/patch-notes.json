@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.9.9 — Perfil de Confronto, Leitura Tática & Telemetria da IA",
+  "version": "Beta v2.10.0 — Correção de capHud no Painel Lateral STATUS",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.0",
+      "date": "16/12/2026",
+      "title": "Correção de capHud no Painel Lateral STATUS",
+      "changes": [
+        "Corrigido ReferenceError: capHud is not defined na renderização das barras de atributos do painel lateral STATUS em app.js."
+      ]
+    },
     {
       "id": "v2.9.9",
       "date": "16/12/2026",
