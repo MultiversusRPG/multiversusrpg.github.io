@@ -140,5 +140,70 @@ window.MVLife.Stats = (() => {
     return { hp, hpMax, percent: Math.round((hp / hpMax) * 100) };
   }
 
-  return { buildFighter, makePresetByPotential, getRankFromPct, getCombatHpDisplay, clamp };
+  function getCombatNexusDisplay(fighter) {
+    const rawMax = fighter?.nexusMax == null ? NaN : Number(fighter.nexusMax);
+    const nexusMax = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 110;
+    const rawNexus = fighter?.nexus == null ? NaN : Number(fighter.nexus);
+    const nexus = Number.isFinite(rawNexus) ? clamp(rawNexus, 0, nexusMax) : 0;
+    return { nexus, nexusMax, percent: Math.round((nexus / nexusMax) * 100) };
+  }
+
+  function getCombatFighterDisplay(fighter, fallbackName = "Rival desconhecido") {
+    const source = fighter && typeof fighter === "object" ? fighter : {};
+    const originSource = source.origin && typeof source.origin === "object" ? source.origin : {};
+    const classSource = source.cls && typeof source.cls === "object" ? source.cls : {};
+    const potentialSource = source.potential && typeof source.potential === "object" ? source.potential : {};
+    const attrsSource = source.attrs && typeof source.attrs === "object" ? source.attrs : {};
+    const displayText = (value, fallback) => {
+      if (typeof value === "string" && value.trim()) return value.trim();
+      if (typeof value === "number" && Number.isFinite(value)) return String(value);
+      if (value && typeof value === "object") {
+        for (const key of ["name", "label", "code", "text", "id"]) {
+          if (typeof value[key] === "string" && value[key].trim()) return value[key].trim();
+        }
+      }
+      return fallback;
+    };
+    const attrs = { ...attrsSource };
+    ["corpo", "coordenacao", "sentidos", "mente", "charme", "comando", "poder"].forEach((key) => {
+      const value = Number(attrs[key]);
+      attrs[key] = Number.isFinite(value) ? value : 0;
+    });
+    const potentialValue = typeof source.potential === "string" || typeof source.potential === "number"
+      ? source.potential
+      : (potentialSource.code ?? potentialSource.label ?? potentialSource.name ?? source.potentialCode);
+    const actives = Array.isArray(source.actives)
+      ? source.actives.filter(Boolean).map((active) => ({
+          ...(active && typeof active === "object" ? active : {}),
+          name: displayText(active?.name ?? active?.label ?? active, "Habilidade Ativa")
+        }))
+      : [];
+
+    return {
+      ...source,
+      name: displayText(source.name, fallbackName),
+      origin: {
+        ...originSource,
+        name: displayText(originSource.name ?? source.originName ?? source.originId, "Origem desconhecida"),
+        passive: displayText(originSource.passive ?? source.originPassive, "Traço não catalogado")
+      },
+      cls: {
+        ...classSource,
+        name: displayText(classSource.name ?? source.className ?? source.classId, "Classe desconhecida"),
+        fixedSkill: displayText(classSource.fixedSkill ?? source.fixedSkill, "Técnica não catalogada")
+      },
+      potential: {
+        ...potentialSource,
+        code: displayText(potentialValue, "?")
+      },
+      attrs,
+      actives,
+      affinity: Number.isFinite(Number(source.affinity)) ? Number(source.affinity) : 0
+    };
+  }
+
+  return {
+    buildFighter, makePresetByPotential, getRankFromPct, getCombatHpDisplay,
+    getCombatNexusDisplay, getCombatFighterDisplay, clamp
+  };
 })();

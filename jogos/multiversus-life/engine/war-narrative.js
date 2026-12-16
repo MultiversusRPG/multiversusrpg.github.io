@@ -342,7 +342,16 @@ window.MVLife.WarNarrative = (() => {
   }
 
   function prettyActionLabel(actId, combat) {
-    const id = String(actId || "ataque");
+    let actionValue = actId;
+    if (actId && typeof actId === "object") {
+      const skill = actId.activeSkill;
+      const skillName = skill && typeof skill === "object" ? (skill.name || skill.label) : skill;
+      if (typeof skillName === "string" && skillName.trim()) return `⚡ ${skillName.trim()}`;
+      actionValue = actId.action ?? actId.id ?? actId.type ?? actId.freeAction ?? actId.label ?? actId.name;
+    }
+    const id = (typeof actionValue === "string" || typeof actionValue === "number") && String(actionValue).trim()
+      ? String(actionValue).trim()
+      : "ataque";
     if (id === "atk_corpo") return "Avançar · Corpo";
     if (id === "atk_poder") return "Avançar · Poder";
     if (id === "atk_sentidos") return "Avançar · Sentidos";
@@ -362,6 +371,7 @@ window.MVLife.WarNarrative = (() => {
     if (!combat) return;
     const p = combat.player || {};
     const e = combat.enemy || {};
+    beforeSnap = beforeSnap || {};
     const pDmgTaken = Math.max(0, (beforeSnap.pHp || 0) - (p.hp || 0));
     const pHealed   = Math.max(0, (p.hp || 0) - (beforeSnap.pHp || 0));
     const pNxSpent  = Math.max(0, (beforeSnap.pNx || 0) - (p.nexus || 0));

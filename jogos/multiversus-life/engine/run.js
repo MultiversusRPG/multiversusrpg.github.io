@@ -69,6 +69,20 @@ window.MVLife.Run = (() => {
       !(state.warPeriod === "dia0" && !state.warTutorialDone));
   }
 
+  function canLootCorpse(state, isImmediateKill = false) {
+    return Boolean(state && (
+      isImmediateKill ||
+      (isLobbyAdventurePhase(state) && !state.pendingEvent &&
+        !(Array.isArray(state.pendingEventQueue) && state.pendingEventQueue.length))
+    ));
+  }
+
+  function consumeCorpseLootPeriod(state, isImmediateKill = false) {
+    if (!canLootCorpse(state, isImmediateKill) || isImmediateKill) return false;
+    advanceWarPeriod(state);
+    return true;
+  }
+
   function buildPrologueEvent(state, rules, expansionData) {
     const locObj = rules.locations.find((l) => l.id === state.locationId) || { id: state.locationId, name: "Dimensão X" };
     const locName = locObj.name;
@@ -234,6 +248,13 @@ window.MVLife.Run = (() => {
     { id: "procurar_itens",  icon: "🎒", label: "Procurar Itens",       short: "Relíquias & Itens",  desc: "Explora mercados clandestinos e ruínas atrás de equipamentos.", gain: "Chance de achar Item Equipável (Base/Big 4) ou Unidades extras." },
     { id: "descansar",       icon: "🩺", label: "Descansar",            short: "+Saúde",             desc: "Recupera o vigor físico e mental acumulado entre os ciclos.", gain: "++Saúde (+14 a +20) e +Vontade leve." }
   ];
+
+  function setRunFocus(state, focus) {
+    if (!state || typeof focus !== "string" || !focus.trim()) return false;
+    state.currentFocus = focus.trim();
+    state.activeFocus = focus.trim();
+    return true;
+  }
 
   function getTechCategory(t) {
     const st = t?.stat || "";
@@ -1438,7 +1459,18 @@ window.MVLife.Run = (() => {
     }
     const c = state.activeCombat;
     if (!c) return state;
-    state.combatHistory.push(`Dia ${state.day}: vs ${c.enemy.name} (Pot ${c.enemy.potential.code}) → ${c.winner.toUpperCase()} em ${c.turn}t`);
+    const enemy = c.enemy && typeof c.enemy === "object" ? c.enemy : {};
+    c.enemy = enemy;
+    if (typeof enemy.name !== "string" || !enemy.name.trim()) enemy.name = "Rival desconhecido";
+    const enemyPotential = enemy.potential && typeof enemy.potential === "object"
+      ? (enemy.potential.code ?? enemy.potential.label ?? enemy.potential.name)
+      : enemy.potential;
+    const potentialLabel = (typeof enemyPotential === "string" || typeof enemyPotential === "number") && String(enemyPotential).trim()
+      ? String(enemyPotential).trim()
+      : "?";
+    const winnerLabel = typeof c.winner === "string" && c.winner.trim() ? c.winner.toUpperCase() : "INDEFINIDO";
+    state.combatHistory = Array.isArray(state.combatHistory) ? state.combatHistory : [];
+    state.combatHistory.push(`Dia ${state.day}: vs ${enemy.name || "Rival"} (Pot ${potentialLabel}) → ${winnerLabel} em ${c.turn}t`);
 
     const curArea = window.MVLife?.Map?.getAreaById?.(state.mapAreas, state.currentAreaId);
     const inShamium = curArea?.specialRule === "no_death" && !c.isFeastFight;
@@ -1694,7 +1726,14 @@ window.MVLife.Run = (() => {
           const ch = window.MVLife.Combat.pickAiAction(fc.player, fc.enemy);
           window.MVLife.Combat.resolveTurn(fc, { action: ch.action, activeSkill: ch.activeSkill });
         }
-        st.combatHistory.push(`FEAST FINAL: vs ${boss.name} (Pot ${boss.potential.code}) → ${fc.winner.toUpperCase()} em ${fc.turn}t`);
+        const bossPotential = boss.potential && typeof boss.potential === "object"
+          ? (boss.potential.code ?? boss.potential.label ?? boss.potential.name)
+          : boss.potential;
+        const bossPotentialLabel = (typeof bossPotential === "string" || typeof bossPotential === "number") && String(bossPotential).trim()
+          ? String(bossPotential).trim()
+          : "?";
+        const feastWinnerLabel = typeof fc.winner === "string" && fc.winner.trim() ? fc.winner.toUpperCase() : "INDEFINIDO";
+        st.combatHistory.push(`FEAST FINAL: vs ${boss.name || "Rival desconhecido"} (Pot ${bossPotentialLabel}) → ${feastWinnerLabel} em ${fc.turn}t`);
         if (fc.winner === "enemy") {
           st.phase = "ended";
           st.epilogue = { title: "💀 DERROTA NO FEAST", text: `${boss.name} reivindicou os Selos de Comando finais e realizou o próprio Desejo.` };
@@ -2182,6 +2221,7 @@ window.MVLife.Run = (() => {
 
   return {
     advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getNarrativeReadDelayMs, getCycleDisplayMs, sanitizeChoiceLabel, releaseQueuedEvent, advanceToLobby: _advanceToLobbyAlias,
+    canLootCorpse, consumeCorpseLootPeriod, setRunFocus,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,

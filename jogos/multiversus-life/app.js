@@ -897,6 +897,7 @@
     const inCombat = run.phase === "adventure_combat" && run.activeCombat;
     const isCycles = run.phase === "cycles";
     const combatHp = inCombat ? window.MVLife.Stats.getCombatHpDisplay(run.activeCombat.player) : null;
+    const combatNexus = inCombat ? window.MVLife.Stats.getCombatNexusDisplay(run.activeCombat.player) : null;
     const stageTag = isCycles
       ? (run.cycle <= 6 && !run.prologue?.done ? ("Prólogo • Ano " + run.cycle + "/6") : (run.age + " anos • Ciclo " + run.cycle))
       : ("Lobby • Dia " + run.day + "/" + run.totalDays);
@@ -906,7 +907,7 @@
     const miniItems = inCombat
       ? [
           { k: "HP", v: combatHp.percent + "%", p: combatHp.percent, c: "#4ade80" },
-          { k: "Nexus", v: Math.round((run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100) + "%", p: (run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100, c: "#38bdf8" },
+          { k: "Nexus", v: combatNexus.percent + "%", p: combatNexus.percent, c: "#38bdf8" },
           { k: "Mana Dia", v: (run.activeCombat.masterMana ?? 100), p: ((run.activeCombat.masterMana ?? 100) / Math.max(1, run.activeCombat.masterManaMax || 100)) * 100, c: "#c084fc" },
           { k: "Selos", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
         ]
@@ -1119,6 +1120,7 @@
     const isNight = run.phase === "adventure_night";
     const f = run.fighter || { hp: 100, hpMax: 100, nexus: 50, nexusMax: 50 };
     const fighterHp = window.MVLife.Stats.getCombatHpDisplay(f);
+    const fighterNexus = window.MVLife.Stats.getCombatNexusDisplay(f);
     const ws = window.MVLife?.ClassActions?.ensureWarSpecials ? window.MVLife.ClassActions.ensureWarSpecials(run) : {};
     const oriDef = window.MVLife?.ClassActions?.ORIGIN_SPECIALS?.[run.originId] || { icon: "🛠️", label: "Ação de Origem", desc: "" };
     const clsDef = window.MVLife?.ClassActions?.CLASS_SPECIALS?.[run.classId] || { icon: "⚔️", archetype: "Classe", actionLabel: "Ação de Classe", actionDesc: "" };
@@ -1231,7 +1233,7 @@
 
     return '<div class="side-card" style="border-color:' + (isNight ? "var(--purple)" : "var(--amber)") + ';">' +
       '<h4>' + (isNight ? ('🌙 NOITE ' + run.day + '/' + run.totalDays + ' — AÇÃO NOTURNA') : ('☀️ MANHÃ — DIA ' + run.day + '/' + run.totalDays + ' • ' + run.currentZone)) +
-        ' <span>HP ' + fighterHp.percent + '% • NX ' + Math.round((f.nexus / Math.max(1, f.nexusMax)) * 100) + '%</span></h4>' +
+        ' <span>HP ' + fighterHp.percent + '% • NX ' + fighterNexus.percent + '%</span></h4>' +
       '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">' +
         (isNight ? 'Escolha 1 ação noturna (avança para o próximo dia). Invasões só funcionam em esconderijos descobertos.' : 'Escolha 1 ação da Manhã (avança para a Noite). Todas as ações abaixo compartilham o mesmo turno.') +
       '</div>' +
@@ -1277,13 +1279,15 @@
       return;
     }
 
-    const s = RUN.stats;
-    const statusHp = RUN.fighter ? window.MVLife.Stats.getCombatHpDisplay(RUN.fighter) : null;
-    const previewF = RUN.fighter || window.MVLife.Stats.buildFighter({
+    const s = RUN.stats || {};
+    const rawPreviewF = RUN.fighter || window.MVLife.Stats.buildFighter({
       name: RUN.name, originId: RUN.originId, classId: RUN.classId,
       potential: RUN.potential, locationId: RUN.locationId,
       stats: RUN.stats, systemPoints: RUN.systemPoints
     }, rules);
+    const previewF = window.MVLife.Stats.getCombatFighterDisplay(rawPreviewF, RUN.name || "Ser Experimental");
+    const statusHp = RUN.fighter ? window.MVLife.Stats.getCombatHpDisplay(RUN.fighter) : null;
+    const statusNexus = RUN.fighter ? window.MVLife.Stats.getCombatNexusDisplay(RUN.fighter) : null;
 
     const chron = Array.isArray(RUN.chronicle) && RUN.chronicle.length
       ? RUN.chronicle
@@ -1365,7 +1369,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         }).join("")}
         ${(RUN.acquiredPassives || []).map((p) => `
           <div class="skill-list-item">
-            <div class="skill-list-head"><strong>${p.name}</strong><span class="skill-rank-tag">RANK ${p.rank || "B"} • ${p.tag.toUpperCase()}</span></div>
+            <div class="skill-list-head"><strong>${p.name || "Passiva"}</strong><span class="skill-rank-tag">RANK ${p.rank || "B"} • ${String(p.tag || "PASSIVA").toUpperCase()}</span></div>
             <p>${p.desc}</p>
           </div>
         `).join("")}
@@ -1461,10 +1465,12 @@ ${RUN.classId ? `<div class="skill-list-item">
         '</div>'
       ) : '';
       const c = RUN.activeCombat;
-      const p = c.player;
-      const e = c.enemy;
+      const p = window.MVLife.Stats.getCombatFighterDisplay(c.player || RUN.fighter, "Você");
+      const e = window.MVLife.Stats.getCombatFighterDisplay(c.enemy, "Rival desconhecido");
       const pHp = window.MVLife.Stats.getCombatHpDisplay(p);
       const eHp = window.MVLife.Stats.getCombatHpDisplay(e);
+      const pNexus = window.MVLife.Stats.getCombatNexusDisplay(p);
+      const eNexus = window.MVLife.Stats.getCombatNexusDisplay(e);
       const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
       const info = Number(p.infoKnown) || 0;
       const showName = info >= 25;
@@ -1486,13 +1492,13 @@ ${RUN.classId ? `<div class="skill-list-item">
       const bestAtk = atkScores[0].key;
 
       // Recomendação tática por Informação (>= 30%)
-      const hint = !c.ended ? window.MVLife.Combat.getTacticalHint?.(c) : null;
+      const hint = !c.ended && c.player && c.enemy ? window.MVLife.Combat.getTacticalHint?.(c) : null;
       const isAssassin = p.cls?.id === "sombra";
       const recBadge = (actKey) => (hint && hint.recommended === actKey) ? `<span class="cb-tag rec">▲ Recomendado (${hint.accuracy}%)</span>` : "";
       const bestBadge = (mode) => bestAtk === mode ? `<span class="cb-tag best">★ MAIS FORTE</span>` : "";
 
       const enemySkillsHtml = showFull
-        ? `<div style="margin-top:6px;font-size:11px;color:#fda4af;"><b>Habilidades:</b> ${e.cls.fixedSkill.split("(")[0].trim()}${(e.actives||[]).length ? " • " + e.actives.slice(0,2).map(x => x.name).join(", ") : ""}</div>`
+        ? `<div style="margin-top:6px;font-size:11px;color:#fda4af;"><b>Habilidades:</b> ${e.cls.fixedSkill.split("(")[0].trim()}${e.actives.length ? " • " + e.actives.slice(0,2).map(x => x.name).join(", ") : ""}</div>`
         : `<div style="margin-top:6px;font-size:11px;color:#64748b;"><b>Habilidades:</b> ??? (Requer 75% Info — atual: ${info}%)</div>`;
 
       const pBadges = [
@@ -1549,8 +1555,8 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
               <small>HP: ${pHp.percent}% (${pHp.hp}/${pHp.hpMax})${c.lastDeltas?.pHp ? `<span class="delta-pill ${c.lastDeltas.pHp < 0 ? "loss" : "gain"}">${c.lastDeltas.pHp > 0 ? "+" : ""}${c.lastDeltas.pHp}%</span>` : ""}</small>
               <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pHp.percent}%"></div></div>
-              <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})${c.lastDeltas?.pNx ? `<span class="delta-pill ${c.lastDeltas.pNx < 0 ? "loss" : "gain"}">${c.lastDeltas.pNx > 0 ? "+" : ""}${c.lastDeltas.pNx} NX</span>` : ""}</small>
-              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(p.nexus, p.nexusMax)}%"></div></div>
+              <small>Energia Nexus: ${pNexus.percent}% (${pNexus.nexus}/${pNexus.nexusMax})${c.lastDeltas?.pNx ? `<span class="delta-pill ${c.lastDeltas.pNx < 0 ? "loss" : "gain"}">${c.lastDeltas.pNx > 0 ? "+" : ""}${c.lastDeltas.pNx} NX</span>` : ""}</small>
+              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pNexus.percent}%"></div></div>
               <div class="cb-badges">${pBadges || '<span class="cb-sub">Sem modificadores ativos</span>'}</div>
             </div>
 
@@ -1576,8 +1582,8 @@ ${RUN.classId ? `<div class="skill-list-item">
               </div>
               <small>HP: ${eHp.percent}% (${eHp.hp}/${eHp.hpMax})${c.lastDeltas?.eHp ? `<span class="delta-pill ${c.lastDeltas.eHp < 0 ? "loss" : "gain"}">${c.lastDeltas.eHp > 0 ? "+" : ""}${c.lastDeltas.eHp}%</span>` : ""} • Afin: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
               <div class="bar-track"><div class="bar-fill bar-hp" style="width:${eHp.percent}%"></div></div>
-              <small>Energia Nexus: ${showClassPot ? pct(e.nexus, e.nexusMax) + "%" : "???"}</small>
-              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? pct(e.nexus, e.nexusMax) : 50}%"></div></div>
+              <small>Energia Nexus: ${showClassPot ? eNexus.percent + "%" : "???"}</small>
+              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? eNexus.percent : 50}%"></div></div>
               ${enemySkillsHtml}
               <div class="cb-badges">${eBadges}</div>
             </div>
@@ -1695,6 +1701,14 @@ ${RUN.classId ? `<div class="skill-list-item">
           </div>
         </div></div></div>
       `;
+      if ((!c.player || !c.enemy) && !c.ended) {
+        mainActionHtml = `
+          <div class="side-card" style="border-color:var(--rose);">
+            <h4>⚠️ Combate indisponível <span>Dados incompletos</span></h4>
+            <p style="font-size:12px;color:var(--muted);">Não foi possível carregar todos os dados dos combatentes. Nenhuma ação de combate foi habilitada.</p>
+            <button type="button" id="btn-cb-toggle-min" class="btn" style="margin-top:8px;">Minimizar Combate</button>
+          </div>`;
+      }
     } else if (RUN.phase === "feast") {
       const hostiles = RUN.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
       const allies = RUN.rivals.filter((r) => r.alive && (r.affinity || 0) >= 4);
@@ -1704,7 +1718,10 @@ ${RUN.classId ? `<div class="skill-list-item">
           ${hostiles.length ? `
             <p style="font-size:13px;color:#fde68a;margin-bottom:10px;">Ainda restam <b>${hostiles.length} rival(is) hostil(is)</b> disputando os Selos de Comando! Derrote-os na arena do Feast para liberar o Desejo${allies.length ? " (seu aliado " + allies[0].name + " te dará +▲ na luta!)" : ""}.</p>
             <div class="action-grid">
-              ${hostiles.map((h, i) => `<button type="button" class="btn btn-rose" data-feast-fight="${i}">⚔️ Enfrentar ${h.name} (Pot ${h.potential.code})</button>`).join("")}
+              ${hostiles.map((h, i) => {
+                const rivalDisplay = window.MVLife.Stats.getCombatFighterDisplay(h, "Rival");
+                return `<button type="button" class="btn btn-rose" data-feast-fight="${i}">⚔️ Enfrentar ${rivalDisplay.name} (Pot ${rivalDisplay.potential.code})</button>`;
+              }).join("")}
               <button type="button" class="btn" data-feast="retire">🚪 Desistir do Desejo e Sobreviver</button>
             </div>
           ` : `
@@ -1812,7 +1829,7 @@ ${RUN.classId ? `<div class="skill-list-item">
               ${avHtml}
               <div>
                 <strong style="color:#fff;font-size:14.5px;">${RUN.name}</strong><br/>
-                <small style="color:var(--cyan);">${RUN.originId.toUpperCase()} • ${RUN.classId ? previewF.cls.name.toUpperCase() : "SEM CLASSE (LOBBY)"} • ${potText}</small>
+                <small style="color:var(--cyan);">${String(RUN.originId || previewF.origin.id || "humano").toUpperCase()} • ${RUN.classId ? String(previewF.cls.name || "CLASSE").toUpperCase() : "SEM CLASSE (LOBBY)"} • ${potText}</small>
               </div>
             </div>
             ${paramBoxes}
@@ -1820,8 +1837,8 @@ ${RUN.classId ? `<div class="skill-list-item">
               <div style="margin:8px 0;padding:8px;border-radius:8px;background:#040814;border:1px solid rgba(0,212,255,0.2);">
                 <small>HP Combate: <b>${statusHp.percent}%</b> (${statusHp.hp}/${statusHp.hpMax})</small>
                 <div class="bar-track" style="height:9px;"><div class="bar-fill bar-hp" style="width:${statusHp.percent}%"></div></div>
-                <small>Energia Nexus: <b>${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%</b> (${RUN.fighter.nexus}/${RUN.fighter.nexusMax})</small>
-                <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%"></div></div>
+                <small>Energia Nexus: <b>${statusNexus.percent}%</b> (${statusNexus.nexus}/${statusNexus.nexusMax})</small>
+                <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${statusNexus.percent}%"></div></div>
               </div>
             ` : ""}
             ${barRow("Arcanismo", s.arcanismo, 140, "#a855f7")}
@@ -1911,7 +1928,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       else renderRunStage();
     }));
     runStage.querySelectorAll("[data-lock]").forEach((b) => b.addEventListener("click", () => {
-      RUN.currentFocus = b.dataset.lock;
+      window.MVLife.Run.setRunFocus(RUN, b.dataset.lock);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
@@ -2885,11 +2902,19 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     const cBtn = e.target.closest("[data-loot-corpse]");
     if (cBtn) {
+      if (!window.MVLife.Run.canLootCorpse(RUN)) { alert("Saquear um cadáver exige uma ação disponível no período atual."); return; }
       const res = window.MVLife.Endgame.lootCorpse(RUN, cBtn.dataset.lootCorpse);
-      if (res.needSwapModal) { openItemSwapModal(); return; }
-      if (!res.ok) { alert(res.msg); return; }
+      if (res.needSwapModal) {
+        const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+        if (eg.pendingSwapItem) eg.pendingSwapItem.isImmediateKill = false;
+        openItemSwapModal();
+        return;
+      }
+      if (!res.ok && !res.emptyCorpse) { alert(res.msg); return; }
+      window.MVLife.Run.consumeCorpseLootPeriod(RUN);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
+      if (res.emptyCorpse) alert(res.msg);
       return;
     }
 
@@ -2897,8 +2922,12 @@ ${RUN.classId ? `<div class="skill-list-item">
     if (swBtn) {
       const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
       const cid = eg.pendingSwapItem?.corpseId;
-      window.MVLife.Endgame.equipLootedItem(RUN, cid, Number(swBtn.dataset.confirmSwap));
+      const isImmediateKill = Boolean(eg.pendingSwapItem?.isImmediateKill);
+      if (!window.MVLife.Run.canLootCorpse(RUN, isImmediateKill)) { alert("Saquear um cadáver exige uma ação disponível no período atual."); return; }
+      const res = window.MVLife.Endgame.equipLootedItem(RUN, cid, Number(swBtn.dataset.confirmSwap));
+      if (!res?.ok) { alert(res?.msg || "Não foi possível equipar o item saqueado."); return; }
       popupEl?.classList.add("hidden");
+      window.MVLife.Run.consumeCorpseLootPeriod(RUN, isImmediateKill);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -2941,6 +2970,10 @@ ${RUN.classId ? `<div class="skill-list-item">
   // mv-pack-final-wired
   function openCorpseLootModal(corpseId, isImmediateKill = false) {
     if (!RUN || !popupEl || !popupBody || !window.MVLife?.Endgame) return;
+    if (!window.MVLife.Run.canLootCorpse(RUN, isImmediateKill)) {
+      alert("Saquear um cadáver exige uma ação disponível no período atual.");
+      return;
+    }
     const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
     const c = (eg.corpses || []).find((x) => x.id === corpseId);
     if (!c) return;
@@ -2951,8 +2984,12 @@ ${RUN.classId ? `<div class="skill-list-item">
     const items = Array.isArray(c.items) ? c.items : [];
     const cap = window.MVLife.Endgame.getItemCap(RUN.potential);
     if (c.looted || !items.length) {
-      c.looted = true;
-      eg.pendingKillLoot = null;
+      if (!c.looted) {
+        c.looted = true;
+        eg.pendingKillLoot = null;
+        window.MVLife.Run.consumeCorpseLootPeriod(RUN, isImmediateKill);
+      }
+      window.MVLife.Run.saveRun(RUN);
       popupBody.innerHTML =
         '<span class="beta-badge">CADÁVER EM ' + c.zone + '</span>' +
         '<h3 style="font-family:Orbitron,sans-serif;color:#fda4af;margin:8px 0 6px;">💀 ' + c.name + '</h3>' +
@@ -2962,7 +2999,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       return;
     }
     const itemBtns = items.map((it, idx) =>
-      '<button type="button" class="choice-btn" data-take-corpse-item="' + c.id + ':' + idx + '">' +
+      '<button type="button" class="choice-btn" data-take-corpse-item="' + c.id + ':' + idx + '" data-immediate-loot="' + (isImmediateKill ? "1" : "0") + '">' +
         '<span class="choice-num">' + (idx + 1) + '</span>' +
         '<div style="flex:1;"><div><b>' + (it.icon || "🎒") + ' ' + it.name + '</b> (Rank ' + (it.rarity || "A") + ')</div><small style="color:#cbd5e1;">' + (it.desc || "") + '</small></div>' +
       '</button>'
@@ -3064,19 +3101,29 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     const takeC = e.target.closest("[data-take-corpse-item]");
     if (takeC && RUN && window.MVLife?.Endgame) {
+      const isImmediateKill = takeC.dataset.immediateLoot === "1";
+      if (!window.MVLife.Run.canLootCorpse(RUN, isImmediateKill)) { alert("Saquear um cadáver exige uma ação disponível no período atual."); return; }
       const [cid, idxStr] = takeC.dataset.takeCorpseItem.split(":");
       const res = window.MVLife.Endgame.lootCorpse(RUN, cid, Number(idxStr) || 0);
-      if (res.needSwapModal) { openItemSwapModal(); return; }
-      if (!res.ok) { alert(res.msg); }
+      if (res.needSwapModal) {
+        const eg = window.MVLife.Endgame.ensureEndgameState(RUN);
+        if (eg.pendingSwapItem) eg.pendingSwapItem.isImmediateKill = isImmediateKill;
+        openItemSwapModal();
+        return;
+      }
+      if (!res.ok && !res.emptyCorpse) { alert(res.msg); return; }
       popupEl?.classList.add("hidden");
-      if ((RUN.phase === "adventure_day" || RUN.phase === "adventure_night") && window.MVLife?.Run?.advanceWarPeriod) window.MVLife.Run.advanceWarPeriod(RUN);
+      window.MVLife.Run.consumeCorpseLootPeriod(RUN, isImmediateKill);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
+      if (res.emptyCorpse) alert(res.msg);
       return;
     }
 
     if (e.target.closest("#btn-close-corpse")) {
       popupEl?.classList.add("hidden");
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
       return;
     }
 
@@ -3176,8 +3223,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     const fBtn = e.target.closest("[data-focus], [data-foc]");
     if (fBtn && RUN?.phase === "cycles") {
       const val = fBtn.dataset.focus || fBtn.dataset.foc;
-      if (val && RUN.activeFocus !== val) {
-        RUN.activeFocus = val;
+      if (window.MVLife.Run.setRunFocus(RUN, val)) {
         window.MVLife.Run.saveRun(RUN);
         renderRunStage();
       }

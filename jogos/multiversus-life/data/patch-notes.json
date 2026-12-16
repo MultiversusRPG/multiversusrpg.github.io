@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.7.8 — Contexto de Decisão e Ações de Base na Central",
+  "version": "Beta v2.7.9 — Fallbacks de Combate, Foco e Saque",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.7.9",
+      "date": "16/12/2026",
+      "title": "Fallbacks de Combate, Foco e Saque",
+      "changes": [
+        "Renderização de combatentes agora protege classe, técnica fixa, potencial e identidade ausentes; o HP e a Energia Nexus exibidos usam valores numéricos seguros.",
+        "A seleção de foco sincroniza imediatamente o foco ativo e o foco do ciclo; saques normais de cadáver consomem o período ao obter item, concluir troca ou vasculhar cadáver vazio, enquanto loot imediato após combate não cobra período novamente.",
+        "Mensagens de choque convertem escolhas estruturadas em rótulos legíveis, evitando [object Object], e o histórico de combate usa fallback quando faltam rival, potencial ou vencedor."
+      ]
+    },
     {
       "id": "v2.7.8",
       "date": "16/12/2026",
