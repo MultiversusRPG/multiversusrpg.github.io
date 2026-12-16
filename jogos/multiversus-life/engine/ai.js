@@ -110,7 +110,7 @@ window.MVLife.AI = (() => {
     const hpPct = (ai.hp / Math.max(1, ai.hpMax)) * 100;
     const nxPct = (ai.nexus / Math.max(1, ai.nexusMax)) * 100;
 
-    // 1. Decisão de Selo (SP) da IA
+    // 1. Decisão de Selo da IA
     let spMode = "";
     if ((ai.systemPoints || 0) > 0) {
       if (hpPct <= 35 && Math.random() < 0.65) spMode = "cura_hp";
@@ -375,7 +375,7 @@ window.MVLife.AI = (() => {
     } else {
       title = `👑 DESEJO REALIZADO — ${topTemp.toUpperCase()}`;
       legacyTag = defeated.length >= 4 ? "Flagelo do Lobby" : (topTemp === "justica" ? "Guardião da Fenda" : "Campeão do Feast");
-      mainText = `Reunindo ${state.fighter?.systemPoints ?? state.systemPoints} Selos (SP) após ${state.cycle - 1} ciclos de vida e ${Math.min(state.day, state.totalDays)} dias de guerra, você impôs seu Desejo no Feast. ${tempEndings[topTemp]}`;
+      mainText = `Reunindo ${state.fighter?.systemPoints ?? state.systemPoints} Selos após ${state.cycle - 1} ciclos de vida e ${Math.min(state.day, state.totalDays)} dias de guerra, você impôs seu Desejo no Feast. ${tempEndings[topTemp]}`;
     }
 
     const rivalsFate = (state.rivals || []).map((r) => ({

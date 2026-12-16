@@ -31,7 +31,7 @@ window.MVLife.Meta = (() => {
     { id: "end_medaka", name: "Olhar da Enfocada", icon: "🌀", desc: "Encontre a Enfocada (Medaka) e torne-se Espírito da Natureza ou Maldição." },
     { id: "all_endings", name: "Cronista do Multiverso", icon: "📖", desc: "Desbloqueie todos os 5 tipos de fim de vida no epílogo." },
     { id: "pve_miniboss",    icon: "⚠️", title: "Caçador de Mini-Boss",       desc: "Derrote um Mini-Boss da Guerra do Lobby e conquiste seu Item Rank A." },
-    { id: "pve_boss",        icon: "☠️", title: "Matador de Boss MV",         desc: "Derrote o Boss do Lobby e conquiste sua Relíquia MV + System Point." },
+    { id: "pve_boss",        icon: "☠️", title: "Matador de Boss MV",         desc: "Derrote o Boss do Lobby e conquiste sua Relíquia MV + Selo de Comando." },
     { id: "syn_awakened",    icon: "⚡", title: "Sinergia Desperta",          desc: "Ative qualquer uma das 12 Sinergias de Build na sua ficha." },
     { id: "cpjaur_1m",       icon: "🚨", title: "Ameaça de 1 Milhão",         desc: "Atinja 1.000.000+ Unidades no Cartaz de Procurado da CPJAUR." },
     { id: "cpjaur_hounds",   icon: "🐕", title: "Caçador de Cães de Caça",    desc: "Sobreviva e vença uma emboscada dos Cães de Caça da CPJAUR." },

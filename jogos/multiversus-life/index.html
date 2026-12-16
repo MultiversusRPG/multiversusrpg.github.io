@@ -6,11 +6,11 @@
   <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=2.7.3" />
+  <link rel="stylesheet" href="./style.css?v=2.7.6" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=2.7.3" />
-  <link rel="stylesheet" href="../../css/mv-spotify.css?v=2.7.3" />
-  <link rel="stylesheet" href="./patches/ui-override.css?v=2.7.3" />
+  <link rel="stylesheet" href="./theme-v2.css?v=2.7.6" />
+  <link rel="stylesheet" href="../../css/mv-spotify.css?v=2.7.6" />
+  <link rel="stylesheet" href="./patches/ui-override.css?v=2.7.6" />
 </head>
 <body class="mv-game-page">
   <div id="mv-ambient-bg"></div>
@@ -200,7 +200,7 @@
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin-bottom:8px;">
-          <label style="cursor:pointer;"><input type="checkbox" id="chk-wp" /> 🎯 Mirar no Ponto Fraco (requer Info ≥ 70% ou SP)</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="chk-wp" /> 🎯 Mirar no Ponto Fraco (requer Info ≥ 70% ou Selos)</label>
           <label class="fld" style="flex-direction:row;align-items:center;gap:6px;">🪄 Ação Livre:
             <select id="sel-free-action">
               <option value="">Nenhuma</option>
@@ -209,7 +209,7 @@
               <option value="scan">Análise Rápida (+15% Info)</option>
             </select>
           </label>
-          <label class="fld" style="flex-direction:row;align-items:center;gap:6px;">⚡ System Point:
+          <label class="fld" style="flex-direction:row;align-items:center;gap:6px;">⚡ Selo de Comando:
             <select id="sel-sp-mode">
               <option value="">Não gastar</option>
               <option value="vencer">Vencer (+3 Atrib + ▲ Ativa)</option>
@@ -226,7 +226,7 @@
           <button type="button" class="btn btn-green" data-act="contra">↩️ Contra-Ataque (3 NX)</button>
           <button type="button" class="btn" data-act="conversar">💬 Conversar (Charme)</button>
           <button type="button" class="btn" data-act="fuga">💨 Fuga</button>
-          <button type="button" class="btn" id="btn-support-heal">🩺 Apoio: Estabilizar (1 SP)</button>
+          <button type="button" class="btn" id="btn-support-heal">🩺 Apoio: Estabilizar (1 Selo)</button>
         </div>
 
         <p style="font-size:11.5px;color:var(--muted);margin-top:12px;">Habilidades Ativas (gastam Energia Nexus):</p>
@@ -335,32 +335,32 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
-  <script src="./engine/diagnostics.js?v=2.7.3"></script>
-  <script src="./engine/stats.js?v=2.7.3"></script>
-  <script src="./engine/ai.js?v=2.7.3"></script>
-  <script src="./engine/combat.js?v=2.7.3"></script>
-  <script src="./engine/meta.js?v=2.7.3"></script>
-  <script src="./engine/map.js?v=2.7.3"></script>
-  <script src="./engine/packs-loader.js?v=2.7.3"></script>
-  <script src="./engine/arsenal.js?v=2.7.3"></script>
-  <script src="./engine/bonds.js?v=2.7.3"></script>
-  <script src="./engine/quests.js?v=2.7.3"></script>
-  <script src="./engine/class-actions.js?v=2.7.3"></script>
-  <script src="./engine/intel.js?v=2.7.3"></script>
-  <script src="./engine/pve.js?v=2.7.3"></script>
-  <script src="./engine/endgame.js?v=2.7.3"></script>
-  <script src="./engine/ai-tactics.js?v=2.7.3"></script>
-  <script src="./engine/war-v2.js?v=2.7.3"></script>
-  <script src="./engine/bulk-sim.js?v=2.7.3"></script>
-  <script src="./engine/gm-inspector.js?v=2.7.3"></script>
-  <script src="./engine/war-narrative.js?v=2.7.3"></script>
-  <script src="./engine/run.js?v=2.7.3"></script>
-  <script src="./engine/globe-picker.js?v=2.7.3"></script>
-  <script src="./engine/backdrop.js?v=2.7.3"></script>
-  <script src="./app.js?v=2.7.3"></script>
-  <script src="../../js/mv-spotify.js?v=2.7.3"></script>
+  <script src="./engine/diagnostics.js?v=2.7.6"></script>
+  <script src="./engine/stats.js?v=2.7.6"></script>
+  <script src="./engine/ai.js?v=2.7.6"></script>
+  <script src="./engine/combat.js?v=2.7.6"></script>
+  <script src="./engine/meta.js?v=2.7.6"></script>
+  <script src="./engine/map.js?v=2.7.6"></script>
+  <script src="./engine/packs-loader.js?v=2.7.6"></script>
+  <script src="./engine/arsenal.js?v=2.7.6"></script>
+  <script src="./engine/bonds.js?v=2.7.6"></script>
+  <script src="./engine/quests.js?v=2.7.6"></script>
+  <script src="./engine/class-actions.js?v=2.7.6"></script>
+  <script src="./engine/intel.js?v=2.7.6"></script>
+  <script src="./engine/pve.js?v=2.7.6"></script>
+  <script src="./engine/endgame.js?v=2.7.6"></script>
+  <script src="./engine/ai-tactics.js?v=2.7.6"></script>
+  <script src="./engine/war-v2.js?v=2.7.6"></script>
+  <script src="./engine/bulk-sim.js?v=2.7.6"></script>
+  <script src="./engine/gm-inspector.js?v=2.7.6"></script>
+  <script src="./engine/war-narrative.js?v=2.7.6"></script>
+  <script src="./engine/run.js?v=2.7.6"></script>
+  <script src="./engine/globe-picker.js?v=2.7.6"></script>
+  <script src="./engine/backdrop.js?v=2.7.6"></script>
+  <script src="./app.js?v=2.7.6"></script>
+  <script src="../../js/mv-spotify.js?v=2.7.6"></script>
   <script>window.MVSpotify?.mountMiniTracker();</script>
-  <script src="./patches/live-diagnostics.js?v=2.7.3"></script>
-  <script src="engine/focus-sync.js?v=2.7.3"></script>
+  <script src="./patches/live-diagnostics.js?v=2.7.6"></script>
+  <script src="engine/focus-sync.js?v=2.7.6"></script>
 </body>
 </html>

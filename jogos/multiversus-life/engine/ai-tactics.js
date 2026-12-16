@@ -83,7 +83,7 @@ window.MVLife.AITactics = (() => {
       return {
         type: "selo_recover",
         style: st,
-        note: `⚡ [SYSTEM POINT DE EMERGÊNCIA] ${rival.name} gastou 1 SP para se recuperar (+${heal} HP, +14 NX) e continuar vivo!`
+        note: `⚡ [SELO DE COMANDO DE EMERGÊNCIA] ${rival.name} gastou 1 Selo para se recuperar (+${heal} HP, +14 NX) e continuar vivo!`
       };
     }
 

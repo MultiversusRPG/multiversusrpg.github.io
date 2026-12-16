@@ -736,7 +736,7 @@
           "renderedText": "[Ato Final • 6/6 — O Destino do Primordial do Fim] O cerco acabou e a convocação do Lobby se aproxima. Alenys olha para Milena dormindo e depois para você. Sua decisão aqui moldará o destino do mundo — e mudará o poder que você leva para a Guerra de 14 dias:",
           "choices": [
             {
-              "label": "🕊️ Rota Redenção: Entregar a prova ao Aliado para redimir Viego (+Lágrima da Esperança, +1 SP no Lobby, +40 D.R.A.G.O.N.)",
+              "label": "🕊️ Rota Redenção: Entregar a prova ao Aliado para redimir Viego (+Lágrima da Esperança, +1 Selo no Lobby, +40 D.R.A.G.O.N.)",
               "effects": {
                 "experiencia": 12,
                 "vontade": 14,
@@ -772,7 +772,7 @@
                 "label": "Redenção de Viego",
                 "endingId": "q1_viego_redeem"
               },
-              "log": "O Aliado recebeu a prova viva de Isobel e Milena. Pela primeira vez em eras, a Esperança superou a Ruína (+1 SP no Lobby + Relíquia S)!",
+              "log": "O Aliado recebeu a prova viva de Isobel e Milena. Pela primeira vez em eras, a Esperança superou a Ruína (+1 Selo no Lobby + Relíquia S)!",
               "statCheck": {
                 "stat": "vontade",
                 "target": 66,
@@ -911,7 +911,7 @@
               }
             },
             {
-              "label": "🌑 Rota Divisão Ômega: Entregar as coordenadas à CPJAUR (Limpa Cartaz, +90 Uni, +1 SP + Selo Ômega)",
+              "label": "🌑 Rota Divisão Ômega: Entregar as coordenadas à CPJAUR (Limpa Cartaz, +90 Uni, +1 Selo + Selo Ômega)",
               "effects": {
                 "unidades": 90,
                 "experiencia": 10
@@ -1530,7 +1530,7 @@
               }
             },
             {
-              "label": "🏛️ Rota Tratado Roma-Delfos: Selar acordo diplomático de fronteira (+1 SP no Lobby, +60 Uni + Armadura da Legião)",
+              "label": "🏛️ Rota Tratado Roma-Delfos: Selar acordo diplomático de fronteira (+1 Selo no Lobby, +60 Uni + Armadura da Legião)",
               "effects": {
                 "unidades": 60,
                 "amizade": 10,
@@ -1560,7 +1560,7 @@
                 "label": "Diplomata de Delfos",
                 "endingId": "q2_treaty"
               },
-              "log": "Delfos e Roma ratificaram a zona neutra do pico — você recebeu honrarias militares (+1 SP no Lobby + Armadura A+)!",
+              "log": "Delfos e Roma ratificaram a zona neutra do pico — você recebeu honrarias militares (+1 Selo no Lobby + Armadura A+)!",
               "statCheck": {
                 "stat": "experiencia",
                 "target": 64,
@@ -2037,7 +2037,7 @@
           "renderedText": "[Ato Final • 6/6 — O Veredito do Norte] O uivo de Fenrir faz o chão tremer enquanto as falanges de Delfos aguardam ordem de ataque. A Oráculo Starly segura o selo ao seu lado. Sua escolha — e a força da sua ficha — definirá o destino do norte da Grécia:",
           "choices": [
             {
-              "label": "⚖️ Rota Diplomática: Selar a Paz da Schrift com Starly (Teste Amizade 68 • Sucesso: +1 SP & Bênção da Oráculo | Falha: Marcado pelo Uivo!)",
+              "label": "⚖️ Rota Diplomática: Selar a Paz da Schrift com Starly (Teste Amizade 68 • Sucesso: +1 Selo & Bênção da Oráculo | Falha: Marcado pelo Uivo!)",
               "statCheck": {
                 "stat": "amizade",
                 "target": 68,
@@ -2092,7 +2092,7 @@
                 "label": "Diplomata de Delfos & Fenrir",
                 "endingId": "q3_diplomat"
               },
-              "log": "Acordo histórico! Starly recebeu a Schrift de Provisão, a fome de Delfos acabou e o Ancião Fenrir entregou o mapa secreto da aldeia (+1 SP + Bênção da Oráculo)!"
+              "log": "Acordo histórico! Starly recebeu a Schrift de Provisão, a fome de Delfos acabou e o Ancião Fenrir entregou o mapa secreto da aldeia (+1 Selo + Bênção da Oráculo)!"
             },
             {
               "label": "🐺 Rota Guardião de Fenrir: Defender a Tribo até o Deus Lobo chegar (Combate Real de Chefe! +Fragmento de Fenrir Rank S + Ativa Uivo)",
@@ -2222,7 +2222,7 @@
               "log": "Delfos aclamou você como Campeão da Muralha Norte (+85 Uni + Lança Rúnica de Delfos A+)!"
             },
             {
-              "label": "🌑 Rota Sombra Oportunista: Saquear relíquias primordiais no caos (Teste Experiência 70 • +1 SP | +250K Cartaz)",
+              "label": "🌑 Rota Sombra Oportunista: Saquear relíquias primordiais no caos (Teste Experiência 70 • +1 Selo | +250K Cartaz)",
               "statCheck": {
                 "stat": "experiencia",
                 "target": 70,
@@ -2263,7 +2263,7 @@
                 "label": "Fantasma do Norte",
                 "endingId": "q3_shadow_looter"
               },
-              "log": "Enquanto Delfos e Fenrir se chocavam, você extraiu um selo primordial intacto do altar (+1 SP, +45 Uni, +250K Cartaz)!"
+              "log": "Enquanto Delfos e Fenrir se chocavam, você extraiu um selo primordial intacto do altar (+1 Selo, +45 Uni, +250K Cartaz)!"
             }
           ]
         }
@@ -2721,7 +2721,7 @@
           "renderedText": "[Ato Final • 6/6 — O Espelho de Aizen & O Coração Negro] No centro da câmara pulsa o foco da Kyoka Suigetsu junto a uma fenda voltada para o Coração Negro. Os membros da Guilda Tártaro olham para você esperando o desfecho — enquanto a projeção do Maestro aguarda sua última jogada:",
           "choices": [
             {
-              "label": "🔓 Rota Libertador: Quebrar a Kyoka Suigetsu e libertar o Tártaro (Teste Vontade 72 • +1 SP + Mente Inquebrável | Falha: Peão da Ilusão!)",
+              "label": "🔓 Rota Libertador: Quebrar a Kyoka Suigetsu e libertar o Tártaro (Teste Vontade 72 • +1 Selo + Mente Inquebrável | Falha: Peão da Ilusão!)",
               "statCheck": {
                 "stat": "vontade",
                 "target": 72,
@@ -2770,7 +2770,7 @@
                 "label": "Libertador do Tártaro",
                 "endingId": "q4_tartaro_free"
               },
-              "log": "O domo hipnótico desabou de verdade! Miwa, Bella Trix, Omellum e Sebastião despertaram livres — você ganhou +1 SP e 'Mente Inquebrável'!"
+              "log": "O domo hipnótico desabou de verdade! Miwa, Bella Trix, Omellum e Sebastião despertaram livres — você ganhou +1 Selo e 'Mente Inquebrável'!"
             },
             {
               "label": "👁️ Rota Discípulo: Selar pacto com o Maestro (Teste Arcanismo 68 • Ativa 'Kyoka Suigetsu (Eco)' + Cristal S | Falha: Descartado!)",
@@ -2889,7 +2889,7 @@
               "log": "Jogada magistral! Você driblou a ilusão do Maestro e escapou com o Fragmento do Coração Negro (Rank S)!"
             },
             {
-              "label": "⚔️ Rota Desafio ao Trono: Confrontar a Projeção do Maestro (Combate Real de Chefe! +1 SP + Perk Desafio ao Maestro)",
+              "label": "⚔️ Rota Desafio ao Trono: Confrontar a Projeção do Maestro (Combate Real de Chefe! +1 Selo + Perk Desafio ao Maestro)",
               "questCombat": {
                 "enemy": {
                   "name": "Projeção Espiritual do Maestro (Aizen)",
@@ -2937,7 +2937,7 @@
                     "justica": 2,
                     "obsessao": 2
                   },
-                  "log": "A projeção de Aizen se desfez em estilhaços de luz enquanto ele aplaudia lentamente: 'Admirável. Nos veremos além do Lobby.' (+1 SP!)"
+                  "log": "A projeção de Aizen se desfez em estilhaços de luz enquanto ele aplaudia lentamente: 'Admirável. Nos veremos além do Lobby.' (+1 Selo!)"
                 }
               },
               "log": "Você encarou a projeção do próprio Maestro de frente — o duelo começou!"
@@ -3413,7 +3413,7 @@
           "renderedText": "[Ato Final • 6/6 — O Destino do Distrito D] O Barril Anômalo da Death Corp gira diante de você enquanto sirenes do Grande Conselho descem do Ninho. O Grupo Infernalis, Sombresa e toda a Rua de Trás dependem do seu próximo movimento:",
           "choices": [
             {
-              "label": "🛡️ Rota Guardião: Destruir o Barril e expor a Death Corp (Teste Vontade 68 • +1 SP + Voz das Backstreets | Falha: Distorção!)",
+              "label": "🛡️ Rota Guardião: Destruir o Barril e expor a Death Corp (Teste Vontade 68 • +1 Selo + Voz das Backstreets | Falha: Distorção!)",
               "statCheck": {
                 "stat": "vontade",
                 "target": 68,
@@ -3468,7 +3468,7 @@
                 "label": "Guardião da Rua de Trás",
                 "endingId": "q5_backstreets"
               },
-              "log": "O Barril Anômalo foi destruído e o escândalo da Death Corp vazou por toda a Cidade do Progresso! (+1 SP + Voz das Backstreets)!"
+              "log": "O Barril Anômalo foi destruído e o escândalo da Death Corp vazou por toda a Cidade do Progresso! (+1 Selo + Voz das Backstreets)!"
             },
             {
               "label": "🗡️ Rota Death Hall: Enfrentar o Executor Grau 1 da D Corp pela Katana Negra (Combate Real de Chefe! +Katana Rank S)",
@@ -4039,7 +4039,7 @@
         {
           "id": "q6_s6",
           "npcName": "Quest Teia • Meu Sequestrado (Final 6/6)",
-          "renderedText": "[Ato Final • 6/6 — Meu Sequestrado] A convocação do Lobby está a poucos ciclos de distância. Salvo do apagamento, Kael olha para você com determinação: 'Mesmo sem System Points e sem poder me render, posso entrar na Guerra ao seu lado como sua carta oculta — ou você pode tentar me tirar de vez do alcance da Zeta.'",
+          "renderedText": "[Ato Final • 6/6 — Meu Sequestrado] A convocação do Lobby está a poucos ciclos de distância. Salvo do apagamento, Kael olha para você com determinação: 'Mesmo sem Selos de Comando e sem poder me render, posso entrar na Guerra ao seu lado como sua carta oculta — ou você pode tentar me tirar de vez do alcance da Zeta.'",
           "choices": [
             {
               "label": "💞 Rota Amante: Levar Kael como Amante & 2ª Ficha Aliada na Guerra (Teste Amizade 66 • Recruta Kael + Laço Fora do Código!)",
@@ -4093,7 +4093,7 @@
               "log": "Kael jurou atravessar o Lobby ao seu lado em romance — 2ª Ficha Aliada recrutada + 'Laço Fora do Código'!"
             },
             {
-              "label": "🤝 Rota Camarada: Recrutar Kael como 2ª Ficha Fiel + Reserva Tática (Teste Vontade 62 • Recruta Kael + 1 SP!)",
+              "label": "🤝 Rota Camarada: Recrutar Kael como 2ª Ficha Fiel + Reserva Tática (Teste Vontade 62 • Recruta Kael + 1 Selo!)",
               "statCheck": {
                 "stat": "vontade",
                 "target": 62,
@@ -4138,10 +4138,10 @@
                 "label": "Meu Sequestrado (Camarada)",
                 "endingId": "q6_kidnapped_free"
               },
-              "log": "Kael entrou na sua equipe como 2ª Ficha Aliada C..A e trouxe um System Point extra extraído do terminal (+1 SP)!"
+              "log": "Kael entrou na sua equipe como 2ª Ficha Aliada C..A e trouxe um Selo de Comando extra extraído do terminal (+1 Selo)!"
             },
             {
-              "label": "🔓 Rota Libertação Zeta: Romper o código e soltar Kael fora do Lobby (Teste Arcanismo 70 • +1 SP + Chave Zeta Rank S | Falha: Valor Zero!)",
+              "label": "🔓 Rota Libertação Zeta: Romper o código e soltar Kael fora do Lobby (Teste Arcanismo 70 • +1 Selo + Chave Zeta Rank S | Falha: Valor Zero!)",
               "statCheck": {
                 "stat": "arcanismo",
                 "target": 70,
@@ -4201,10 +4201,10 @@
                 "label": "Quebrador da Divisão Zeta",
                 "endingId": "q6_zeta_break"
               },
-              "log": "Você rasgou o registro da Zeta e devolveu a liberdade a Kael fora do ciclo — levando a Chave Zeta-0 (Rank S) e +1 SP!"
+              "log": "Você rasgou o registro da Zeta e devolveu a liberdade a Kael fora do ciclo — levando a Chave Zeta-0 (Rank S) e +1 Selo!"
             },
             {
-              "label": "🛰️ Rota Triagem: Entregar Kael à Divisão Gama (+80 Uni, +1 SP, Limpa Cartaz + Credencial Gama A+)",
+              "label": "🛰️ Rota Triagem: Entregar Kael à Divisão Gama (+80 Uni, +1 Selo, Limpa Cartaz + Credencial Gama A+)",
               "effects": {
                 "unidades": 80,
                 "experiencia": 10
@@ -4233,7 +4233,7 @@
                 "label": "Colaborador da Divisão Gama",
                 "endingId": "q6_gama_betray"
               },
-              "log": "A Divisão Gama recolheu Kael em silêncio e validou você como 'Ativo Funcional' (+80 Uni, +1 SP, Cartaz Limpo)."
+              "log": "A Divisão Gama recolheu Kael em silêncio e validou você como 'Ativo Funcional' (+80 Uni, +1 Selo, Cartaz Limpo)."
             }
           ]
         }

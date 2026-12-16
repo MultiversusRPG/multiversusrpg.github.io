@@ -131,5 +131,14 @@ window.MVLife.Stats = (() => {
       infoKnown: 45
     }, rules);
   }
-return { buildFighter, makePresetByPotential, getRankFromPct, clamp };
+
+  function getCombatHpDisplay(fighter) {
+    const rawMax = fighter?.hpMax == null ? NaN : Number(fighter.hpMax);
+    const hpMax = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 100;
+    const rawHp = fighter?.hp == null ? NaN : Number(fighter.hp);
+    const hp = Number.isFinite(rawHp) ? clamp(rawHp, 0, hpMax) : hpMax;
+    return { hp, hpMax, percent: Math.round((hp / hpMax) * 100) };
+  }
+
+  return { buildFighter, makePresetByPotential, getRankFromPct, getCombatHpDisplay, clamp };
 })();

@@ -47,8 +47,8 @@ window.MVLife.WarNarrative = (() => {
       pushPeriodEntry(
         state,
         "De dia",
-        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. System Points: ${sp}.`,
-        [`☀️ Dia ${state.day}/${state.totalDays || 14}`, `Estado: ${status}`, `SP: ${sp}`],
+        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. Selos de Comando: ${sp}.`,
+        [`☀️ Dia ${state.day}/${state.totalDays || 14}`, `Estado: ${status}`, `Selos: ${sp}`],
         { kind: "period_day" }
       );
     } else if (period === "noite") {
@@ -60,7 +60,7 @@ window.MVLife.WarNarrative = (() => {
       pushPeriodEntry(
         state,
         "Noite",
-        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. System Points: ${sp}.`,
+        `${pick(openers)} Competidores ativos: ${alive}. Seu estado: ${status}. Selos de Comando: ${sp}.`,
         [`🌙 Noite ${state.day}/${state.totalDays || 14}`, `Estado: ${status}`],
         { kind: "period_night" }
       );

@@ -501,7 +501,7 @@ window.MVLife.Quests.applyQuestRewards = function applyQuestRewards(state, rw) {
   if (rw.grantSystemPoint) {
     state.systemPoints = (state.systemPoints || 0) + rw.grantSystemPoint;
     if (state.fighter) state.fighter.systemPoints = (state.fighter.systemPoints || 0) + rw.grantSystemPoint;
-    notes.push(`⚡ +${rw.grantSystemPoint} System Point`);
+    notes.push(`⚡ +${rw.grantSystemPoint} Selo de Comando`);
   }
   if (rw.grantItem) {
     state.acquiredItems = state.acquiredItems || [];
@@ -881,7 +881,7 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
       renderedText: "[EVENTO GLOBAL • TORNEIO DO BAKI — GRANDE FINAL 3/3] O silêncio toma a arena subterrânea. A pressão muscular no centro da jaula parece dobrar a gravidade: O Ogro da Arena sorri aguardando o último desafiante.",
       choices: [
         {
-          label: "⚔️ Desafiar O Ogro da Arena pelo cinturão (Combate Real de Chefe! +Faixa Rank A+ & +1 SP)",
+          label: "⚔️ Desafiar O Ogro da Arena pelo cinturão (Combate Real de Chefe! +Faixa Rank A+ & +1 Selo)",
           questCombat: {
             enemy: {
               name: "O Ogro da Arena (Final do Continente)", icon: "👹",
@@ -905,7 +905,7 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
               questRewards: { grantSystemPoint: 1 },
               effects: { atletismo: 18, vontade: 14, unidades: 60 },
               temp: { obsessao: 3 },
-              log: "HISTÓRICO! Você derrubou O Ogro da Arena em combate real e sagrou-se Campeão do Torneio do Baki (+1 SP + Faixa A+)!"
+              log: "HISTÓRICO! Você derrubou O Ogro da Arena em combate real e sagrou-se Campeão do Torneio do Baki (+1 Selo + Faixa A+)!"
             }
           },
           log: "O Ogro estala os dedos e o portão da jaula se tranca — a Grande Final começou!"
@@ -1020,7 +1020,7 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
       renderedText: "[EVENTO GLOBAL • SURVIVAL DA RUÍNA — ETAPA 3/3] Você alcança o transmissor da D.R.A.G.O.N. no topo da torre — mas um Cavaleiro Arruinado de Viego emerge da névoa verde para destruir a antena antes que o sinal chegue ao Aliado!",
       choices: [
         {
-          label: "⚔️ Enfrentar o Cavaleiro Arruinado de Viego (Combate Real de Chefe! +Relíquia A+, +35 D.R.A.G.O.N. & +1 SP)",
+          label: "⚔️ Enfrentar o Cavaleiro Arruinado de Viego (Combate Real de Chefe! +Relíquia A+, +35 D.R.A.G.O.N. & +1 Selo)",
           questCombat: {
             enemy: {
               name: "Cavaleiro Arruinado da Névoa", icon: "🖤",
@@ -1044,7 +1044,7 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
               questRewards: { grantSystemPoint: 1, dragonAdd: 35 },
               effects: { vontade: 14, experiencia: 12, unidades: 40 },
               temp: { justica: 3 },
-              log: "O Cavaleiro Arruinado foi banido e o sinal chegou ao Aliado! A D.R.A.G.O.N. condecorou você (+1 SP, +35 Patente + Selo A+)!"
+              log: "O Cavaleiro Arruinado foi banido e o sinal chegou ao Aliado! A D.R.A.G.O.N. condecorou você (+1 Selo, +35 Patente + Selo A+)!"
             }
           },
           log: "O Cavaleiro Arruinado ergue sua montante verde — a batalha pela torre começou!"

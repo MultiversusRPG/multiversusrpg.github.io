@@ -47,7 +47,7 @@ window.MVLife.Intel = (() => {
       state.baseRes = { fort: 1, stealth: 1, supplies: 2 };
     }
     if (!state.intelMeta) {
-      state.intelMeta = { lastMercDay: 0, lastHideDay: 0, lastSpontDay: 0, surrenderedRivals: [] };
+      state.intelMeta = { lastMercDay: 0, lastHideDay: 0, lastSpontDay: 0, lastBaseActionKey: null, surrenderedRivals: [] };
     }
     const map = state.adventureMap || [];
     (state.rivals || []).forEach((r, idx) => {
@@ -67,6 +67,47 @@ window.MVLife.Intel = (() => {
       if (r.surrendered === undefined) r.surrendered = false;
     });
     return state;
+  }
+
+  function getBaseActionTurnKey(state) {
+    return `${Number(state.day) || 1}:${state.phase}:${state.warPeriod || "period"}`;
+  }
+
+  function getRivalBaseActionAvailability(state, rivalId, mode) {
+    const unavailable = (reason) => ({ ok: false, reason });
+    if (!state) return unavailable("Run indisponível.");
+    if (!["adventure_day", "adventure_night"].includes(state.phase)) {
+      return unavailable("Disponível somente durante as ações do Lobby.");
+    }
+    if (state.pendingEvent) return unavailable("Resolva o evento pendente antes de agir.");
+    if (state.warPeriod === "dia0" && !state.warTutorialDone) {
+      return unavailable("Conclua o briefing da CPJAUR antes de agir.");
+    }
+
+    ensureIntelState(state);
+    const rv = (state.rivals || []).find((r) => r.id === rivalId && r.alive && !r.surrendered);
+    if (!rv) return unavailable("Este competidor não está mais disponível.");
+    const info = Math.max(Number(rv.info) || 0, Number(rv.infoKnown) || 0);
+    if (!rv.base?.discovered && !rv.hideoutFound && info < 50) {
+      return unavailable("Localize a base ou alcance 50% de Info para agir.");
+    }
+    if (Number(rv.base?.hp ?? 100) <= 0) return unavailable("Esta base já foi destruída.");
+    if (!["spy", "attack", "hire"].includes(mode)) return unavailable("Ação de base desconhecida.");
+    if (state.intelMeta.lastBaseActionKey === getBaseActionTurnKey(state)) {
+      return unavailable("Você já gastou sua ação deste período.");
+    }
+
+    if (mode === "hire") {
+      if ((Number(state.intelMeta.lastMercDay) || 0) === (Number(state.day) || 1)) {
+        return unavailable("Mercenários só podem ser contratados uma vez por dia.");
+      }
+      if ((Number(state.stats?.unidades) || 0) < 25) return unavailable("Você precisa de 25 Unidades.");
+      return { ok: true, reason: "Custa 25 Unidades, uma vez por dia, e consome o período." };
+    }
+    if (mode === "attack") {
+      return { ok: true, reason: "Consome o período, causa dano à base e custa 9% do seu HP." };
+    }
+    return { ok: true, reason: "Consome o período; aumenta sua Info e sua exposição." };
   }
 
   // Investigar qualquer rival (perto = mais info + chance de contato; longe = menos info, sem confronto)
@@ -193,9 +234,11 @@ window.MVLife.Intel = (() => {
   // Interações com a Base descoberta de um Rival (Espionar / Atacar Direto / Contratar Mercenários com Unidades)
   function interactRivalBase(state, rivalId, mode) {
     ensureIntelState(state);
+    const availability = getRivalBaseActionAvailability(state, rivalId, mode);
+    if (!availability.ok) return { ok: false, msg: availability.reason };
     const rv = (state.rivals || []).find((r) => r.id === rivalId && r.alive && !r.surrendered);
-    if (!rv || (!rv.base?.discovered && !rv.hideoutFound)) return { ok: false, msg: "Você ainda não descobriu a Base deste competidor (precisa de 50%+ no Dossiê)." };
     const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
+    const turnKey = getBaseActionTurnKey(state);
 
     if (mode === "spy") {
       const gain = rnd(16, 22);
@@ -206,13 +249,12 @@ window.MVLife.Intel = (() => {
         text: `👁️ [Infiltração de Base] Você espionou o esconderijo de ${lbl} em ${rv.base.zone} (+${gain}% Dossiê → ${rv.info}%). Desejo suspeito: "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto')) || "Oculto"}".`,
         chips: [`Dossiê ${rv.info}%`, "Espionagem"]
       });
+      state.intelMeta.lastBaseActionKey = turnKey;
       return { ok: true };
     }
 
     if (mode === "hire") {
       const mercCost = 25;
-      if ((state.intelMeta.lastMercDay || 0) === (state.day || 1)) return { ok: false, msg: "Você já contratou mercenários hoje. Aguarde o próximo dia." };
-      if ((state.stats?.unidades || 0) < mercCost) return { ok: false, msg: `Precisa de ${mercCost} Unidades para contratar NPCs mercenários.` };
       state.stats.unidades -= mercCost;
       state.intelMeta.lastMercDay = state.day || 1;
       rv.base.fort = Math.max(0, (rv.base.fort || 1) - 1);
@@ -227,6 +269,7 @@ window.MVLife.Intel = (() => {
         text: `💰 [Ataque Mercenário Contratado!] Você pagou ${mercCost} Unidades para mercenários invadirem a base de ${lbl} em ${rv.base.zone}! Fortificação abalada e ocupante ferido (-${dmg} HP) sem expor sua posição!`,
         chips: [`-${mercCost} Uni`, `Base -45%`, `Alvo -${dmg} HP`]
       });
+      state.intelMeta.lastBaseActionKey = turnKey;
       return { ok: true };
     }
 
@@ -247,6 +290,7 @@ window.MVLife.Intel = (() => {
       text: `💥 [Cerco Direto à Base!] Você atacou o abrigo de ${lbl} em ${rv.base.zone}: defesas destruídas e rival ferido (-${dmg} HP, você levou -9% HP nas armadilhas).`,
       chips: ["Base Destruída", `Alvo -${dmg} HP`]
     });
+    state.intelMeta.lastBaseActionKey = turnKey;
     return { ok: true };
   }
 
@@ -320,7 +364,7 @@ window.MVLife.Intel = (() => {
     return { surrendered: false };
   }
 
-  // Cria a 2ª Ficha Real: MEU SEQUESTRADO (Potencial C..A, sem System Points, não pode se render!)
+  // Cria a 2ª Ficha Real: MEU SEQUESTRADO (Potencial C..A, sem Selos de Comando, não pode se render!)
   function createKidnappedAlly(state, rules, name, relationType = "camarada") {
     const pot = pick(["C", "B", "A"]);
     rules = rules || window.MVLife?._RULES || { origins: [{ id: 'humano' }], classes: [{ id: 'vanguarda' }] };
@@ -339,7 +383,7 @@ window.MVLife.Intel = (() => {
       originId: ori.id, classId: cls.id, potential: pot, stats,
       passives: (rules.passives || []).slice(0, 1),
       actives: (rules.actives || []).slice(0, 1)}, rules);
-    fighter.systemPoints = 0; // Sem System Points!
+    fighter.systemPoints = 0; // Sem Selos de Comando!
     return {
       name: name || "Kael (Sequestrado)",
       originId: ori.id,
@@ -389,7 +433,7 @@ window.MVLife.Intel = (() => {
       rf.hp = Math.max(5, rf.hp - rDmg);
       af.hp = 0;
       ally.alive = false;
-      state.chronicle.unshift({ meta: `Dia ${state.day || 1}`, text: `💀 [Sacrifício do Sequestrado] Sem System Points e recusando-se a se render, ${ally.name} lutou até o fim contra ${lbl}, deixando-o ferido (-${rDmg} HP), mas caiu em combate...`, chips: [`${ally.name} Caiu`, `Alvo -${rDmg} HP`] });
+      state.chronicle.unshift({ meta: `Dia ${state.day || 1}`, text: `💀 [Sacrifício do Sequestrado] Sem Selos de Comando e recusando-se a se render, ${ally.name} lutou até o fim contra ${lbl}, deixando-o ferido (-${rDmg} HP), mas caiu em combate...`, chips: [`${ally.name} Caiu`, `Alvo -${rDmg} HP`] });
     }
     return { ok: true };
   }
@@ -405,6 +449,14 @@ window.MVLife.Intel = (() => {
     const confirmedSkills = seenEntries.filter(([, c]) => c >= 2).map(([n, c]) => `<span class="ar-pill spec">✔ ${n} (${c}x vista)</span>`);
     const hintedSkills = seenEntries.filter(([, c]) => c === 1).map(([n]) => `<span class="ar-pill">❓ Pista: ${n.slice(0, 6)}... (1x)</span>`);
     const surrenderLbl = rv.surrenderAt === 0 ? "Nunca se rende" : `Tenta render-se em ${Math.round(rv.surrenderAt * 100)}% HP`;
+    const hasBaseIntel = info >= 50 || rv.base?.discovered || rv.hideoutFound;
+    const baseActionButton = (mode, icon, label, detail, buttonClass = "") => {
+      const availability = getRivalBaseActionAvailability(state, rv.id, mode);
+      return `<button type="button" class="btn dossier-action-btn ${buttonClass}" data-base-act="${rv.id}:${mode}" ${availability.ok ? "" : "disabled"} title="${availability.reason}" aria-disabled="${!availability.ok}">
+        <span class="dossier-action-icon">${icon}</span>
+        <span class="dossier-action-copy"><strong>${label}</strong><small>${availability.ok ? detail : availability.reason}</small></span>
+      </button>`;
+    };
 
     return `
       <span class="beta-badge">DOSSIÊ DE INTELIGÊNCIA • ${info}% DESBLOQUEADO</span>
@@ -439,12 +491,11 @@ window.MVLife.Intel = (() => {
       </div>
 
       ${rv.alive && !rv.surrendered ? `
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          
-          ${info >= 50 || rv.base?.discovered ? `
-            <button type="button" class="btn" data-base-act="${rv.id}:spy">👁️ Espionar Base</button>
-            <button type="button" class="btn btn-rose" data-base-act="${rv.id}:attack">💥 Atacar Base</button>
-            <button type="button" class="btn btn-purple" data-base-act="${rv.id}:hire">💰 Mercenários (25 Uni)</button>
+        <div class="dossier-actions">
+          ${hasBaseIntel ? `
+            ${baseActionButton("spy", "👁️", "Espionar Base", "Ganha Info; aumenta sua exposição.")}
+            ${baseActionButton("attack", "💥", "Atacar Base", "Reduz HP da base e do rival; custa HP.", "dossier-action-attack")}
+            ${baseActionButton("hire", "💰", "Mercenários", "25 Uni • uma contratação por dia.", "dossier-action-hire")}
           ` : ""}
           ${state.kidnappedAlly?.alive ? `<button type="button" class="btn btn-green" data-send-kidnapped="${rv.id}">🫂 Enviar ${state.kidnappedAlly.name} (${state.kidnappedAlly.potential})</button>` : ""}
         </div>` : ""}
@@ -568,7 +619,7 @@ window.MVLife.Intel = (() => {
 
   return {
     investigateArenaNaturally, WISH_LIST, ensureIntelState, investigateTarget, hideAndReduceExposure,
-    runNpcIntelTurn, managePlayerBase, interactRivalBase, buildSpontaneousContactEvent,
+    runNpcIntelTurn, managePlayerBase, interactRivalBase, getRivalBaseActionAvailability, buildSpontaneousContactEvent,
     recordObservedSkill, checkNpcSurrender, createKidnappedAlly, sendKidnappedToFight,
     buildFullDossierHtml, buildIntelDashboardHtml, buildDramaticWishSceneHtml
   };

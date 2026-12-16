@@ -170,10 +170,10 @@ window.MVLife.Combat = (() => {
     }
     const reactKey = oppAction === "defesa" ? "corpo" : "coordenacao";
 
-    // System Point "Vencer": +3 em todos os atributos no ataque + 1 seta em habilidades ativas
+    // Selo de Comando "Vencer": +3 em todos os atributos no ataque + 1 seta em habilidades ativas
     const spBoost = spMode === "vencer" ? 3 : 0;
     let totalArrows = (arrowMod || 0) + (spMode === "vencer" && activeSkill ? 1 : 0);
-    if (spMode === "vencer") notes.push("⚡ SP Vencer (+3 Atrib" + (activeSkill ? " +▲ Ativa" : "") + ")");
+    if (spMode === "vencer") notes.push("⚡ Selo Vencer (+3 Atrib" + (activeSkill ? " +▲ Ativa" : "") + ")");
 
     const atribAtac = (attacker.attrs[attrKey] || 10) + spBoost;
     const atribReat = Math.max(defender.attrs[reactKey] || 8, defender.attrs.mente || 8, defender.attrs.coordenacao || 8);
@@ -288,35 +288,35 @@ window.MVLife.Combat = (() => {
       log.push(`🪄 [Ação Livre] ${p.name} escaneou ${e.name} (+15% Info → ${p.infoKnown}%).`);
     }
 
-    // System Points (4 modos oficiais)
+    // Selos de Comando (4 modos oficiais)
     const spMode = playerChoice.spMode || "";
     if (spMode && p.systemPoints > 0) {
       if (spMode === "recuar") {
         p.systemPoints -= 1;
         state.ended = true;
         state.winner = "fuga";
-        log.push(`💨 [SP Recuar] ${p.name} gastou 1 System Point e fugiu instantaneamente!`);
+        log.push(`💨 [Selo: Recuar] ${p.name} gastou 1 Selo de Comando e fugiu instantaneamente!`);
         return { log, aiChoice: null };
       } else if (spMode === "cura_hp") {
         p.systemPoints -= 1;
         const h = Math.round(p.hpMax * 0.40);
         p.hp = Math.min(p.hpMax, p.hp + h);
-        log.push(`💚 [SP Curar HP] ${p.name} recuperou +40% HP (+${h} real).`);
+        log.push(`💚 [Selo: Curar HP] ${p.name} recuperou +40% HP (+${h} real).`);
       } else if (spMode === "cura_nx") {
         p.systemPoints -= 1;
         const nx = Math.round(p.nexusMax * 0.40);
         p.nexus = Math.min(p.nexusMax, p.nexus + nx);
-        log.push(`🔷 [SP Curar Mana] ${p.name} recuperou +40% Energia Nexus (+${nx} real).`);
+        log.push(`🔷 [Selo: Curar Energia Nexus] ${p.name} recuperou +40% Energia Nexus (+${nx} real).`);
       } else if (spMode === "vencer") {
         p.systemPoints -= 1;
       }
     }
 
 
-    // Golpe Vital (Assassino / Sombra): exige 1 SP, 50% de chance de acertar direto na Saúde (alto risco de Hit-Kill)
+    // Golpe Vital (Assassino / Sombra): exige 1 Selo, 50% de chance de acertar direto na Saúde (alto risco de Hit-Kill)
     if (playerChoice.action === "vital") {
       if (p.systemPoints <= 0) {
-        log.push(`⚠ ${p.name} precisa de pelo menos 1 System Point (Selo) para tentar um Golpe Vital!`);
+        log.push(`⚠ ${p.name} precisa de pelo menos 1 Selo de Comando para tentar um Golpe Vital!`);
         return { log, aiChoice: null };
       }
       p.systemPoints -= 1;
@@ -380,7 +380,7 @@ window.MVLife.Combat = (() => {
       }
     }
 
-    // Fuga normal (sem SP): se esquivar foge cedendo +15% Exposição; se falhar sofre golpe de oportunidade
+    // Fuga normal (sem Selos): se esquivar foge cedendo +15% Exposição; se falhar sofre golpe de oportunidade
     if (playerChoice.action === "fuga") {
       const pScore = p.attrs.coordenacao + p.attrs.sentidos + (p.cls.id === "sombra" || p.cls.id === "cacador" ? 4 : 0) + Math.random() * 12;
       const eScore = e.attrs.sentidos + e.attrs.coordenacao + Math.random() * 10;
@@ -758,11 +758,11 @@ window.MVLife.Combat = (() => {
     return { ok: true, msg };
   }
 
-  // Selo de Comando (SP) instantâneo sem passar o turno (exceto Recuar que encerra a luta)
+  // Selo de Comando instantâneo sem passar o turno (exceto Recuar que encerra a luta)
   function executeInstantSp(state, spType) {
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
     const p = state.player;
-    if ((p.systemPoints || 0) <= 0) return { ok: false, msg: "Sem Selos (System Points) disponíveis." };
+    if ((p.systemPoints || 0) <= 0) return { ok: false, msg: "Sem Selos de Comando disponíveis." };
 
     let msg = "";
     if (spType === "vencer") {

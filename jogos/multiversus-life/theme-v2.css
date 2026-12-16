@@ -741,6 +741,16 @@ body { background: #03060f !important; }
   background: linear-gradient(135deg, rgba(232, 185, 90, 0.28), rgba(15, 27, 54, 0.98));
 }
 .mv-popup-dock.hidden { display: none !important; }
+.mv-popup-event-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 8px;
+}
+.mv-popup-minimize-btn {
+  flex: 0 0 auto; padding: 5px 9px; border: 1px solid var(--hairline); border-radius: 7px;
+  background: rgba(15, 23, 42, 0.82); color: var(--text-soft); cursor: pointer;
+  font: inherit; font-size: 11px; font-weight: 700;
+}
+.mv-popup-minimize-btn:hover { border-color: var(--gold); color: #fde68a; }
 
 /* MOBILE_RESPONSIVE_V3 */
 @media (max-width: 860px) {
@@ -1089,3 +1099,30 @@ body.mv-game-page { padding-top: 0 !important; }
 .ch-pin.heal  { border-color: #4ade80; color: #bbf7d0; }
 .ch-pin.risk  { background: rgba(244, 63, 94, 0.16); border-color: #f43f5e; color: #fda4af; }
 .ch-pin.al    { border-color: var(--gold-dim); color: #fde68a; }
+
+.run-chat-text { min-height: 1.5em; white-space: pre-wrap; }
+.run-chat-text.is-typing::after {
+  content: "▋"; display: inline-block; margin-left: 3px; color: var(--cyan);
+  animation: mvChatCaret .75s steps(2, end) infinite;
+}
+@keyframes mvChatCaret { to { visibility: hidden; } }
+
+.mv-event-context {
+  background: linear-gradient(110deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.45));
+  border-color: rgba(56, 189, 248, 0.72);
+}
+.dossier-action-btn:not(:disabled) {
+  border-color: rgba(148, 163, 184, 0.28);
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(7, 13, 28, 0.98));
+}
+.dossier-action-btn:not(:disabled):hover {
+  border-color: var(--gold); background: rgba(232, 185, 90, 0.12);
+  transform: translateY(-1px);
+}
+.dossier-action-attack:not(:disabled) { border-color: rgba(244, 63, 94, 0.45); }
+.dossier-action-hire:not(:disabled) { border-color: rgba(168, 85, 247, 0.45); }
+.dossier-action-btn:disabled { border-style: dashed; }
+@media (max-width: 480px) {
+  .dossier-actions { grid-template-columns: 1fr; }
+  .mv-event-context > div { flex-direction: column; gap: 3px; }
+}

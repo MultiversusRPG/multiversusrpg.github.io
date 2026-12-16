@@ -177,7 +177,7 @@
       "text": "Um terminal do Lobby pisca em {ZONA} oferecendo uma recarga rápida em troca de expor sua posição.",
       "choices": [
         { "label": "Usar o terminal (+25% Nexus, +15% HP)", "healHpPct": 15, "healNxPct": 25, "log": "Energia restaurada! Mas o pulso iluminou o setor." },
-        { "label": "Hackear o terminal (+1 System Point se Experiência ≥ 40)", "spCheck": 40, "log": "Você extraiu um fragmento do sistema do experimento!" },
+        { "label": "Hackear o terminal (+1 Selo de Comando se Experiência ≥ 40)", "spCheck": 40, "log": "Você extraiu um fragmento do sistema do experimento!" },
         { "label": "Ignorar e seguir em silêncio (+10 Saúde)", "saude": 10, "log": "Você preservou seu fôlego e evitou chamar atenção (+10 Saúde)." }
       ]
     }

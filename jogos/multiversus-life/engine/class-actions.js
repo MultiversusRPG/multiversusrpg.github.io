@@ -9,64 +9,64 @@ window.MVLife.ClassActions = (() => {
       icon: "🛡️",
       actionLabel: "Treinar Estilo",
       short: "+Estilo & Res. Mágica",
-      passiveDesc: "Resistência Mágica (+8 Def) e evolução marcial na guerra.",
-      actionDesc: "Treina postura e ritmo de combate, ganhando +6 PG permanentes nesta guerra."
+      passiveDesc: "Recebe +8 de Defesa contra magia.",
+      actionDesc: "Recebe +6 de Poder de Golpe (PG) pelo restante da guerra."
     },
     cacador: {
       archetype: "Archer / Rider",
       icon: "🏹",
       actionLabel: "Disparo à Distância",
       short: "Sniper + Recon Silencioso",
-      passiveDesc: "+1 seta ▲ nas 2 primeiras rodadas (alcance), recon silencioso e fuga fácil.",
-      actionDesc: "Dispara de longe contra um rival investigado (-16% HP sem iniciar duelo) e recolhe dados silenciosamente."
+      passiveDesc: "Recebe vantagem de iniciativa nas 2 primeiras rodadas e facilita reconhecimento e fuga.",
+      actionDesc: "Revela um rival (+20% de informação) e causa 16% do HP dele sem iniciar duelo."
     },
     sombra: {
       archetype: "Assassin",
       icon: "🗡️",
       actionLabel: "Infiltrar Base",
       short: "Assalto Furtivo",
-      passiveDesc: "+1 seta ▲ na 1ª rodada (+2 ▲▲ com passiva/técnica de furtividade).",
-      actionDesc: "Infiltra o esconderijo de um rival para golpear de surpresa (-22% HP no alvo ou fuga limpa se falhar)."
+      passiveDesc: "Recebe vantagem de iniciativa na 1ª rodada; técnicas de furtividade podem ampliá-la.",
+      actionDesc: "Tenta invadir um esconderijo: o sucesso causa 22% do HP do rival; se falhar, você perde 8% do próprio HP."
     },
     diplomata: {
       archetype: "Ruler",
       icon: "📜",
       actionLabel: "Selo de Ordem",
       short: "Impor Ordem",
-      passiveDesc: "Autoridade da arena: distribui ordens extras para travar rivais.",
-      actionDesc: "Impõe um Selo de Ordem em um rival investigado: impede que ele se mova ou te ataque no próximo ciclo."
+      passiveDesc: "Pode usar ordens para limitar as ações de rivais.",
+      actionDesc: "Impede que um rival se mova ou embosque você no próximo ciclo (+15% de informação)."
     },
     berserker: {
       archetype: "Berserker / Avenger",
       icon: "🔥",
       actionLabel: "Selo de Loucura (Combate)",
       short: "+2 ▲▲ (3t) / 2x Mana",
-      passiveDesc: "Dano crescente conforme perde HP (+15% PG abaixo de 50% HP).",
-      actionDesc: "Ativa Selo de Loucura para o próximo combate: +2 setinhas ▲▲ por 3 rodadas, mas gasta 2x Nexus nos ataques."
+      passiveDesc: "Causa +15% de PG quando seu HP fica abaixo de 50%.",
+      actionDesc: "Ativa o Selo de Loucura no combate: +2 de iniciativa por 3 rodadas; seus ataques custam o dobro de Nexus."
     },
     estrategista: {
-      archetype: "Moon Cell",
+      archetype: "Núcleo do Lobby",
       icon: "💻",
       actionLabel: "Apagar Registros",
       short: "Limpar Rastro",
-      passiveDesc: "Controle informacional: ofusca sensores da CPJAUR e rivais.",
-      actionDesc: "Apaga seus registros da malha do Lobby: oculta sua posição, reduz a info dos rivais e ganha +12% Info geral."
+      passiveDesc: "Dificulta que a CPJAUR e os rivais rastreiem você.",
+      actionDesc: "Oculta sua localização e concede +12% de informação sobre os rivais."
     },
     arcanista: {
       archetype: "Avenger / Ritual",
       icon: "🩸",
       actionLabel: "Ritual de Vingança",
       short: "+2 ▲▲ vs Alvo",
-      passiveDesc: "Dano amplificado com pouca vida e maldições direcionadas.",
-      actionDesc: "Consome a ação inteira para marcar 1 competidor: +2 setinhas ▲▲ contra aquele alvo durante toda a guerra."
+      passiveDesc: "Amplifica o dano com pouco HP e permite marcar um alvo.",
+      actionDesc: "Marca um rival e concede +2 de iniciativa contra ele pelo restante da guerra."
     }
   };
 
   const ORIGIN_SPECIALS = {
-    monstro:   { icon: "🐺", label: "Caçada Predatória", desc: "Caça e reconhece melhor: revela esconderijos (+28% Info) e fere rivais na mesma zona." },
-    humano:    { icon: "🛠️", label: "Forja de Potencial", desc: "Acumula % por ação até 100% para criar 1 Item equivalente ao seu Potencial (C..MV)." },
-    mago:      { icon: "🔮", label: "Território Mágico", desc: "Cria um território arcano neste local: +55% regen de Nexus ao descansar aqui e +10 Def local." },
-    divindade: { icon: "✨", label: "Milagre Manifesto (MV)", desc: "1x por guerra: efeito nível MV (como System Point), aplicando ▼ Fadiga Divina até descansar 100%." }
+    monstro:   { icon: "🐺", label: "Caçada Predatória", desc: "Revela o esconderijo de um rival (+28% de informação) e causa dano se ele estiver na sua zona." },
+    humano:    { icon: "🛠️", label: "Forja de Potencial", desc: "Avança a Forja em até 50% por uso. Ao chegar a 100%, cria um item do seu potencial." },
+    mago:      { icon: "🔮", label: "Território Mágico", desc: "Marca esta zona e recupera 35% do Nexus. Enquanto estiver ativa, descansar aqui recupera Nexus extra (+20% em descanso normal ou +35% no completo) e concede +10 de Defesa em combate." },
+    divindade: { icon: "✨", label: "Milagre Manifesto (MV)", desc: "Uma vez por guerra, escolhe um efeito de nível MV. A Fadiga Divina permanece até completar 100% de descanso." }
   };
 
   function ensureWarSpecials(state) {
@@ -104,8 +104,8 @@ window.MVLife.ClassActions = (() => {
     state.chronicle = state.chronicle || [];
     state.chronicle.unshift({
       meta,
-      text: `⚡ [ALERTA DE SELO • CPJAUR] Competidor #${state.playerCompNum || 1} (${state.name}) gastou 1 System Point: ${reasonLabel}! (Restantes: ${cur - 1})`,
-      chips: ["System Point -1", reasonLabel]
+      text: `⚡ [ALERTA DE SELO • CPJAUR] Competidor #${state.playerCompNum || 1} (${state.name}) gastou 1 Selo de Comando: ${reasonLabel}! (Restantes: ${cur - 1})`,
+      chips: ["Selo de Comando -1", reasonLabel]
     });
     return true;
   }
@@ -115,7 +115,7 @@ window.MVLife.ClassActions = (() => {
     const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === targetZoneName && !z.collapsed);
     if (!zObj) return { ok: false, msg: "Setor indisponível ou colapsado." };
     if (!spendSelo(state, `Teleporte Instantâneo → ${targetZoneName}`)) {
-      return { ok: false, msg: "Sem System Points (SP) disponíveis!" };
+      return { ok: false, msg: "Sem Selos de Comando disponíveis!" };
     }
     state.currentZone = targetZoneName;
     state.traveledToday = false;
@@ -129,7 +129,7 @@ window.MVLife.ClassActions = (() => {
     const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === baseZone && !z.collapsed);
     if (!zObj) return { ok: false, msg: "Sua Base foi engolida pelo colapso da zona." };
     if (!spendSelo(state, `Retorno à Base (${baseZone})`)) {
-      return { ok: false, msg: "Sem System Points (SP) disponíveis!" };
+      return { ok: false, msg: "Sem Selos de Comando disponíveis!" };
     }
     state.currentZone = baseZone;
     state.traveledToday = false;
@@ -318,7 +318,7 @@ window.MVLife.ClassActions = (() => {
     } else if (cls === "estrategista") {
       ws.recordsErasedDay = state.day || 1;
       (state.rivals || []).filter((r) => r.alive).forEach((r) => { r.info = Math.min(100, (r.info || 0) + 12); });
-      addLog(`💻 [Moon Cell • Apagar Registros] Você sobrescreveu os logs da CPJAUR: sua localização foi apagada dos sensores inimigos e o fluxo de dados da arena caiu!`, ["Rastro Apagado", "Moon Cell"]);
+      addLog(`💻 [Núcleo do Lobby • Apagar Registros] Você sobrescreveu os logs da CPJAUR: sua localização foi apagada dos sensores inimigos e o fluxo de dados da arena caiu!`, ["Rastro Apagado", "Núcleo do Lobby"]);
     } else if (cls === "arcanista") {
       const rv = pickTarget();
       if (!rv) return { ok: false, msg: "Sem alvos vivos." };
@@ -460,17 +460,17 @@ window.MVLife.ClassActions = (() => {
     return `
       <div class="ca-panel">
         <div class="ca-head">
-          <strong>⚡ AÇÕES DE ORIGEM, CLASSE &amp; SYSTEM POINTS</strong>
-          <small style="color:var(--gold);">System Points (SP): <b>${selos}</b></small>
+          <strong>⚡ AÇÕES DE ORIGEM, CLASSE &amp; SELOS DE COMANDO</strong>
+          <small style="color:var(--gold);">Selos de Comando: <b>${selos}</b></small>
         </div>
         ${badges.length ? `<div class="ca-badges">${badges.join("")}</div>` : ""}
         <div class="ca-grid">${originBox}${classBox}</div>
         <div class="ca-selo-bar">
-          <span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Movimento por System Point (Instantâneo • Avisa a arena):</span>
+          <span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Movimento por Selo de Comando (Instantâneo • Avisa a arena):</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;">
             <select id="sel-selo-tp" class="ca-sel">${zoneOpts || '<option value="">Sem zonas</option>'}</select>
-            <button type="button" class="btn" id="btn-selo-tp" ${selos <= 0 || !openZones.length ? "disabled" : ""}>⚡ Teleportar (1 SP)</button>
-            ${state.playerBase?.zone ? `<button type="button" class="btn btn-green" id="btn-selo-base" ${selos <= 0 || state.playerBase.zone === state.currentZone ? "disabled" : ""}>🏠 Voltar p/ Base em ${state.playerBase.zone} (1 SP)</button>` : ""}
+            <button type="button" class="btn" id="btn-selo-tp" ${selos <= 0 || !openZones.length ? "disabled" : ""}>⚡ Teleportar (1 Selo)</button>
+            ${state.playerBase?.zone ? `<button type="button" class="btn btn-green" id="btn-selo-base" ${selos <= 0 || state.playerBase.zone === state.currentZone ? "disabled" : ""}>🏠 Voltar p/ Base em ${state.playerBase.zone} (1 Selo)</button>` : ""}
           </div>
         </div>
       </div>`;

@@ -483,7 +483,7 @@ window.MVLife.PvE = (() => {
       state.stats.unidades = (state.stats.unidades || 0) + totalUni;
       const rewards = [`+${totalXp} XP`, `+${totalUni} Uni`];
 
-      // Recompensas especiais de Mini-Boss (Item A) e Boss (Item MV + 1 System Point!)
+      // Recompensas especiais de Mini-Boss (Item A) e Boss (Item MV + 1 Selo de Comando!)
       if (cb.kind === "miniboss" && pw?.miniBoss) {
         pw.miniBossKilled = true;
         pw.miniBoss.defeatedBy = state.name;
@@ -543,10 +543,10 @@ window.MVLife.PvE = (() => {
       if (cb.kind === "boss" && pw?.boss) {
         pw.bossKilled = true;
         pw.boss.defeatedBy = state.name;
-        // +1 System Point garantido!
+        // +1 Selo de Comando garantido!
         if (typeof f.systemPoints === "number") f.systemPoints += 1;
         if (typeof state.systemPoints === "number") state.systemPoints += 1;
-        rewards.push("+1 System Point (Selo)!");
+        rewards.push("+1 Selo de Comando!");
 
         const drop = pw.boss.dropItem;
         if (drop) {
@@ -630,6 +630,7 @@ window.MVLife.PvE = (() => {
     const cb = state.activePve;
     const f = state.fighter;
     if (!cb || !f) return "";
+    const playerHp = window.MVLife.Stats.getCombatHpDisplay(f);
 
     const enemyCards = cb.enemies.map((en, idx) => {
       const pct = Math.max(0, Math.round((en.hp / Math.max(1, en.hpMax)) * 100));
@@ -658,7 +659,7 @@ window.MVLife.PvE = (() => {
       <div class="side-card" style="border-color:#fb7185;background:linear-gradient(155deg, rgba(24,10,24,0.96), rgba(5,9,20,0.98));">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <span class="beta-badge">RODADA ${cb.round} • ${cb.title}</span>
-          <small style="color:#86efac;">Você: HP ${f.hp}/${f.hpMax} • NX ${f.nexus}/${f.nexusMax}</small>
+          <small style="color:#86efac;">Você: HP ${playerHp.hp}/${playerHp.hpMax} • NX ${f.nexus}/${f.nexusMax}</small>
         </div>
         ${alliesBar}
         <div class="pve-enemy-grid">${enemyCards}</div>

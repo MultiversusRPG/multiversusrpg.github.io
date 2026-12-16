@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.7 — 3 Eventos Globais c/ Combate Real, Códice de Coleção, Visual Conquistas & Eventos Completos no GM",
+  "version": "Beta v2.7.6 — Minimização de Eventos, Escolhas sem Spoiler Numérico & Vocabulário Autoral",
   "updatedAt": "2026-12-15",
   "patches": [
+    {
+      "id": "v2.7.6",
+      "date": "15/12/2026",
+      "title": "Minimização de Eventos, Escolhas sem Spoiler Numérico & Vocabulário Autoral",
+      "changes": [
+        "Corrigido o botão de minimizar ações em eventos: agora aparece no painel, recolhe para o dock e permite reabrir o evento sem perder as escolhas.",
+        "Removidos dos rótulos das escolhas os valores exatos de ganhos, perdas, custos e dificuldade dos testes; os resultados concretos continuam registrados na crônica após a decisão.",
+        "Removidas denominações externas: o arquétipo agora usa Núcleo do Lobby e os recursos de comando usam Selos de Comando em interfaces, mensagens, registros e conteúdo."
+      ]
+    },
     {
       "id": "v2.7",
       "date": "15/12/2026",

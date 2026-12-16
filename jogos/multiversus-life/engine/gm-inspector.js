@@ -305,7 +305,7 @@ window.MVLife.GMInspector = (() => {
 
       const lines = [
         `=== 🌐 SIMULAÇÃO COMPLETA DE GUERRA (${run.totalDays} DIAS) ===`,
-        `Build: ${originId.toUpperCase()} / ${classId.toUpperCase()} / Pot ${potential} | HP ${run.fighter.hpMax} | NX ${run.fighter.nexusMax} | PG ${run.fighter.pg} | SP ${run.fighter.systemPoints}`,
+        `Build: ${originId.toUpperCase()} / ${classId.toUpperCase()} / Pot ${potential} | HP ${run.fighter.hpMax} | NX ${run.fighter.nexusMax} | PG ${run.fighter.pg} | Selos ${run.fighter.systemPoints}`,
         `Áreas Finais do Feast: ${(run.feastZones || []).join(" + ")}`,
         ""
       ];

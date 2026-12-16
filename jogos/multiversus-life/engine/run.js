@@ -1,6 +1,44 @@
 window.MVLife = window.MVLife || {};
 
 window.MVLife.Run = (() => {
+  const choiceAmountPattern = /([+−-])\s*(\d+(?:[.,]\d+)?\s*[kK]?)\s*(%(?:\s*(?:HP(?:\s*\/\s*NX)?|Nexus|NX|Info|Sa[uú]de|Exposi[cç][aã]o|Cartaz|Patente|D\.R\.A\.G\.O\.N\.?))?|Unidades?|Uni\b|HP\b|Sa[uú]de\b|Nexus\b|NX\b|Info\b|Exposi[cç][aã]o\b|Afinidade\b|Amizade\b|Selo\s+de\s+Comando\b|Selos?\b|Patente\b|D\.R\.A\.G\.O\.N\.?|PG\b|Def(?:esa)?\b|Arcanismo\b|Experi[eê]ncia\b|Vontade\b|Atletismo\b|Setinhas?\b|Cartaz\b|Rel[ií]quia\b|Unidade\b|Item\b|Faixa\b|Arc\b|Atl\b|Exp\b|Von\b|Ami\b)?/gi;
+
+  function describeChoiceAmount(sign, unit, source, offset, matchLength) {
+    const context = `${unit || ""} ${source.slice(Math.max(0, offset - 36), offset + matchLength + 36)}`;
+    const target = unit && unit !== "%" ? unit : context;
+    const isGain = sign === "+";
+    if (/HP|sa[uú]de|vida/i.test(target)) return isGain ? "recuperação física" : "risco físico";
+    if (/unidades?|\buni\b/i.test(target)) return isGain ? "recursos adicionais" : "custo em recursos";
+    if (/nexus|\bnx\b|energia/i.test(target)) return isGain ? "recuperação de energia" : "gasto de energia";
+    if (/info|dossi[eê]|pista/i.test(target)) return isGain ? "pistas adicionais" : "perda de informação";
+    if (/afinidade|amizade|v[ií]nculo|\bami\b/i.test(target)) return isGain ? "aproximação" : "atrito";
+    if (/exposi[cç][aã]o/i.test(target)) return isGain ? "maior exposição" : "rastro reduzido";
+    if (/selos?|selo\s+de\s+comando/i.test(target)) return "Selo de Comando";
+    if (/cartaz|patente|d\.r\.a\.g\.o\.n|recompensa|rel[ií]quia|faixa|item/i.test(target)) return isGain ? "recompensa adicional" : "perda de recompensa";
+    if (/arcanismo|experi[eê]ncia|\b(?:arc|atl|exp|von)\b|vontade|atletismo|atributo|\bpg\b|defesa|setinhas/i.test(target)) return isGain ? "avanço de personagem" : "desgaste de personagem";
+    return isGain ? "benefício possível" : "risco ou custo";
+  }
+
+  function sanitizeChoiceLabel(label) {
+    return String(label ?? "")
+      .replace(/\b(Teste\s+(?:de\s+)?[\p{L}.-]+)\s+\d+\b/giu, "$1")
+      .replace(/\bse\s+(?:Exp|Experi[eê]ncia)\s*(?:≥|>=|>)\s*\d+%?/gi, "se tiver experiência suficiente")
+      .replace(/\b(?:Exp|Experi[eê]ncia)\s*(?:≥|>=|>)\s*\d+%?/gi, "experiência elevada")
+      .replace(choiceAmountPattern, (match, sign, amount, unit = "", offset, source) =>
+        describeChoiceAmount(sign, unit, source, offset, match.length))
+      .replace(/\b(?:gastar|pagar|queimar|custa|custo(?:\s+de)?)\s+\d+\s+(?:Unidades?|Uni)\b/gi, (match) =>
+        match.replace(/\d+\s+(?:Unidades?|Uni)\b/i, "recursos"))
+      .replace(/\b\d+\s+(?:Unidades?|Uni)\b/gi, "recursos")
+      .replace(/\bChance\s*:\s*\d+(?:[.,]\d+)?%/gi, "Chance variável")
+      .replace(/\(\s*\)/g, "")
+      .replace(/\(\s*[,;|•]\s*/g, "(")
+      .replace(/\s*[,;|•]\s*\)/g, ")")
+      .replace(/\s{2,}/g, " ")
+      .replace(/\(\s+/g, "(")
+      .replace(/\s+\)/g, ")")
+      .trim();
+  }
+
   function pickCycleNpc(locationId, namesData, liveSync, stateRef = null) {
     if (stateRef && window.MVLife?.Bonds?.pickRecurringOrNewNpc) {
       const fb = pickCycleNpc(locationId, namesData, liveSync, null);
@@ -677,7 +715,7 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Quests) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
       if (ch.questCombat && window.MVLife?.PvE?.startQuestCombat && !window.MVLife._SIM_MODE && !state._isSim) {
-        pushChron(state, ch.log || "Combate iniciado!", ["Combate de Quest"], ev.renderedText || "", ch.label || "");
+        pushChron(state, ch.log || "Combate iniciado!", ["Combate de Quest"], ev.renderedText || "", sanitizeChoiceLabel(ch.label));
         state.pendingEvent = null;
         window.MVLife.PvE.startQuestCombat(state, ch.questCombat, rules);
         saveRun(state);
@@ -794,7 +832,7 @@ window.MVLife.Run = (() => {
           state.stats.saude = 0;
           qs.globalsDone.push(ch.globalNext.id);
           qs.globalState = null;
-          pushChron(state, "💀 " + (ch.log || "Você caiu em um Evento Global letal!"), ["Morte em Evento Global"], ev.renderedText || "", ch.label || "");
+          pushChron(state, "💀 " + (ch.log || "Você caiu em um Evento Global letal!"), ["Morte em Evento Global"], ev.renderedText || "", sanitizeChoiceLabel(ch.label));
           state.pendingEvent = null;
           window.MVLife.Quests.startPlayableEpilogue(state, "Caiu durante um Evento Global (" + (ev.npcName || "Alto Risco") + ")");
           saveRun(state);
@@ -868,7 +906,7 @@ window.MVLife.Run = (() => {
         }
       }
     }
-    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", ch.label || "");
+    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
 
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
@@ -888,6 +926,40 @@ window.MVLife.Run = (() => {
       state.chronicle.unshift({ meta, text: rev, chips: ["Potencial " + state.potential] });
       state.log.push(rev);
     }
+  }
+
+  function getEventContext(state) {
+    if (!state) return { moment: "Início da jornada", summary: "A jornada está começando." };
+    const pendingText = state.pendingEvent?.renderedText;
+    const priorEntry = (Array.isArray(state.chronicle) ? state.chronicle : [])
+      .find((entry) => entry?.text && entry.text !== pendingText);
+    const fallbackLog = Array.isArray(state.log) ? state.log[state.log.length - 1] : "";
+    const rawSummary = String(priorEntry?.text || fallbackLog || "A jornada está começando.");
+    const compactSummary = rawSummary.replace(/\s+/g, " ").trim();
+    const summary = compactSummary.length > 220
+      ? `${compactSummary.slice(0, 217).trimEnd()}...`
+      : compactSummary;
+    const periodLabels = { dia0: "Briefing", manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+    let moment;
+    if (state.phase === "cycles") {
+      moment = `Ano ${state.age || 1} • Ciclo ${state.cycle || 1} • Foco ${(state.currentFocus || "experiencia").toUpperCase()}`;
+    } else if (state.phase === "adventure_day" || state.phase === "adventure_night") {
+      moment = `Dia ${state.day || 1}/${state.totalDays || "?"} • ${periodLabels[state.warPeriod] || "Aventura"} • ${state.currentZone || "Zona desconhecida"}`;
+    } else {
+      moment = `${state.phase || "Jornada"} • Dia ${state.day || 1}`;
+    }
+    return { moment, summary: summary || "A jornada está começando." };
+  }
+
+  function getNarrativeRevealMs(message) {
+    const length = String(message ?? "").trim().length;
+    return Math.min(5000, Math.max(700, length * 16));
+  }
+
+  function getCycleDisplayMs(message, speed = 1) {
+    const multiplier = Number(speed) || 1;
+    const baseMs = multiplier >= 8 ? 170 : (multiplier >= 4 ? 450 : (multiplier >= 2 ? 950 : 1800));
+    return Math.max(baseMs, getNarrativeRevealMs(message) + 350);
   }
 
 
@@ -1132,6 +1204,17 @@ window.MVLife.Run = (() => {
     return state;
   }
 
+  function executeDossierBaseAction(state, rivalId, mode) {
+    const intel = window.MVLife?.Intel;
+    if (!state || !intel?.interactRivalBase) {
+      return { ok: false, msg: "Ação de base indisponível." };
+    }
+    const result = intel.interactRivalBase(state, rivalId, mode);
+    if (!result?.ok) return result || { ok: false, msg: "Ação de base não concluída." };
+    advanceWarPeriod(state);
+    return { ...result, consumedAction: true };
+  }
+
   function resolveDayEvent(state, choiceIdx) {
     const ev = state.pendingEvent;
     if (!ev) return state;
@@ -1221,7 +1304,7 @@ window.MVLife.Run = (() => {
     }
 
     if (rival && (rival.infoKnown >= 40 || ch.findHideout)) rival.hideoutFound = true;
-    pushChron(state, (ch.log || "Evento concluído.").replace(/\{RIVAL\}/g, ev.rivalRef || "Rival"), chips, ev.renderedText || "", ch.label || "");
+    pushChron(state, (ch.log || "Evento concluído.").replace(/\{RIVAL\}/g, ev.rivalRef || "Rival"), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
     return advanceWarPeriod(state);
   }
@@ -1499,7 +1582,7 @@ window.MVLife.Run = (() => {
     const allies = state.rivals.filter((r) => r.alive && (r.affinity || 0) >= 3);
     const topTemp = Object.entries(state.temperament).sort((a, b) => b[1] - a[1])[0] || ["justica", 0];
     let title = "👑 VITÓRIA NO FEAST";
-    let text = `Com ${state.fighter.systemPoints} SP e Temperamento ${topTemp[0].toUpperCase()}, você realizou seu Desejo.`;
+    let text = `Com ${state.fighter.systemPoints} Selos e Temperamento ${topTemp[0].toUpperCase()}, você realizou seu Desejo.`;
     if (mode === "split" && allies.length) {
       title = "🤝 DESEJO DIVIDIDO PELA METADE";
       text = `Você e ${allies[0].name} dividiram o Desejo no Feast (Temperamento: ${topTemp[0].toUpperCase()}).`;
@@ -1526,7 +1609,7 @@ window.MVLife.Run = (() => {
       `Stats Finais: Arc ${state.stats.arcanismo} | Atl ${state.stats.atletismo} | Exp ${state.stats.experiencia} | Von ${state.stats.vontade} | Ami ${state.stats.amizade} | Saúde ${state.stats.saude}% | Uni ${state.stats.unidades}`,
       state.fighter ? `Atributos Combate: Corpo ${state.fighter.attrs.corpo} | Coord ${state.fighter.attrs.coordenacao} | Sent ${state.fighter.attrs.sentidos} | Mente ${state.fighter.attrs.mente} | Charme ${state.fighter.attrs.charme} | Cmd ${state.fighter.attrs.comando} | Poder ${state.fighter.attrs.poder} (HP ${state.fighter.hpMax} / NX ${state.fighter.nexusMax})` : "Atributos Combate: (Pré-Aventura)",
       `Temperamento: ${Object.entries(state.temperament).map(([k, v]) => `${k}:${v}`).join(", ")}`,
-      `System Points: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`,
+      `Selos de Comando: ${state.fighter?.systemPoints ?? state.systemPoints} | Resultado: ${state.epilogue?.title || state.phase}`,
       state.mapAreas?.length ? `\n[MAPA DA AVENTURA (9 ÁREAS) — Spawn: ${state.spawnAreaName || state.currentZone} | Atual: ${state.currentZone}]\n` + state.mapAreas.map((a, i) => `${i + 1}. ${a.name} (${a.universe}) [${a.collapsed ? "COLAPSADA" : "ABERTA"}]`).join(" | ") : "",
       `\n[RIVAIS SORTEADOS (6 SERES)]`,
       ...(rivalsTxt.length ? rivalsTxt : ["(Ainda na fase de Ciclos)"]),
@@ -1592,7 +1675,7 @@ window.MVLife.Run = (() => {
         st.combatHistory.push(`FEAST FINAL: vs ${boss.name} (Pot ${boss.potential.code}) → ${fc.winner.toUpperCase()} em ${fc.turn}t`);
         if (fc.winner === "enemy") {
           st.phase = "ended";
-          st.epilogue = { title: "💀 DERROTA NO FEAST", text: `${boss.name} reivindicou os System Points finais e realizou o próprio Desejo.` };
+          st.epilogue = { title: "💀 DERROTA NO FEAST", text: `${boss.name} reivindicou os Selos de Comando finais e realizou o próprio Desejo.` };
         } else {
           const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
           st = resolveFeast(st, hasAlly ? "split" : "claim");
@@ -2076,7 +2159,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    advanceWarPeriod, advanceToLobby: _advanceToLobbyAlias,
+    advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getCycleDisplayMs, sanitizeChoiceLabel, advanceToLobby: _advanceToLobbyAlias,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,

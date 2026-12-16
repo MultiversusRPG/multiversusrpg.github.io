@@ -260,7 +260,7 @@
 
     document.getElementById("duel-bars").innerHTML = `
       <div class="fighter-box">
-        <div style="display:flex;justify-content:space-between;"><strong>${p.name} (${p.rank.code})</strong><span>SP: ${p.systemPoints} • Turno ${duel.turn}</span></div>
+        <div style="display:flex;justify-content:space-between;"><strong>${p.name} (${p.rank.code})</strong><span>Selos: ${p.systemPoints} • Turno ${duel.turn}</span></div>
         <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax})</small>
         <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
         <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})</small>
@@ -636,6 +636,62 @@
   let tlPlaying = false;
   let userPaused = false;
   let tlSpeed = 1; // 1x = 1400ms, 2x = 750ms, 4x = 380ms
+  let featuredMessageTimer = null;
+  let featuredMessageKey = "";
+  let featuredMessageVisible = 0;
+
+  function getLatestRunMessageText(state) {
+    return state?.chronicle?.[0]?.text || state?.log?.[state.log.length - 1] || "Início da jornada.";
+  }
+
+  function clearFeaturedMessageTimer() {
+    if (featuredMessageTimer) {
+      clearInterval(featuredMessageTimer);
+      featuredMessageTimer = null;
+    }
+  }
+
+  function animateFeaturedMessage(state, latest) {
+    const node = document.getElementById("run-featured-text");
+    if (!node) return;
+    const text = String(latest?.text || "");
+    const key = `${latest?.meta || ""}\u0000${text}\u0000${(latest?.chips || []).join("\u0000")}`;
+    const isNewMessage = key !== featuredMessageKey;
+    clearFeaturedMessageTimer();
+    if (isNewMessage) {
+      featuredMessageKey = key;
+      featuredMessageVisible = 0;
+    }
+
+    node.textContent = text.slice(0, featuredMessageVisible);
+    if (featuredMessageVisible >= text.length) return;
+    const revealMs = window.MVLife.Run.getNarrativeRevealMs(text);
+    const startedAt = Date.now() - Math.floor((featuredMessageVisible / Math.max(1, text.length)) * revealMs);
+    node.classList.add("is-typing");
+    featuredMessageTimer = setInterval(() => {
+      if (!document.contains(node)) {
+        clearFeaturedMessageTimer();
+        return;
+      }
+      const nextVisible = Math.min(text.length, Math.floor(((Date.now() - startedAt) / revealMs) * text.length));
+      if (nextVisible > featuredMessageVisible) {
+        featuredMessageVisible = nextVisible;
+        node.textContent = text.slice(0, featuredMessageVisible);
+      }
+      if (featuredMessageVisible >= text.length) {
+        clearFeaturedMessageTimer();
+        node.classList.remove("is-typing");
+      }
+    }, 32);
+
+    if (isNewMessage && !state.pendingEvent && (state.phase === "adventure_day" || state.phase === "adventure_night")) {
+      const featured = document.getElementById("run-featured");
+      const bounds = featured?.getBoundingClientRect();
+      if (bounds && (bounds.bottom < 0 || bounds.top > window.innerHeight)) {
+        featured.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
 
   function stopTimeline() {
     tlPlaying = false;
@@ -648,7 +704,7 @@
     stopTimeline();
     tlPlaying = true;
     tlElapsed = 0;
-    const totalMs = (tlSpeed >= 8 ? 170 : (tlSpeed >= 4 ? 450 : (tlSpeed >= 2 ? 950 : 1800)));
+    let totalMs = window.MVLife.Run.getCycleDisplayMs(getLatestRunMessageText(RUN), tlSpeed);
     const tickMs = 80;
     tlTimer = setInterval(() => {
       if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) {
@@ -662,6 +718,7 @@
       if (tlElapsed >= totalMs) {
         tlElapsed = 0;
         RUN = window.MVLife.Run.stepCycle(RUN, RUN.currentFocus || "experiencia", rules, eventsData, namesData, LIVE_SYNC, expansionData);
+        totalMs = window.MVLife.Run.getCycleDisplayMs(getLatestRunMessageText(RUN), tlSpeed);
         if (RUN.pendingEvent || RUN.phase !== "cycles") stopTimeline();
         renderRunStage();
       }
@@ -782,12 +839,13 @@
       dock.classList.remove("hidden");
     } else {
       dock.classList.add("hidden");
-      if (!popupMinimized) { popupEl.classList.remove("hidden"); document.getElementById("mv-popup-dock")?.classList.add("hidden"); }
-      popupBody.querySelector("#btn-minimize-popup")?.addEventListener("click", () => {
-        const lbl = RUN.phase === "cycles" ? ("✦ Ano " + RUN.age + " • Evento Pendente • Expandir ▴") : ("✦ Dia " + RUN.day + " • Evento • Expandir ▴");
-        setPopupMinimized(true, lbl);
-      });
+      popupEl.classList.remove("hidden");
     }
+  }
+
+  function getPopupDockLabel() {
+    if (RUN?.phase === "cycles") return `✦ Ano ${RUN.age} • Evento Pendente • Expandir ▴`;
+    return `✦ Dia ${RUN?.day || 1} • Evento • Expandir ▴`;
   }
 
   function buildTopHudHtml(run) {
@@ -795,6 +853,7 @@
     const s = run.stats || {};
     const inCombat = run.phase === "adventure_combat" && run.activeCombat;
     const isCycles = run.phase === "cycles";
+    const combatHp = inCombat ? window.MVLife.Stats.getCombatHpDisplay(run.activeCombat.player) : null;
     const stageTag = isCycles
       ? (run.cycle <= 6 && !run.prologue?.done ? ("Prólogo • Ano " + run.cycle + "/6") : (run.age + " anos • Ciclo " + run.cycle))
       : ("Lobby • Dia " + run.day + "/" + run.totalDays);
@@ -803,10 +862,10 @@
     const capHud = Math.max(100, potObjHud.maxPct || 100);
     const miniItems = inCombat
       ? [
-          { k: "HP", v: Math.round((run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100) + "%", p: (run.activeCombat.player.hp / Math.max(1, run.activeCombat.player.hpMax)) * 100, c: "#4ade80" },
+          { k: "HP", v: combatHp.percent + "%", p: combatHp.percent, c: "#4ade80" },
           { k: "Nexus", v: Math.round((run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100) + "%", p: (run.activeCombat.player.nexus / Math.max(1, run.activeCombat.player.nexusMax)) * 100, c: "#38bdf8" },
           { k: "Mana Dia", v: (run.activeCombat.masterMana ?? 100), p: ((run.activeCombat.masterMana ?? 100) / Math.max(1, run.activeCombat.masterManaMax || 100)) * 100, c: "#c084fc" },
-          { k: "SP", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
+          { k: "Selos", v: run.activeCombat.player.systemPoints, p: Math.min(100, (run.activeCombat.player.systemPoints || 0) * 33), c: "#f59e0b" }
         ]
       : [
           { k: "Arc", v: s.arcanismo || 0, p: Math.min(100, ((s.arcanismo || 0) / capHud) * 100), c: "#c084fc" },
@@ -972,9 +1031,12 @@
 
     const isNight = run.phase === "adventure_night";
     const f = run.fighter || { hp: 100, hpMax: 100, nexus: 50, nexusMax: 50 };
+    const fighterHp = window.MVLife.Stats.getCombatHpDisplay(f);
     const ws = window.MVLife?.ClassActions?.ensureWarSpecials ? window.MVLife.ClassActions.ensureWarSpecials(run) : {};
     const oriDef = window.MVLife?.ClassActions?.ORIGIN_SPECIALS?.[run.originId] || { icon: "🛠️", label: "Ação de Origem", desc: "" };
     const clsDef = window.MVLife?.ClassActions?.CLASS_SPECIALS?.[run.classId] || { icon: "⚔️", archetype: "Classe", actionLabel: "Ação de Classe", actionDesc: "" };
+    const originActionTitle = "Gasta a ação da manhã. Efeito: " + (oriDef.desc || "");
+    const classActionTitle = "Gasta a ação da " + (isNight ? "noite" : "manhã") + ". Efeito: " + (clsDef.actionDesc || "");
     const selos = window.MVLife?.ClassActions?.getSelos ? window.MVLife.ClassActions.getSelos(run) : (f.systemPoints || 0);
 
     // 1. Ações Principais do Período (todas consomem Manhã -> Noite ou Noite -> Próximo Dia!)
@@ -989,8 +1051,8 @@
         '<button type="button" class="btn btn-purple" id="btn-explore-finite" title="Consome Manhã: explora 1 cena finita desta área">🧭 Explorar (' + (run.zoneExplorations?.[run.currentZone] ?? 2) + ' rest.)</button>' +
         '<button type="button" class="btn" id="btn-day-hide-turn" title="Consome Manhã: apaga rastros e reduz sua Exposição">🕵️ Se Ocultar (-Exp.)</button>' +
         '<button type="button" class="btn" data-day="preparar" title="Consome Manhã: descansa e recupera +12% HP / +14% NX (+5%/+6% na Base)">⛺ Descansar (+HP/+NX)</button>' +
-        '<button type="button" class="btn btn-purple" id="btn-war-origin-act" ' + (oriDisabled ? "disabled" : "") + ' title="Consome Manhã • ' + (oriDef.desc || "") + '">' + oriDef.icon + ' Origem: ' + oriDef.label + (run.originId === "humano" && !ws.humanCrafted ? (" (" + (ws.humanForgePct || 0) + "%)") : "") + '</button>' +
-        (isDayClassAct ? ('<button type="button" class="btn btn-cyan" id="btn-war-class-act" title="Consome Manhã • ' + (clsDef.actionDesc || "") + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
+        '<button type="button" class="btn btn-purple" id="btn-war-origin-act" ' + (oriDisabled ? "disabled" : "") + ' title="' + originActionTitle + '">' + oriDef.icon + ' Origem: ' + oriDef.label + (run.originId === "humano" && !ws.humanCrafted ? (" (" + (ws.humanForgePct || 0) + "%)") : "") + '</button>' +
+        (isDayClassAct ? ('<button type="button" class="btn btn-cyan" id="btn-war-class-act" title="' + classActionTitle + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     } else {
       const alive = (run.rivals || []).filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
       const adjAlive = run.mapAreas?.length && window.MVLife?.Map ? alive.filter((r) => window.MVLife.Map.areAdjacent(run.mapAreas, run.currentAreaId, r.areaId)) : alive;
@@ -1001,7 +1063,7 @@
         '<button type="button" class="btn btn-purple" data-night="recon">👁️ Reconhecimento Noturno (+Esconderijo / Risco)</button>' +
         '<button type="button" class="btn btn-cyan" data-night="patrulhar">🦇 Patrulhar / Emboscar</button>' +
         '<button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>' +
-        (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="Consome Noite • ' + (clsDef.actionDesc || "") + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
+        (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="' + classActionTitle + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     }
 
     // 2. Ações Contextuais da Zona Atual (PvE local, Bosses locais, Joia local, Cadáver local — TODAS consomem o período!)
@@ -1031,20 +1093,20 @@
     });
 
     const daysLeft = Math.max(0, (run.totalDays || 9) - (run.day || 1));
-    if (eg && !eg.devilsTriggered && (daysLeft <= 3 || f.hp / Math.max(1, f.hpMax) < 0.35)) {
+    if (eg && !eg.devilsTriggered && (daysLeft <= 3 || fighterHp.percent < 35)) {
       ctxBtns.push('<button type="button" id="btn-trigger-devils" class="btn btn-rose">🎲 Operação Dados &amp; Diabos (Sinal Anômalo)</button>');
     }
 
-    // 3. Ações Instantâneas (System Points & Level Up — NÃO consomem turno)
+    // 3. Ações Instantâneas (Selos de Comando & Level Up — NÃO consomem turno)
     const openZones = (run.adventureMap || run.mapAreas || []).filter((z) => !z.collapsed && z.name !== run.currentZone);
     const zoneOpts = openZones.map((z) => '<option value="' + z.name + '">' + z.name + '</option>').join("");
     const instantBar =
       '<div class="ca-selo-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (SP: ' + selos + '):</span>' +
+          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (Selos: ' + selos + '):</span>' +
           '<select id="sel-selo-tp" class="ca-sel">' + (zoneOpts || '<option value="">Sem zonas</option>') + '</select>' +
-          '<button type="button" class="btn" id="btn-selo-tp" ' + (selos <= 0 || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (1 SP)</button>' +
-          (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + (selos <= 0 || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (1 SP)</button>') : '') +
+          '<button type="button" class="btn" id="btn-selo-tp" ' + (selos <= 0 || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (1 Selo)</button>' +
+          (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + (selos <= 0 || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (1 Selo)</button>') : '') +
         '</div>' +
         ((run.pendingLevelUps || 0) > 0 ? '<button type="button" class="btn btn-green" id="btn-open-levelup">🌟 Subir Nível (' + run.pendingLevelUps + ')</button>' : '<small style="color:#94a3b8;">Nv.' + (run.lobbyLevel || 1) + ' • XP ' + (run.lobbyXp || 0) + '/' + (run.lobbyXpNext || 95) + '</small>') +
       '</div>';
@@ -1081,7 +1143,7 @@
 
     return '<div class="side-card" style="border-color:' + (isNight ? "var(--purple)" : "var(--amber)") + ';">' +
       '<h4>' + (isNight ? ('🌙 NOITE ' + run.day + '/' + run.totalDays + ' — AÇÃO NOTURNA') : ('☀️ MANHÃ — DIA ' + run.day + '/' + run.totalDays + ' • ' + run.currentZone)) +
-        ' <span>HP ' + Math.round((f.hp / Math.max(1, f.hpMax)) * 100) + '% • NX ' + Math.round((f.nexus / Math.max(1, f.nexusMax)) * 100) + '%</span></h4>' +
+        ' <span>HP ' + fighterHp.percent + '% • NX ' + Math.round((f.nexus / Math.max(1, f.nexusMax)) * 100) + '%</span></h4>' +
       '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">' +
         (isNight ? 'Escolha 1 ação noturna (avança para o próximo dia). Invasões só funcionam em esconderijos descobertos.' : 'Escolha 1 ação da Manhã (avança para a Noite). Todas as ações abaixo compartilham o mesmo turno.') +
       '</div>' +
@@ -1096,15 +1158,33 @@
   }
   function buildWarHubTabsHtml(run) { return ""; }
 
+  function escapeHtml(text) {
+    return String(text ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function buildEventContextHtml(run) {
+    const context = window.MVLife.Run.getEventContext(run);
+    return `<aside class="mv-event-context" aria-label="Contexto da jornada">
+      <div><strong>CONTEXTO DA JORNADA</strong><small>${escapeHtml(context.moment)}</small></div>
+      <p>${escapeHtml(context.summary)}</p>
+    </aside>`;
+  }
+
   function renderRunStage() {
     if (!runStage) return;
     if (!RUN) {
       stopTimeline();
+      clearFeaturedMessageTimer();
+      featuredMessageKey = "";
+      featuredMessageVisible = 0;
       runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
 
     const s = RUN.stats;
+    const statusHp = RUN.fighter ? window.MVLife.Stats.getCombatHpDisplay(RUN.fighter) : null;
     const previewF = RUN.fighter || window.MVLife.Stats.buildFighter({
       name: RUN.name, originId: RUN.originId, classId: RUN.classId,
       potential: RUN.potential, locationId: RUN.locationId,
@@ -1289,13 +1369,15 @@ ${RUN.classId ? `<div class="skill-list-item">
       const c = RUN.activeCombat;
       const p = c.player;
       const e = c.enemy;
+      const pHp = window.MVLife.Stats.getCombatHpDisplay(p);
+      const eHp = window.MVLife.Stats.getCombatHpDisplay(e);
       const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
       const info = Number(p.infoKnown) || 0;
       const showName = info >= 25;
       const showClassPot = info >= 50;
       const showFull = info >= 75;
 
-      // Calcula setas visuais atuais (Iniciativa nas 2 primeiras rodadas + Ações Livres / SP ativos)
+      // Calcula setas visuais atuais (Iniciativa nas 2 primeiras rodadas + Ações Livres / Selos ativos)
       const pInitArrow = (c.turn < 2 && c.initiator === "player") ? 1 : 0;
       const eInitArrow = (c.turn < 2 && c.initiator === "enemy") ? 1 : 0;
       const pArrows = pInitArrow + (c.pendingPlayerArrow || 0);
@@ -1346,7 +1428,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
         ${_postureTip ? '<div class="cb-posture-bar">👁️ <b>Leitura de Postura:</b> ' + _postureTip + '</div>' : ''}${_roundBannerHtml}
         <div class="side-card" style="border-color:var(--rose);margin:0;">
-          <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos (SP): ${p.systemPoints}</span></h4>
+          <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos: ${p.systemPoints}</span></h4>
 
           <div class="cb-split">
             <div>
@@ -1371,8 +1453,8 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="cb-pbox"><span>Mente</span><strong>${attrToRank(p.attrs.mente)}</strong></div>
                 <div class="cb-pbox"><span>Poder</span><strong>${attrToRank(p.attrs.poder)}</strong></div>
               </div>
-              <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax})${c.lastDeltas?.pHp ? `<span class="delta-pill ${c.lastDeltas.pHp < 0 ? "loss" : "gain"}">${c.lastDeltas.pHp > 0 ? "+" : ""}${c.lastDeltas.pHp}%</span>` : ""}</small>
-              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
+              <small>HP: ${pHp.percent}% (${pHp.hp}/${pHp.hpMax})${c.lastDeltas?.pHp ? `<span class="delta-pill ${c.lastDeltas.pHp < 0 ? "loss" : "gain"}">${c.lastDeltas.pHp > 0 ? "+" : ""}${c.lastDeltas.pHp}%</span>` : ""}</small>
+              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pHp.percent}%"></div></div>
               <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})${c.lastDeltas?.pNx ? `<span class="delta-pill ${c.lastDeltas.pNx < 0 ? "loss" : "gain"}">${c.lastDeltas.pNx > 0 ? "+" : ""}${c.lastDeltas.pNx} NX</span>` : ""}</small>
               <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pct(p.nexus, p.nexusMax)}%"></div></div>
               <div class="cb-badges">${pBadges || '<span class="cb-sub">Sem modificadores ativos</span>'}</div>
@@ -1398,8 +1480,8 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="cb-pbox"><span>Mente</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.mente) : "?"}</strong></div>
                 <div class="cb-pbox"><span>Poder</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.poder) : "?"}</strong></div>
               </div>
-              <small>HP: ${pct(e.hp, e.hpMax)}%${c.lastDeltas?.eHp ? `<span class="delta-pill ${c.lastDeltas.eHp < 0 ? "loss" : "gain"}">${c.lastDeltas.eHp > 0 ? "+" : ""}${c.lastDeltas.eHp}%</span>` : ""} • Afin: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
-              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(e.hp, e.hpMax)}%"></div></div>
+              <small>HP: ${eHp.percent}% (${eHp.hp}/${eHp.hpMax})${c.lastDeltas?.eHp ? `<span class="delta-pill ${c.lastDeltas.eHp < 0 ? "loss" : "gain"}">${c.lastDeltas.eHp > 0 ? "+" : ""}${c.lastDeltas.eHp}%</span>` : ""} • Afin: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
+              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${eHp.percent}%"></div></div>
               <small>Energia Nexus: ${showClassPot ? pct(e.nexus, e.nexusMax) + "%" : "???"}</small>
               <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? pct(e.nexus, e.nexusMax) : 50}%"></div></div>
               ${enemySkillsHtml}
@@ -1483,31 +1565,31 @@ ${RUN.classId ? `<div class="skill-list-item">
                 </div>
               </div>
 
-              <!-- 3. SELOS DE COMANDO (SP) & PARAR DE LUTAR -->
+              <!-- 3. SELOS DE COMANDO & PARAR DE LUTAR -->
               <div class="cb-top-grid">
                 <div class="cb-section" style="margin:0;">
                   <div class="cb-sec-title">
-                    <span>⚡ System Points (${p.systemPoints})</span>
+                    <span>⚡ Selos de Comando (${p.systemPoints})</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="sp">${combatCollapsed.sp ? "Expandir ▾" : "Recolher ▴"}</button>
                   </div>
                   <div class="cb-sec-body ${combatCollapsed.sp ? "collapsed" : ""}">
                   <div class="action-grid" style="margin:0;">
-                    <button type="button" class="btn btn-rose" data-sp-now="vencer" ${p.systemPoints <= 0 ? "disabled" : ""} title="+3 em todos os atributos e ▲ no próximo ataque">⚡ Vencer (1 SP)</button>
-                    <button type="button" class="btn btn-green" data-sp-now="cura_hp" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% HP na hora">💚 +40% HP (1 SP)</button>
-                    <button type="button" class="btn btn-cyan" data-sp-now="cura_nx" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% Nexus na hora">🔷 +40% NX (1 SP)</button>
-                    <button type="button" class="btn" data-sp-now="recuar" ${p.systemPoints <= 0 ? "disabled" : ""} title="Fuga garantida imediata">💨 Voltar (1 SP)</button>
+                    <button type="button" class="btn btn-rose" data-sp-now="vencer" ${p.systemPoints <= 0 ? "disabled" : ""} title="+3 em todos os atributos e ▲ no próximo ataque">⚡ Vencer (1 Selo)</button>
+                    <button type="button" class="btn btn-green" data-sp-now="cura_hp" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% HP na hora">💚 +40% HP (1 Selo)</button>
+                    <button type="button" class="btn btn-cyan" data-sp-now="cura_nx" ${p.systemPoints <= 0 ? "disabled" : ""} title="Recupera +40% Nexus na hora">🔷 +40% NX (1 Selo)</button>
+                    <button type="button" class="btn" data-sp-now="recuar" ${p.systemPoints <= 0 ? "disabled" : ""} title="Fuga garantida imediata">💨 Voltar (1 Selo)</button>
                   </div>
                   </div>
                 </div>
                 <div class="cb-section" style="margin:0;">
                   <div class="cb-sec-title">
-                    <span>🚪 Parar de Lutar (Sem System Point)</span>
+                    <span>🚪 Parar de Lutar (Sem Selo de Comando)</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="stop">${combatCollapsed.stop ? "Expandir ▾" : "Recolher ▴"}</button>
                   </div>
                   <div class="cb-sec-body ${combatCollapsed.stop ? "collapsed" : ""}">
                   <div class="action-grid" style="margin:0;">
                     <button type="button" class="btn btn-cyan" data-rc="conversar" title="Usa Charme para pausar a luta e ganhar Afinidade">💬 Conversar (Charme ${p.attrs.charme})</button>
-                    <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem System Point)</button>
+                    <button type="button" class="btn" data-rc="fuga" title="Testa Coordenação + Sentidos para escapar sem gastar Selo">💨 Fugir (Sem Selo de Comando)</button>
                     ${!c.enemy?.isSystemDestroyer ? '<button type="button" id="btn-cb-surrender" class="btn btn-rose" title="Rende-se para sobreviver à guerra">🏳️ Render-se</button>' : ''}
                   </div>
                   </div>
@@ -1526,7 +1608,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         <div class="side-card" style="border-color:var(--amber);">
           <h4>🔥 O FEAST — ARENA FINAL <span>${hostiles.length} hostil(is) • ${allies.length} aliado(s)</span></h4>
           ${hostiles.length ? `
-            <p style="font-size:13px;color:#fde68a;margin-bottom:10px;">Ainda restam <b>${hostiles.length} rival(is) hostil(is)</b> disputando os System Points! Derrote-os na arena do Feast para liberar o Desejo${allies.length ? " (seu aliado " + allies[0].name + " te dará +▲ na luta!)" : ""}.</p>
+            <p style="font-size:13px;color:#fde68a;margin-bottom:10px;">Ainda restam <b>${hostiles.length} rival(is) hostil(is)</b> disputando os Selos de Comando! Derrote-os na arena do Feast para liberar o Desejo${allies.length ? " (seu aliado " + allies[0].name + " te dará +▲ na luta!)" : ""}.</p>
             <div class="action-grid">
               ${hostiles.map((h, i) => `<button type="button" class="btn btn-rose" data-feast-fight="${i}">⚔️ Enfrentar ${h.name} (Pot ${h.potential.code})</button>`).join("")}
               <button type="button" class="btn" data-feast="retire">🚪 Desistir do Desejo e Sobreviver</button>
@@ -1609,7 +1691,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         <div>
           <div class="run-featured">
             <small>${latest.meta}</small>
-            <p>${latest.text}</p>
+            <p id="run-featured-text" class="run-chat-text" aria-live="polite" aria-atomic="true"></p>
           </div>
           ${buildAdvMapHtml(RUN)}
           ${mainActionHtml}
@@ -1642,8 +1724,8 @@ ${RUN.classId ? `<div class="skill-list-item">
             ${paramBoxes}
             ${RUN.fighter ? `
               <div style="margin:8px 0;padding:8px;border-radius:8px;background:#040814;border:1px solid rgba(0,212,255,0.2);">
-                <small>HP Combate: <b>${Math.round((RUN.fighter.hp/RUN.fighter.hpMax)*100)}%</b> (${RUN.fighter.hp}/${RUN.fighter.hpMax})</small>
-                <div class="bar-track" style="height:9px;"><div class="bar-fill bar-hp" style="width:${Math.round((RUN.fighter.hp/RUN.fighter.hpMax)*100)}%"></div></div>
+                <small>HP Combate: <b>${statusHp.percent}%</b> (${statusHp.hp}/${statusHp.hpMax})</small>
+                <div class="bar-track" style="height:9px;"><div class="bar-fill bar-hp" style="width:${statusHp.percent}%"></div></div>
                 <small>Energia Nexus: <b>${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%</b> (${RUN.fighter.nexus}/${RUN.fighter.nexusMax})</small>
                 <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${Math.round((RUN.fighter.nexus/RUN.fighter.nexusMax)*100)}%"></div></div>
               </div>
@@ -1664,6 +1746,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
       </div>
     `;
+    animateFeaturedMessage(RUN, latest);
 
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
@@ -1671,20 +1754,33 @@ ${RUN.classId ? `<div class="skill-list-item">
         ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.remove()" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
         : "";
       popupBody.innerHTML = `
-        <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
+        <div class="mv-popup-event-toolbar">
+          <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
+          <button type="button" id="btn-minimize-popup" class="mv-popup-minimize-btn" aria-label="Minimizar ações do evento">− Minimizar ações</button>
+        </div>
+        ${buildEventContextHtml(RUN)}
         ${npcImgHtml}
         <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin:10px 0 16px;">${RUN.pendingEvent.renderedText}</p>
         <div>
           ${RUN.pendingEvent.choices.map((c, i) => `
             <button type="button" class="mv-popup-choice" data-evch="${i}">
               <span class="mv-choice-num">${i + 1}</span>
-              <span>${c.label}</span>
+              <span>${window.MVLife.Run.sanitizeChoiceLabel(c.label)}</span>
             </button>
           `).join("")}
         </div>
       `;
-      popupEl.classList.remove("hidden");
+      if (popupMinimized) setPopupMinimized(true, getPopupDockLabel());
+      else {
+        document.getElementById("mv-popup-dock")?.classList.add("hidden");
+        popupEl.classList.remove("hidden");
+      }
+      popupBody.querySelector("#btn-minimize-popup")?.addEventListener("click", () => {
+        setPopupMinimized(true, getPopupDockLabel());
+      });
       popupBody.querySelectorAll("[data-evch]").forEach((b) => b.addEventListener("click", () => {
+        popupMinimized = false;
+        document.getElementById("mv-popup-dock")?.classList.add("hidden");
         popupEl.classList.add("hidden");
         RUN = RUN.phase === "cycles"
           ? window.MVLife.Run.resolveCycleEvent(RUN, Number(b.dataset.evch), rules, expansionData)
@@ -1694,6 +1790,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       }));
     } else if (popupEl && !popupBody?.querySelector("#btn-close-dos")) {
       popupEl.classList.add("hidden");
+      popupMinimized = false;
+      document.getElementById("mv-popup-dock")?.classList.add("hidden");
     }
 
     // Bindings da Timeline + Trava de Foco
@@ -2531,10 +2629,13 @@ ${RUN.classId ? `<div class="skill-list-item">
     const bAct = e.target.closest("[data-base-act]");
     if (bAct) {
       const [rId, mode] = bAct.dataset.baseAct.split(":");
-      const res = window.MVLife.Intel.interactRivalBase(RUN, rId, mode);
-      if (!res.ok) { alert(res.msg); return; }
+      const res = window.MVLife.Run.executeDossierBaseAction(RUN, rId, mode);
+      if (!res.ok) {
+        alert(res.msg);
+        openDossierModal(rId);
+        return;
+      }
       popupEl?.classList.add("hidden");
-      window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
     }
