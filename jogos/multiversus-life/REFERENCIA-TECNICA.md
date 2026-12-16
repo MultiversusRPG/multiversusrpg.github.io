@@ -70,6 +70,7 @@ Guia de navegação do código para retomar manutenção sem depender do histór
 | Arquivo | Responsabilidade, estrutura principal e sistemas afetados |
 |---|---|
 | [`data/adventure-areas.json`](./data/adventure-areas.json) | Catálogo de 16 áreas (`areas`): `id`, nome, universo, tag, descrição, regra especial e eventos locais. Alimenta locais e regras temáticas da Aventura/mapa. |
+| [`data/arsenal-final.json`](./data/arsenal-final.json) | Catálogo unificado de Itens, Passivas, Ações Livres e Habilidades Ativas com `_schemaGuide` de raridades (`C` a `MV`), tags e `hooks` lidos pelo `SystemEffects`. |
 | [`data/arsenal-pack-d.json`](./data/arsenal-pack-d.json) | Pacote D de conteúdo do arsenal: `actives`, `passives`, `items`, `originTraits` e pools regionais de técnicas. Afeta loadout, combate, origem e recompensas. |
 | [`data/community-destroyers.json`](./data/community-destroyers.json) | Exportações compartilháveis em `destroyers`, com origem/classe/potencial/atributos/persona/avatar. Consumido pelo loader e Endgame para invasores comunitários. |
 | [`data/events-pack-c.json`](./data/events-pack-c.json) | Pacote C: eventos gerais, regionais e de ciclo anime (`generalEvents`, `regionalEvents`, `animeCycleEvents`). Afeta eventos de ciclo e conteúdo por região/universo. |

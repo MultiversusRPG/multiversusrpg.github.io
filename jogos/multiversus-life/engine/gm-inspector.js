@@ -45,17 +45,24 @@ window.MVLife.GMInspector = (() => {
     if (forceFetch && typeof fetch === "function") {
       const ts = Date.now();
       const loadJson = async (url) => { try { const r = await fetch(url + "?v=" + ts); return r.ok ? await r.json() : null; } catch { return null; } };
-      const [pa, pc, pd, ph, ef] = await Promise.all([
+      const [pa, pc, pd, ph, ef, af] = await Promise.all([
         loadJson("./data/quests-pack-a.json"),
         loadJson("./data/events-pack-c.json"),
         loadJson("./data/arsenal-pack-d.json"),
         loadJson("./data/pve-pack-h.json"),
-        loadJson("./data/eventos-final.json")
+        loadJson("./data/eventos-final.json"),
+        loadJson("./data/arsenal-final.json")
       ]);
       if (pa) window.MVLife._PACK_A = pa;
       if (pc) window.MVLife._PACK_C = pc;
       if (ph) window.MVLife._PACK_H = ph;
       if (ef) window.MVLife._EVENTOS_FINAL = ef;
+      if (af) {
+        window.MVLife._ARSENAL_FINAL = af;
+        if (window.MVLife?.SystemEffects?.mergeArsenalFinal) {
+          window.MVLife.SystemEffects.mergeArsenalFinal(rules, exp, af);
+        }
+      }
       if (pd && window.MVLife?.Arsenal?.mergePackD) window.MVLife._PACK_D = window.MVLife.Arsenal.mergePackD(rules, exp, pd);
     }
     await ensurePatchNotes(forceFetch);
@@ -85,6 +92,10 @@ window.MVLife.GMInspector = (() => {
       capturedAt: new Date().toLocaleString("pt-BR"),
       warDays: 14,
       directorEvents: Array.isArray(window.MVLife?._EVENTOS_FINAL?.events) ? window.MVLife._EVENTOS_FINAL.events.length : 0,
+      arsenalFinalCount: (() => {
+        const af = window.MVLife?._ARSENAL_FINAL || {};
+        return (af.items?.length || 0) + (af.passives?.length || 0) + (af.actives?.length || 0) + (af.freeActions?.length || 0);
+      })(),
       origins: (rules.origins || []).length,
       classes: (rules.classes || []).length,
       actives: (rules.actives || []).length,
@@ -657,6 +668,7 @@ window.MVLife.GMInspector = (() => {
     const metricLabels = [
       ["warDays", "Dias Fixos da Guerra"],
       ["directorEvents", "Eventos Reativos (Director)"],
+      ["arsenalFinalCount", "Arsenal Unificado (Final)"],
       ["deepQuests", "Deep Quests (6 Etapas)"],
       ["questStagesTotal", "Etapas nas Quests Teia"],
       ["endings", "Finais no Álbum"],
