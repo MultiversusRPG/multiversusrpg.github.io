@@ -486,18 +486,31 @@ window.MVLife.BulkSim = (() => {
     const defA = fA.defense || 8, defB = fB.defense || 8;
     const actA = (fA.actives || [])[0] || null;
     const actB = (fB.actives || [])[0] || null;
+    const hA = (fA.items || [])[0]?.hooks || {};
+    const hB = (fB.items || [])[0]?.hooks || {};
+    const costDeltaA = Number(hA.combat?.costFlatDelta || 0);
+    const costDeltaB = Number(hB.combat?.costFlatDelta || 0);
+    const pgPctA = Number(hA.combat?.pgPct || 0);
+    const pgPctB = Number(hB.combat?.pgPct || 0);
+    const lowHpBonusA = Number(hA.combat?.dmgVsLowHp?.pgPct || 0);
+    const lowHpBonusB = Number(hB.combat?.dmgVsLowHp?.pgPct || 0);
+    const nxDefA = Math.min(3, Number(hA.combat?.nxOnDefend || 0));
+    const nxDefB = Math.min(3, Number(hB.combat?.nxOnDefend || 0));
 
-    const doTurn = (atk, def, act, myHp, myHpMax, myNx, mySh, oppDef) => {
-      let dmg = Math.max(8, Math.round(atk * 0.40 + rnd(-4, 14) - oppDef * 0.36));
+    const doTurn = (atk, def, act, myHp, myHpMax, myNx, mySh, oppDef, oppHp, oppHpMax, extra = {}) => {
+      let effAtk = atk * (1 + (extra.pgPct || 0));
+      if (extra.lowHpBonus && oppHp <= oppHpMax * 0.35) effAtk *= (1 + extra.lowHpBonus);
+      let dmg = Math.max(8, Math.round(effAtk * 0.40 + rnd(-4, 14) - oppDef * 0.36));
       let nx = myNx, hp = myHp, sh = mySh;
-      if (act && nx >= (act.cost || 22)) {
-        nx -= (act.cost || 22);
+      const realCost = act ? Math.max(1, (act.cost || 22) + (extra.costDelta || 0)) : 22;
+      if (act && nx >= realCost) {
+        nx -= realCost;
         if (act.healPct) hp = Math.min(myHpMax, hp + Math.round(myHpMax * (act.healPct / 100)));
         if (act.shieldPct) sh += Math.round(myHpMax * (act.shieldPct / 100));
         const mult = act.mult || (1 + ((act.bonusPg || 18) / 78));
         dmg = Math.round(dmg * mult) + (act.pierce ? Math.round(oppDef * 0.36) : 0);
       } else {
-        nx = Math.max(0, nx - 3);
+        nx = Math.min(fA.nexusMax || 110, Math.max(0, nx - 3 + (extra.nxDef || 0)));
       }
       if (actA && atk === pgA && fA.extraLifesteal) hp = Math.min(myHpMax, hp + Math.round(dmg * (fA.extraLifesteal / 100)));
       return { dmg, nx, hp, sh };
@@ -505,20 +518,20 @@ window.MVLife.BulkSim = (() => {
 
     for (let r = 1; r <= rounds && hpA > 0 && hpB > 0; r++) {
       if (aStartsFirst) {
-        const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB);
+        const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB, hpB, fB.hpMax || 260, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA });
         hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
         const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
         if (hpB > 0) {
-          const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA);
+          const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA, hpA, fA.hpMax || 260, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB });
           hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
           const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
         }
       } else {
-        const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA);
+        const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA, hpA, fA.hpMax || 260, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB });
         hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
         const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
         if (hpA > 0) {
-          const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB);
+          const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB, hpB, fB.hpMax || 260, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA });
           hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
           const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
         }

@@ -684,8 +684,11 @@ window.MVLife.GMInspector = (() => {
     if (prev) {
       metricLabels.forEach(([k, lbl]) => {
         if (prev[k] !== cur[k]) {
-          const delta = Number(cur[k]) - Number(prev[k]);
-          diffs.push(`• <b>${lbl}:</b> ${prev[k]} → <b style="color:${delta >= 0 ? "#4ade80" : "#fb7185"};">${cur[k]} (${delta >= 0 ? "+" : ""}${delta})</b>`);
+          const hadPrev = prev[k] !== undefined && prev[k] !== null;
+          const prevLbl = hadPrev ? prev[k] : "—";
+          const delta = hadPrev ? (Number(cur[k]) - Number(prev[k])) : 0;
+          const deltaLbl = hadPrev ? `${delta >= 0 ? "+" : ""}${delta}` : "novo";
+          diffs.push(`• <b>${lbl}:</b> ${prevLbl} → <b style="color:${delta >= 0 ? "#4ade80" : "#fb7185"};">${cur[k]} (${deltaLbl})</b>`);
         }
       });
     }

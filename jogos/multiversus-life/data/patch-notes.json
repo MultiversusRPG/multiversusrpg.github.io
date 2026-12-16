@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.17 — Auditoria de Eventos Finais & Eventos Reativos nos Balanceadores",
+  "version": "Beta v2.10.18 — Fix NaN em Snapshot GM & Hooks na Simulação de Itens",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.18",
+      "date": "16/12/2026",
+      "title": "Fix NaN em Snapshot GM & Hooks na Simulação de Itens",
+      "changes": [
+        "Corrigido cálculo de delta no GM Inspector para exibir 'novo' quando um campo não existia no snapshot base anterior (eliminando NaN).",
+        "Integrados hooks de combate dos itens (costFlatDelta, pgPct, dmgVsLowHp e nxOnDefend) na simulação simBalancedDuel do balanceador."
+      ]
+    },
     {
       "id": "v2.10.17",
       "date": "16/12/2026",
