@@ -733,7 +733,7 @@
       if (RUN !== scheduledState || RUN.pendingEvent || !RUN.pendingEventQueue?.length) return;
       RUN = window.MVLife.Run.releaseQueuedEvent(RUN);
       renderRunStage();
-    }, window.MVLife.Run.getNarrativeReadDelayMs(message));
+    }, window.MVLife.Run.getNarrativeReadDelayMs(message, tlSpeed));
   }
 
   function animateFeaturedMessage(state, latest) {
@@ -764,7 +764,7 @@
           return;
         }
         const activeText = featuredMessageText;
-        const revealMs = window.MVLife.Run.getNarrativeRevealMs(activeText);
+        const revealMs = window.MVLife.Run.getNarrativeRevealMs(activeText, tlSpeed);
         const nextVisible = Math.min(activeText.length, Math.floor(((Date.now() - featuredMessageStartedAt) / revealMs) * activeText.length));
         if (nextVisible > featuredMessageVisible) {
           featuredMessageVisible = nextVisible;
@@ -2178,7 +2178,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       renderRunStage();
     });
     runStage.querySelectorAll("[data-spd]").forEach((b) => b.addEventListener("click", () => {
-      tlSpeed = Number(b.dataset.spd);
+      tlSpeed = Math.max(1, Number(b.dataset.spd) || 1);
+      tlElapsed = 0;
       if (tlPlaying) startTimeline();
       else renderRunStage();
     }));
@@ -3458,8 +3459,10 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
     const hudSpd = e.target.closest("[data-hud-spd]");
     if (hudSpd) {
-      tlSpeed = Number(hudSpd.dataset.hudSpd) || 1;
+      tlSpeed = Math.max(1, Number(hudSpd.dataset.hudSpd) || 1);
+      tlElapsed = 0;
       if (tlPlaying) { stopTimeline(); startTimeline(); }
+      else renderRunStage();
       renderRunStage();
       return;
     }

@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.8.9 — Calibração Anti-Power-Creep (Passivas, Ativas, Eventos & PvE)",
+  "version": "Beta v2.9.0 — Sincronia Real de Velocidade (1x, 2x, 4x, 8x) e Ritmo de Leitura",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.0",
+      "date": "16/12/2026",
+      "title": "Sincronia Real de Velocidade (1x, 2x, 4x, 8x) e Ritmo de Leitura",
+      "changes": [
+        "Corrigido o bug em engine/run.js em que getNarrativeRevealMs e getNarrativeReadDelayMs ignoravam o multiplicador de velocidade e travavam 2x, 4x e 8x no tempo de leitura de 1x.",
+        "Botões de velocidade (1x/2x/4x/8x) em app.js agora aplicam o multiplicador na revelação do texto e na pausa da fila, reiniciando o progresso do ciclo imediatamente."
+      ]
+    },
     {
       "id": "v2.8.9",
       "date": "16/12/2026",

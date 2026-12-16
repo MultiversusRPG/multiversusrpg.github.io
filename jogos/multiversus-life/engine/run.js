@@ -1072,19 +1072,24 @@ window.MVLife.Run = (() => {
     return { moment, summary: summary || "A jornada está começando." };
   }
 
-  function getNarrativeRevealMs(message) {
+  function getNarrativeRevealMs(message, speed = 1) {
+    const multiplier = Math.max(1, Number(speed) || 1);
     const length = String(message ?? "").trim().length;
-    return Math.min(5000, Math.max(700, length * 16));
+    const rawMs = Math.min(4600, Math.max(650, length * 15));
+    return Math.max(80, Math.round(rawMs / multiplier));
+  }
+
+  function getNarrativeReadDelayMs(message, speed = 1) {
+    const multiplier = Math.max(1, Number(speed) || 1);
+    const pauseMs = Math.max(60, Math.round((Number(NARRATIVE_READ_PAUSE_MS) || 650) / multiplier));
+    return getNarrativeRevealMs(message, multiplier) + pauseMs;
   }
 
   function getCycleDisplayMs(message, speed = 1) {
-    const multiplier = Number(speed) || 1;
-    const baseMs = multiplier >= 8 ? 170 : (multiplier >= 4 ? 450 : (multiplier >= 2 ? 950 : 1800));
-    return Math.max(baseMs, getNarrativeReadDelayMs(message));
-  }
-
-  function getNarrativeReadDelayMs(message) {
-    return getNarrativeRevealMs(message) + NARRATIVE_READ_PAUSE_MS;
+    const multiplier = Math.max(1, Number(speed) || 1);
+    const baseMs = multiplier >= 8 ? 180 : (multiplier >= 4 ? 420 : (multiplier >= 2 ? 900 : 1800));
+    if (multiplier >= 8) return 180;
+    return Math.max(baseMs, getNarrativeReadDelayMs(message, multiplier));
   }
 
 
