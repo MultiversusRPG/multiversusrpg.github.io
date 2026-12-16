@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.14 — Fix ReferenceError 'RUN' antes da inicialização no app.js",
+  "version": "Beta v2.10.15 — Fix ReferenceError RUN?.fighter antes da inicialização",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.15",
+      "date": "16/12/2026",
+      "title": "Fix ReferenceError RUN?.fighter antes da inicialização",
+      "changes": [
+        "Substituído RUN?.fighter por leitura segura via window.RUN / window.MVLife._ACTIVE_RUN em app.js."
+      ]
+    },
     {
       "id": "v2.10.14",
       "date": "16/12/2026",
