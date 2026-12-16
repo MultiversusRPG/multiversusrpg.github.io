@@ -1,0 +1,339 @@
+{
+  "_schemaGuide": {
+    "descricao": "Catálogo unificado de Itens, Passivas, Ações Livres e Habilidades Ativas do Multiversus Life (lido pelo SystemEffects).",
+    "raridades": {
+      "C": {
+        "label": "Comum / Básico",
+        "poderBase": "1 efeito simples ou bônus numérico leve",
+        "maxHooks": 1
+      },
+      "B": {
+        "label": "Tático",
+        "poderBase": "Bônus consistente + 1 hook condicional leve",
+        "maxHooks": 1
+      },
+      "A": {
+        "label": "Avançado",
+        "poderBase": "Identidade clara de build + 1 a 2 hooks",
+        "maxHooks": 2
+      },
+      "S": {
+        "label": "Elite",
+        "poderBase": "Efeito de alto impacto em Vida, Guerra ou Luta",
+        "maxHooks": 2
+      },
+      "SS": {
+        "label": "Lendário",
+        "poderBase": "Altera ritmo do combate/guerra com trade-off",
+        "maxHooks": 3
+      },
+      "MV": {
+        "label": "Multiversal",
+        "poderBase": "Quebra-regra único (nível Joia / Relíquia MV)",
+        "maxHooks": 3
+      }
+    },
+    "tagsSuportadas": [
+      "fisica",
+      "magica",
+      "nexus",
+      "stealth",
+      "blade",
+      "beam",
+      "barrier",
+      "shadow",
+      "seal",
+      "cpjaur",
+      "dragon",
+      "fenda",
+      "karsus"
+    ],
+    "hooksDisponiveis": {
+      "life": {
+        "cycleUnits": "número — Unidades extras ganhas por ciclo",
+        "focusBonus": "objeto { arcanismo|atletismo|experiencia|vontade|amizade: 0.15 } — +% no ganho de foco",
+        "saudeProtect": "número 0..1 — reduz perda de Saúde em eventos/treinos"
+      },
+      "war": {
+        "nexusCostMult": "número (ex: 0.85) — multiplicador de custo de NX",
+        "regenMult": "número (ex: 1.2) — multiplicador de recuperação de tempo/descanso",
+        "freeTeleport": "boolean — permite mover para qualquer área aberta",
+        "nightExposureMod": "número (ex: -3) — reduz exposição noturna",
+        "infoGainBonus": "número (ex: 5) — +% Info extra em investigações"
+      },
+      "combat": {
+        "pgPct": "número (ex: 0.10) — +% de PG em combate",
+        "defFlat": "número — redução fixa de dano",
+        "costMult": "número — multiplicador de custo de Ativas",
+        "costFlatDelta": "número (ex: -2) — ajuste fixo no custo de NX",
+        "nxOnDefend": "número — NX extra recuperado ao defender",
+        "onLowHp": "{ threshold: 0.4, arrow: 1 } — bônus de seta com HP baixo",
+        "dmgVsLowHp": "{ threshold: 0.35, pgPct: 0.15 } — dano extra em alvo ferido"
+      },
+      "active": {
+        "breakGuard": "número (ex: 0.35) — perfuração extra contra defesa/recuo",
+        "executeThreshold": "número (ex: 0.35) — ativa execução se alvo <= HP%",
+        "executeBonus": "número (ex: 0.25) — +% de dano na execução",
+        "nxDrain": "número — drena NX do rival",
+        "nxRefund": "número — recupera NX para quem usou",
+        "applyDebuffArrow": "número (ex: 1) — aplica ▼ no rival na próxima troca",
+        "shieldPct": "número (ex: 0.15) — ergue barreira defensiva por 2 turnos",
+        "cooldown": "número — turnos de recarga após o uso"
+      },
+      "freeAction": {
+        "arrowSelf": "número — concede ▲ para si nesta rodada",
+        "arrowEnemy": "número — aplica ▼ no rival nesta rodada",
+        "healHpPct": "número (ex: 0.08) — recupera % do HP máx.",
+        "healNx": "número — recupera NX imediato",
+        "cooldown": "número — turnos de recarga",
+        "oncePerCombat": "boolean — uso único por combate"
+      }
+    },
+    "effectIdsRegistrados": [
+      "fx_siphon_blade",
+      "fx_nexus_overclock",
+      "fx_shadow_cloak",
+      "fx_iron_will",
+      "fx_reality_fracture"
+    ]
+  },
+  "items": [
+    {
+      "id": "it_fin_cantil_tatico",
+      "name": "Cantil de Recuperação Tática",
+      "icon": "🧪",
+      "rarity": "C",
+      "universe": "Dimensão X • Suprimento",
+      "tags": [
+        "fisica"
+      ],
+      "hp": 10,
+      "desc": "Suprimento de campo que protege o desgaste em treinos pesados (+10 HP, -20% perda de Saúde nos ciclos).",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2
+        }
+      }
+    },
+    {
+      "id": "it_fin_visor_cpjaur",
+      "name": "Visor de Varredura da CPJAUR",
+      "icon": "🥽",
+      "rarity": "A",
+      "universe": "CPJAUR • Tecnologia",
+      "tags": [
+        "cpjaur",
+        "stealth"
+      ],
+      "pg": 8,
+      "def": 4,
+      "desc": "Lente tática que lê assinaturas de Energia Nexus (+8 PG, +4 Def, +6% Info e -2% Exposição noturna).",
+      "hooks": {
+        "war": {
+          "infoGainBonus": 6,
+          "nightExposureMod": -2
+        }
+      }
+    },
+    {
+      "id": "it_fin_nucleo_fenda",
+      "name": "Núcleo Instável da Fenda",
+      "icon": "🌌",
+      "rarity": "S",
+      "universe": "Multiversus • Anomalia",
+      "tags": [
+        "fenda",
+        "nexus"
+      ],
+      "pg": 14,
+      "nx": 22,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Condensador dimensional que barateia técnicas e amplifica finalizações (+14 PG, +22 NX, -3 custo NX)."
+    }
+  ],
+  "passives": [
+    {
+      "id": "pas_fin_passo_leve",
+      "name": "Passo Silencioso",
+      "icon": "👣",
+      "rarity": "C",
+      "category": "TATICA",
+      "universe": "Dimensão X",
+      "tags": [
+        "stealth",
+        "shadow"
+      ],
+      "def": 2,
+      "desc": "Movimentação econômica que deixa menos rastros (+2 Def, -2% Exposição noturna).",
+      "hooks": {
+        "war": {
+          "nightExposureMod": -2
+        }
+      }
+    },
+    {
+      "id": "pas_fin_fluxo_frio",
+      "name": "Fluxo Frio de Nexus",
+      "icon": "❄️",
+      "rarity": "B",
+      "category": "MAGICA",
+      "universe": "Dimensão X",
+      "tags": [
+        "nexus",
+        "barrier"
+      ],
+      "nx": 12,
+      "desc": "Mantém a respiração estável sob pressão (+12 NX, +6 NX ao Defender e +15% ganho de Arcanismo nos ciclos).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.15
+          }
+        },
+        "combat": {
+          "nxOnDefend": 6
+        }
+      }
+    },
+    {
+      "id": "pas_fin_vontade_inabalavel",
+      "name": "Vontade da D.R.A.G.O.N.",
+      "icon": "🦅",
+      "rarity": "S",
+      "category": "MENTAL",
+      "universe": "D.R.A.G.O.N.",
+      "tags": [
+        "dragon",
+        "barrier"
+      ],
+      "hp": 24,
+      "def": 6,
+      "effectId": "fx_iron_will",
+      "desc": "Recusa-se a cair quando a luta aperta (+24 HP, +6 Def e +1▲ automático abaixo de 40% HP)."
+    }
+  ],
+  "freeActions": [
+    {
+      "id": "fa_fin_leitura_rapida",
+      "name": "Leitura de Brecha",
+      "icon": "👁️",
+      "rarity": "B",
+      "tags": [
+        "stealth"
+      ],
+      "desc": "Ação livre: analisa a postura inimiga e garante +1▲ nesta rodada (Recarga: 2 turnos).",
+      "hooks": {
+        "freeAction": {
+          "arrowSelf": 1,
+          "cooldown": 2
+        }
+      }
+    },
+    {
+      "id": "fa_fin_pulso_nexus",
+      "name": "Pulso de Recarga",
+      "icon": "🔷",
+      "rarity": "A",
+      "tags": [
+        "nexus"
+      ],
+      "desc": "Ação livre: estabiliza o núcleo e recupera +12 NX sem perder o turno (Recarga: 3 turnos).",
+      "hooks": {
+        "freeAction": {
+          "healNx": 12,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "fa_fin_pressao_dimensional",
+      "name": "Pressão Dimensional",
+      "icon": "🌀",
+      "rarity": "SS",
+      "tags": [
+        "fenda",
+        "seal"
+      ],
+      "desc": "Ação livre: impõe peso espacial sobre o rival (-1▼ no inimigo e +1▲ para si, 1x por combate).",
+      "hooks": {
+        "freeAction": {
+          "arrowSelf": 1,
+          "arrowEnemy": 1,
+          "oncePerCombat": true
+        }
+      }
+    }
+  ],
+  "actives": [
+    {
+      "id": "act_fin_golpe_quebra_postura",
+      "name": "Impacto Quebra-Guarda",
+      "icon": "🔨",
+      "rarity": "B",
+      "universe": "Dimensão X • Combate",
+      "scale": "anti-unidade",
+      "attr": "corpo",
+      "cost": 16,
+      "bonusPg": 15,
+      "tags": [
+        "fisica"
+      ],
+      "desc": "Golpe pesado feito para punir quem fecha a guarda (+35% Perfuração contra Defesa/Recuo).",
+      "hooks": {
+        "active": {
+          "breakGuard": 0.35,
+          "cooldown": 1
+        }
+      }
+    },
+    {
+      "id": "act_fin_sifao_eter",
+      "name": "Sifão de Éter",
+      "icon": "🟣",
+      "rarity": "A",
+      "universe": "Dimensão X • Arcano",
+      "scale": "anti-unidade",
+      "attr": "poder",
+      "cost": 20,
+      "bonusPg": 17,
+      "tags": [
+        "magica",
+        "nexus"
+      ],
+      "desc": "Arranca energia do oponente durante o choque (Drena 10 NX do rival e recupera +6 NX).",
+      "hooks": {
+        "active": {
+          "nxDrain": 10,
+          "nxRefund": 6,
+          "cooldown": 2
+        }
+      }
+    },
+    {
+      "id": "act_fin_colapso_horizonte",
+      "name": "Colapso do Horizonte",
+      "icon": "🌠",
+      "rarity": "MV",
+      "universe": "Multiversus • Fenda",
+      "scale": "anti-area",
+      "attr": "poder",
+      "cost": 34,
+      "bonusPg": 28,
+      "tags": [
+        "fenda",
+        "beam",
+        "karsus"
+      ],
+      "desc": "Técnica Multiversal que dobra o espaço: Quebra-Guarda (+45%), Execução (+30% abaixo de 35% HP) e Pressão (▼).",
+      "hooks": {
+        "active": {
+          "breakGuard": 0.45,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.3,
+          "applyDebuffArrow": 1,
+          "cooldown": 3
+        }
+      }
+    }
+  ]
+}

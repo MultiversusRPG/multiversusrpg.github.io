@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.7 — Ativas Conectadas ao SystemEffects & Fix Definitivo de 0% NX",
+  "version": "Beta v2.10.8 — Catálogo Unificado arsenal-final.json & SystemEffects Sistematizado",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.8",
+      "date": "16/12/2026",
+      "title": "Catálogo Unificado arsenal-final.json & SystemEffects Sistematizado",
+      "changes": [
+        "Criado data/arsenal-final.json unificando Itens, Passivas, Ações Livres e Habilidades Ativas com _schemaGuide completo de raridades (C a MV), tags e hooks.",
+        "Expandido engine/system-effects.js com RARITY_TIERS, efeitos pré-registrados (CUSTOM_REGISTRY), suporte a freeActions em combate e mergeArsenalFinal."
+      ]
+    },
     {
       "id": "v2.10.7",
       "date": "16/12/2026",

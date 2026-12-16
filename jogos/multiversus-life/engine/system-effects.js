@@ -1,7 +1,53 @@
 window.MVLife = window.MVLife || {};
 
 window.MVLife.SystemEffects = (() => {
-  const CUSTOM_REGISTRY = {};
+  const RARITY_TIERS = {
+    C:  { rank: 1, label: "Comum",       mult: 1.00 },
+    B:  { rank: 2, label: "Tático",      mult: 1.05 },
+    A:  { rank: 3, label: "Avançado",    mult: 1.10 },
+    S:  { rank: 4, label: "Elite",       mult: 1.18 },
+    SS: { rank: 5, label: "Lendário",    mult: 1.28 },
+    MV: { rank: 6, label: "Multiversal", mult: 1.42 }
+  };
+
+  const CUSTOM_REGISTRY = {
+    fx_siphon_blade:     { combat: { dmgVsLowHp: { threshold: 0.35, pgPct: 0.14 } }, active: { nxDrain: 8 } },
+    fx_nexus_overclock:  { combat: { costFlatDelta: -3, dmgVsLowHp: { threshold: 0.35, pgPct: 0.12 } } },
+    fx_shadow_cloak:     { war: { nightExposureMod: -4, infoGainBonus: 5 } },
+    fx_iron_will:        { combat: { onLowHp: { threshold: 0.40, arrow: 1 }, defFlat: 4 } },
+    fx_reality_fracture: { combat: { pgPct: 0.12 }, active: { breakGuard: 0.40, applyDebuffArrow: 1 } }
+  };
+
+  function getRarityMeta(rarity) {
+    const key = String(rarity || "B").toUpperCase();
+    return RARITY_TIERS[key] || RARITY_TIERS.B;
+  }
+
+  function mergeArsenalFinal(rules, expansionData, data) {
+    if (!data || typeof data !== "object") return data;
+    window.MVLife._ARSENAL_FINAL = data;
+    const addUnique = (arr, extra) => {
+      if (!Array.isArray(arr) || !Array.isArray(extra)) return;
+      extra.forEach((x) => {
+        if (x?.id && !arr.some((y) => y.id === x.id)) arr.push(x);
+      });
+    };
+    if (rules) {
+      if (!Array.isArray(rules.items)) rules.items = [];
+      if (!Array.isArray(rules.passives)) rules.passives = [];
+      if (!Array.isArray(rules.actives)) rules.actives = [];
+      if (!Array.isArray(rules.freeActions)) rules.freeActions = [];
+      addUnique(rules.items, data.items);
+      addUnique(rules.passives, data.passives);
+      addUnique(rules.actives, data.actives);
+      addUnique(rules.freeActions, data.freeActions);
+    }
+    if (expansionData) {
+      if (!Array.isArray(expansionData.items)) expansionData.items = [];
+      addUnique(expansionData.items, data.items);
+    }
+    return data;
+  }
 
   function registerEffect(id, def) {
     if (!id || !def || typeof def !== "object") return;
@@ -238,6 +284,18 @@ window.MVLife.SystemEffects = (() => {
         disabled: combat._realityUsedTurn === turn
       });
     }
+    const freeList = Array.isArray(combat.player.freeActions) ? combat.player.freeActions : [];
+    freeList.forEach((fa) => {
+      if (!fa?.id) return;
+      const usedOnce = fa.hooks?.freeAction?.oncePerCombat && combat._usedFreeOnce?.[fa.id];
+      const onCd = isSkillOnCooldown(combat.player, fa, turn);
+      list.push({
+        id: "free:" + fa.id,
+        icon: fa.icon || "⚡",
+        label: fa.name || fa.id,
+        disabled: Boolean(usedOnce || onCd)
+      });
+    });
     return list;
   }
 
@@ -258,6 +316,24 @@ window.MVLife.SystemEffects = (() => {
     if (!EG || !combat) return { ok: false, msg: "Combate indisponível." };
     if (actionId === "jewel_matter_forge") return EG.useMatterCombatForge(combat);
     if (actionId === "jewel_reality_shift") return EG.useRealityShift(combat);
+    if (String(actionId || "").startsWith("free:")) {
+      const faId = String(actionId).slice(5);
+      const fa = (combat.player?.freeActions || []).find((x) => x.id === faId);
+      if (!fa) return { ok: false, msg: "Ação livre não encontrada." };
+      const h = fa.hooks?.freeAction || {};
+      const turn = combat.turn || 1;
+      if (h.oncePerCombat && combat._usedFreeOnce?.[fa.id]) return { ok: false, msg: "Ação livre já usada neste combate." };
+      if (isSkillOnCooldown(combat.player, fa, turn)) return { ok: false, msg: "Ação livre em recarga." };
+      if (h.arrowSelf) combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) + Number(h.arrowSelf);
+      if (h.arrowEnemy) combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - Math.abs(Number(h.arrowEnemy));
+      if (h.healHpPct) combat.player.hp = Math.min(combat.player.hpMax || 100, (combat.player.hp || 0) + Math.round((combat.player.hpMax || 100) * Number(h.healHpPct)));
+      if (h.healNx) combat.player.nexus = Math.min(combat.player.nexusMax || 60, (combat.player.nexus || 0) + Number(h.healNx));
+      if (h.oncePerCombat) { combat._usedFreeOnce = combat._usedFreeOnce || {}; combat._usedFreeOnce[fa.id] = true; }
+      if (h.cooldown) markSkillUsed(combat.player, { id: fa.id, cooldown: h.cooldown }, turn);
+      const msg = `${fa.icon || "⚡"} [${fa.name}] Ação livre executada!`;
+      (combat.history = combat.history || []).push(msg);
+      return { ok: true, msg };
+    }
     return { ok: false, msg: "Ação de combate desconhecida." };
   }
 
@@ -376,6 +452,7 @@ window.MVLife.SystemEffects = (() => {
   bindGlobalListeners();
 
   return {
+    RARITY_TIERS, getRarityMeta, mergeArsenalFinal,
     registerEffect, collectSources, getHooksFor, bindGlobalListeners,
     applyCycleHooks, getWarModifiers, computeSkillNexusCost, getCombatModifiers,
     getAvailableLobbyActions, buildLobbyEffectsPanelHtml, executeLobbyEffectAction,
