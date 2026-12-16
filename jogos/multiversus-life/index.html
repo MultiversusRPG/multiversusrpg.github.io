@@ -6,11 +6,11 @@
   <title>Multiversus Life (BETA) — Menu, Motor & Database GM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=2.8.7" />
+  <link rel="stylesheet" href="./style.css?v=2.8.8" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="./theme-v2.css?v=2.8.7" />
-  <link rel="stylesheet" href="../../css/mv-spotify.css?v=2.8.7" />
-  <link rel="stylesheet" href="./patches/ui-override.css?v=2.8.7" />
+  <link rel="stylesheet" href="./theme-v2.css?v=2.8.8" />
+  <link rel="stylesheet" href="../../css/mv-spotify.css?v=2.8.8" />
+  <link rel="stylesheet" href="./patches/ui-override.css?v=2.8.8" />
 </head>
 <body class="mv-game-page">
   <div id="mv-ambient-bg"></div>
@@ -254,35 +254,73 @@
 
     <!-- ABA 3: SIMULADOR DE BALANCEAMENTO -->
     <section id="pane-sim" class="tab-pane">
-      <div class="card">
-        <h3>SIMULADOR EM LOTE (TESTE DE EQUILÍBRIO)</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
-          <label class="fld">Lutador A (Potencial)<select id="sim-pot-a"></select></label>
-          <label class="fld">Classe A<select id="sim-cls-a"></select></label>
-          <label class="fld">Lutador B (Potencial)<select id="sim-pot-b"></select></label>
-          <label class="fld">Classe B<select id="sim-cls-b"></select></label>
-          <label class="fld">Cenário
-            <select id="sim-scenario">
-              <option value="1v1">1v1</option>
-              <option value="fortaleza">Fortaleza</option>
-              <option value="exercito">Exército</option>
-            </select>
-          </label>
-          <label class="fld">Lutas<input type="number" id="sim-count" value="100" min="10" max="500" style="width:85px;" /></label>
-          <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Simular 1v1</button>
-          <button type="button" id="btn-run-general" class="btn btn-purple">🧪 Testes Gerais (Torneio)</button>
-          <button type="button" id="btn-sim-200-lives" class="btn btn-purple">📊 Teste Bruto: 200 Vidas</button>
-          <button type="button" id="btn-sim-100-wars" class="btn btn-rose">⚔️ Teste Bruto: 100 Guerras v2</button>
-          <button type="button" id="btn-sim-1run-v2" class="btn btn-green">🎲 Simular 1 Run Completa (v2)</button>
-          <button type="button" id="btn-sim-7x7-v2" class="btn btn-purple">🏆 Torneio 7x7 (IA Tática)</button>
-          <button type="button" id="btn-sim-bal-skills" class="btn btn-cyan">⚡ Balancear Habilidades</button>
-          <button type="button" id="btn-sim-bal-items" class="btn btn-green">🎒 Balancear Itens</button>
-          <button type="button" id="btn-sim-bal-quests" class="btn btn-purple">🕸️ Balancear Quests</button>
-          <button type="button" id="btn-sim-audit-all" class="btn btn-cyan">🧪 Auditoria Pacotes A→I</button>
-          <button type="button" id="btn-sim-bugs" class="btn btn-green">🩺 Diagnóstico Geral de Bugs</button>
-          <button type="button" id="btn-reset-save" class="btn btn-rose">🧹 Resetar Save &amp; Histórico</button>
-          <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
+      <div class="card sim-hub-shell">
+        <div class="sim-hub-header">
+          <div>
+            <h3>CENTRAL DE SIMULAÇÃO &amp; BALANCEAMENTO</h3>
+            <small class="sim-hub-sub">Controle unificado de combate, guerra 14d, eventos, quests, arsenal, PvE e detecção de power creep.</small>
+          </div>
+          <div class="sim-hub-top-actions">
+            <button type="button" id="btn-open-gm-sandbox" class="btn btn-purple">🧪 Abrir Sandbox GM</button>
+            <button type="button" id="btn-copy-sim" class="btn btn-green">📋 Copiar Relatório</button>
+          </div>
         </div>
+
+        <div class="sim-hub-grid">
+          <div class="sim-hub-card">
+            <div class="sim-hub-card-head"><strong>1. Combate &amp; Torneios</strong><span>1v1 e Matriz de Classes</span></div>
+            <div class="sim-fields-row">
+              <label class="fld">Lutador A (Potencial)<select id="sim-pot-a"></select></label>
+              <label class="fld">Classe A<select id="sim-cls-a"></select></label>
+              <label class="fld">Lutador B (Potencial)<select id="sim-pot-b"></select></label>
+              <label class="fld">Classe B<select id="sim-cls-b"></select></label>
+              <label class="fld">Cenário
+                <select id="sim-scenario">
+                  <option value="1v1">1v1</option>
+                  <option value="fortaleza">Fortaleza</option>
+                  <option value="exercito">Exército</option>
+                </select>
+              </label>
+              <label class="fld">Lutas<input type="number" id="sim-count" value="100" min="10" max="500" style="width:76px;" /></label>
+            </div>
+            <div class="sim-btn-group">
+              <button type="button" id="btn-run-sim" class="btn btn-cyan">▶ Simular 1v1</button>
+              <button type="button" id="btn-run-general" class="btn btn-purple">🧪 Testes Gerais (Torneio)</button>
+              <button type="button" id="btn-sim-7x7-v2" class="btn btn-purple">🏆 Torneio 7x7 (IA Tática)</button>
+            </div>
+          </div>
+
+          <div class="sim-hub-card">
+            <div class="sim-hub-card-head"><strong>2. Progressão, Vidas &amp; Guerra 14d</strong><span>Simulação em Lote</span></div>
+            <div class="sim-btn-group">
+              <button type="button" id="btn-sim-200-lives" class="btn btn-purple">📊 Teste Bruto: 200 Vidas</button>
+              <button type="button" id="btn-sim-100-wars" class="btn btn-rose">⚔️ Teste Bruto: 100 Guerras v2</button>
+              <button type="button" id="btn-sim-1run-v2" class="btn btn-green">🎲 Simular 1 Run Completa (v2)</button>
+            </div>
+          </div>
+
+          <div class="sim-hub-card sim-hub-card--wide">
+            <div class="sim-hub-card-head"><strong>3. Balanceamento Anti-Power-Creep</strong><span>Eventos (41+), Quests, Arsenal &amp; PvE</span></div>
+            <div class="sim-btn-group">
+              <button type="button" id="btn-sim-power-creep" class="btn btn-rose">⚖️ Radar Anti-Power-Creep (Geral)</button>
+              <button type="button" id="btn-sim-bal-events" class="btn btn-cyan">📜 Balancear Eventos (41+)</button>
+              <button type="button" id="btn-sim-bal-quests" class="btn btn-purple">🕸️ Balancear Quests</button>
+              <button type="button" id="btn-sim-bal-skills" class="btn btn-cyan">⚡ Balancear Habilidades</button>
+              <button type="button" id="btn-sim-bal-items" class="btn btn-green">🎒 Balancear Itens</button>
+              <button type="button" id="btn-sim-bal-pve" class="btn btn-purple">👾 Balancear PvE &amp; Bosses</button>
+            </div>
+          </div>
+
+          <div class="sim-hub-card sim-hub-card--wide">
+            <div class="sim-hub-card-head"><strong>4. Integridade &amp; Manutenção</strong><span>Pacotes A→I, Diagnóstico e Reset</span></div>
+            <div class="sim-btn-group">
+              <button type="button" id="btn-sim-audit-all" class="btn btn-cyan">🧪 Auditoria Pacotes A→I</button>
+              <button type="button" id="btn-sim-bugs" class="btn btn-green">🩺 Diagnóstico Geral de Bugs</button>
+              <button type="button" id="btn-reset-save" class="btn btn-rose">🧹 Resetar Save &amp; Histórico</button>
+            </div>
+          </div>
+        </div>
+
         <div id="sim-loading" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#050a18;border:1px solid var(--cyan);">
           <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
             <strong id="sim-loading-txt" style="color:var(--cyan);">Rodando simulações...</strong>
@@ -296,7 +334,7 @@
           </div>
           <div class="align-track" style="height:8px;"><div id="sim-progress-bar" class="align-fill" style="width:0%;background:linear-gradient(90deg,#38bdf8,#e8b95a);"></div></div>
         </div>
-        <textarea id="sim-report" class="sim-report" readonly placeholder="Clique em 'Rodar Simulação' para gerar o relatório de balanceamento..."></textarea>
+        <textarea id="sim-report" class="sim-report" readonly placeholder="Escolha uma simulação ou auditoria acima para gerar o relatório..."></textarea>
       </div>
     </section>
 
@@ -335,33 +373,33 @@
     <div class="mv-popup-card" id="mv-popup-body"></div>
   </div>
 
-  <script src="./engine/diagnostics.js?v=2.8.7"></script>
-  <script src="./engine/icons.js?v=2.8.7"></script>
-  <script src="./engine/stats.js?v=2.8.7"></script>
-  <script src="./engine/ai.js?v=2.8.7"></script>
-  <script src="./engine/combat.js?v=2.8.7"></script>
-  <script src="./engine/meta.js?v=2.8.7"></script>
-  <script src="./engine/map.js?v=2.8.7"></script>
-  <script src="./engine/packs-loader.js?v=2.8.7"></script>
-  <script src="./engine/arsenal.js?v=2.8.7"></script>
-  <script src="./engine/bonds.js?v=2.8.7"></script>
-  <script src="./engine/quests.js?v=2.8.7"></script>
-  <script src="./engine/class-actions.js?v=2.8.7"></script>
-  <script src="./engine/intel.js?v=2.8.7"></script>
-  <script src="./engine/pve.js?v=2.8.7"></script>
-  <script src="./engine/endgame.js?v=2.8.7"></script>
-  <script src="./engine/ai-tactics.js?v=2.8.7"></script>
-  <script src="./engine/war-v2.js?v=2.8.7"></script>
-  <script src="./engine/bulk-sim.js?v=2.8.7"></script>
-  <script src="./engine/gm-inspector.js?v=2.8.7"></script>
-  <script src="./engine/war-narrative.js?v=2.8.7"></script>
-  <script src="./engine/run.js?v=2.8.7"></script>
-  <script src="./engine/globe-picker.js?v=2.8.7"></script>
-  <script src="./engine/backdrop.js?v=2.8.7"></script>
-  <script src="./app.js?v=2.8.7"></script>
-  <script src="../../js/mv-spotify.js?v=2.8.7"></script>
+  <script src="./engine/diagnostics.js?v=2.8.8"></script>
+  <script src="./engine/icons.js?v=2.8.8"></script>
+  <script src="./engine/stats.js?v=2.8.8"></script>
+  <script src="./engine/ai.js?v=2.8.8"></script>
+  <script src="./engine/combat.js?v=2.8.8"></script>
+  <script src="./engine/meta.js?v=2.8.8"></script>
+  <script src="./engine/map.js?v=2.8.8"></script>
+  <script src="./engine/packs-loader.js?v=2.8.8"></script>
+  <script src="./engine/arsenal.js?v=2.8.8"></script>
+  <script src="./engine/bonds.js?v=2.8.8"></script>
+  <script src="./engine/quests.js?v=2.8.8"></script>
+  <script src="./engine/class-actions.js?v=2.8.8"></script>
+  <script src="./engine/intel.js?v=2.8.8"></script>
+  <script src="./engine/pve.js?v=2.8.8"></script>
+  <script src="./engine/endgame.js?v=2.8.8"></script>
+  <script src="./engine/ai-tactics.js?v=2.8.8"></script>
+  <script src="./engine/war-v2.js?v=2.8.8"></script>
+  <script src="./engine/bulk-sim.js?v=2.8.8"></script>
+  <script src="./engine/gm-inspector.js?v=2.8.8"></script>
+  <script src="./engine/war-narrative.js?v=2.8.8"></script>
+  <script src="./engine/run.js?v=2.8.8"></script>
+  <script src="./engine/globe-picker.js?v=2.8.8"></script>
+  <script src="./engine/backdrop.js?v=2.8.8"></script>
+  <script src="./app.js?v=2.8.8"></script>
+  <script src="../../js/mv-spotify.js?v=2.8.8"></script>
   <script>window.MVSpotify?.mountMiniTracker();</script>
-  <script src="./patches/live-diagnostics.js?v=2.8.7"></script>
-  <script src="engine/focus-sync.js?v=2.8.7"></script>
+  <script src="./patches/live-diagnostics.js?v=2.8.8"></script>
+  <script src="engine/focus-sync.js?v=2.8.8"></script>
 </body>
 </html>

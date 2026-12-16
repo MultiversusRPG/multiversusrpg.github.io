@@ -657,5 +657,228 @@ window.MVLife.BulkSim = (() => {
     ].join("\n");
   }
 
-  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit, runSingleFullRunDetailed, runClassTournament7x7, runSkillBalanceAudit, runItemBalanceAudit, runQuestBalanceAudit };
+
+  async function loadJsonFallback(url) {
+    if (typeof fetch !== "function") return null;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function scoreEventChoices(ev) {
+    const choices = Array.isArray(ev?.choices) ? ev.choices : (Array.isArray(ev?.options) ? ev.options : []);
+    let bestGain = 0, bestUni = 0, maxRisk = 0, bonusFlags = 0;
+    const statKeys = ["arcanismo", "atletismo", "experiencia", "vontade", "amizade", "saude"];
+    const scanEffects = (obj) => {
+      if (!obj || typeof obj !== "object") return { gain: 0, uni: 0, risk: 0, extra: 0 };
+      let gain = 0, uni = 0, risk = 0, extra = 0;
+      const fx = obj.effects || obj.fx || obj.delta || obj.stats || obj;
+      for (const k of statKeys) {
+        const v = Number(fx?.[k] || 0);
+        if (v > 0) gain += v;
+        else if (v < 0) risk += Math.abs(v);
+      }
+      const u = Number(fx?.unidades || fx?.uni || 0);
+      if (u > 0) uni += u;
+      else if (u < 0) risk += Math.round(Math.abs(u) * 0.4);
+      if (obj.item || obj.dropItem || obj.grantItem || obj.activeSkill || obj.passiveSkill || obj.skill) extra += 18;
+      if (obj.combat || obj.enemy || obj.startCombat) risk += 12;
+      return { gain, uni, risk, extra };
+    };
+    for (const ch of choices) {
+      const a = scanEffects(ch);
+      const b = scanEffects(ch?.onSuccess || ch?.success || ch?.reward);
+      const c = scanEffects(ch?.onFail || ch?.fail);
+      const g = Math.max(a.gain, b.gain);
+      const u = Math.max(a.uni, b.uni);
+      const r = Math.max(a.risk, c.risk);
+      const ex = Math.max(a.extra, b.extra);
+      if (g > bestGain) bestGain = g;
+      if (u > bestUni) bestUni = u;
+      if (r > maxRisk) maxRisk = r;
+      if (ex > bonusFlags) bonusFlags = ex;
+    }
+    const score = Math.round(bestGain * 2 + bestUni * 0.6 + bonusFlags - maxRisk * 0.45);
+    return { score, bestGain, bestUni, maxRisk, choicesCount: choices.length };
+  }
+
+  async function runEventBalanceAudit(deps = {}) {
+    const eventsData = deps.eventsData || await loadJsonFallback("./data/events.json") || {};
+    const packC = deps.packC || (typeof window !== "undefined" ? window.MVLife?._PACK_C : null) || await loadJsonFallback("./data/events-pack-c.json") || {};
+    const expData = deps.expansionData || await loadJsonFallback("./data/expansion-pack.json") || {};
+
+    const buckets = [
+      ["Ciclo", eventsData.cycleEvents],
+      ["Dia", eventsData.dayEvents],
+      ["Local", eventsData.locationEvents],
+      ["Origem", eventsData.originEvents],
+      ["PacoteC-Geral", packC.generalEvents],
+      ["PacoteC-Reg", packC.regionalEvents],
+      ["PacoteC-Anime", packC.animeCycleEvents],
+      ["Expansão-Ciclo", expData.cycleEvents],
+      ["Expansão-Reg", expData.regionalEvents]
+    ];
+
+    const rows = [];
+    const collect = (group, node) => {
+      if (!node) return;
+      if (Array.isArray(node)) {
+        for (const ev of node) {
+          if (!ev || typeof ev !== "object") continue;
+          const m = scoreEventChoices(ev);
+          rows.push({
+            group,
+            id: ev.id || "sem_id",
+            title: ev.title || ev.name || ev.id || "Evento",
+            ...m
+          });
+        }
+        return;
+      }
+      if (typeof node === "object") {
+        if (Array.isArray(node.choices) || Array.isArray(node.options)) {
+          const m = scoreEventChoices(node);
+          rows.push({
+            group,
+            id: node.id || "sem_id",
+            title: node.title || node.name || node.id || "Evento",
+            ...m
+          });
+          return;
+        }
+        for (const [subKey, val] of Object.entries(node)) {
+          collect(`${group}/${subKey}`, val);
+        }
+      }
+    };
+    for (const [group, list] of buckets) collect(group, list);
+
+    rows.sort((a, b) => b.score - a.score);
+    const avg = Math.round(rows.reduce((acc, r) => acc + r.score, 0) / Math.max(1, rows.length));
+    const high = rows.filter((r) => r.score > Math.max(25, avg * 1.45));
+    const low = rows.filter((r) => r.score < Math.max(4, avg * 0.45));
+
+    return [
+      "=== 📜 BALANCEADOR DE EVENTOS NORMAIS (ANTI-POWER-CREEP) ===",
+      `Total Auditado: ${rows.length} eventos | Média de Impacto: ${avg} pts | Acima: ${high.length} | Abaixo: ${low.length}`,
+      "",
+      ...rows.map((r) => {
+        const tag = r.score > Math.max(25, avg * 1.45)
+          ? "🔴 POWER CREEP"
+          : (r.score < Math.max(4, avg * 0.45) ? "🔵 FRACO" : "🟢 EQUILIBRADO");
+        return `• ${tag.padEnd(15)} | Score ${String(r.score).padStart(3)} | +Stats:${String(r.bestGain).padStart(2)} | +Uni:${String(r.bestUni).padStart(3)} | Risco:-${String(r.maxRisk).padStart(2)} | [${r.group}] ${r.title}`;
+      })
+    ].join("\n");
+  }
+
+  async function runPveBalanceAudit(deps = {}) {
+    const packH = deps.packH || (typeof window !== "undefined" ? window.MVLife?._PACK_H : null) || await loadJsonFallback("./data/pve-pack-h.json") || {};
+    const rows = [];
+    const pushEntry = (tier, item, extra = "") => {
+      if (!item || typeof item !== "object") return;
+      const hp = Number(item.hp || item.maxHp || 0);
+      const pg = Number(item.pg || item.atk || 0);
+      const def = Number(item.def || item.red || 0);
+      const xp = Number(item.xp || 0);
+      const drops = Array.isArray(item.drops) ? item.drops.length : (item.drop || item.dropItem ? 1 : 0);
+      const threat = Math.round(hp / 10 + pg * 2 + def * 1.5);
+      const reward = Math.round(xp + drops * 35);
+      const ratio = threat > 0 ? Number((reward / threat).toFixed(2)) : 0;
+      rows.push({ tier, name: item.name || item.id || "Criatura", extra, hp, pg, def, xp, drops, threat, reward, ratio });
+    };
+
+    const byUni = packH.minionsByUniverse || {};
+    for (const [uni, arr] of Object.entries(byUni)) {
+      if (Array.isArray(arr)) arr.forEach((m) => pushEntry("Minion", m, uni));
+    }
+    (packH.miniBosses || []).forEach((m) => pushEntry("Mini-Boss", m));
+    (packH.bosses || []).forEach((m) => pushEntry("Boss MV", m));
+
+    const avgRatio = rows.length ? Number((rows.reduce((a, r) => a + r.ratio, 0) / rows.length).toFixed(2)) : 1;
+    rows.sort((a, b) => b.threat - a.threat);
+
+    return [
+      "=== 👾 BALANCEADOR PvE (MINIONS, MINI-BOSSES & BOSSES MV) ===",
+      `Total Auditado: ${rows.length} inimigos | Relação Recompensa/Ameaça Média: ${avgRatio}`,
+      "",
+      ...rows.map((r) => {
+        const tag = r.ratio > avgRatio * 1.45
+          ? "🔴 RECOMP. ALTA"
+          : (r.ratio < avgRatio * 0.55 ? "🔵 RECOMP. BAIXA" : "🟢 EQUILIBRADO");
+        return `• ${tag.padEnd(15)} | Ameaça:${String(r.threat).padStart(3)} | Recomp:${String(r.reward).padStart(3)} (x${r.ratio.toFixed(2)}) | HP:${r.hp} PG:${r.pg} XP:${r.xp} | [${r.tier}${r.extra ? "/" + r.extra : ""}] ${r.name}`;
+      })
+    ].join("\n");
+  }
+
+  async function runAntiPowerCreepSummary(deps = {}) {
+    const evRep = await runEventBalanceAudit(deps);
+    const pveRep = await runPveBalanceAudit(deps);
+    let qRep = "";
+    try {
+      qRep = await runQuestBalanceAudit(deps);
+    } catch (_) {
+      qRep = "Quests: indisponível sem packs carregados.";
+    }
+    const pickAlerts = (txt) => String(txt || "").split("\n").filter((l) => l.includes("🔴") || l.includes("🔵"));
+    const evAlerts = pickAlerts(evRep);
+    const qAlerts = pickAlerts(qRep);
+    const pveAlerts = pickAlerts(pveRep);
+    return [
+      "=== ⚖️ RADAR ANTI-POWER-CREEP — RESUMO EXECUTIVO ===",
+      `Alertas em Eventos Normais: ${evAlerts.length} | Alertas em Quests: ${qAlerts.length} | Alertas em PvE: ${pveAlerts.length}`,
+      "",
+      "--- EVENTOS FORA DA CURVA ---",
+      ...(evAlerts.length ? evAlerts.slice(0, 18) : ["• Nenhum outlier crítico detectado."]),
+      "",
+      "--- QUESTS FORA DA CURVA ---",
+      ...(qAlerts.length ? qAlerts : ["• Todas as Quests dentro da faixa equilibrada."]),
+      "",
+      "--- PvE FORA DA CURVA ---",
+      ...(pveAlerts.length ? pveAlerts.slice(0, 15) : ["• Todos os encontros PvE dentro da faixa equilibrada."])
+    ].join("\n");
+  }
+
+  function wireUnifiedSimUi() {
+    if (typeof document === "undefined") return;
+    const bind = () => {
+      const out = document.getElementById("sim-report");
+      const bindBtn = (id, msg, fn) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.mvSimBound) return;
+        el.dataset.mvSimBound = "1";
+        el.addEventListener("click", async () => {
+          if (out) out.value = msg;
+          const res = await fn();
+          if (out) out.value = res;
+        });
+      };
+      bindBtn("btn-sim-bal-events", "⏳ Auditando todos os eventos normais...", () => runEventBalanceAudit());
+      bindBtn("btn-sim-bal-pve", "⏳ Auditando minions, mini-bosses e bosses PvE...", () => runPveBalanceAudit());
+      bindBtn("btn-sim-power-creep", "⏳ Gerando Radar Anti-Power-Creep...", () => runAntiPowerCreepSummary());
+
+      const sbBtn = document.getElementById("btn-open-gm-sandbox");
+      if (sbBtn && !sbBtn.dataset.mvSimBound) {
+        sbBtn.dataset.mvSimBound = "1";
+        sbBtn.addEventListener("click", () => {
+          document.querySelector('.tab-btn[data-tab="gm"]')?.click();
+          setTimeout(() => {
+            const gmTabs = document.querySelectorAll('#pane-gm button, #gm-content button');
+            for (const b of gmTabs) {
+              if (/sandbox/i.test(b.textContent || "")) { b.click(); break; }
+            }
+          }, 120);
+        });
+      }
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind, { once: true });
+    else bind();
+  }
+
+  wireUnifiedSimUi();
+
+  return { runBulkLifeAnalysis, runBulkWarAnalysis, runSystemsSmokeAudit, runSingleFullRunDetailed, runClassTournament7x7, runSkillBalanceAudit, runItemBalanceAudit, runQuestBalanceAudit, runEventBalanceAudit, runPveBalanceAudit, runAntiPowerCreepSummary };
 })();

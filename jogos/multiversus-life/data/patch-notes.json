@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.8.7 — Juice e Animações por Família nas Habilidades Ativas",
+  "version": "Beta v2.8.8 — Central Unificada de Simulação & Radar Anti-Power-Creep",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.8",
+      "date": "16/12/2026",
+      "title": "Central Unificada de Simulação & Radar Anti-Power-Creep",
+      "changes": [
+        "Aba de Simulador reorganizada em 4 blocos claros (Combate & Torneios, Vidas & Guerra 14d, Balanceamento Anti-Power-Creep e Integridade/Manutenção) com atalho direto para o Sandbox Isolado do GM.",
+        "Adicionados Balanceador de Eventos Normais (cobrindo os 41+ eventos de events.json, Pacote C e Expansão), Balanceador PvE (minions, mini-bosses e bosses) e Radar Anti-Power-Creep consolidado em engine/bulk-sim.js."
+      ]
+    },
     {
       "id": "v2.8.7",
       "date": "16/12/2026",
