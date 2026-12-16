@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.7.7 — Fila de Eventos e Ritmo de Leitura da Crônica",
+  "version": "Beta v2.7.8 — Contexto de Decisão e Ações de Base na Central",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.7.8",
+      "date": "16/12/2026",
+      "title": "Contexto de Decisão e Ações de Base na Central",
+      "changes": [
+        "Eventos de escolha abrem no topo do painel com o contexto recente da jornada, momento e local, evitando que o resumo fique fora da área visível.",
+        "Espionar Base, Atacar Base e Mercenários também aparecem na central de ações do Lobby, com alvo selecionável, efeitos/custos e disponibilidade; central e dossiê compartilham as validações, inclusive o bloqueio com evento ativo ou enfileirado, e o consumo de período.",
+        "Ataque direto à base agora é bloqueado quando o HP de combate está indisponível ou insuficiente para pagar o custo mantendo 10 HP; layout do dossiê e dos botões foi ajustado para leitura e quebra de texto."
+      ]
+    },
     {
       "id": "v2.7.7",
       "date": "16/12/2026",

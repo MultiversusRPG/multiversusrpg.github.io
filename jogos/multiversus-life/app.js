@@ -612,6 +612,8 @@
 
   const popupEl = document.getElementById("mv-popup");
   const popupBody = document.getElementById("mv-popup-body");
+  let centralBaseTargetId = "";
+  let renderedDecisionEventKey = "";
   popupEl?.addEventListener("click", (e) => { if (e.target === popupEl && !RUN?.pendingEvent) popupEl.classList.add("hidden"); });
 
   function openRivalDossier(r) {
@@ -1064,6 +1066,50 @@
   }
 
 
+  function buildCentralBaseActionsHtml(run) {
+    const rivals = (run.rivals || []).filter((rival) => rival.alive && !rival.surrendered);
+    if (!rivals.length) {
+      return `<section class="base-actions-central"><strong>AÇÕES DE BASE RIVAL</strong><p>Nenhum rival disponível para estas ações.</p></section>`;
+    }
+
+    const target = rivals.find((rival) => String(rival.id) === centralBaseTargetId) || rivals[0];
+    centralBaseTargetId = String(target.id);
+    const intel = window.MVLife?.Intel;
+    const actions = [
+      { mode: "spy", icon: "👁️", label: "Espionar Base", detail: "Consome o período; ganha Info e aumenta exposição." },
+      { mode: "attack", icon: "💥", label: "Atacar Base", detail: "Consome o período; custa 9% do HP máximo.", className: "dossier-action-attack" },
+      { mode: "hire", icon: "💰", label: "Mercenários", detail: "Consome o período; custa 25 Unidades; uma vez por dia.", className: "dossier-action-hire" }
+    ];
+    const options = rivals.map((rival) => {
+      const info = Math.max(Number(rival.info) || 0, Number(rival.infoKnown) || 0);
+      const baseKnown = Boolean(rival.base?.discovered || rival.hideoutFound || info >= 50);
+      const name = info >= 25 ? rival.name : `Competidor`;
+      const location = baseKnown ? (rival.base?.zone || rival.zone || "localização conhecida") : "base não localizada";
+      return `<option value="${escapeHtml(rival.id)}" ${String(rival.id) === centralBaseTargetId ? "selected" : ""}>${escapeHtml(name)} — ${escapeHtml(location)}</option>`;
+    }).join("");
+    const buttons = actions.map((action) => {
+      const availability = intel?.getRivalBaseActionAvailability
+        ? intel.getRivalBaseActionAvailability(run, target.id, action.mode)
+        : { ok: false, reason: "Ações de base indisponíveis." };
+      const detail = availability.ok ? action.detail : availability.reason;
+      return `<button type="button" class="btn dossier-action-btn ${action.className || ""}" data-base-act="${escapeHtml(target.id)}:${action.mode}" ${availability.ok ? "" : "disabled"} title="${escapeHtml(availability.reason)}" aria-disabled="${!availability.ok}">
+        <span class="dossier-action-icon">${action.icon}</span>
+        <span class="dossier-action-copy"><strong>${action.label}</strong><small>${escapeHtml(detail)}</small></span>
+      </button>`;
+    }).join("");
+
+    return `<section class="base-actions-central">
+      <div class="base-actions-central-heading">
+        <strong>🏕️ AÇÕES DE BASE RIVAL</strong>
+        <small>Escolha um alvo. Uma ação consome o período; Mercenários também custam 25 Unidades.</small>
+      </div>
+      <label class="base-actions-central-target">Rival
+        <select id="sel-base-action-target" class="ca-sel">${options}</select>
+      </label>
+      <div class="dossier-actions base-actions-central-grid">${buttons}</div>
+    </section>`;
+  }
+
   function buildWarUnifiedMenuHtml(run) {
     if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night") || (run.warPeriod === "dia0" && !run.warTutorialDone)) return "";
     if (window.MVLife?.PvE?.ensurePveState) window.MVLife.PvE.ensurePveState(run);
@@ -1162,6 +1208,7 @@
       ? visJewels.map((j) => j.icon + ' <b>' + j.name + '</b>: ' + (j.claimed ? '✔ Sua' : (j.claimedBy ? ('⚠️ Com ' + j.claimedBy) : (j.lost ? '💔 Perdida' : (j.despawned ? '🌀 Despawnou' : ('📍 ' + j.zone + ' (' + (j.progress || 0) + '/3)')))))).join(" • ")
       : "Nenhuma Joia rastreada ainda (use Investigar Pistas).";
     const corpseInfo = (eg?.corpses || []).filter((c) => !c.looted).map((c) => '💀 ' + c.name + ' (' + c.zone + ')').join(" • ") || "Nenhum cadáver ativo.";
+    const baseActionsHtml = buildCentralBaseActionsHtml(run);
 
     const consultPanel = infoOpen ? (
       '<div class="radar-grid-v3">' +
@@ -1189,6 +1236,7 @@
         (isNight ? 'Escolha 1 ação noturna (avança para o próximo dia). Invasões só funcionam em esconderijos descobertos.' : 'Escolha 1 ação da Manhã (avança para a Noite). Todas as ações abaixo compartilham o mesmo turno.') +
       '</div>' +
       '<div class="action-grid">' + mainBtns + '</div>' +
+      baseActionsHtml +
       (ctxBtns.length ? ('<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.28);"><div style="font-size:10.5px;color:var(--tech);font-weight:700;margin-bottom:6px;">📍 OPORTUNIDADES EM ' + String(run.currentZone || "").toUpperCase() + ' (CONSOMEM O PERÍODO):</div><div class="action-grid">' + ctxBtns.join("") + '</div></div>') : '') +
       instantBar +
       '<div style="margin-top:8px;display:flex;justify-content:flex-end;">' +
@@ -1223,6 +1271,8 @@
       featuredMessageVisible = 0;
       featuredMessageText = "";
       featuredMessageStartedAt = 0;
+      renderedDecisionEventKey = "";
+      centralBaseTargetId = "";
       runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
@@ -1793,8 +1843,12 @@ ${RUN.classId ? `<div class="skill-list-item">
     animateFeaturedMessage(RUN, latest);
     scheduleQueuedEvent(RUN, latest);
 
+    if (!RUN.pendingEvent) renderedDecisionEventKey = "";
+
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
+      const decisionEventKey = `${RUN.phase}:${RUN.pendingEvent.id || ""}:${RUN.pendingEvent.renderedText || ""}`;
+      const isNewDecisionEvent = decisionEventKey !== renderedDecisionEventKey;
       const npcImgHtml = RUN.pendingEvent.npcImg
         ? `<div class="npc-event-head"><img src="${RUN.pendingEvent.npcImg}" class="npc-event-img" onerror="this.remove()" /><div><small style="color:var(--amber);">ENCONTRO LOCAL</small><br/><strong style="color:#fff;font-size:15px;">${RUN.pendingEvent.npcName}</strong></div></div>`
         : "";
@@ -1815,6 +1869,8 @@ ${RUN.classId ? `<div class="skill-list-item">
           `).join("")}
         </div>
       `;
+      if (isNewDecisionEvent) popupBody.scrollTop = 0;
+      renderedDecisionEventKey = decisionEventKey;
       if (popupMinimized) setPopupMinimized(true, getPopupDockLabel());
       else {
         document.getElementById("mv-popup-dock")?.classList.add("hidden");
@@ -1859,6 +1915,10 @@ ${RUN.classId ? `<div class="skill-list-item">
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
+    runStage.querySelector("#sel-base-action-target")?.addEventListener("change", (e) => {
+      centralBaseTargetId = e.currentTarget.value;
+      renderRunStage();
+    });
 
     // Bindings da Aventura & Combate
     runStage.querySelectorAll("[data-dos]").forEach((b) => b.addEventListener("click", () => openRivalDossier(RUN.rivals[Number(b.dataset.dos)])));
@@ -2677,7 +2737,8 @@ ${RUN.classId ? `<div class="skill-list-item">
       const res = window.MVLife.Run.executeDossierBaseAction(RUN, rId, mode);
       if (!res.ok) {
         alert(res.msg);
-        openDossierModal(rId);
+        if (bAct.closest(".base-actions-central")) renderRunStage();
+        else openDossierModal(rId);
         return;
       }
       popupEl?.classList.add("hidden");

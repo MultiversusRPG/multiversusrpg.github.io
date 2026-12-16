@@ -73,13 +73,22 @@ window.MVLife.Intel = (() => {
     return `${Number(state.day) || 1}:${state.phase}:${state.warPeriod || "period"}`;
   }
 
+  function getBaseAttackHpCost(state) {
+    const hp = Number(state?.fighter?.hp);
+    const hpMax = Number(state?.fighter?.hpMax);
+    if (!Number.isFinite(hp) || !Number.isFinite(hpMax) || hpMax <= 0) return null;
+    return { hp, amount: Math.round(hpMax * 0.09) };
+  }
+
   function getRivalBaseActionAvailability(state, rivalId, mode) {
     const unavailable = (reason) => ({ ok: false, reason });
     if (!state) return unavailable("Run indisponível.");
     if (!["adventure_day", "adventure_night"].includes(state.phase)) {
       return unavailable("Disponível somente durante as ações do Lobby.");
     }
-    if (state.pendingEvent) return unavailable("Resolva o evento pendente antes de agir.");
+    if (state.pendingEvent || state.pendingEventQueue?.length) {
+      return unavailable("Aguarde ou resolva o evento pendente antes de agir.");
+    }
     if (state.warPeriod === "dia0" && !state.warTutorialDone) {
       return unavailable("Conclua o briefing da CPJAUR antes de agir.");
     }
@@ -105,6 +114,11 @@ window.MVLife.Intel = (() => {
       return { ok: true, reason: "Custa 25 Unidades, uma vez por dia, e consome o período." };
     }
     if (mode === "attack") {
+      const hpCost = getBaseAttackHpCost(state);
+      if (!hpCost) return unavailable("HP de combate indisponível para pagar o custo do ataque.");
+      if (hpCost.hp - hpCost.amount < 10) {
+        return unavailable("HP insuficiente: o ataque custa 9% do HP máximo e exige manter pelo menos 10 HP.");
+      }
       return { ok: true, reason: "Consome o período, causa dano à base e custa 9% do seu HP." };
     }
     return { ok: true, reason: "Consome o período; aumenta sua Info e sua exposição." };
@@ -282,9 +296,8 @@ window.MVLife.Intel = (() => {
       dmg = Math.max(16, Math.round((rv.fighter || rv).hpMax * 0.26));
       (rv.fighter || rv).hp = Math.max(5, (rv.fighter || rv).hp - dmg);
     }
-    if (state.fighter) {
-      state.fighter.hp = Math.max(10, state.fighter.hp - Math.round(state.fighter.hpMax * 0.09));
-    }
+    const hpCost = getBaseAttackHpCost(state);
+    state.fighter.hp = Math.max(10, hpCost.hp - hpCost.amount);
     state.chronicle.unshift({
       meta: `Dia ${state.day || 1}`,
       text: `💥 [Cerco Direto à Base!] Você atacou o abrigo de ${lbl} em ${rv.base.zone}: defesas destruídas e rival ferido (-${dmg} HP, você levou -9% HP nas armadilhas).`,
@@ -493,9 +506,9 @@ window.MVLife.Intel = (() => {
       ${rv.alive && !rv.surrendered ? `
         <div class="dossier-actions">
           ${hasBaseIntel ? `
-            ${baseActionButton("spy", "👁️", "Espionar Base", "Ganha Info; aumenta sua exposição.")}
-            ${baseActionButton("attack", "💥", "Atacar Base", "Reduz HP da base e do rival; custa HP.", "dossier-action-attack")}
-            ${baseActionButton("hire", "💰", "Mercenários", "25 Uni • uma contratação por dia.", "dossier-action-hire")}
+            ${baseActionButton("spy", "👁️", "Espionar Base", "Consome o período; ganha Info e aumenta exposição.")}
+            ${baseActionButton("attack", "💥", "Atacar Base", "Consome o período; fere a base e o rival; custa 9% do HP máximo.", "dossier-action-attack")}
+            ${baseActionButton("hire", "💰", "Mercenários", "Consome o período; custa 25 Uni; uma contratação por dia.", "dossier-action-hire")}
           ` : ""}
           ${state.kidnappedAlly?.alive ? `<button type="button" class="btn btn-green" data-send-kidnapped="${rv.id}">🫂 Enviar ${state.kidnappedAlly.name} (${state.kidnappedAlly.potential})</button>` : ""}
         </div>` : ""}
