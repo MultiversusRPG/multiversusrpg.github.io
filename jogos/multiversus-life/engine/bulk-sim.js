@@ -937,6 +937,18 @@ window.MVLife.BulkSim = (() => {
       const u = Number(fx?.unidades || fx?.uni || 0);
       if (u > 0) uni += u;
       else if (u < 0) risk += Math.round(Math.abs(u) * 0.4);
+      const hpPct = Number(obj.healHpPct || 0);
+      const nxPct = Number(obj.healNxPct || 0);
+      const infoG = Number(obj.infoGain || 0);
+      const expMod = Number(obj.exposureAdd || 0);
+      const dragonG = Number(obj.endgameHook?.dragonAdd || obj.questRewards?.dragonAdd || 0);
+      if (hpPct > 0) gain += Math.round(hpPct * 0.6);
+      if (nxPct > 0) gain += Math.round(nxPct * 0.5);
+      if (infoG > 0) gain += Math.round(infoG * 0.7);
+      if (dragonG > 0) gain += Math.round(dragonG * 0.9);
+      if (expMod > 0) risk += Math.round(expMod * 0.8);
+      else if (expMod < 0) gain += Math.round(Math.abs(expMod) * 0.6);
+      if (obj.scheduleNext) extra += 6;
       if (obj.item || obj.dropItem || obj.grantItem || obj.activeSkill || obj.passiveSkill || obj.skill) extra += 18;
       if (obj.combat || obj.enemy || obj.startCombat) risk += 12;
       return { gain, uni, risk, extra };

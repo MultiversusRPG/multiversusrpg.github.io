@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.21 — Ajuste Geral de Escudos no Simulador, Régua de Itens & Outliers Rank B",
+  "version": "Beta v2.10.22 — Balanceamento de Eventos Reativos & Leitura de Efeitos de Lobby",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.22",
+      "date": "16/12/2026",
+      "title": "Balanceamento de Eventos Reativos & Leitura de Efeitos de Lobby",
+      "changes": [
+        "Rebalanceados os 3 eventos reativos acima da curva em eventos-final.json (O Retorno do Corretor, O Olheiro da D.R.A.G.O.N. e Escolta de Dossiê da D.R.A.G.O.N.) com ganhos moderados e risco/custo tático.",
+        "Atualizado scoreEventChoices em engine/bulk-sim.js para contabilizar healHpPct, healNxPct, infoGain, exposureAdd, endgameHook e scheduleNext."
+      ]
+    },
     {
       "id": "v2.10.21",
       "date": "16/12/2026",

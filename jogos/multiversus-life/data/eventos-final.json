@@ -182,8 +182,9 @@
         {
           "label": "Cobrar o pagamento em Unidades e contatos de rota",
           "effects": {
-            "unidades": 28,
-            "experiencia": 8
+            "unidades": 16,
+            "experiencia": 5,
+            "saude": -4
           },
           "temp": {
             "ambicao": 1
@@ -202,9 +203,9 @@
         {
           "label": "Pedir treino prático de evasão contra patrulhas da CPJAUR",
           "effects": {
-            "atletismo": 8,
-            "vontade": 8,
-            "experiencia": 6
+            "atletismo": 5,
+            "vontade": 5,
+            "experiencia": 4
           },
           "temp": {
             "justica": 1
@@ -314,9 +315,9 @@
             }
           },
           "effects": {
-            "atletismo": 6,
-            "vontade": 6,
-            "experiencia": 8
+            "atletismo": 4,
+            "vontade": 4,
+            "experiencia": 5
           },
           "temp": {
             "justica": 2
@@ -338,8 +339,9 @@
         {
           "label": "Vender a localização do olheiro para um corretor da CPJAUR",
           "effects": {
-            "unidades": 24,
-            "experiencia": 6
+            "unidades": 14,
+            "experiencia": 4,
+            "saude": -5
           },
           "temp": {
             "ambicao": 2
@@ -387,9 +389,10 @@
         {
           "label": "Cobrir a retaguarda até o ponto de extração",
           "effects": {
-            "vontade": 8,
-            "amizade": 6,
-            "experiencia": 8
+            "vontade": 5,
+            "amizade": 4,
+            "experiencia": 5,
+            "saude": -5
           },
           "temp": {
             "justica": 2,
@@ -417,9 +420,10 @@
             }
           },
           "effects": {
-            "arcanismo": 8,
-            "experiencia": 10,
-            "unidades": 14
+            "arcanismo": 5,
+            "experiencia": 6,
+            "unidades": 8,
+            "saude": -4
           },
           "temp": {
             "ambicao": 2,
