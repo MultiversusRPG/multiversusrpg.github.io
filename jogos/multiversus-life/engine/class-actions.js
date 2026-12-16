@@ -111,6 +111,7 @@ window.MVLife.ClassActions = (() => {
   }
 
   function teleportWithSelo(state, targetZoneName) {
+    const _freeTp = Boolean(window.MVLife?.SystemEffects?.getWarModifiers?.(state)?.freeTeleport);
     if (!targetZoneName || targetZoneName === state.currentZone) return { ok: false, msg: "Escolha um setor diferente do atual." };
     const zObj = (state.adventureMap || state.mapAreas || []).find((z) => z.name === targetZoneName && !z.collapsed);
     if (!zObj) return { ok: false, msg: "Setor indisponível ou colapsado." };

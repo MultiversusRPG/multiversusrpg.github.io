@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.10 — Fix Joia do Desejo, Teleporte Grátis (System Points) & Conquistador de Sistemas",
+  "version": "Beta v2.10.11 — Teleporte Grátis Real, Ações Livres em Combate & Fuga de Joias",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.11",
+      "date": "16/12/2026",
+      "title": "Teleporte Grátis Real, Ações Livres em Combate & Fuga de Joias",
+      "changes": [
+        "Atualizado teleportWithSelo em engine/class-actions.js para permitir Teleporte Grátis (0 SP) quando SystemEffects.getWarModifiers(state).freeTeleport estiver ativo (Joia da Energia).",
+        "Conectada a barra de Ações Livres das Joias e do arsenal-final.json (buildCombatEffectsBarHtml) no modal de combate.",
+        "Joias agora escapam dos 2 primeiros colapsos de área saltando para outro setor aberto em vez de se perderem cedo."
+      ]
+    },
     {
       "id": "v2.10.10",
       "date": "16/12/2026",
