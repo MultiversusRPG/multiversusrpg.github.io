@@ -381,9 +381,9 @@
       "pgBonus": 4,
       "defBonus": 8,
       "desc": "+8 Redução Real e +4 PG em trocas físicas.",
-      "hp": 22,
-      "def": 6,
-      "pg": 3,
+      "hp": 14,
+      "def": 4,
+      "pg": 2,
       "rpDesc": "Cicatrizes de treinos brutais endureceram seu corpo como ferro temperado nas ruas da Dimensão X.",
       "effectText": "Vida: -15% perda de Saúde • Combate: +3 Def fixa.",
       "tags": [
@@ -395,7 +395,7 @@
           "saudeProtect": 0.15
         },
         "combat": {
-          "defFlat": 3
+          "defFlat": 2
         }
       }
     },
@@ -406,9 +406,9 @@
       "pgBonus": 5,
       "defBonus": 3,
       "desc": "+5 PG em Contra-Ataque/Coordenação, +4 PG base, +3 Redução.",
-      "pg": 4,
-      "def": 2,
-      "hp": 6,
+      "pg": 5,
+      "def": 3,
+      "hp": 10,
       "rpDesc": "Seus pés reagem meio segundo antes do pensamento — instinto moldado por quem nunca pôde errar uma esquiva.",
       "effectText": "Vida: +12% Atletismo nos ciclos • Guerra: -2% Exposição noturna.",
       "tags": [
@@ -597,7 +597,7 @@
       "value": 16,
       "attr": "mente",
       "desc": "Duradoura (3 turnos): +16 Redução Real e regenera +4% HP por turno.",
-      "cost": 23,
+      "cost": 25,
       "rpDesc": "Um domo translúcido de Éter condensado que lembra os protocolos de sobrevivência dos primeiros convocados.",
       "effectText": "Combate: ergue Barreira Ativa e devolve +4 NX ao ativar.",
       "tags": [
@@ -606,8 +606,8 @@
       ],
       "hooks": {
         "active": {
-          "shieldPct": 0.14,
-          "nxRefund": 4,
+          "shieldPct": 0.09,
+          "nxRefund": 2,
           "cooldown": 2
         }
       }

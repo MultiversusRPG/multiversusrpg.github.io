@@ -169,7 +169,7 @@
         "stealth",
         "shadow"
       ],
-      "def": 2,
+      "def": 3,
       "desc": "Movimentação econômica que deixa menos rastros (+2 Def, -2% Exposição noturna).",
       "hooks": {
         "war": {
@@ -177,7 +177,9 @@
         }
       },
       "rpDesc": "Hábito de quem aprendeu a atravessar becos vigiados sem acordar nem os sensores mais sensíveis.",
-      "effectText": "Guerra: -2% Exposição noturna."
+      "effectText": "Guerra: -2% Exposição noturna.",
+      "pg": 3,
+      "hp": 8
     },
     {
       "id": "pas_fin_fluxo_frio",
@@ -199,11 +201,13 @@
           }
         },
         "combat": {
-          "nxOnDefend": 6
+          "nxOnDefend": 4
         }
       },
       "rpDesc": "Respiração ritmada que transforma a defensiva em momento de recarga de Energia Nexus.",
-      "effectText": "Vida: +15% Arcanismo • Combate: +6 NX ao Defender."
+      "effectText": "Vida: +15% Arcanismo • Combate: +6 NX ao Defender.",
+      "pg": 4,
+      "hp": 10
     },
     {
       "id": "pas_fin_vontade_inabalavel",

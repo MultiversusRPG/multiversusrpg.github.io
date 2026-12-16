@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.22 — Balanceamento de Eventos Reativos & Leitura de Efeitos de Lobby",
+  "version": "Beta v2.10.23 — Ajuste Fino de Ativas Defensivas & Passivas de Destaque",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.23",
+      "date": "16/12/2026",
+      "title": "Ajuste Fino de Ativas Defensivas & Passivas de Destaque",
+      "changes": [
+        "Calibrados custos, escudos, curas e reembolsos de Barreira de Éter (3t), Energia Reversa, Égide de Atena (3t) e Fúria da Legião Romana.",
+        "Ajustados bônus de combate das passivas Pele Endurecida, Contenção da CPJAUR, Foco Perfurante (Zoldrack), Fluxo da Zona e Voto Inquebrável, além de reforço leve em Passo Silencioso, Fluxo Frio de Nexus e Reflexo Predatório."
+      ]
+    },
     {
       "id": "v2.10.22",
       "date": "16/12/2026",

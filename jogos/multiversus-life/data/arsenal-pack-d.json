@@ -425,9 +425,9 @@
       "icon": "💚",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 25,
+      "cost": 27,
       "bonusPg": 8,
-      "healPct": 16,
+      "healPct": 11,
       "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 16% do HP Máximo em combate e limpa queimaduras.",
       "mult": 1.02,
       "rpDesc": "Arte rara dos feiticeiros de Kurushimu: multiplicar energia negativa por si mesma até florescer cura pura no corpo.",
@@ -438,8 +438,8 @@
       ],
       "hooks": {
         "active": {
-          "shieldPct": 0.16,
-          "nxRefund": 5,
+          "shieldPct": 0.1,
+          "nxRefund": 3,
           "cooldown": 2
         }
       }
@@ -579,10 +579,10 @@
       "icon": "🛡️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 25,
+      "cost": 27,
       "bonusPg": 8,
       "duration": 3,
-      "shieldPct": 16,
+      "shieldPct": 11,
       "desc": "Escudo sagrado por 3 turnos: reduz dano recebido com barreira sustentada contra golpes pesados e chefes.",
       "mult": 1.04,
       "rpDesc": "O brilho dourado da estratégia grega: sustenta o portador diante de chefes e golpes que partiriam mortais ao meio.",
@@ -593,8 +593,8 @@
       ],
       "hooks": {
         "active": {
-          "shieldPct": 0.22,
-          "nxRefund": 4,
+          "shieldPct": 0.14,
+          "nxRefund": 2,
           "cooldown": 3
         }
       }
@@ -682,8 +682,8 @@
       "icon": "🦅",
       "universe": "Itália • Roma",
       "scale": "anti-exercito",
-      "cost": 23,
-      "bonusPg": 25,
+      "cost": 25,
+      "bonusPg": 18,
       "desc": "Avanço disciplinado de aço e feitiçaria imperial que esmaga formações e alvos em campo aberto.",
       "rpDesc": "A marcha implacável de Roma antiga fundida à feitiçaria imperial — feita para quebrar fileiras sem recuar um passo.",
       "effectText": "Combate: +25% Quebra-Guarda e ergue Barreira Ativa ao avançar.",
@@ -693,8 +693,8 @@
       ],
       "hooks": {
         "active": {
-          "breakGuard": 0.25,
-          "shieldPct": 0.12,
+          "breakGuard": 0.18,
+          "shieldPct": 0.08,
           "cooldown": 2
         }
       }
@@ -763,7 +763,7 @@
       "icon": "⚡",
       "category": "COMBATE",
       "universe": "Kurushimu • Jujutsu",
-      "pg": 11,
+      "pg": 8,
       "nx": 16,
       "desc": "Concentração absoluta em combate (+11 PG, +16 NX Máximo).",
       "rpDesc": "O estado de silêncio absoluto pós-Kokusen: o mundo desacelera e cada golpe encontra o tempo perfeito.",
@@ -774,10 +774,10 @@
       ],
       "hooks": {
         "combat": {
-          "costFlatDelta": -2,
+          "costFlatDelta": -1,
           "dmgVsLowHp": {
             "threshold": 0.35,
-            "pgPct": 0.12
+            "pgPct": 0.08
           }
         }
       }
@@ -815,11 +815,11 @@
       "icon": "⚖️",
       "category": "SOCIAL",
       "universe": "Grécia",
-      "def": 4,
-      "hp": 16,
+      "def": 3,
+      "hp": 12,
       "nx": 10,
       "desc": "Poder da Lei dos Votos grega (+9 Def, +18 HP, +10 NX).",
-      "pg": 5,
+      "pg": 3,
       "rpDesc": "Sob a Lei dos Votos da Grécia, uma promessa selada na alma se torna mais dura que qualquer escudo de bronze.",
       "effectText": "Vida: -20% perda de Saúde • Combate: +6 NX ao Defender.",
       "tags": [
@@ -831,7 +831,7 @@
           "saudeProtect": 0.2
         },
         "combat": {
-          "nxOnDefend": 6
+          "nxOnDefend": 3
         }
       }
     },
@@ -923,11 +923,11 @@
       "icon": "🛰️",
       "category": "TECNICA",
       "universe": "CPJAUR",
-      "def": 5,
+      "def": 3,
       "nx": 14,
       "desc": "Protocolo defensivo anti-anomalia (+10 Def, +14 NX).",
-      "pg": 5,
-      "hp": 16,
+      "pg": 3,
+      "hp": 12,
       "rpDesc": "Protocolo de contenção usado por agentes de campo da CPJAUR para suportar anomalias de alto risco.",
       "effectText": "Guerra: +4% Info • Combate: +6 NX ao Defender e +3 Def fixa.",
       "tags": [
@@ -939,8 +939,8 @@
           "infoGainBonus": 4
         },
         "combat": {
-          "nxOnDefend": 6,
-          "defFlat": 3
+          "nxOnDefend": 3,
+          "defFlat": 2
         }
       }
     },
@@ -950,10 +950,10 @@
       "icon": "💠",
       "category": "MAGICA",
       "universe": "Dimensão X • Arcano",
-      "pg": 7,
-      "pierce": 0.14,
+      "pg": 5,
+      "pierce": 0.1,
       "desc": "Comprime feitiços em linha fina (+7 PG, +14% Perfuração).",
-      "hp": 12,
+      "hp": 8,
       "def": 2,
       "rpDesc": "Em vez de espalhar poder, você afia cada feitiço até a espessura de uma agulha feita para atravessar barreiras.",
       "effectText": "Combate: -2 custo de NX em Ativas e +8% PG em combate.",
@@ -963,8 +963,8 @@
       ],
       "hooks": {
         "combat": {
-          "costFlatDelta": -2,
-          "pgPct": 0.08
+          "costFlatDelta": -1,
+          "pgPct": 0.05
         }
       }
     },
