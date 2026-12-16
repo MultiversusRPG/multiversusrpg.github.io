@@ -256,7 +256,12 @@
   function renderDuelUI() {
     if (!duel) return;
     const { player: p, enemy: e } = duel;
-    const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
+    const pct = (v, m) => {
+      const value = Number(v), maximum = Number(m);
+      return Number.isFinite(value) && Number.isFinite(maximum) && maximum > 0
+        ? Math.max(0, Math.min(100, Math.round((value / maximum) * 100)))
+        : 0;
+    };
 
     document.getElementById("duel-bars").innerHTML = `
       <div class="fighter-box">
@@ -1486,14 +1491,27 @@ ${RUN.classId ? `<div class="skill-list-item">
     } else if (RUN.phase === "adventure_day" || RUN.phase === "adventure_night") {
       mainActionHtml = buildWarUnifiedMenuHtml(RUN);
     } else if (RUN.phase === "combat" && RUN.activeCombat) {
+      const c = RUN.activeCombat;
+      const roundNumber = (Number(c.turn) || 0) + 1;
+      const p = window.MVLife.Stats.getCombatFighterDisplay(c.player || RUN.fighter, "Você");
+      const e = window.MVLife.Stats.getCombatFighterDisplay(c.enemy, "Rival desconhecido");
+      const pHp = window.MVLife.Stats.getCombatHpDisplay(p);
+      const eHp = window.MVLife.Stats.getCombatHpDisplay(e);
+      const pNexus = window.MVLife.Stats.getCombatNexusDisplay(p);
+      const eNexus = window.MVLife.Stats.getCombatNexusDisplay(e);
+      const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
+      const knowledge = window.MVLife.Stats.getCombatKnowledgeDisplay(e, p.infoKnown);
+      const info = knowledge.info;
+      const showName = info >= 25;
+      const showClassPot = info >= 50;
+      const showFull = knowledge.unlocked;
       const _cbMin = Boolean(window._mvCombatMinimized);
-      const _cbEnAv = (Number(RUN.activeCombat.player?.infoKnown || 0) >= 25 && (RUN.activeCombat.enemy?.avatarImg || RUN.activeCombat.enemy?.avatarUrl))
-        ? '<img src="' + (RUN.activeCombat.enemy.avatarImg || RUN.activeCombat.enemy.avatarUrl) + '" class="cb-av-pic" onerror="this.remove()" />'
+      const _cbEnAv = (info >= 25 && (c.enemy?.avatarImg || c.enemy?.avatarUrl))
+        ? '<img src="' + escapeHtml(c.enemy.avatarImg || c.enemy.avatarUrl) + '" class="cb-av-pic" onerror="this.remove()" />'
         : '';
-      const _cbPlAv = safeRunAv ? '<img src="' + safeRunAv + '" class="cb-av-pic" onerror="this.remove()" />' : '';
-      const _cc = RUN.activeCombat.lastClashCard;
-      const _postureTip = window.MVLife?.WarNarrative?.getPostureHint ? window.MVLife.WarNarrative.getPostureHint(RUN.activeCombat) : "";
-      const _rp = RUN.activeCombat.lastRoundPopup;
+      const _cbPlAv = safeRunAv ? '<img src="' + escapeHtml(safeRunAv) + '" class="cb-av-pic" onerror="this.remove()" />' : '';
+      const _cc = c.lastClashCard;
+      const _rp = c.lastRoundPopup;
       const _roundBannerHtml = (_cc && !window._mvHideRoundPop && window.MVLife?.WarNarrative?.buildClashCardHtml)
         ? ('<div class="cb-clash-wrap">' + window.MVLife.WarNarrative.buildClashCardHtml(_cc, false) + '</div>')
         : (_rp && !window._mvHideRoundPop) ? (
@@ -1508,24 +1526,6 @@ ${RUN.classId ? `<div class="skill-list-item">
           '<div class="cb-rp-lines">' + (_rp.lines || []).map((l) => '<div>• ' + l + '</div>').join('') + '</div>' +
         '</div>'
       ) : '';
-      const c = RUN.activeCombat;
-      const p = window.MVLife.Stats.getCombatFighterDisplay(c.player || RUN.fighter, "Você");
-      const e = window.MVLife.Stats.getCombatFighterDisplay(c.enemy, "Rival desconhecido");
-      const pHp = window.MVLife.Stats.getCombatHpDisplay(p);
-      const eHp = window.MVLife.Stats.getCombatHpDisplay(e);
-      const pNexus = window.MVLife.Stats.getCombatNexusDisplay(p);
-      const eNexus = window.MVLife.Stats.getCombatNexusDisplay(e);
-      const pct = (v, m) => Math.max(0, Math.min(100, Math.round((v / m) * 100)));
-      const info = Number(p.infoKnown) || 0;
-      const showName = info >= 25;
-      const showClassPot = info >= 50;
-      const showFull = info >= 75;
-
-      // Calcula setas visuais atuais (Iniciativa nas 2 primeiras rodadas + Ações Livres / Selos ativos)
-      const pInitArrow = (c.turn < 2 && c.initiator === "player") ? 1 : 0;
-      const eInitArrow = (c.turn < 2 && c.initiator === "enemy") ? 1 : 0;
-      const pArrows = pInitArrow + (c.pendingPlayerArrow || 0);
-      const eArrows = eInitArrow + (c.pendingEnemyArrow || 0);
 
       // Descobre qual é o ataque mais forte do jogador (Corpo vs Poder vs Sentidos)
       const atkScores = [
@@ -1537,34 +1537,97 @@ ${RUN.classId ? `<div class="skill-list-item">
 
       // Recomendação tática por Informação (>= 30%)
       const hint = !c.ended && c.player && c.enemy ? window.MVLife.Combat.getTacticalHint?.(c) : null;
+      const enemyPosture = window.MVLife?.WarNarrative?.getCombatPostureDisplay
+        ? window.MVLife.WarNarrative.getCombatPostureDisplay(c)
+        : { key: "unknown", label: "Leitura pendente" };
+      const _postureTip = info >= 30 && window.MVLife?.WarNarrative?.getPostureHint
+        ? window.MVLife.WarNarrative.getPostureHint(c)
+        : "";
       const isAssassin = p.cls?.id === "sombra";
       const recBadge = (actKey) => (hint && hint.recommended === actKey) ? `<span class="cb-tag rec">▲ Recomendado (${hint.accuracy}%)</span>` : "";
       const bestBadge = (mode) => bestAtk === mode ? `<span class="cb-tag best">★ MAIS FORTE</span>` : "";
 
-      const enemySkillsHtml = showFull
-        ? `<div style="margin-top:6px;font-size:11px;color:#fda4af;"><b>Habilidades:</b> ${e.cls.fixedSkill.split("(")[0].trim()}${e.actives.length ? " • " + e.actives.slice(0,2).map(x => x.name).join(", ") : ""}</div>`
-        : `<div style="margin-top:6px;font-size:11px;color:#64748b;"><b>Habilidades:</b> ??? (Requer 75% Info — atual: ${info}%)</div>`;
+      const enemySkillsHtml = knowledge.unlocked
+        ? `<div class="cb-skill-catalog">
+            <strong>Habilidades catalogadas</strong>
+            ${knowledge.knownSkills.length
+              ? `<div class="cb-skill-list">${knowledge.knownSkills.map((skill) => `<span class="cb-skill-chip"><small>${escapeHtml(skill.category)}</small>${escapeHtml(skill.name)}</span>`).join("")}</div>`
+              : `<p class="cb-skill-unknown">Nenhuma técnica identificada no catálogo.</p>`}
+            ${knowledge.hiddenCount > 0 ? `<small class="cb-skill-hidden">${knowledge.hiddenCount} habilidade(s) ainda não catalogada(s).</small>` : ""}
+          </div>`
+        : `<div class="cb-skill-catalog is-locked">
+            <strong>Catálogo de habilidades</strong>
+            <p class="cb-skill-unknown">Técnicas ainda ocultas; requer 75% de Info (atual: ${info}%).</p>
+          </div>`;
 
       const pBadges = [
-        pInitArrow > 0 ? `<span class="arrow-badge gold">▲ Iniciativa (${2 - c.turn}t)</span>` : "",
-        (c.pendingPlayerArrow || 0) > 0 ? `<span class="arrow-badge">${"▲".repeat(Math.min(3, c.pendingPlayerArrow))} Buff Ativo</span>` : "",
-        c.pendingSpMode === "vencer" ? `<span class="arrow-badge gold">⚡ Selo Vencer (+3 Atrib)</span>` : "",
         info >= 70 ? `<span class="arrow-badge">🎯 Ponto Fraco Liberado</span>` : ""
       ].filter(Boolean).join("");
-
-      const eBadges = [
-        eInitArrow > 0 ? `<span class="arrow-badge down">▲ Iniciativa Rival</span>` : "",
-        (c.pendingEnemyArrow || 0) < 0 ? `<span class="arrow-badge down">${"▼".repeat(Math.min(3, Math.abs(c.pendingEnemyArrow)))} Debuffado</span>` : "",
-        `<span class="arrow-badge ${info >= 50 ? "gold" : ""}">Info: ${info}%</span>`
-      ].filter(Boolean).join("");
+      const pEffects = window.MVLife.Stats.getCombatEffectsDisplay(p, {
+        pendingEffects: c.pendingPlayerEffects,
+        pendingArrow: c.pendingPlayerArrow,
+        pendingSpMode: c.pendingSpMode,
+        incomingEffects: e.buffs,
+        incomingSource: e.name
+      });
+      const eEffects = window.MVLife.Stats.getCombatEffectsDisplay(e, {
+        pendingEffects: c.pendingEnemyEffects,
+        pendingArrow: c.pendingEnemyArrow,
+        incomingEffects: p.buffs,
+        incomingSource: p.name
+      });
+      const renderParam = (label, value, visible = true) => {
+        const numeric = Number(value);
+        const safeValue = Number.isFinite(numeric) ? numeric : 0;
+        return `<div class="cb-pbox"><span>${label}</span><strong class="${visible ? "" : "unk"}">${visible ? `${attrToRank(safeValue)}<small>${safeValue}</small>` : "?"}</strong></div>`;
+      };
+      const renderVital = (label, current, maximum, percent, barClass, delta, deltaUnit = "") => {
+        const deltaValue = Number(delta);
+        const deltaHtml = Number.isFinite(deltaValue) && deltaValue !== 0
+          ? `<span class="delta-pill ${deltaValue < 0 ? "loss" : "gain"}">${deltaValue > 0 ? "+" : ""}${deltaValue}${deltaUnit}</span>`
+          : "";
+        return `<div class="cb-vital-row">
+          <div class="cb-vital-label"><span>${label}</span><strong>${percent}% <small>(${current}/${maximum})</small>${deltaHtml}</strong></div>
+          <div class="bar-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+            <div class="bar-fill ${barClass}" style="width:${percent}%"></div>
+          </div>
+        </div>`;
+      };
+      const renderEffects = (effects) => `<section class="cb-effects" aria-label="Efeitos ativos">
+        <strong>Efeitos ativos</strong>
+        ${effects.length
+          ? `<div class="cb-effect-list">${effects.map((effect) => `<span class="cb-effect-chip ${effect.tone}">
+              <b>${escapeHtml(effect.name)}</b>${effect.duration ? `<small>${escapeHtml(effect.duration)}</small>` : ""}
+              ${effect.detail ? `<em>${escapeHtml(effect.detail)}</em>` : ""}
+            </span>`).join("")}</div>`
+          : `<small class="cb-effects-empty">Nenhum efeito ativo.</small>`}
+      </section>`;
+      const initiativeRounds = Math.max(0, 2 - (Number(c.turn) || 0));
+      const initiativeLabel = initiativeRounds > 0
+        ? (c.initWinner === "player" ? "Você" : (c.initWinner === "enemy" ? "Rival" : "Em definição"))
+        : "Bônus inicial encerrado";
+      const clashType = c.lastClashCard?.clashType;
+      const advantage = !clashType ? "Aguardando a primeira troca"
+        : (["win", "comeback"].includes(clashType) ? "Vantagem do jogador"
+          : (clashType === "lose" ? "Vantagem do rival" : "Troca equilibrada"));
+      const advantageTone = ["win", "comeback"].includes(clashType)
+        ? "positive"
+        : (clashType === "lose" ? "negative" : "neutral");
+      const postureLabel = info >= 30 ? enemyPosture.label : "Oculta até 30% de Info";
+      const initiativeDetail = c.initWinner && initiativeRounds
+        ? `${initiativeRounds} ${initiativeRounds === 1 ? "rodada restante" : "rodadas restantes"}`
+        : (initiativeRounds ? "Calculada na primeira resolução" : "Sem bônus inicial ativo");
+      const pIdentity = [p.origin.name, p.cls.name, p.archetype && p.archetype !== p.cls.name ? p.archetype : "", `Potencial ${p.potential.code}`]
+        .filter(Boolean).join(" • ");
+      const eClassIdentity = [e.cls.name, e.archetype && e.archetype !== e.cls.name ? e.archetype : ""].filter(Boolean).join(" / ");
 
       mainActionHtml = _cbMin
-      ? '<div class="cb-min-bar"><span>⚔️ <b>COMBATE ATIVO (Rodada ' + c.turn + ')</b> — ' + p.name + ' vs ' + (showName ? e.name : 'Competidor') + '</span><button type="button" id="btn-cb-toggle-min" class="btn btn-rose">⚔️ Expandir Combate (Tela Cheia)</button></div>'
+      ? '<div class="cb-min-bar"><span>⚔️ <b>COMBATE ATIVO (Rodada ' + roundNumber + ')</b> — ' + escapeHtml(p.name) + ' vs ' + escapeHtml(showName ? e.name : 'Competidor') + '</span><button type="button" id="btn-cb-toggle-min" class="btn btn-rose">⚔️ Expandir Combate (Tela Cheia)</button></div>'
       : `
         <div class="cb-fullscreen-overlay">
         <div class="cb-fullscreen-inner">
         <div class="cb-fs-topbar">
-          <span class="beta-badge">⚔️ ARENA DE COMBATE • RODADA ${(c.turn || 0) + 1}</span>
+          <span class="beta-badge">⚔️ ARENA DE COMBATE • RODADA ${roundNumber}</span>
           <div style="display:flex;gap:8px;align-items:center;">
             ${RUN.classId === "berserker" && !p._madnessActive ? '<button type="button" id="btn-cb-madness" class="btn btn-rose" style="padding:5px 10px;font-size:11.5px;">🔥 Ativar Selo de Loucura (+2 ▲▲ / 2× NX)</button>' : ''}
             <button type="button" id="btn-cb-toggle-min" class="btn" style="padding:5px 10px;font-size:11.5px;">🗕 Minimizar (Ver Ficha)</button>
@@ -1572,64 +1635,75 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
         ${_postureTip ? '<div class="cb-posture-bar">👁️ <b>Leitura de Postura:</b> ' + _postureTip + '</div>' : ''}${_roundBannerHtml}
         <div class="side-card" style="border-color:var(--rose);margin:0;">
-          <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${c.turn + 1} <span>Selos: ${p.systemPoints}</span></h4>
+          <h4 class="cb-inner-dup-head">⚔️ CONFRONTO ATIVO — RODADA ${roundNumber} <span>Selos: ${p.systemPoints}</span></h4>
 
           <div class="cb-split">
             <div>
-              <div style="font-size:11px;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">◆ Histórico do Combate (Exposição: ${c.exposure || 0}%)</div>
+              <div class="cb-log-heading">◆ Histórico do Combate <span>Exposição: ${Number(c.exposure) || 0}%</span></div>
               <div class="cb-log-feed" id="run-combat-log">${formatCombatFeedHtml(c.history)}</div>
             </div>
             <div>
+          <div class="cb-tactical-summary" aria-label="Estado tático do confronto">
+            <div class="cb-tactical-item"><small>Iniciativa</small><strong>${escapeHtml(initiativeLabel)}</strong><span>${escapeHtml(initiativeDetail)}</span></div>
+            <div class="cb-tactical-item ${advantageTone}"><small>Última troca</small><strong>${escapeHtml(advantage)}</strong><span>${escapeHtml(c.lastClashCard?.readingText || "O resultado aparecerá após a primeira troca.")}</span></div>
+            <div class="cb-tactical-item"><small>Postura rival</small><strong>${escapeHtml(postureLabel)}</strong><span>${info >= 30 ? escapeHtml(enemyPosture.key === "unknown" ? "Aguardando leitura do próximo movimento." : "Leitura baseada no movimento disponível.") : "Acumule informação para revelar o movimento."}</span></div>
+          </div>
           <div class="cb-top-grid">
             <!-- CARD JOGADOR -->
-            <div class="cb-card">
+            <div class="cb-card player">
               <div class="cb-head">
-                <div>
-                  <div class="cb-name">${p.name}</div>
-                  <div class="cb-sub">${p.origin.name} • ${p.cls.name} • Potencial ${p.potential.code}</div>
+                <div class="cb-identity">
+                  ${_cbPlAv}
+                  <div class="cb-identity-copy">
+                    <div class="cb-name">${escapeHtml(p.name)}</div>
+                    <div class="cb-sub">${escapeHtml(pIdentity)}</div>
+                  </div>
                 </div>
                 <span class="cb-tag">VOCÊ</span>
               </div>
               <div class="cb-params">
-                <div class="cb-pbox"><span>Corpo</span><strong>${attrToRank(p.attrs.corpo)}</strong></div>
-                <div class="cb-pbox"><span>Coord</span><strong>${attrToRank(p.attrs.coordenacao)}</strong></div>
-                <div class="cb-pbox"><span>Sent</span><strong>${attrToRank(p.attrs.sentidos)}</strong></div>
-                <div class="cb-pbox"><span>Mente</span><strong>${attrToRank(p.attrs.mente)}</strong></div>
-                <div class="cb-pbox"><span>Poder</span><strong>${attrToRank(p.attrs.poder)}</strong></div>
+                ${renderParam("Corpo", p.attrs.corpo)}
+                ${renderParam("Coordenação", p.attrs.coordenacao)}
+                ${renderParam("Sentidos", p.attrs.sentidos)}
+                ${renderParam("Mente", p.attrs.mente)}
+                ${renderParam("Poder", p.attrs.poder)}
               </div>
-              <small>HP: ${pHp.percent}% (${pHp.hp}/${pHp.hpMax})${c.lastDeltas?.pHp ? `<span class="delta-pill ${c.lastDeltas.pHp < 0 ? "loss" : "gain"}">${c.lastDeltas.pHp > 0 ? "+" : ""}${c.lastDeltas.pHp}%</span>` : ""}</small>
-              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pHp.percent}%"></div></div>
-              <small>Energia Nexus: ${pNexus.percent}% (${pNexus.nexus}/${pNexus.nexusMax})${c.lastDeltas?.pNx ? `<span class="delta-pill ${c.lastDeltas.pNx < 0 ? "loss" : "gain"}">${c.lastDeltas.pNx > 0 ? "+" : ""}${c.lastDeltas.pNx} NX</span>` : ""}</small>
-              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${pNexus.percent}%"></div></div>
-              <div class="cb-badges">${pBadges || '<span class="cb-sub">Sem modificadores ativos</span>'}</div>
+              ${renderVital("HP", pHp.hp, pHp.hpMax, pHp.percent, "bar-hp", c.lastDeltas?.pHp, "%")}
+              ${renderVital("Energia Nexus", pNexus.nexus, pNexus.nexusMax, pNexus.percent, "bar-nx", c.lastDeltas?.pNx, " NX")}
+              ${pBadges ? `<div class="cb-badges">${pBadges}</div>` : ""}
+              ${renderEffects(pEffects)}
             </div>
 
             <!-- CARD ADVERSÁRIO (REVELADO POR INFO) -->
             <div class="cb-card enemy">
               <div class="cb-head">
-                <div>
-                  ${(() => {
-    const dbN = (LIVE_SYNC?.atlas?.npcs || []).find((n) => n.name === e.name);
-    const eImg = e.avatarImg || dbN?.img || dbN?.iconImg || "";
-    return (showName && eImg) ? `<img src="${eImg}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--rose);float:left;margin-right:8px;" onerror="this.remove()" />` : "";
-  })()}<div class="cb-name" style="color:#fda4af;">${showName ? e.name : "Ser Desconhecido"}</div>
-                  <div class="cb-sub">${showName ? e.origin.name : "Origem ???"} • ${showClassPot ? e.cls.name : "Classe ???"} • ${showClassPot ? "Pot " + e.potential.code : "Pot ???"}</div>
+                <div class="cb-identity">
+                  ${_cbEnAv}
+                  <div class="cb-identity-copy">
+                    <div class="cb-name">${escapeHtml(showName ? e.name : "Ser Desconhecido")}</div>
+                    <div class="cb-sub">${escapeHtml(showName ? e.origin.name : "Origem ???")} • ${escapeHtml(showClassPot ? eClassIdentity : "Classe/arquétipo ???")} • ${showClassPot ? "Pot " + escapeHtml(e.potential.code) : "Pot ???"}</div>
+                  </div>
                 </div>
                 <span class="cb-tag sp">RIVAL</span>
               </div>
               <div class="cb-params">
-                <div class="cb-pbox"><span>Corpo</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.corpo) : "?"}</strong></div>
-                <div class="cb-pbox"><span>Coord</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.coordenacao) : "?"}</strong></div>
-                <div class="cb-pbox"><span>Sent</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.sentidos) : "?"}</strong></div>
-                <div class="cb-pbox"><span>Mente</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.mente) : "?"}</strong></div>
-                <div class="cb-pbox"><span>Poder</span><strong class="${showFull ? "" : "unk"}">${showFull ? attrToRank(e.attrs.poder) : "?"}</strong></div>
+                ${renderParam("Corpo", e.attrs.corpo, showFull)}
+                ${renderParam("Coordenação", e.attrs.coordenacao, showFull)}
+                ${renderParam("Sentidos", e.attrs.sentidos, showFull)}
+                ${renderParam("Mente", e.attrs.mente, showFull)}
+                ${renderParam("Poder", e.attrs.poder, showFull)}
               </div>
-              <small>HP: ${eHp.percent}% (${eHp.hp}/${eHp.hpMax})${c.lastDeltas?.eHp ? `<span class="delta-pill ${c.lastDeltas.eHp < 0 ? "loss" : "gain"}">${c.lastDeltas.eHp > 0 ? "+" : ""}${c.lastDeltas.eHp}%</span>` : ""} • Afin: ${e.affinity > 0 ? "+" : ""}${e.affinity}</small>
-              <div class="bar-track"><div class="bar-fill bar-hp" style="width:${eHp.percent}%"></div></div>
-              <small>Energia Nexus: ${showClassPot ? eNexus.percent + "%" : "???"}</small>
-              <div class="bar-track"><div class="bar-fill bar-nx" style="width:${showClassPot ? eNexus.percent : 50}%"></div></div>
-              ${enemySkillsHtml}
-              <div class="cb-badges">${eBadges}</div>
+              ${renderVital("HP", eHp.hp, eHp.hpMax, eHp.percent, "bar-hp", c.lastDeltas?.eHp, "%")}
+              ${renderVital("Energia Nexus", eNexus.nexus, eNexus.nexusMax, eNexus.percent, "bar-nx", c.lastDeltas?.eNx, " NX")}
+              <div class="cb-affinity">Afinidade <strong>${e.affinity > 0 ? "+" : ""}${e.affinity}</strong></div>
+              <div class="cb-info-panel">
+                <div class="cb-info-heading"><strong>Info sobre o rival</strong><span>${knowledge.info}%</span></div>
+                <div class="bar-track" role="progressbar" aria-label="Info sobre o rival" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${knowledge.info}">
+                  <div class="bar-fill bar-info" style="width:${knowledge.info}%"></div>
+                </div>
+                ${enemySkillsHtml}
+              </div>
+              ${renderEffects(eEffects)}
             </div>
           </div>
 
@@ -3316,6 +3390,14 @@ ${RUN.classId ? `<div class="skill-list-item">
       p._madnessActive = true;
       p._doubleManaRounds = 3;
       RUN.activeCombat.pendingPlayerArrow = (RUN.activeCombat.pendingPlayerArrow || 0) + 2;
+      if (!Array.isArray(RUN.activeCombat.pendingPlayerEffects)) RUN.activeCombat.pendingPlayerEffects = [];
+      RUN.activeCombat.pendingPlayerEffects.push({
+        name: "Selo de Loucura",
+        effectType: "buff",
+        turns: 1,
+        source: "Berserker",
+        context: "Bônus ofensivo desta rodada; ataques consomem o dobro de Energia Nexus"
+      });
       RUN.activeCombat.history.unshift("🔥 [SELO DE LOUCURA ATIVADO!] +2 setinhas ▲▲ ativas por 3 rodadas (ataques custam 2× Nexus)!");
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();

@@ -3,6 +3,17 @@ window.MVLife = window.MVLife || {};
 window.MVLife.Stats = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+  function displayText(value, fallback) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    if (value && typeof value === "object") {
+      for (const key of ["name", "label", "code", "text", "id"]) {
+        if (typeof value[key] === "string" && value[key].trim()) return value[key].trim();
+      }
+    }
+    return fallback;
+  }
+
   function getRankFromPct(pct, rules) {
     const rList = (rules?.ranks && rules.ranks.length) ? rules.ranks : (window.MVLife?._RULES?.ranks?.length ? window.MVLife._RULES.ranks : [
       { code: "E", minPct: 0 }, { code: "D", minPct: 18 }, { code: "C", minPct: 32 },
@@ -153,17 +164,8 @@ window.MVLife.Stats = (() => {
     const originSource = source.origin && typeof source.origin === "object" ? source.origin : {};
     const classSource = source.cls && typeof source.cls === "object" ? source.cls : {};
     const potentialSource = source.potential && typeof source.potential === "object" ? source.potential : {};
+    const archetypeSource = source.archetype && typeof source.archetype === "object" ? source.archetype : {};
     const attrsSource = source.attrs && typeof source.attrs === "object" ? source.attrs : {};
-    const displayText = (value, fallback) => {
-      if (typeof value === "string" && value.trim()) return value.trim();
-      if (typeof value === "number" && Number.isFinite(value)) return String(value);
-      if (value && typeof value === "object") {
-        for (const key of ["name", "label", "code", "text", "id"]) {
-          if (typeof value[key] === "string" && value[key].trim()) return value[key].trim();
-        }
-      }
-      return fallback;
-    };
     const attrs = { ...attrsSource };
     ["corpo", "coordenacao", "sentidos", "mente", "charme", "comando", "poder"].forEach((key) => {
       const value = Number(attrs[key]);
@@ -178,6 +180,10 @@ window.MVLife.Stats = (() => {
           name: displayText(active?.name ?? active?.label ?? active, "Habilidade Ativa")
         }))
       : [];
+    const infoKnown = Number(source.infoKnown ?? source.info);
+    const archetypeValue = source.archetype && typeof source.archetype !== "object"
+      ? source.archetype
+      : (archetypeSource.name ?? archetypeSource.label ?? archetypeSource.id ?? source.archetypeName ?? source.archetypeId);
 
     return {
       ...source,
@@ -192,18 +198,124 @@ window.MVLife.Stats = (() => {
         name: displayText(classSource.name ?? source.className ?? source.classId, "Classe desconhecida"),
         fixedSkill: displayText(classSource.fixedSkill ?? source.fixedSkill, "Técnica não catalogada")
       },
+      archetype: displayText(archetypeValue, ""),
       potential: {
         ...potentialSource,
         code: displayText(potentialValue, "?")
       },
       attrs,
       actives,
-      affinity: Number.isFinite(Number(source.affinity)) ? Number(source.affinity) : 0
+      infoKnown: Number.isFinite(infoKnown) ? clamp(infoKnown, 0, 100) : 0,
+      affinity: Number.isFinite(Number(source.affinity)) ? Number(source.affinity) : 0,
+      systemPoints: Number.isFinite(Number(source.systemPoints)) ? Number(source.systemPoints) : 0
+    };
+  }
+
+  function getCombatEffectsDisplay(fighter, {
+    pendingEffects = [],
+    pendingArrow = 0,
+    pendingSpMode = "",
+    incomingEffects = [],
+    incomingSource = ""
+  } = {}) {
+    const effects = [];
+    let namedPendingCount = 0;
+    const effectNameFallback = {
+      buff_def: "Defesa regenerativa",
+      dot: "Dano contínuo",
+      buff: "Bônus de combate (origem não registrada)",
+      debuff: "Penalidade de combate (origem não registrada)"
+    };
+
+    const addEffect = (effect, incoming = false, pending = false) => {
+      if (!effect || typeof effect !== "object") return;
+      const effectType = String(effect.effectType ?? effect.kind ?? "").toLowerCase();
+      if (incoming && effectType !== "dot") return;
+      if (!incoming && effectType === "dot") return;
+      const tone = ["dot", "debuff", "penalty", "negative"].includes(effectType)
+        ? "negative"
+        : (["buff", "buff_def", "bonus", "positive"].includes(effectType) ? "positive" : "neutral");
+      const name = displayText(effect.name ?? effect.label ?? effect.title, effectNameFallback[effectType] || "Efeito sem identificação");
+      const remaining = Number(effect.turnsRemaining ?? effect.turns ?? effect.roundsLeft);
+      const durationText = Number.isFinite(remaining) && remaining > 0
+        ? `${remaining} ${remaining === 1 ? "rodada restante" : "rodadas restantes"}`
+        : displayText(effect.durationText ?? effect.duration, "");
+      const source = displayText(effect.source ?? effect.origin, incoming ? incomingSource : "");
+      const context = displayText(effect.context ?? effect.scope ?? effect.target, "");
+      const details = [durationText, source ? `Origem: ${source}` : "", context].filter(Boolean).join(" • ");
+      effects.push({ name, tone, duration: durationText, detail: details });
+      if (pending) namedPendingCount += 1;
+    };
+
+    (Array.isArray(fighter?.buffs) ? fighter.buffs : []).forEach((effect) => addEffect(effect));
+    (Array.isArray(incomingEffects) ? incomingEffects : []).forEach((effect) => addEffect(effect, true));
+    (Array.isArray(pendingEffects) ? pendingEffects : []).forEach((effect) => addEffect(effect, false, true));
+    if (pendingSpMode === "vencer" &&
+      !(Array.isArray(pendingEffects) && pendingEffects.some((effect) => effect?.name === "Selo Vencer"))) {
+      addEffect({
+        name: "Selo Vencer",
+        effectType: "buff",
+        turns: 1,
+        source: "Selo de Comando",
+        context: "+3 em atributos e bônus no próximo ataque desta rodada"
+      }, false, true);
+    }
+
+    const pendingArrowValue = Number(pendingArrow);
+    if (Number.isFinite(pendingArrowValue) && pendingArrowValue !== 0 && namedPendingCount === 0) {
+      addEffect({
+        name: pendingArrowValue > 0
+          ? "Bônus tático (origem não registrada)"
+          : "Penalidade tática (origem não registrada)",
+        effectType: pendingArrowValue > 0 ? "buff" : "debuff",
+        turns: 1,
+        context: `${Math.abs(pendingArrowValue)} ${Math.abs(pendingArrowValue) === 1 ? "seta" : "setas"} até a próxima resolução`
+      }, false, true);
+    }
+
+    if (fighter?._madnessActive && !effects.some((effect) => effect.name === "Selo de Loucura")) {
+      const rounds = Number(fighter._doubleManaRounds);
+      addEffect({
+        name: "Selo de Loucura",
+        effectType: "buff",
+        turns: Number.isFinite(rounds) && rounds > 0 ? rounds : undefined,
+        source: "Berserker",
+        context: "Bônus ofensivo ativo; ataques consomem o dobro de Energia Nexus"
+      });
+    }
+
+    return effects;
+  }
+
+  function getCombatKnowledgeDisplay(rival, infoValue = rival?.infoKnown ?? rival?.info) {
+    const rawInfo = Number(infoValue);
+    const info = Number.isFinite(rawInfo) ? clamp(rawInfo, 0, 100) : 0;
+    const activeSkills = Array.isArray(rival?.actives)
+      ? rival.actives.map((skill) => displayText(skill?.name ?? skill?.label ?? skill, "")).filter(Boolean)
+      : [];
+    const unlocked = info >= 75;
+    const fixedSkill = displayText(rival?.cls?.fixedSkill ?? rival?.fixedSkill, "");
+    const classSkillName = fixedSkill.split("(")[0].trim();
+    const knownSkills = unlocked
+      ? [
+          ...(classSkillName && !/não catalogada|não informada/i.test(classSkillName)
+            ? [{ name: classSkillName, category: "Técnica de classe" }]
+            : []),
+          ...activeSkills.slice(0, 2).map((name) => ({ name, category: "Habilidade ativa" }))
+        ]
+      : [];
+    return {
+      info,
+      threshold: 75,
+      unlocked,
+      knownSkills,
+      hiddenCount: unlocked ? Math.max(0, activeSkills.length - 2) : null
     };
   }
 
   return {
     buildFighter, makePresetByPotential, getRankFromPct, getCombatHpDisplay,
-    getCombatNexusDisplay, getCombatFighterDisplay, clamp
+    getCombatNexusDisplay, getCombatFighterDisplay, getCombatEffectsDisplay,
+    getCombatKnowledgeDisplay, clamp
   };
 })();

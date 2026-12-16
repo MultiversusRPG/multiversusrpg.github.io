@@ -327,6 +327,25 @@ window.MVLife.WarNarrative = (() => {
   }
 
   // -------------------- 4. DICA DE POSTURA & CARD DE CHOQUE DO COMBATE --------------------
+  function getCombatPostureDisplay(combat) {
+    const intent = combat?._lockedAiIntent || combat?.nextAiIntent || combat?.enemyIntent || null;
+    if (!intent) return { key: "unknown", label: "Leitura pendente" };
+    const raw = typeof intent === "object"
+      ? (intent.activeSkill ? "ativa" : (intent.action ?? intent.id ?? intent.type ?? ""))
+      : intent;
+    const value = String(raw).toLowerCase();
+    if (value.includes("ativa") || value.includes("skill") || value.startsWith("act_") || value.startsWith("active:")) {
+      return { key: "ativa", label: "Preparando técnica" };
+    }
+    if (value.includes("contra") || value.includes("counter")) return { key: "contra", label: "Contra-ataque" };
+    if (value.includes("def")) return { key: "defesa", label: "Defensiva" };
+    if (value.includes("ataque") || value.includes("attack") || value.startsWith("atk_")) {
+      return { key: "ataque", label: "Ofensiva" };
+    }
+    if (value.includes("fuga") || value.includes("flee")) return { key: "fuga", label: "Recuo" };
+    return { key: "unknown", label: "Postura não catalogada" };
+  }
+
   function getPostureHint(combat) {
     if (!combat) return "";
     const hints = {
@@ -347,10 +366,9 @@ window.MVLife.WarNarrative = (() => {
         "Runas e faíscas surgem sob os pés do rival — uma técnica pesada está prestes a disparar!"
       ]
     };
-    const intent = String(combat.enemyIntent || "ataque").toLowerCase();
-    const key = intent.includes("ativa") || intent.includes("skill") ? "ativa"
-      : (intent.includes("contra") ? "contra" : (intent.includes("def") ? "defesa" : "ataque"));
-    const list = hints[key] || hints.ataque;
+    const key = getCombatPostureDisplay(combat).key;
+    if (!hints[key]) return "";
+    const list = hints[key];
     return list[(combat.turn || 0) % list.length];
   }
 
@@ -531,6 +549,7 @@ window.MVLife.WarNarrative = (() => {
 
   return {
     healthTag, logPeriodOpening, buildWarCrossroadsEvent,
-    appendNightEchoesAndDawn, getPostureHint, enrichTurnResult, buildClashCardHtml
+    appendNightEchoesAndDawn, getPostureHint, getCombatPostureDisplay,
+    enrichTurnResult, buildClashCardHtml
   };
 })();

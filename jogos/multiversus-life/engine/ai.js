@@ -209,9 +209,21 @@ window.MVLife.AI = (() => {
     const p = combatState.player;
     const e = combatState.enemy;
     let msg = "";
+    const recordPendingEffect = (side, name, effectType, context) => {
+      const key = side === "player" ? "pendingPlayerEffects" : "pendingEnemyEffects";
+      if (!Array.isArray(combatState[key])) combatState[key] = [];
+      combatState[key].push({
+        name,
+        effectType,
+        turns: 1,
+        source: `Evento de Combate • ${combatState.combatEvent.title || "Evento"}`,
+        context
+      });
+    };
 
     if (ch.effect === "p_arrow") {
       combatState.pendingPlayerArrow = (combatState.pendingPlayerArrow || 0) + 1;
+      recordPendingEffect("player", "Terreno elevado", "buff", "Bônus na próxima resolução");
       msg = `⚡ [Evento de Combate] Você tomou o terreno elevado (+▲ nesta rodada)!`;
     } else if (ch.effect === "p_nx") {
       const g = Math.round(p.nexusMax * 0.18);
@@ -224,16 +236,20 @@ window.MVLife.AI = (() => {
       msg = `💬 [Evento de Combate] Troca de palavras rendeu +1 Afinidade e +10% Info.`;
     } else if (ch.effect === "press_hard") {
       combatState.pendingPlayerArrow = (combatState.pendingPlayerArrow || 0) + 1;
+      recordPendingEffect("player", "Pressão ofensiva", "buff", "Bônus na próxima resolução");
       e.affinity = Math.max(-5, (e.affinity || 0) - 1);
       msg = `🔥 [Evento de Combate] Você cortou o diálogo e pressionou (+▲, -1 Afinidade).`;
     } else if (ch.effect === "all_in") {
       combatState.pendingPlayerArrow = (combatState.pendingPlayerArrow || 0) + 1;
       combatState.pendingEnemyArrow = (combatState.pendingEnemyArrow || 0) + 1;
+      recordPendingEffect("player", "Postura elevada", "buff", "Bônus na próxima resolução");
+      recordPendingEffect("enemy", "Postura elevada", "buff", "Bônus na próxima resolução");
       msg = `🔥 [Evento de Combate] Ambos elevaram a postura ao máximo (▲ vs ▲)!`;
     } else if (ch.effect === "cold_read") {
       p.infoKnown = Math.min(100, (p.infoKnown || 0) + 18);
       e.infoKnown = p.infoKnown;
       combatState.pendingEnemyArrow = (combatState.pendingEnemyArrow || 0) - 1;
+      recordPendingEffect("enemy", "Leitura fria", "debuff", "Interferência na próxima resolução");
       msg = `🧠 [Evento de Combate] Você leu a provocação friamente (+18% Info e ▼ no rival)!`;
     } else if (ch.effect === "absorb_pulse") {
       const nx = Math.round(p.nexusMax * 0.28);

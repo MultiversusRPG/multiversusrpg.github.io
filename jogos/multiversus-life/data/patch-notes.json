@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.8.1 — Level Up, Protocolo Noturno e Ações Estratégicas",
+  "version": "Beta v2.8.2 — Clareza Visual da Base de Combate",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.2",
+      "date": "16/12/2026",
+      "title": "Clareza Visual da Base de Combate",
+      "changes": [
+        "Cartões de combate agora identificam buffs, debuffs e condições pelo nome, origem/contexto e duração disponível, com distinção visual entre efeitos positivos e negativos.",
+        "Reorganizados os cartões de jogador e rival com identidade segura, atributos, HP e Energia Nexus em valores e percentuais consistentes, iniciativa, vantagem da última troca e leitura de postura.",
+        "Painel de Info do rival passa a separar técnicas catalogadas das ainda ocultas, preservando os limiares existentes; layout e badges de combate foram ajustados para telas estreitas sem alterar cálculos de combate."
+      ]
+    },
     {
       "id": "v2.8.1",
       "date": "16/12/2026",

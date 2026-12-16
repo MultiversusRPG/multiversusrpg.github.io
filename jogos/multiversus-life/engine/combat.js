@@ -53,6 +53,12 @@ window.MVLife.Combat = (() => {
     return "—";
   }
 
+  function recordPendingCombatEffect(state, side, effect) {
+    const key = side === "player" ? "pendingPlayerEffects" : "pendingEnemyEffects";
+    if (!Array.isArray(state[key])) state[key] = [];
+    state[key].push({ ...effect, turns: effect.turns || 1 });
+  }
+
   // Triângulo: ataque > contra > defesa > ataque
   function getTriangleMult(actA, actB) {
     if (actA === actB) return 1.0;
@@ -272,6 +278,8 @@ window.MVLife.Combat = (() => {
     if (!playerChoice.spMode && state.pendingSpMode) playerChoice.spMode = state.pendingSpMode;
     state.pendingPlayerArrow = 0;
     state.pendingEnemyArrow = 0;
+    state.pendingPlayerEffects = [];
+    state.pendingEnemyEffects = [];
     state.pendingSpMode = "";
     state.usedFreeThisTurn = false;
     state.nextAiIntent = null;
@@ -708,10 +716,18 @@ window.MVLife.Combat = (() => {
     if (freeType === "debuff_rival") {
       const arrows = mLvl >= 2 ? 2 : 1;
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      recordPendingCombatEffect(state, "enemy", {
+        name: "Quebra de Guarda", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        context: `${arrows} ${arrows === 1 ? "seta" : "setas"} contra o rival na próxima resolução`
+      });
       msg = `🪄 [Lutador • ${mName}] ${p.name} usou Quebra de Guarda! (${e.name} sofre ${"▼".repeat(arrows)} nesta rodada).`;
     } else if (freeType === "buff_self") {
       const arrows = mLvl >= 2 ? 2 : 1;
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
+      recordPendingCombatEffect(state, "player", {
+        name: "Foco Tático", effectType: "buff", source: `Ação Livre • ${mName}`,
+        context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
+      });
       msg = `🪄 [Militar • ${mName}] ${p.name} ativou Foco Tático! (Você recebe ${"▲".repeat(arrows)} nesta rodada).`;
     } else if (freeType === "scan") {
       const gain = mLvl === 3 ? 32 : (mLvl === 2 ? 22 : 14);
@@ -729,11 +745,19 @@ window.MVLife.Combat = (() => {
       const arrows = mLvl >= 2 ? 2 : 1;
       const nxGain = Math.round(p.nexusMax * (mLvl === 3 ? 0.18 : 0.10));
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
+      recordPendingCombatEffect(state, "player", {
+        name: "Ki Elevado", effectType: "buff", source: `Ação Livre • ${mName}`,
+        context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
+      });
       p.nexus = Math.min(p.nexusMax, p.nexus + nxGain);
       msg = `🔥 [Ki • ${mName}] ${p.name} elevou o Ki! (${"▲".repeat(arrows)} nesta rodada e +${nxGain} NX).`;
     } else if (freeType === "chakra_clone") {
       const infoG = mLvl === 3 ? 24 : (mLvl === 2 ? 16 : 12);
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
+      recordPendingCombatEffect(state, "enemy", {
+        name: "Clones das Sombras", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        context: "Interferência na próxima resolução"
+      });
       p.infoKnown = clamp((p.infoKnown || 0) + infoG, 0, 100);
       e.infoKnown = p.infoKnown;
       msg = `🌀 [Chakra • ${mName}] ${p.name} criou Clones das Sombras! (▼ no rival e +${infoG}% Info).`;
@@ -741,12 +765,20 @@ window.MVLife.Combat = (() => {
       const arrows = mLvl >= 2 ? 2 : 1;
       const drain = mLvl === 3 ? 16 : 10;
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      recordPendingCombatEffect(state, "enemy", {
+        name: "Pressão Espiritual", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
+      });
       e.nexus = Math.max(0, e.nexus - drain);
       msg = `⚔️ [Reiatsu • ${mName}] ${p.name} liberou Pressão Espiritual! (${"▼".repeat(arrows)} no rival e -${drain} NX inimigo).`;
     } else if (freeType === "haki_armor") {
       const hPct = mLvl === 3 ? 14 : (mLvl === 2 ? 10 : 8);
       const h = Math.round(p.hpMax * (hPct / 100));
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      recordPendingCombatEffect(state, "player", {
+        name: "Revestimento de Haki", effectType: "buff", source: `Ação Livre • ${mName}`,
+        context: "Bônus na próxima resolução"
+      });
       p.hp = Math.min(p.hpMax, p.hp + h);
       msg = `🛡️ [Haki • ${mName}] ${p.name} revestiu o corpo com Haki! (▲ próprio e +${hPct}% HP).`;
     } else {
@@ -770,6 +802,10 @@ window.MVLife.Combat = (() => {
       p.systemPoints -= 1;
       state.pendingSpMode = "vencer";
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      recordPendingCombatEffect(state, "player", {
+        name: "Selo Vencer", effectType: "buff", source: "Selo de Comando",
+        context: "+3 em atributos e bônus no próximo ataque desta rodada"
+      });
       msg = `⚡ [Selo: VENCER] ${p.name} gastou 1 Selo! (+3 em todos os atributos e ▲ no próximo ataque desta rodada).`;
     } else if (spType === "cura_hp") {
       p.systemPoints -= 1;

@@ -1804,6 +1804,13 @@ window.MVLife.Run = (() => {
       initiator: "player",
       isFeastFight: true,
       pendingPlayerArrow: allyBonus,
+      pendingPlayerEffects: allyBonus ? [{
+        name: `Apoio de ${allies[0].name || "Aliado"}`,
+        effectType: "buff",
+        turns: 1,
+        source: "Aliado do Feast",
+        context: "Bônus de iniciativa na próxima resolução"
+      }] : [],
       history: [`🔥 [ARENA DO FEAST] Confronto decisivo contra ${target.name}!${allyBonus ? " (Aliado " + allies[0].name + " concede +▲ de apoio!)" : ""}`]
     };
     state.phase = "combat";
