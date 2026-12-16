@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.8.2 — Clareza Visual da Base de Combate",
+  "version": "Beta v2.8.3 — Fluxo de Ação e Reação no Combate",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.3",
+      "date": "16/12/2026",
+      "title": "Fluxo de Ação e Reação no Combate",
+      "changes": [
+        "Ações de Mestre foram renomeadas para Ações Bônus; no Duelo, bônus e Selos são aplicados em separado, sem iniciar a ação principal, e a chave antiga freeAction continua compatível como bônus isolado.",
+        "Combates da Aventura agora pausam antes da troca quando o rival prepara uma Habilidade Ativa, permitindo resposta de frente, recuo ou outra ativa; a intenção e a técnica ficam identificadas na tela.",
+        "O Card de Choque com ↔ fica restrito a trocas normais; Habilidades Ativas recebem destaque próprio, e os rótulos textuais das ações estruturadas não exibem [object Object]."
+      ]
+    },
     {
       "id": "v2.8.2",
       "date": "16/12/2026",

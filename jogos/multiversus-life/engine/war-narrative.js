@@ -372,29 +372,63 @@ window.MVLife.WarNarrative = (() => {
     return list[(combat.turn || 0) % list.length];
   }
 
-  function prettyActionLabel(actId, combat) {
-    let actionValue = actId;
-    if (actId && typeof actId === "object") {
-      const skill = actId.activeSkill;
-      const skillName = skill && typeof skill === "object" ? (skill.name || skill.label) : skill;
-      if (typeof skillName === "string" && skillName.trim()) return `⚡ ${skillName.trim()}`;
-      actionValue = actId.action ?? actId.id ?? actId.type ?? actId.freeAction ?? actId.label ?? actId.name;
+  function readableActionText(value, fallback = "", depth = 0) {
+    if (typeof value === "string" && value.trim()) {
+      const clean = value.trim().replace(/\[object Object\]/g, "").trim();
+      return clean || fallback;
     }
-    const id = (typeof actionValue === "string" || typeof actionValue === "number") && String(actionValue).trim()
-      ? String(actionValue).trim()
-      : "ataque";
-    if (id === "atk_corpo") return "Avançar · Corpo";
-    if (id === "atk_poder") return "Avançar · Poder";
-    if (id === "atk_sentidos") return "Avançar · Sentidos";
-    if (id === "contra" || id === "contra_atacar") return "Contra-atacar";
-    if (id === "defesa" || id === "defender") return "Defender / Sondar";
-    if (id.startsWith("active:") || id.startsWith("act_")) {
-      const idx = Number(id.split(":")[1]);
-      const a = combat?.player?.actives?.[idx];
-      return a ? `⚡ ${a.name}` : "⚡ Habilidade Ativa";
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    if (!value || typeof value !== "object" || depth >= 3) return fallback;
+    for (const key of ["name", "label", "title", "displayName", "text", "id", "code", "action", "type"]) {
+      const text = readableActionText(value[key], "", depth + 1);
+      if (text) return text;
     }
-    const byId = (combat?.player?.actives || []).find((a) => a.id === id);
-    if (byId) return `⚡ ${byId.name}`;
+    return fallback;
+  }
+
+  function escapeHtmlText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function getActionActiveSkill(action) {
+    return action && typeof action === "object" && action.activeSkill
+      ? action.activeSkill
+      : null;
+  }
+
+  function prettyActionLabel(actId, combat, actor = "player") {
+    const activeSkill = getActionActiveSkill(actId);
+    if (activeSkill) return `⚡ ${readableActionText(activeSkill, "Habilidade Ativa")}`;
+
+    const action = actId && typeof actId === "object" ? actId : null;
+    const id = readableActionText(
+      action ? (action.action ?? action.id ?? action.type ?? action.freeAction ?? action.label ?? action.name) : actId,
+      "ataque"
+    );
+    if (action?.attackMode) {
+      const attackMode = readableActionText(action.attackMode, "").toLowerCase();
+      const attackLabels = { fisico: "Ataque físico", magico: "Ataque mágico", disparos: "Disparos" };
+      if (attackLabels[attackMode]) return attackLabels[attackMode];
+    }
+    const normalized = id.toLowerCase();
+    if (normalized === "atk_corpo") return "Avançar · Corpo";
+    if (normalized === "atk_poder") return "Avançar · Poder";
+    if (normalized === "atk_sentidos") return "Avançar · Sentidos";
+    if (normalized === "contra" || normalized === "contra_atacar") return "Contra-atacar";
+    if (normalized === "defesa" || normalized === "defender") return "Defender / Sondar";
+    if (normalized === "ataque") return "Ataque";
+    if (normalized === "fuga") return "Fuga";
+    if (normalized === "conversar") return "Conversar";
+    if (normalized === "vital") return "Ponto Vital";
+    if (normalized.startsWith("active:") || normalized.startsWith("act_")) {
+      const idx = Number(normalized.split(":")[1]);
+      const skill = combat?.[actor]?.actives?.[idx];
+      return skill ? `⚡ ${readableActionText(skill, "Habilidade Ativa")}` : "⚡ Habilidade Ativa";
+    }
+    const byId = (combat?.[actor]?.actives || []).find((skill) => skill.id === id);
+    if (byId) return `⚡ ${readableActionText(byId, "Habilidade Ativa")}`;
     return id.replace(/_/g, " ");
   }
 
@@ -402,6 +436,8 @@ window.MVLife.WarNarrative = (() => {
     if (!combat) return;
     const p = combat.player || {};
     const e = combat.enemy || {};
+    const playerName = readableActionText(p.name, "Você");
+    const rivalName = readableActionText(e.name, "o rival");
     beforeSnap = beforeSnap || {};
     const pDmgTaken = Math.max(0, (beforeSnap.pHp || 0) - (p.hp || 0));
     const pHealed   = Math.max(0, (p.hp || 0) - (beforeSnap.pHp || 0));
@@ -409,39 +445,58 @@ window.MVLife.WarNarrative = (() => {
     const eDmgTaken = Math.max(0, (beforeSnap.eHp || 0) - (e.hp || 0));
     const eNxSpent  = Math.max(0, (beforeSnap.eNx || 0) - (e.nexus || 0));
 
+    const enemyAction = combat.lastEnemyActionId || combat.enemyIntent || "ataque";
     const pActLbl = prettyActionLabel(playerActionId, combat);
-    const eActLbl = prettyActionLabel(combat.lastEnemyActionId || combat.enemyIntent || "ataque", combat);
+    const eActLbl = prettyActionLabel(enemyAction, combat, "enemy");
+    const playerSkill = getActionActiveSkill(playerActionId);
+    const enemySkill = getActionActiveSkill(enemyAction);
+    const playerHasActiveSkill = Boolean(playerSkill) || pActLbl.startsWith("⚡");
+    const enemyHasActiveSkill = Boolean(enemySkill) || eActLbl.startsWith("⚡");
+    const activeSkillSide = playerHasActiveSkill && enemyHasActiveSkill
+      ? "both"
+      : (playerHasActiveSkill ? "player" : (enemyHasActiveSkill ? "enemy" : ""));
+    const activeSkillName = activeSkillSide === "both" ? "Habilidades Ativas"
+      : (playerSkill
+        ? readableActionText(playerSkill, pActLbl.replace(/^⚡\s*/, ""))
+        : (enemySkill ? readableActionText(enemySkill, eActLbl.replace(/^⚡\s*/, "")) : ""));
 
     // Determina desfecho dramático do Choque (Vitória / Empate / Derrota / Virada)
     let clashType = "tie";
     let clashBadge = "⚡ EMPATE • ONDA DE CHOQUE";
-    let clashScene = `${p.name || "Você"} e ${e.name || "o rival"} se chocaram de frente! A onda de choque estilhaçou o ambiente ao redor.`;
+    let clashScene = `${playerName} e ${rivalName} se chocaram de frente! A onda de choque estilhaçou o ambiente ao redor.`;
 
     if (eDmgTaken >= pDmgTaken + 14) {
       clashType = "win";
       clashBadge = "🏆 VITÓRIA NO CHOQUE";
       clashScene = pick([
-        `Você leu a brecha com precisão! O impacto fez ${e.name || "o rival"} recuar sob a pressão.`,
-        `Seu golpe superou a técnica inimiga e atravessou a guarda de ${e.name || "o rival"} com força total!`
+        `Você leu a brecha com precisão! O impacto fez ${rivalName} recuar sob a pressão.`,
+        `Seu golpe superou a técnica inimiga e atravessou a guarda de ${rivalName} com força total!`
       ]);
     } else if (pDmgTaken >= eDmgTaken + 14) {
       clashType = "lose";
       clashBadge = "💥 DESVANTAGEM NA TROCA";
       clashScene = pick([
-        `A investida de ${e.name || "o rival"} envolveu sua posição — você cambaleou tentando conter o impacto!`,
-        `${e.name || "O rival"} puniu sua abertura com um contra-golpe seco que abalou sua guarda.`
+        `A investida de ${rivalName} envolveu sua posição — você cambaleou tentando conter o impacto!`,
+        `${rivalName} puniu sua abertura com um contra-golpe seco que abalou sua guarda.`
       ]);
     } else if (pDmgTaken > 0 && eDmgTaken > 0 && Math.abs(eDmgTaken - pDmgTaken) <= 8) {
       clashType = "tie";
       clashBadge = "⚡ EMPATE • CHOQUE DIRETO";
       clashScene = pick([
         `As duas técnicas colidiram no centro da arena — faíscas de Energia Nexus rasgaram o chão e ambos recuaram feridos!`,
-        `Troca equilibrada no fio da navalha: nem você nem ${e.name || "o rival"} cederam um único passo.`
+        `Troca equilibrada no fio da navalha: nem você nem ${rivalName} cederam um único passo.`
       ]);
     } else if (eDmgTaken > pDmgTaken) {
       clashType = "comeback";
       clashBadge = "✦ LEVE VANTAGEM";
-      clashScene = `Sob pressão, você girou para fora da linha de ataque e acertou um golpe limpo em ${e.name || "o rival"}.`;
+      clashScene = `Sob pressão, você girou para fora da linha de ataque e acertou um golpe limpo em ${rivalName}.`;
+    }
+    if (activeSkillSide) {
+      const actor = activeSkillSide === "enemy" ? rivalName : (activeSkillSide === "player" ? playerName : "Ambos");
+      clashBadge = `⚡ HABILIDADE ATIVA • ${actor}`;
+      clashScene = activeSkillSide === "both"
+        ? "Os dois combatentes acionaram uma Habilidade Ativa nesta troca."
+        : `${actor} acionou ${activeSkillName || "uma Habilidade Ativa"} durante a troca.`;
     }
 
     // Fala do rival (usa personalidade se houver)
@@ -462,7 +517,7 @@ window.MVLife.WarNarrative = (() => {
     e.infoKnown = newInfo;
     e.info = newInfo;
     if (prevInfo < 25 && newInfo >= 25) {
-      revealMsg = `🔍 Pista decifrada em combate! Identidade revelada: ${e.name}.`;
+      revealMsg = `🔍 Pista decifrada em combate! Identidade revelada: ${rivalName}.`;
     } else if (prevInfo < 75 && newInfo >= 75) {
       const sk = (e.actives || []).slice(0, 2).map((a) => a.name).join(", ") || "Técnica oculta";
       revealMsg = `🔍 Leitura completa alcançada (${newInfo}% Info)! Habilidades catalogadas: ${sk}.`;
@@ -489,6 +544,9 @@ window.MVLife.WarNarrative = (() => {
       : (clashType === "lose" ? "Leitura: Desvantagem (-8%)" : "Leitura: Empate (±0)");
 
     const clashCard = {
+      cardType: activeSkillSide ? "active-skill" : "clash",
+      activeSkillSide,
+      activeSkillName,
       round: combat.turn || 1,
       pStatus: healthTag(p.hp, p.hpMax),
       eStatus: healthTag(e.hp, e.hpMax),
@@ -497,7 +555,7 @@ window.MVLife.WarNarrative = (() => {
       clashType,
       clashBadge,
       clashScene,
-      rivalName: newInfo >= 25 ? (e.name || "Rival") : "Competidor Desconhecido",
+      rivalName: newInfo >= 25 ? rivalName : "Competidor Desconhecido",
       rivalQuote,
       readingText,
       revealMsg,
@@ -515,33 +573,45 @@ window.MVLife.WarNarrative = (() => {
   // -------------------- 5. RENDERIZAÇÃO HTML DO CARD DE CHOQUE (COMBATE & CRÔNICA) --------------------
   function buildClashCardHtml(cc, compact = false) {
     if (!cc) return "";
+    const safeText = (value, fallback = "") => escapeHtmlText(readableActionText(value, fallback));
+    const clashClass = safeText(cc.clashType, "tie").replace(/[^a-z0-9_-]/gi, "") || "tie";
+    const playerHasActive = typeof cc.pActLbl === "string" && cc.pActLbl.startsWith("⚡");
+    const enemyHasActive = typeof cc.eActLbl === "string" && cc.eActLbl.startsWith("⚡");
+    const activeSkillCard = cc.cardType === "active-skill" || Boolean(cc.activeSkillSide) || playerHasActive || enemyHasActive;
+    const activeSideLabel = cc.activeSkillSide === "enemy" || (!cc.activeSkillSide && enemyHasActive && !playerHasActive) ? "Rival"
+      : (cc.activeSkillSide === "player" || (!cc.activeSkillSide && playerHasActive && !enemyHasActive) ? "Você" : "Ambos");
+    const activeSkillName = cc.activeSkillName
+      || (playerHasActive ? cc.pActLbl.replace(/^⚡\s*/, "") : (enemyHasActive ? cc.eActLbl.replace(/^⚡\s*/, "") : ""));
     return `
-      <div class="clash-card ${cc.clashType || "tie"} ${compact ? "compact" : ""}">
+      <div class="clash-card ${clashClass} ${compact ? "compact" : ""} ${activeSkillCard ? "active-skill-card" : ""}">
         <div class="cc-top">
-          <span class="cc-badge ${cc.clashType || "tie"}">${cc.clashBadge}</span>
-          <small class="cc-meta">Rodada ${cc.round} · Nós: <b>${cc.pStatus}</b> · Inimigo: <b>${cc.eStatus}</b></small>
+          <span class="cc-badge ${clashClass}">${safeText(cc.clashBadge)}</span>
+          <small class="cc-meta">Rodada ${safeText(cc.round, "1")} · Você: <b>${safeText(cc.pStatus, "—")}</b> · Rival: <b>${safeText(cc.eStatus, "—")}</b></small>
         </div>
         <div class="cc-versus">
-          <div class="cc-side me"><small>VOCÊ</small><strong>${cc.pActLbl}</strong></div>
-          <div class="cc-arrow">↔</div>
-          <div class="cc-side foe"><small>${cc.rivalName}</small><strong>${cc.eActLbl}</strong></div>
+          <div class="cc-side me"><small>VOCÊ</small><strong>${safeText(cc.pActLbl, "Ação")}</strong></div>
+          ${activeSkillCard
+            ? `<div class="cc-active-mark" aria-label="Habilidade Ativa">⚡<small>${activeSideLabel}</small></div>`
+            : '<div class="cc-arrow">↔</div>'}
+          <div class="cc-side foe"><small>${safeText(cc.rivalName, "Rival")}</small><strong>${safeText(cc.eActLbl, "Ação")}</strong></div>
         </div>
-        <div class="cc-quote"><b>${cc.rivalName}:</b> ${cc.rivalQuote}</div>
-        <div class="cc-scene">${cc.clashScene}</div>
-        ${cc.cpjaurInterrupt ? `<div class="cc-alert">${cc.cpjaurInterrupt}</div>` : ""}
-        ${cc.revealMsg ? `<div class="cc-reveal">${cc.revealMsg}</div>` : ""}
-        <div class="cc-reading">${cc.readingText}</div>
+        ${activeSkillCard ? `<div class="cc-active-highlight"><strong>Habilidade Ativa</strong><span>${safeText(activeSkillName, "Técnica identificada")}</span></div>` : ""}
+        <div class="cc-quote"><b>${safeText(cc.rivalName, "Rival")}:</b> ${safeText(cc.rivalQuote)}</div>
+        <div class="cc-scene">${safeText(cc.clashScene)}</div>
+        ${cc.cpjaurInterrupt ? `<div class="cc-alert">${safeText(cc.cpjaurInterrupt)}</div>` : ""}
+        ${cc.revealMsg ? `<div class="cc-reveal">${safeText(cc.revealMsg)}</div>` : ""}
+        <div class="cc-reading">${safeText(cc.readingText)}</div>
         <div class="cc-stats-split">
           <div class="cc-st-col">
             <span class="cc-st-lbl">NÓS</span>
-            <span class="rp-chip ${String(cc.us.hpDelta).startsWith("+") ? "heal" : "dmg"}">HP ${cc.us.hpDelta}</span>
-            <span class="rp-chip nx">NX ${cc.us.nxDelta}</span>
-            <span class="rp-chip warn">Exp. +${cc.us.expGain}%</span>
+            <span class="rp-chip ${String(cc.us?.hpDelta || "").startsWith("+") ? "heal" : "dmg"}">HP ${safeText(cc.us?.hpDelta, "0")}</span>
+            <span class="rp-chip nx">NX ${safeText(cc.us?.nxDelta, "0")}</span>
+            <span class="rp-chip warn">Exp. +${safeText(cc.us?.expGain, "0")}%</span>
           </div>
           <div class="cc-st-col">
             <span class="cc-st-lbl">ELES</span>
-            <span class="rp-chip dmg">HP ${cc.them.hpDelta}</span>
-            ${cc.them.nxDelta !== "0" ? `<span class="rp-chip nx">NX ${cc.them.nxDelta}</span>` : ""}
+            <span class="rp-chip dmg">HP ${safeText(cc.them?.hpDelta, "0")}</span>
+            ${cc.them?.nxDelta !== "0" ? `<span class="rp-chip nx">NX ${safeText(cc.them?.nxDelta, "0")}</span>` : ""}
           </div>
         </div>
       </div>`;
@@ -550,6 +620,6 @@ window.MVLife.WarNarrative = (() => {
   return {
     healthTag, logPeriodOpening, buildWarCrossroadsEvent,
     appendNightEchoesAndDawn, getPostureHint, getCombatPostureDisplay,
-    enrichTurnResult, buildClashCardHtml
+    prettyActionLabel, enrichTurnResult, buildClashCardHtml
   };
 })();

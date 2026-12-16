@@ -118,7 +118,7 @@ window.MVLife.AI = (() => {
       else if ((arch.id === "predador" || arch.id === "fanatico") && hpPct > 45 && Math.random() < 0.22) spMode = "vencer";
     }
 
-    // 2. Decisão de Ação Livre da IA (1x a cada ~2-3 rodadas)
+    // 2. Decisão de Ação Bônus da IA (1x a cada ~2-3 rodadas)
     let freeAction = "";
     if (!spMode && Math.random() < (arch.freeChance || 0.30)) {
       freeAction = arch.preferFree || "buff_self";

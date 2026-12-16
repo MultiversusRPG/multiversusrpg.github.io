@@ -247,6 +247,15 @@
     duel = { player, enemy, scenario, turn: 0, ended: false, winner: null, history: [] };
     pendingEnemyActive = null;
     document.getElementById("react-alert").classList.remove("open");
+    const reactSkillSelect = document.getElementById("sel-react-skill");
+    if (reactSkillSelect) {
+      reactSkillSelect.replaceChildren(...(player.actives || []).map((skill) => {
+        const option = document.createElement("option");
+        option.value = skill.id;
+        option.textContent = window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: skill }, duel);
+        return option;
+      }));
+    }
 
     duel.history.push(`=== DUELO INICIADO (${scenario.toUpperCase()}) ===`);
     duel.history.push(`${player.name} (${player.rank.code} | HP ${player.hpMax} | Nexus ${player.nexusMax}) VS ${enemy.name} (${enemy.cls.name} | HP ${enemy.hpMax} | Nexus ${enemy.nexusMax})`);
@@ -265,7 +274,7 @@
 
     document.getElementById("duel-bars").innerHTML = `
       <div class="fighter-box">
-        <div style="display:flex;justify-content:space-between;"><strong>${p.name} (${p.rank.code})</strong><span>Selos: ${p.systemPoints} • Turno ${duel.turn}</span></div>
+        <div style="display:flex;justify-content:space-between;"><strong>${p.name} (${p.rank.code})</strong><span>Selos: ${p.systemPoints} • Bônus: ${duel.usedFreeThisTurn ? "usada" : "disponível"} • Turno ${duel.turn}</span></div>
         <small>HP: ${pct(p.hp, p.hpMax)}% (${p.hp}/${p.hpMax})</small>
         <div class="bar-track"><div class="bar-fill bar-hp" style="width:${pct(p.hp, p.hpMax)}%"></div></div>
         <small>Energia Nexus: ${pct(p.nexus, p.nexusMax)}% (${p.nexus}/${p.nexusMax})</small>
@@ -295,8 +304,10 @@
       if (aiRoll.activeSkill) {
         pendingEnemyActive = { playerBaseChoice: choice, aiChoice: aiRoll };
         const box = document.getElementById("react-alert");
+        const skillName = window.MVLife.WarNarrative.prettyActionLabel(aiRoll, duel);
+        const scaleName = typeof aiRoll.activeSkill.scale === "string" ? ` (${aiRoll.activeSkill.scale.toUpperCase()})` : "";
         document.getElementById("react-title").textContent =
-          `⚡ ${duel.enemy.name} ativou "${aiRoll.activeSkill.name}" (${aiRoll.activeSkill.scale.toUpperCase()})! Escolha sua reação:`;
+          `⚡ ${duel.enemy.name} prepara ${skillName}${scaleName}. Escolha sua reação antes da troca:`;
         box.classList.add("open");
         return;
       }
@@ -321,7 +332,17 @@
       document.getElementById("react-alert").classList.remove("open");
 
       const finalChoice = { ...playerBaseChoice, reactionMode: mode };
-      if (mode === "ativa") { const sid = document.getElementById("sel-react-skill")?.value; finalChoice.activeSkill = rules.actives.find((a) => a.id === sid) || rules.actives[0]; }
+      if (mode === "ativa") {
+        const sid = document.getElementById("sel-react-skill")?.value;
+        finalChoice.activeSkill = duel.player.actives.find((skill) => skill.id === sid);
+        if (!finalChoice.activeSkill) {
+          pendingEnemyActive = { playerBaseChoice, aiChoice };
+          document.getElementById("react-alert").classList.add("open");
+          alert("Selecione uma Habilidade Ativa disponível para responder.");
+          return;
+        }
+        finalChoice.action = "ataque";
+      }
 
       const res = window.MVLife.Combat.resolveTurn(duel, finalChoice, aiChoice);
       duel.history.push(`\n--- Turno ${duel.turn} (Reação: ${mode.toUpperCase()}) ---`, ...res.log);
@@ -334,13 +355,29 @@
     b.addEventListener("click", () => {
       const act = b.dataset.act;
       const useWp = document.getElementById("chk-wp").checked;
-      const freeAction = document.getElementById("sel-free-action")?.value || "";
-      const spMode = document.getElementById("sel-sp-mode")?.value || "";
       document.getElementById("chk-wp").checked = false;
-      if (document.getElementById("sel-free-action")) document.getElementById("sel-free-action").value = "";
-      if (document.getElementById("sel-sp-mode")) document.getElementById("sel-sp-mode").value = "";
-      submitPlayerTurn({ action: act, useWeakpoint: useWp, freeAction, spMode });
+      submitPlayerTurn({ action: act, useWeakpoint: useWp });
     });
+  });
+
+  document.getElementById("btn-use-duel-bonus")?.addEventListener("click", () => {
+    if (!duel || duel.ended) return;
+    const action = document.getElementById("sel-free-action")?.value || "";
+    if (!action) { alert("Escolha uma Ação Bônus antes de aplicar."); return; }
+    const result = window.MVLife.Combat.executeFreeAction(duel, action, 1, { chargeMana: false });
+    if (!result.ok) alert(result.msg);
+    else document.getElementById("sel-free-action").value = "";
+    renderDuelUI();
+  });
+
+  document.getElementById("btn-use-duel-selo")?.addEventListener("click", () => {
+    if (!duel || duel.ended) return;
+    const mode = document.getElementById("sel-sp-mode")?.value || "";
+    if (!mode) { alert("Escolha um Selo de Comando antes de aplicar."); return; }
+    const result = window.MVLife.Combat.executeInstantSp(duel, mode);
+    if (!result.ok) alert(result.msg);
+    else document.getElementById("sel-sp-mode").value = "";
+    renderDuelUI();
   });
 
   // Botões das Habilidades Ativas do jogador
@@ -349,8 +386,8 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn btn-purple";
-    b.textContent = `⚡ ${sk.name} (${sk.nexusCost} NX • ${sk.scale})`;
-    b.title = sk.desc;
+    b.textContent = `${window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, duel)} (${sk.nexusCost} NX • ${typeof sk.scale === "string" ? sk.scale : "escala não catalogada"})`;
+    b.title = typeof sk.desc === "string" ? sk.desc : "";
     b.addEventListener("click", () => submitPlayerTurn({ action: "ataque", activeSkill: sk }));
     actSkillsRoot.appendChild(b);
   });
@@ -1308,6 +1345,38 @@
     </aside>`;
   }
 
+  function finishRunCombatTurn(result) {
+    const combat = RUN?.activeCombat;
+    if (!combat || !result) return;
+    combat.history.push(`--- Rodada ${combat.turn} ---`, ...(result.log || []));
+    window.MVLife.Run.saveRun(RUN);
+    renderRunStage();
+  }
+
+  function submitRunCombatTurn(choice) {
+    if (!RUN?.activeCombat) return;
+    const prepared = window.MVLife.Combat.preparePlayerTurn(RUN.activeCombat, choice);
+    if (!prepared.ok) { alert(prepared.msg); return; }
+    if (prepared.bonusOnly) {
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+    if (prepared.requiresReaction) {
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+      return;
+    }
+    finishRunCombatTurn(prepared.result);
+  }
+
+  function resolveRunCombatReaction(mode, activeSkill = null) {
+    if (!RUN?.activeCombat?.pendingEnemyActiveReaction) return;
+    const resolution = window.MVLife.Combat.resolveActiveSkillReaction(RUN.activeCombat, mode, activeSkill);
+    if (!resolution.ok) { alert(resolution.msg); return; }
+    finishRunCombatTurn(resolution.result);
+  }
+
   function renderRunStage() {
     if (!runStage) return;
     if (!RUN) {
@@ -1402,7 +1471,7 @@ ${RUN.classId ? `<div class="skill-list-item">
           return `
           <div class="skill-list-item tech-item">
             <div class="skill-list-head"><strong style="text-decoration:underline dotted rgba(245,158,11,0.6);">${t.name}</strong><span class="skill-rank-tag">${mLabel.toUpperCase()}</span></div>
-            <p>Batalha: <b style="color:#fde68a;">${t.battleLabel || "Ação Livre"}</b> • Prof: ${prof}/${profMax}</p>
+            <p>Batalha: <b style="color:#fde68a;">${t.battleLabel || "Ação Bônus"}</b> • Prof: ${prof}/${profMax}</p>
             <div class="tech-popover">
               <strong style="color:#fde68a;">${t.mastery >= 3 ? "★ Nível Máximo (Maestria)" : "Próximo nível • " + nextLabel}</strong><br/>
               ${t.mastery < 3 ? `
@@ -1411,7 +1480,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <span class="${prof >= profMax ? "req-ok" : "req-no"}">${prof >= profMax ? "✔" : "•"} Proficiência ${prof} / ${profMax} (sobe no ${t.stat === "arcanismo" ? "Treino Mágico" : (t.stat === "atletismo" || t.stat === "vontade" ? "Treino Físico" : "Estudar & Investigar")})</span><br/>
               ` : "<span class='req-ok'>✔ Técnica dominada no potencial máximo.</span><br/>"}
               <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.2);color:#94a3b8;">
-                <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Livre"} — ${t.desc || ""}
+                <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Bônus"} — ${t.desc || ""}
               </div>
             </div>
           </div>`;
@@ -1614,6 +1683,21 @@ ${RUN.classId ? `<div class="skill-list-item">
         ? "positive"
         : (clashType === "lose" ? "negative" : "neutral");
       const postureLabel = info >= 30 ? enemyPosture.label : "Oculta até 30% de Info";
+      const activeReaction = c.pendingEnemyActiveReaction;
+      const activeReactionName = activeReaction
+        ? window.MVLife.WarNarrative.prettyActionLabel(activeReaction.aiChoice, c)
+        : "";
+      const runActiveReactionHtml = activeReaction ? `
+        <div class="cb-section cb-active-reaction-panel">
+          <strong>⚡ ${escapeHtml(showName ? e.name : "O rival")} prepara ${escapeHtml(activeReactionName)}.</strong>
+          <p>Escolha uma resposta antes da troca. Uma ativa escolhida aqui substitui a ação principal já selecionada.</p>
+          <div class="action-grid">
+            <button type="button" class="btn btn-rose" data-run-react="frente">Manter a ação e responder de frente</button>
+            <button type="button" class="btn btn-cyan" data-run-react="recuar">Recuar e reduzir o dano</button>
+            ${(p.actives || []).map((skill) => `<button type="button" class="btn btn-purple" data-run-react-active="${escapeHtml(String(skill.id ?? ""))}">Responder com ${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: skill }, c))}</button>`).join("")}
+            <button type="button" class="btn" data-run-react-cancel>Voltar às ações</button>
+          </div>
+        </div>` : "";
       const initiativeDetail = c.initWinner && initiativeRounds
         ? `${initiativeRounds} ${initiativeRounds === 1 ? "rodada restante" : "rodadas restantes"}`
         : (initiativeRounds ? "Calculada na primeira resolução" : "Sem bônus inicial ativo");
@@ -1710,10 +1794,10 @@ ${RUN.classId ? `<div class="skill-list-item">
           ${c.ended
             ? `<button type="button" id="btn-run-end-combat" class="btn ${c.winner === "enemy" ? "btn-rose" : "btn-green"}" style="width:100%;margin-bottom:10px;">${c.winner === "enemy" ? "💀 Ver Resultado Final (Você Caiu em Combate)" : "✔ Encerrar Combate e Voltar à Aventura"}</button>`
             : `
-              <!-- 1. AÇÕES DE MESTRE (CUSTA MANA DIÁRIA — NÃO PASSA O TURNO) -->
+              <!-- 1. AÇÕES BÔNUS (CUSTAM MANA DIÁRIA — NÃO PASSAM O TURNO) -->
               <div class="cb-section">
                 <div class="cb-sec-title">
-                  <span>🪄 Ações de Mestre • Mana Diária: <b style="color:#c084fc;">${c.masterMana ?? p.nexusMax}/${c.masterManaMax ?? p.nexusMax}</b></span>
+                  <span>🪄 Ações Bônus • Mana Diária: <b style="color:#c084fc;">${c.masterMana ?? p.nexusMax}/${c.masterManaMax ?? p.nexusMax}</b></span>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <span>${c.usedFreeThisTurn ? "✔ Usada nesta rodada" : "Instantânea"}</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="free">${combatCollapsed.free ? "Expandir ▾" : "Recolher ▴"}</button>
@@ -1743,12 +1827,14 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="cb-sec-title">
                   <span>⚔️ Ação da Rodada (Ataque &gt; Contra &gt; Defesa)</span>
                   <div style="display:flex;align-items:center;gap:6px;">
-                    <span>${hint ? `Leitura: ${hint.enemyUsingActive ? "⚡ Ativa Rival!" : "Indício " + hint.accuracy + "%"}` : "30%+ Info p/ leitura"}</span>
+                    <span>${hint ? (hint.enemyUsingActive
+                      ? `Intenção: ${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel(c._lockedAiIntent, c))} • escolha sua resposta`
+                      : "Indício " + hint.accuracy + "%") : "30%+ Info p/ leitura"}</span>
                     <button type="button" class="cb-collapse-btn" data-toggle-sec="main">${combatCollapsed.main ? "Expandir ▾" : "Recolher ▴"}</button>
                   </div>
                 </div>
                 <div class="cb-sec-body ${combatCollapsed.main ? "collapsed" : ""}">
-                <div class="cb-action-cards">
+                ${runActiveReactionHtml || `<div class="cb-action-cards">
                   <button type="button" class="cb-act-btn ${bestAtk === "fisico" ? "best" : ""} ${hint?.recommended === "ataque" ? "rec" : ""}" data-rc="fisico">
                     <div class="cb-act-top"><strong>🥊 Ataque Físico</strong>${bestBadge("fisico") || recBadge("ataque")}</div>
                     <span class="cb-act-desc">Usa <b>Corpo (${p.attrs.corpo})</b> • 3 NX • Vence Contra-Ataque, perde p/ Defesa.</span>
@@ -1774,12 +1860,12 @@ ${RUN.classId ? `<div class="skill-list-item">
                     <span class="cb-act-desc">Golpe de assassinato direto na <b>Saúde</b> do alvo (alta chance de Hit-Kill).</span>
                   </button>
                   ${(p.actives || []).map((sk) => `
-                    <button type="button" class="cb-act-btn" data-rc-skill="${sk.id}">
-                      <div class="cb-act-top"><strong>⚡ ${sk.name} (${sk.rank || "B"})</strong><span class="cb-tag cost">${sk.nexusCost} NX</span></div>
-                      <span class="cb-act-desc">${sk.desc}</span>
+                    <button type="button" class="cb-act-btn" data-rc-skill="${escapeHtml(String(sk.id ?? ""))}">
+                      <div class="cb-act-top"><strong>${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, c))} (${escapeHtml(String(sk.rank || "B"))})</strong><span class="cb-tag cost">${escapeHtml(String(sk.nexusCost ?? "—"))} NX</span></div>
+                      <span class="cb-act-desc">${escapeHtml(typeof sk.desc === "string" ? sk.desc : "")}</span>
                     </button>
                   `).join("")}
-                </div>
+                </div>`}
                 </div>
               </div>
 
@@ -2123,16 +2209,18 @@ ${RUN.classId ? `<div class="skill-list-item">
     const rcLog = runStage.querySelector("#run-combat-log");
     if (rcLog) rcLog.scrollTop = rcLog.scrollHeight;
 
-    // Ação Livre instantânea (NÃO passa o turno)
+    // Ação Bônus instantânea (não passa o turno)
     runStage.querySelectorAll("[data-free]").forEach((b) => b.addEventListener("click", () => {
-      window.MVLife.Combat.executeFreeAction(RUN.activeCombat, b.dataset.free, Number(b.dataset.mlvl) || 1);
+      const result = window.MVLife.Combat.executeFreeAction(RUN.activeCombat, b.dataset.free, Number(b.dataset.mlvl) || 1);
+      if (!result.ok) alert(result.msg);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
 
-    // Selo de Comando instantâneo (NÃO passa o turno, exceto Voltar)
+    // Selo de Comando como ação instantânea; Voltar encerra o combate.
     runStage.querySelectorAll("[data-sp-now]").forEach((b) => b.addEventListener("click", () => {
-      window.MVLife.Combat.executeInstantSp(RUN.activeCombat, b.dataset.spNow);
+      const result = window.MVLife.Combat.executeInstantSp(RUN.activeCombat, b.dataset.spNow);
+      if (!result.ok) alert(result.msg);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
     }));
@@ -2140,10 +2228,8 @@ ${RUN.classId ? `<div class="skill-list-item">
     // Habilidade Ativa do kit
     runStage.querySelectorAll("[data-rc-skill]").forEach((b) => b.addEventListener("click", () => {
       const sk = (RUN.activeCombat.player.actives || []).find((x) => x.id === b.dataset.rcSkill);
-      const res = window.MVLife.Combat.resolveTurn(RUN.activeCombat, { action: "ataque", activeSkill: sk, useWeakpoint: (RUN.activeCombat.player.infoKnown || 0) >= 70 });
-      RUN.activeCombat.history.push(`--- Rodada ${RUN.activeCombat.turn} ---`, ...res.log);
-      window.MVLife.Run.saveRun(RUN);
-      renderRunStage();
+      if (!sk) { alert("Habilidade Ativa indisponível."); return; }
+      submitRunCombatTurn({ action: "ataque", activeSkill: sk, useWeakpoint: (RUN.activeCombat.player.infoKnown || 0) >= 70 });
     }));
 
     // Ações principais (Físico, Mágico, Disparos, Defesa, Contra, Conversar, Fuga sem selo, Ponto Vital)
@@ -2152,11 +2238,21 @@ ${RUN.classId ? `<div class="skill-list-item">
       const wp = (RUN.activeCombat.player.infoKnown || 0) >= 70;
       let choice = { action: k, useWeakpoint: wp };
       if (["fisico", "magico", "disparos"].includes(k)) choice = { action: "ataque", attackMode: k, useWeakpoint: wp };
-      const res = window.MVLife.Combat.resolveTurn(RUN.activeCombat, choice);
-      RUN.activeCombat.history.push(`--- Rodada ${RUN.activeCombat.turn} ---`, ...res.log);
+      submitRunCombatTurn(choice);
+    }));
+    runStage.querySelectorAll("[data-run-react]").forEach((b) => b.addEventListener("click", () => {
+      resolveRunCombatReaction(b.dataset.runReact);
+    }));
+    runStage.querySelectorAll("[data-run-react-active]").forEach((b) => b.addEventListener("click", () => {
+      const skill = (RUN.activeCombat?.player?.actives || []).find((item) => item.id === b.dataset.runReactActive);
+      if (!skill) { alert("Habilidade Ativa indisponível para a reação."); return; }
+      resolveRunCombatReaction("ativa", skill);
+    }));
+    runStage.querySelector("[data-run-react-cancel]")?.addEventListener("click", () => {
+      window.MVLife.Combat.cancelActiveSkillReaction(RUN.activeCombat);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
-    }));
+    });
     runStage.querySelector("#btn-run-end-combat")?.addEventListener("click", () => {
       RUN = window.MVLife.Run.finishCombatInRun(RUN);
       renderRunStage();

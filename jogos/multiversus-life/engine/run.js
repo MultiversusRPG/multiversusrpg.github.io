@@ -1488,6 +1488,7 @@ window.MVLife.Run = (() => {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
         player: state.fighter, enemy: target, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
+        pendingEnemyActiveReaction: null,
         history: [`🌙 Noite ${state.day}: Invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "Ser Desconhecido"} (+▲ Iniciativa 2t).`]
       };
       state.phase = "combat";
@@ -1513,6 +1514,7 @@ window.MVLife.Run = (() => {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: ambusher, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: postureId === "canalizacao" ? "enemy" : "player",
+          pendingEnemyActiveReaction: null,
           history: [`⚠️ Noite ${state.day}: Você foi interceptado por ${ambusher.infoKnown >= 25 ? ambusher.name : "um Ser"} durante o reconhecimento!`]
         };
         state.phase = "combat";
@@ -1532,6 +1534,7 @@ window.MVLife.Run = (() => {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: prey, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "player",
+          pendingEnemyActiveReaction: null,
           history: [`🦇 Noite ${state.day}: Você interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} na patrulha (+▲ Iniciativa 2t).`]
         };
         state.phase = "combat";
@@ -1548,6 +1551,7 @@ window.MVLife.Run = (() => {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
           player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: postureId === "canalizacao" ? "enemy" : "player",
+          pendingEnemyActiveReaction: null,
           history: [`⚠️ Noite ${state.day}: Seu esconderijo foi descoberto por ${hunter.infoKnown >= 25 ? hunter.name : "um Ser"}!`]
         };
         state.phase = "combat";
@@ -1803,6 +1807,7 @@ window.MVLife.Run = (() => {
       winner: null,
       initiator: "player",
       isFeastFight: true,
+      pendingEnemyActiveReaction: null,
       pendingPlayerArrow: allyBonus,
       pendingPlayerEffects: allyBonus ? [{
         name: `Apoio de ${allies[0].name || "Aliado"}`,

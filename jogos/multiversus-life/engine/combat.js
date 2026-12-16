@@ -250,6 +250,14 @@ window.MVLife.Combat = (() => {
   }
 
   function resolveTurn(state, playerChoice, aiChoiceOverride = null) {
+    if (playerChoice?.freeAction) {
+      const bonus = executeFreeAction(state, playerChoice.freeAction, playerChoice.masteryLevel || 1, { chargeMana: false });
+      return {
+        log: bonus.ok ? [] : [bonus.msg],
+        aiChoice: null,
+        bonusOnly: true
+      };
+    }
     /* BASIC_ATK_3NX_FIXED */
     const _wnSnap = { pHp: state.player?.hp || 0, pNx: state.player?.nexus || 0, eHp: state.enemy?.hp || 0, eNx: state.enemy?.nexus || 0 };
     const _pBefore = { hp: state.player?.hp || 0, nx: state.player?.nexus || 0 };
@@ -280,21 +288,10 @@ window.MVLife.Combat = (() => {
     state.pendingEnemyArrow = 0;
     state.pendingPlayerEffects = [];
     state.pendingEnemyEffects = [];
+    state.pendingEnemyActiveReaction = null;
     state.pendingSpMode = "";
     state.usedFreeThisTurn = false;
     state.nextAiIntent = null;
-
-    // Ação Livre (proca ANTES de finalizar a rodada — 1 rodada de duração)
-    if (playerChoice.freeAction === "debuff_rival") {
-      eArrow -= 1;
-      log.push(`🪄 [Ação Livre] ${p.name} aplicou Quebra de Postura (▼ no rival nesta rodada).`);
-    } else if (playerChoice.freeAction === "buff_self") {
-      pArrow += 1;
-      log.push(`🪄 [Ação Livre] ${p.name} ativou Foco Tático (▲ próprio nesta rodada).`);
-    } else if (playerChoice.freeAction === "scan") {
-      p.infoKnown = clamp(p.infoKnown + 15, 0, 100);
-      log.push(`🪄 [Ação Livre] ${p.name} escaneou ${e.name} (+15% Info → ${p.infoKnown}%).`);
-    }
 
     // Selos de Comando (4 modos oficiais)
     const spMode = playerChoice.spMode || "";
@@ -456,6 +453,7 @@ window.MVLife.Combat = (() => {
       arrowMod: eArrow
     });
 
+    state.lastEnemyActionId = aiChoice;
     e.hp = Math.max(0, e.hp - r1.dmgReal);
     p.hp = Math.max(0, p.hp - r2.dmgReal);
     log.push(r1.summary, r2.summary);
@@ -663,6 +661,67 @@ window.MVLife.Combat = (() => {
     return state._lockedAiIntent;
   }
 
+  function preparePlayerTurn(state, playerChoice) {
+    if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
+    if (!playerChoice || typeof playerChoice !== "object") {
+      return { ok: false, msg: "Ação principal inválida." };
+    }
+    if (playerChoice.freeAction) {
+      return {
+        ok: true,
+        requiresReaction: false,
+        bonusOnly: true,
+        result: resolveTurn(state, playerChoice)
+      };
+    }
+    if (state.pendingEnemyActiveReaction) {
+      return { ok: true, requiresReaction: true, intent: state.pendingEnemyActiveReaction.aiChoice };
+    }
+
+    const aiChoice = ensureEnemyIntent(state);
+    if (aiChoice?.activeSkill) {
+      state.pendingEnemyActiveReaction = {
+        playerChoice: { ...playerChoice },
+        aiChoice
+      };
+      return { ok: true, requiresReaction: true, intent: aiChoice };
+    }
+    return {
+      ok: true,
+      requiresReaction: false,
+      result: resolveTurn(state, playerChoice, aiChoice)
+    };
+  }
+
+  function resolveActiveSkillReaction(state, reactionMode, activeSkill = null) {
+    const pending = state?.pendingEnemyActiveReaction;
+    if (!pending) return { ok: false, msg: "Não há habilidade ativa aguardando reação." };
+    if (!["frente", "recuar", "ativa"].includes(reactionMode)) {
+      return { ok: false, msg: "Resposta à habilidade ativa inválida." };
+    }
+    if (reactionMode === "ativa" && !activeSkill) {
+      return { ok: false, msg: "Selecione uma habilidade ativa para responder." };
+    }
+
+    const playerChoice = { ...pending.playerChoice, reactionMode };
+    if (reactionMode === "ativa") {
+      playerChoice.action = "ataque";
+      playerChoice.attackMode = undefined;
+      playerChoice.activeSkill = activeSkill;
+    }
+    state.pendingEnemyActiveReaction = null;
+    return {
+      ok: true,
+      result: resolveTurn(state, playerChoice, pending.aiChoice)
+    };
+  }
+
+  function cancelActiveSkillReaction(state) {
+    if (!state?.pendingEnemyActiveReaction) return false;
+    state.pendingEnemyActiveReaction = null;
+    return true;
+  }
+
   // Retorna recomendação tática baseada na Informação conhecida sobre o rival
   function getTacticalHint(state) {
     const info = Number(state.player?.infoKnown) || 0;
@@ -677,7 +736,7 @@ window.MVLife.Combat = (() => {
     return { recommended: rec, accuracy: acc, enemyUsingActive: Boolean(intent.activeSkill) };
   }
 
-  // Ação Livre (Mestre): executa na hora e aparece no chat SEM passar o turno!
+  // Ação bônus: executa na hora e aparece no chat sem passar o turno.
 
   const MASTER_BASE_COSTS = {
     heal_emerg: 30,
@@ -695,29 +754,29 @@ window.MVLife.Combat = (() => {
     return Math.max(10, base - discount);
   }
 
-  function executeFreeAction(state, freeType, masteryLevel = 1) {
+  function executeFreeAction(state, freeType, masteryLevel = 1, { chargeMana = true } = {}) {
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
-    if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Livre nesta rodada." };
+    if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Bônus nesta rodada." };
     const p = state.player;
     const e = state.enemy;
     let msg = "";
 
     const mLvl = Math.max(1, Math.min(3, Number(masteryLevel) || 1));
-    const manaCost = getMasterActionCost(freeType, mLvl);
-    if (typeof state.masterMana !== "number") state.masterMana = p.nexusMax || 100;
-    if (typeof state.masterManaMax !== "number") state.masterManaMax = p.nexusMax || 100;
-    if (state.masterMana < manaCost) {
+    const manaCost = chargeMana ? getMasterActionCost(freeType, mLvl) : 0;
+    if (chargeMana && typeof state.masterMana !== "number") state.masterMana = p.nexusMax || 100;
+    if (chargeMana && typeof state.masterManaMax !== "number") state.masterManaMax = p.nexusMax || 100;
+    if (chargeMana && state.masterMana < manaCost) {
       const failMsg = `⚠ [Mana Insuficiente] Precisa de ${manaCost} Mana Diária (atual: ${state.masterMana}/${state.masterManaMax}).`;
       state.history.push(failMsg);
       return { ok: false, msg: failMsg };
     }
-    state.masterMana -= manaCost;
+    if (chargeMana) state.masterMana -= manaCost;
     const mName = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : "Iniciação");
     if (freeType === "debuff_rival") {
       const arrows = mLvl >= 2 ? 2 : 1;
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
       recordPendingCombatEffect(state, "enemy", {
-        name: "Quebra de Guarda", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        name: "Quebra de Guarda", effectType: "debuff", source: `Ação Bônus • ${mName}`,
         context: `${arrows} ${arrows === 1 ? "seta" : "setas"} contra o rival na próxima resolução`
       });
       msg = `🪄 [Lutador • ${mName}] ${p.name} usou Quebra de Guarda! (${e.name} sofre ${"▼".repeat(arrows)} nesta rodada).`;
@@ -725,7 +784,7 @@ window.MVLife.Combat = (() => {
       const arrows = mLvl >= 2 ? 2 : 1;
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
       recordPendingCombatEffect(state, "player", {
-        name: "Foco Tático", effectType: "buff", source: `Ação Livre • ${mName}`,
+        name: "Foco Tático", effectType: "buff", source: `Ação Bônus • ${mName}`,
         context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
       });
       msg = `🪄 [Militar • ${mName}] ${p.name} ativou Foco Tático! (Você recebe ${"▲".repeat(arrows)} nesta rodada).`;
@@ -746,7 +805,7 @@ window.MVLife.Combat = (() => {
       const nxGain = Math.round(p.nexusMax * (mLvl === 3 ? 0.18 : 0.10));
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + arrows;
       recordPendingCombatEffect(state, "player", {
-        name: "Ki Elevado", effectType: "buff", source: `Ação Livre • ${mName}`,
+        name: "Ki Elevado", effectType: "buff", source: `Ação Bônus • ${mName}`,
         context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
       });
       p.nexus = Math.min(p.nexusMax, p.nexus + nxGain);
@@ -755,7 +814,7 @@ window.MVLife.Combat = (() => {
       const infoG = mLvl === 3 ? 24 : (mLvl === 2 ? 16 : 12);
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
       recordPendingCombatEffect(state, "enemy", {
-        name: "Clones das Sombras", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        name: "Clones das Sombras", effectType: "debuff", source: `Ação Bônus • ${mName}`,
         context: "Interferência na próxima resolução"
       });
       p.infoKnown = clamp((p.infoKnown || 0) + infoG, 0, 100);
@@ -766,7 +825,7 @@ window.MVLife.Combat = (() => {
       const drain = mLvl === 3 ? 16 : 10;
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
       recordPendingCombatEffect(state, "enemy", {
-        name: "Pressão Espiritual", effectType: "debuff", source: `Ação Livre • ${mName}`,
+        name: "Pressão Espiritual", effectType: "debuff", source: `Ação Bônus • ${mName}`,
         context: `${arrows} ${arrows === 1 ? "seta" : "setas"} na próxima resolução`
       });
       e.nexus = Math.max(0, e.nexus - drain);
@@ -776,18 +835,19 @@ window.MVLife.Combat = (() => {
       const h = Math.round(p.hpMax * (hPct / 100));
       state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
       recordPendingCombatEffect(state, "player", {
-        name: "Revestimento de Haki", effectType: "buff", source: `Ação Livre • ${mName}`,
+        name: "Revestimento de Haki", effectType: "buff", source: `Ação Bônus • ${mName}`,
         context: "Bônus na próxima resolução"
       });
       p.hp = Math.min(p.hpMax, p.hp + h);
       msg = `🛡️ [Haki • ${mName}] ${p.name} revestiu o corpo com Haki! (▲ próprio e +${hPct}% HP).`;
     } else {
-      return { ok: false, msg: "Ação Livre inválida." };
+      return { ok: false, msg: "Ação Bônus inválida." };
     }
 
     state.usedFreeThisTurn = true;
-    state.history.push(msg + ` (-${manaCost} Mana Diária)`);
-    return { ok: true, msg };
+    const bonusMessage = `✨ [Ação Bônus] ${msg}${chargeMana ? ` (-${manaCost} Mana Diária)` : ""}`;
+    state.history.push(bonusMessage);
+    return { ok: true, msg: bonusMessage };
   }
 
   // Selo de Comando instantâneo sem passar o turno (exceto Recuar que encerra a luta)
@@ -888,5 +948,10 @@ window.MVLife.Combat = (() => {
     return lines.join("\n");
   }
 
-  return { runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation, runFullDiagnosticSuite, formatArrows, getMasterActionCost, executeFreeAction, executeInstantSp, getTacticalHint, ensureEnemyIntent };
+  return {
+    runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation,
+    runFullDiagnosticSuite, formatArrows, getMasterActionCost, executeFreeAction,
+    executeInstantSp, getTacticalHint, ensureEnemyIntent, preparePlayerTurn,
+    resolveActiveSkillReaction, cancelActiveSkillReaction
+  };
 })();
