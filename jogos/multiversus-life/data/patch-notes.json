@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.9.8 — Combate Reativo e Caçada Estratégica da IA",
+  "version": "Beta v2.9.9 — Perfil de Confronto, Leitura Tática & Telemetria da IA",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.9",
+      "date": "16/12/2026",
+      "title": "Perfil de Confronto, Leitura Tática & Telemetria da IA",
+      "changes": [
+        "Adicionados evaluateMatchupProfile, buildTacticalReadout e getStrategicWarSummary ao engine/ai-tactics.js com acesso seguro às funções internas."
+      ]
+    },
     {
       "id": "v2.9.8",
       "date": "16/12/2026",

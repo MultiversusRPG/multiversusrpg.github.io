@@ -324,3 +324,86 @@ window.MVLife.AITactics = (() => {
 
   return { FIGHT_STYLES, computeEffectivePg, resolveFightStyle, clampCombatPower, decideCombatAction, runStrategicWarTurn };
 })();
+// === PATCH v2.9.9: Perfil de Confronto, Leitura Tática & Telemetria de Guerra ===
+(() => {
+  const api = window.MVLife.AITactics;
+  if (!api) return;
+
+  const pickFighter = (r) => (r && typeof r === "object" && r.fighter) ? r.fighter : (r || {});
+  const pickStyle = (r) => {
+    if (typeof api.resolveFightStyle === "function") return api.resolveFightStyle(r);
+    const styles = api.FIGHT_STYLES || {};
+    return styles[r?.fightStyleId] || styles.control || { id: "control", name: "Tático / Controlador", retreatHp: 0.26 };
+  };
+  const pickPg = (f) => {
+    if (typeof api.computeEffectivePg === "function") return api.computeEffectivePg(f);
+    return Number(f?.pg) || 55;
+  };
+
+  function evaluateMatchupProfile(rival, opponentFighter, state = null, round = 1) {
+    const f = pickFighter(rival);
+    const opp = pickFighter(opponentFighter);
+    const st = pickStyle(rival);
+    const hpRatio = Math.max(0, Math.min(1, (Number(f.hp) || 0) / Math.max(1, Number(f.hpMax) || 100)));
+    const oppRatio = Math.max(0, Math.min(1, (Number(opp.hp) || 100) / Math.max(1, Number(opp.hpMax) || 100)));
+    const nxRatio = Math.max(0, Math.min(1, (Number(f.nexus) || 0) / Math.max(1, Number(f.nexusMax) || 60)));
+    const myPg = pickPg(f);
+    const oppPg = pickPg(opp);
+    const powerRatio = myPg / Math.max(1, oppPg);
+    const totalDays = Math.max(1, Number(state?.totalDays || 14));
+    const curDay = Math.max(1, Number(state?.day || 1));
+    const feastUrgency = Math.max(0, Math.min(1, curDay / totalDays));
+
+    const rawThreat = (oppRatio - hpRatio) * 0.55 + (1 - powerRatio) * 0.45 + (1 - nxRatio) * 0.15;
+    const threatIndex = Math.max(0, Math.min(1, Number((rawThreat + 0.35).toFixed(3))));
+    const momentum = Number(((hpRatio - oppRatio) * 0.6 + (powerRatio - 1) * 0.4 + (Number(round || 1) === 1 && st.id === "burst" ? 0.12 : 0)).toFixed(3));
+
+    return {
+      styleId: st.id,
+      styleName: st.name,
+      hpRatio: Number(hpRatio.toFixed(3)),
+      oppRatio: Number(oppRatio.toFixed(3)),
+      nxRatio: Number(nxRatio.toFixed(3)),
+      powerRatio: Number(powerRatio.toFixed(3)),
+      threatIndex,
+      momentum,
+      feastUrgency: Number(feastUrgency.toFixed(3)),
+      isDesperate: hpRatio <= (Number(st.retreatHp) || 0.26) && threatIndex >= 0.65,
+      isClosingIn: oppRatio <= 0.32 && momentum >= -0.05
+    };
+  }
+
+  function buildTacticalReadout(rival, opponentFighter, state = null, round = 1) {
+    const p = evaluateMatchupProfile(rival, opponentFighter, state, round);
+    const stance = p.isDesperate
+      ? "Sobrevivência crítica"
+      : (p.isClosingIn ? "Pressão de finalização" : (p.momentum >= 0.12 ? "Vantagem tática" : "Leitura e contenção"));
+    return {
+      ...p,
+      stance,
+      summary: `${rival?.name || "Rival"} [${p.styleName}] • ${stance} (ameaça ${Math.round(p.threatIndex * 100)}%, ímpeto ${p.momentum >= 0 ? "+" : ""}${Math.round(p.momentum * 100)}%)`
+    };
+  }
+
+  function getStrategicWarSummary(state = {}) {
+    const rivals = Array.isArray(state?.rivals) ? state.rivals : [];
+    const alive = rivals.filter((r) => r && r.alive && !r.surrendered);
+    const fallen = rivals.filter((r) => r && (!r.alive || r.surrendered));
+    const byStyle = {};
+    alive.forEach((r) => {
+      const sid = pickStyle(r).id;
+      byStyle[sid] = (byStyle[sid] || 0) + 1;
+    });
+    return {
+      day: Number(state?.day || 1),
+      totalDays: Number(state?.totalDays || 14),
+      aliveCount: alive.length,
+      fallenCount: fallen.length,
+      byStyle
+    };
+  }
+
+  api.evaluateMatchupProfile = evaluateMatchupProfile;
+  api.buildTacticalReadout = buildTacticalReadout;
+  api.getStrategicWarSummary = getStrategicWarSummary;
+})();
