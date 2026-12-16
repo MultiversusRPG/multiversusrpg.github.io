@@ -1,6 +1,6 @@
 {
   "_schemaGuide": {
-    "descricao": "Catálogo unificado do EventDirector (Multiversus Life). Copie este bloco _schemaGuide para criar novos eventos em qualquer chat futuro.",
+    "descricao": "Catálogo unificado do EventDirector (Multiversus Life).",
     "categorias": [
       "basic",
       "origin",
@@ -18,46 +18,46 @@
       "{AREA}"
     ],
     "camposEvento": {
-      "id": "string único (ex: ev_contrabando_1) — usado para memória e selo ✦ INÉDITO",
+      "id": "string único",
       "category": "basic | origin | regional | lobby | faction | arc | continuation",
-      "title": "título curto exibido no cabeçalho/log",
-      "npcName": "nome fixo opcional (se omitido, usa NPC local da região)",
-      "weight": "peso base no sorteio (padrão 10; eventos com mais condicionais ganham bônus automático)",
-      "oncePerRun": "boolean (padrão true — não repete na mesma vida)",
-      "continuationOnly": "boolean (true = só entra via scheduleNext, nunca no sorteio solto)",
-      "when": "bloco de condicionais (opcional, também aceito dentro de cada choice!)",
-      "text": "narrativa do evento (aceita placeholders)",
-      "choices": "array de escolhas compatíveis com run.js (label, when, effects, temp, statCheck, questCombat, questRewards, endgameHook, setFlags, clearFlags, scheduleNext, log)"
+      "title": "título curto",
+      "npcName": "nome fixo opcional",
+      "weight": "peso base (padrão 10)",
+      "oncePerRun": "boolean (padrão true)",
+      "continuationOnly": "boolean (padrão false)",
+      "when": "bloco de condicionais (aceito no evento e em cada choice)",
+      "text": "narrativa do evento",
+      "choices": "array de escolhas compatíveis com run.js"
     },
     "condicionaisWhen": {
-      "phase": "'life' (ciclos) | 'lobby' (Guerra 14d)",
-      "cycleMin": "número mínimo do ciclo (fase life)",
-      "cycleMax": "número máximo do ciclo (fase life)",
-      "dayMin": "dia mínimo no Lobby (1..14)",
-      "dayMax": "dia máximo no Lobby (1..14)",
-      "act": "array ou número do Ato da Guerra [1, 2, 3]",
-      "origins": "array de originId (ex: ['humano', 'divino', 'hibrido'])",
+      "phase": "'life' | 'lobby'",
+      "cycleMin": "número",
+      "cycleMax": "número",
+      "dayMin": "número",
+      "dayMax": "número",
+      "act": "número ou array [1, 2, 3]",
+      "origins": "array de originId",
       "classes": "array de classId",
-      "locations": "array de locationId (ex: ['cidade_progresso', 'fissuras', 'grecia', 'continente_negro', 'eltoriel'])",
-      "areas": "array de areaId atual no Lobby",
-      "statsMin": "objeto { arcanismo, atletismo, experiencia, vontade, amizade, saude, unidades }",
-      "statsMax": "objeto { ... } teto máximo",
-      "tempMin": "objeto { justica, compaixao, ambicao, obsessao }",
-      "tempMax": "objeto { ... }",
-      "hpPctMax": "número 0..100 (dispara se saúde/HP estiver abaixo desse %)",
-      "hasBond": "boolean (exige vínculo ativo)",
-      "hasAlly": "boolean (exige aliado no Lobby)",
-      "hasNemesis": "boolean (exige nêmesis no Lobby)",
-      "bountyMin": "número mínimo de Cartaz CPJAUR",
-      "dragonMin": "número mínimo de Patente D.R.A.G.O.N.",
-      "questDone": "string ou array de questId concluída (ex: 'q1_viego')",
-      "hasFlags": "array de flags obrigatórias na run",
-      "notFlags": "array de flags proibidas na run"
+      "locations": "array de locationId",
+      "areas": "array de areaId",
+      "statsMin": "objeto",
+      "statsMax": "objeto",
+      "tempMin": "objeto",
+      "tempMax": "objeto",
+      "hpPctMax": "número 0..100",
+      "hasBond": "boolean",
+      "hasAlly": "boolean",
+      "hasNemesis": "boolean",
+      "bountyMin": "número",
+      "dragonMin": "número",
+      "questDone": "string ou array",
+      "hasFlags": "array de strings",
+      "notFlags": "array de strings"
     },
     "consequenciasEscolha": {
-      "setFlags": "array de strings gravadas na run",
-      "clearFlags": "array de strings removidas da run",
-      "scheduleNext": "{ eventId, phase?: 'life'|'lobby', delayMin?: 2, delayMax?: 4, dayMin?: 3 } ou array de agendamentos"
+      "setFlags": "array de strings",
+      "clearFlags": "array de strings",
+      "scheduleNext": "{ eventId, phase?, delayMin?, delayMax?, dayMin? }"
     }
   },
   "events": [
@@ -76,7 +76,7 @@
           "carga_cpjaur_resolvida"
         ]
       },
-      "text": "Num beco de {LOCAL}, um corretor ferido empurra uma maleta lacrada com código da CPJAUR para seus braços antes de sumir na multidão: 'Segura isso por alguns ciclos — se abrir, o rastreador acorda no Lobby!'",
+      "text": "Num beco de {LOCAL}, um corretor ferido empurra uma maleta lacrada com código da CPJAUR para seus braços: 'Segura isso por alguns ciclos — se abrir, o rastreador acorda no Lobby!'",
       "choices": [
         {
           "label": "Esconder a maleta fechada e cobrar o favor quando ele voltar",
@@ -177,7 +177,7 @@
           "guardou_carga_cpjaur"
         ]
       },
-      "text": "O corretor reaparece em {LOCAL} já recuperado, conferindo o lacre intacto da maleta com um sorriso aliviado: 'Você manteve a palavra. Antes do Lobby te puxar, escolhe como quer receber.'",
+      "text": "O corretor reaparece em {LOCAL} já recuperado e confere o lacre intacto da maleta: 'Você manteve a palavra. Antes do Lobby te puxar, escolhe como quer receber.'",
       "choices": [
         {
           "label": "Cobrar o pagamento em Unidades e contatos de rota",
@@ -229,7 +229,7 @@
         "phase": "lobby",
         "dayMin": 2
       },
-      "text": "Um terminal quebrado em {AREA} pisca com o mesmo código da maleta que você cruzou antes da convocação. O passado fora do Lobby acaba de alcançar sua posição.",
+      "text": "Um terminal quebrado em {AREA} pisca com o mesmo código da maleta que você cruzou antes da convocação.",
       "choices": [
         {
           "label": "Ativar a senha do corretor e puxar dados de campo",
@@ -254,13 +254,12 @@
             ]
           },
           "endgameHook": {
-            "bountyReset": false,
             "dragonAdd": 6
           },
           "setFlags": [
             "eco_maleta_fechado"
           ],
-          "log": "Você fritou o terminal a tempo, evitando que o rastreador da maleta delatasse sua posição."
+          "log": "Você fritou o terminal a tempo, evitando que o rastreador delatasse sua posição."
         },
         {
           "label": "Deixar o terminal ligado como isca e recuar nas sombras",
@@ -268,150 +267,6 @@
             "eco_maleta_fechado"
           ],
           "log": "Você abandonou o sinal aceso em {AREA} para confundir perseguidores."
-        }
-      ]
-    },
-    {
-      "id": "ev_fin_pulso_vulneravel",
-      "category": "basic",
-      "title": "Fissura de Sangue Frio",
-      "weight": 12,
-      "oncePerRun": true,
-      "when": {
-        "phase": "life",
-        "cycleMin": 4,
-        "hpPctMax": 70
-      },
-      "text": "Com o corpo ainda marcado pelos últimos confrontos em {LOCAL}, você encontra um curandeiro itinerante que reconhece a energia residual do Universo Nexus em suas feridas.",
-      "choices": [
-        {
-          "label": "Aceitar o tratamento completo e descansar um ciclo",
-          "effects": {
-            "saude": 18,
-            "vontade": 5
-          },
-          "temp": {
-            "compaixao": 1
-          },
-          "setFlags": [
-            "tratado_curandeiro"
-          ],
-          "log": "O curandeiro fechou suas feridas e estabilizou seu fluxo interno."
-        },
-        {
-          "label": "Recusar descanso e converter a dor em disciplina marcial",
-          "when": {
-            "tempMin": {
-              "obsessao": 3
-            }
-          },
-          "effects": {
-            "atletismo": 10,
-            "vontade": 10,
-            "saude": -4
-          },
-          "temp": {
-            "obsessao": 2
-          },
-          "log": "Você suportou a dor de pé, endurecendo seus reflexos além do limite."
-        },
-        {
-          "label": "Trocar informações da região por suprimentos de campo",
-          "effects": {
-            "saude": 10,
-            "experiencia": 6,
-            "unidades": 10
-          },
-          "log": "Vocês trocaram mapas de {LOCAL} por pomadas e reservas úteis."
-        }
-      ]
-    },
-    {
-      "id": "ev_fin_sussurro_origem",
-      "category": "origin",
-      "title": "Ressonância de Linhagem",
-      "weight": 14,
-      "oncePerRun": true,
-      "when": {
-        "phase": "life",
-        "cycleMin": 5,
-        "statsMin": {
-          "vontade": 35
-        }
-      },
-      "text": "Em um pátio silencioso de {LOCAL}, um observador antigo encara sua aura e murmura sobre a origem do seu poder: 'Poucos chegam ao Lobby entendendo o peso da própria marca.'",
-      "choices": [
-        {
-          "label": "Meditar ao lado do observador para refinar seu controle arcano",
-          "effects": {
-            "arcanismo": 9,
-            "vontade": 7
-          },
-          "temp": {
-            "compaixao": 1
-          },
-          "setFlags": [
-            "despertou_ressonancia"
-          ],
-          "log": "A conversa trouxe clareza sobre o limite real da sua energia."
-        },
-        {
-          "label": "Testar sua força em um breve embate de treino",
-          "effects": {
-            "atletismo": 9,
-            "experiencia": 7,
-            "saude": -5
-          },
-          "temp": {
-            "obsessao": 1
-          },
-          "setFlags": [
-            "despertou_ressonancia"
-          ],
-          "log": "O embate curto revelou brechas na sua guarda antes que custassem caro."
-        }
-      ]
-    },
-    {
-      "id": "ev_fin_lobby_sinal_dragon",
-      "category": "lobby",
-      "title": "Transmissão Cifrada em {AREA}",
-      "npcName": "Operador D.R.A.G.O.N.",
-      "weight": 13,
-      "oncePerRun": true,
-      "when": {
-        "phase": "lobby",
-        "dayMin": 2,
-        "dayMax": 12
-      },
-      "text": "Enquanto cruza {AREA}, seu comunicador capta uma frequência curta da D.R.A.G.O.N. oferecendo cobertura discreta em troca de telemetria sobre os Destruidores locais.",
-      "choices": [
-        {
-          "label": "Enviar os registros de campo e reforçar sua patente",
-          "endgameHook": {
-            "dragonAdd": 15
-          },
-          "setFlags": [
-            "colab_dragon_lobby"
-          ],
-          "log": "Você transmitiu a telemetria de {AREA} e ganhou crédito direto com a D.R.A.G.O.N."
-        },
-        {
-          "label": "Inverter o sinal para mascarar seu rastro na CPJAUR",
-          "when": {
-            "bountyMin": 100
-          },
-          "endgameHook": {
-            "bountyReset": true
-          },
-          "setFlags": [
-            "sinal_cpjaur_limpo"
-          ],
-          "log": "Você usou a brecha do canal para limpar seu rastro de procura da CPJAUR!"
-        },
-        {
-          "label": "Ignorar a transmissão e manter silêncio total de rádio",
-          "log": "Você cortou o receptor e seguiu sem entregar sua localização."
         }
       ]
     }

@@ -2,7 +2,6 @@ window.MVLife = window.MVLife || {};
 
 window.MVLife.EventDirector = (() => {
   const LS_SEEN_EVENTS = "mv_life_seen_events_v1";
-
   const isSim = (state) => Boolean(window.MVLife._SIM_MODE || state?._isSim);
 
   function loadSeenMap() {
@@ -19,14 +18,11 @@ window.MVLife.EventDirector = (() => {
     try { localStorage.setItem(LS_SEEN_EVENTS, JSON.stringify(map)); } catch (_) {}
   }
 
-  function getSeenEventsMap() {
-    return loadSeenMap();
-  }
+  function getSeenEventsMap() { return loadSeenMap(); }
 
   function isFirstTime(eventId, state) {
     if (!eventId || isSim(state)) return false;
-    const map = loadSeenMap();
-    return !Boolean(map[eventId]);
+    return !Boolean(loadSeenMap()[eventId]);
   }
 
   function markEventSeen(eventId, state) {
@@ -240,7 +236,6 @@ window.MVLife.EventDirector = (() => {
 
     const curTick = phase === "lobby" ? Number(state?.day || 1) : Number(state?.cycle || 1);
 
-    // 1) Prioridade máxima: continuações agendadas prontas para disparar
     for (let i = 0; i < ed.scheduled.length; i++) {
       const item = ed.scheduled[i];
       if (!item || (item.phase || "life") !== phase) continue;
@@ -252,7 +247,6 @@ window.MVLife.EventDirector = (() => {
       }
     }
 
-    // 2) Pool elegível do catálogo
     const eligible = catalog.filter((ev) => {
       if (!ev || ev.continuationOnly) return false;
       const evPhase = ev.when?.phase || (ev.category === "lobby" ? "lobby" : "life");
@@ -307,15 +301,7 @@ window.MVLife.EventDirector = (() => {
   }
 
   return {
-    ensureState,
-    getCatalog,
-    getSeenEventsMap,
-    isFirstTime,
-    markEventSeen,
-    stampEventFirstTime,
-    checkConditions,
-    hasScheduledDue,
-    pickEvent,
-    applyChoiceOutcome
+    ensureState, getCatalog, getSeenEventsMap, isFirstTime, markEventSeen,
+    stampEventFirstTime, checkConditions, hasScheduledDue, pickEvent, applyChoiceOutcome
   };
 })();
