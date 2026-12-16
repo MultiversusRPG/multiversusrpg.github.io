@@ -642,3 +642,67 @@ div:has(> div .old-dest6-marker) { display: none !important; }
 }
 .cc-active-highlight span { overflow-wrap: anywhere; }
 .active-skill-card .cc-versus { align-items: center; }
+
+/* === MV ICONS v2.8.4 === */
+.mv-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.08em;
+  height: 1.08em;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+  pointer-events: none;
+  line-height: 1;
+  transition: transform 0.16s ease, filter 0.16s ease, color 0.16s ease;
+}
+.mv-ico > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mv-ico--gold { color: #f2c96d; }
+.mv-ico--cyan { color: #52d6ff; }
+.mv-ico--crimson { color: #fb7185; }
+.mv-ico--emerald { color: #4ade80; }
+.mv-ico--violet { color: #c084fc; }
+.mv-ico--amber { color: #fbbf24; }
+.mv-ico--slate { color: #cbd5e1; }
+
+.title-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.title-nav-item .mv-ico {
+  width: 17px;
+  height: 17px;
+  vertical-align: 0;
+}
+.title-nav-item:hover .mv-ico {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.title-icon-btn .mv-ico {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
+}
+.title-icon-btn:hover .mv-ico {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 7px currentColor);
+}
+.item-icon .mv-ico,
+.ach-icon .mv-ico,
+.ach-medal .mv-ico {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: 0;
+}
+.chron-badge .mv-ico,
+.cb-effect-chip .mv-ico,
+.stat-pill .mv-ico {
+  width: 1.02em;
+  height: 1.02em;
+  margin-right: 2px;
+}

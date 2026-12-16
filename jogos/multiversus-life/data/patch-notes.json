@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.8.3 — Fluxo de Ação e Reação no Combate",
+  "version": "Beta v2.8.4 — Iconografia Vetorial Autoral e Limpeza do Menu Inicial",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.4",
+      "date": "16/12/2026",
+      "title": "Iconografia Vetorial Autoral e Limpeza do Menu Inicial",
+      "changes": [
+        "Criado o módulo engine/icons.js com iconografia vetorial SVG própria e paleta semântica em patches/ui-override.css, substituindo automaticamente todos os emojis renderizados na interface (menu, crônica, combate, itens, conquistas, dossiê e popups) e higienizando menus suspensos e tooltips sem alterar dados ou saves.",
+        "Removidos os dois atalhos extras de GM (Abrir Simulador e Abrir Duelo Tático) da barra inferior do menu inicial em index.html, mantendo apenas Exportar e Importar Save com ícones SVG nativos."
+      ]
+    },
     {
       "id": "v2.8.3",
       "date": "16/12/2026",

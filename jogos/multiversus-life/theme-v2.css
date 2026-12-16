@@ -776,7 +776,7 @@ body { background: #03060f !important; }
   max-height: 1150px !important;
 }
 
-/* Minitracker de música oculto por padrão dentro do Multiversus Life (abre pelo botão 🎵 na HUD) */
+/* Minitracker de música oculto por padrão dentro do Multiversus Life (abre pelo botão de música na HUD) */
 body.mv-game-page #mvs-mini-tracker:not(.mvs-show) { display: none !important; }
 body.mv-game-page { padding-top: 0 !important; }
 

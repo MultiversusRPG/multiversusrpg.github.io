@@ -4,7 +4,7 @@ Guia de navegação do código para retomar manutenção sem depender do histór
 
 - Repositório: [MultiversusRPG/multiversusrpg.github.io](https://github.com/MultiversusRPG/multiversusrpg.github.io)
 - Pasta do jogo: [`jogos/multiversus-life/`](.)
-- Escopo lido: 41 arquivos — raiz, `engine/`, `patches/` e `data/`.
+- Escopo lido: 42 arquivos — raiz, `engine/`, `patches/` e `data/`.
 
 ## Mapa rápido dos fluxos
 
@@ -44,6 +44,7 @@ Guia de navegação do código para retomar manutenção sem depender do histór
 | [`engine/focus-sync.js`](./engine/focus-sync.js) | Normaliza e aplica foco selecionado imediatamente. `FOCUS_OPTIONS`, `normalizeFocusId`, `applyFocusImmediately`, `bindFocusContainer`; escreve `cycleFocus`/`yearFocus` e limpa bloqueio/foco pendente. Afeta seleção de foco e sincronização UI–run. |
 | [`engine/globe-picker.js`](./engine/globe-picker.js) | Seletor interativo de localização em globo Three.js: `init`, foco de local, clique/arraste e resize. Afeta o builder/nascimento e escolha de local. |
 | [`engine/gm-inspector.js`](./engine/gm-inspector.js) | Painel técnico do GM: carrega dados/patch notes, calcula snapshot, catálogo, detector/verificação de patch, sandbox e simulações de quest/evento/guerra/arena. Monta e liga sua própria UI. Afeta inspeção, testes e ferramentas GM. |
+| [`engine/icons.js`](./engine/icons.js) | Iconografia vetorial autoral em SVG inline (`GLYPHS`, `EMOJI_MAP`, `resolveEmoji`, `iconHtml`, `replaceEmojisInHtml`, `stripEmojis`, `hydrateNode`). Substitui automaticamente emojis renderizados na UI por SVGs estilizados na paleta do jogo e limpa `<option>`/`title` sem alterar saves nem lógica. |
 | [`engine/intel.js`](./engine/intel.js) | Espionagem e relações estratégicas: Info, exposição, bases, contatos, aliados e dossiês. `getRivalBaseActionAvailability` valida fase, evento pendente, alvo, base, período, Unidades e HP mínimo do ataque; `interactRivalBase` aplica custos e registra uma ação por período. `fortifyPlayerBaseAtNight` reforça a Base local com limite e recuperação comedida; `createNightFalseTrail` reduz a exposição dos rivais ativos e arma contrainformação para a noite. `buildFullDossierHtml` apresenta estados habilitados/desabilitados. Afeta Lobby, ações da central, rivais, alianças e combate. |
 | [`engine/map.js`](./engine/map.js) | Regras do mapa da guerra: sorteia nove áreas, lista abertas, busca adjacência/vizinhos e resolve colapso/área de fallback (`collapseStep`). Afeta deslocamento, zona atual e Feast. |
 | [`engine/meta.js`](./engine/meta.js) | Persistência meta no `localStorage`: conquistas, arquivo de vínculos/jornadas, progresso de origem/local/finais, epílogos, importação/exportação global e leitura de conteúdo de endings. Afeta save entre runs e tela Legado. |
@@ -60,7 +61,7 @@ Guia de navegação do código para retomar manutenção sem depender do histór
 | Arquivo | Responsabilidade, elementos principais e sistemas afetados |
 |---|---|
 | [`patches/live-diagnostics.js`](./patches/live-diagnostics.js) | Patch de diagnóstico no navegador: captura erros/rejeições, monta `window.MVDiag()` com fase, ciclo, combate e erros da sessão, e injeta o botão `#mv-live-diag-btn`. Afeta suporte/diagnóstico ao vivo. |
-| [`patches/ui-override.css`](./patches/ui-override.css) | Sobrescritas visuais aplicadas após os estilos-base: cores/layout de painéis, foco, barra e overlay de combate, achievement cards e responsividade. Classes importantes incluem `.focus-card-v2`, `.focus-btn`, `.cb-fullscreen-*`, `.ca-panel`, `.ach-*` e `.mv-focus-*`. Afeta apresentação; não contém lógica de jogo. |
+| [`patches/ui-override.css`](./patches/ui-override.css) | Sobrescritas visuais aplicadas após os estilos-base: cores/layout de painéis, foco, barra e overlay de combate, achievement cards e responsividade. Classes importantes incluem `.focus-card-v2`, `.focus-btn`, `.cb-fullscreen-*`, `.ca-panel`, `.ach-*`, `.mv-focus-*` e `.mv-ico` / `.mv-ico--*` (iconografia vetorial SVG). Afeta apresentação; não contém lógica de jogo. |
 
 ## `data/`
 
