@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.9.2 — Guerra em 3 Atos, Bússola do Dia & Consequências de Aliado/Nêmesis",
+  "version": "Beta v2.9.3 — Diretor de Eventos Condicionais, Memória de Run & Selo Inédito",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.3",
+      "date": "16/12/2026",
+      "title": "Diretor de Eventos Condicionais, Memória de Run & Selo Inédito",
+      "changes": [
+        "Criado engine/event-director.js e data/eventos-final.json (com guia _schemaGuide de tags/condicionais no topo e 6 eventos iniciais reativos, incluindo mini-arco da Vida com eco dentro do Lobby).",
+        "Eventos e escolhas agora suportam condicionais when (fase, ciclo, dia, ato, origem, classe, região, área, atributos, temperamento, HP%, vínculos, aliados/nêmesis, CPJAUR/D.R.A.G.O.N., quests e flags), memória setFlags/clearFlags e continuações agendadas scheduleNext.",
+        "Adicionado rastreamento persistente de eventos já vistos na conta (mv_life_seen_events_v1), bônus de descoberta (x2.2) para eventos inéditos e o selo ✦ INÉDITO no popup de eventos em app.js."
+      ]
+    },
     {
       "id": "v2.9.2",
       "date": "16/12/2026",

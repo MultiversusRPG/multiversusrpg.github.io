@@ -665,24 +665,25 @@ window.MVLife.Run = (() => {
       // 1) Se tem Quest Teia ativa, 45% de chance de avançar a próxima etapa
       if (qs.activeId && Math.random() < 0.45) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
-        if (qEv) { state.pendingEvent = qEv; saveRun(state); return state; }
+        if (qEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
       // 2) Se ainda não começou Quest Teia, 22% de chance de abrir uma
       if (!qs.activeId && Object.keys(qs.completed || {}).length < 2 && Math.random() < 0.22) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
-        if (qEv) { state.pendingEvent = qEv; saveRun(state); return state; }
+        if (qEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
       // 3) Entre ciclos 10 e 18, chance de disparar 1 Evento Global de Alto Risco (Baki / Ruína / Terra das Sombras)
       if (state.cycle >= 10 && qs.globalsDone.length < 1 && Math.random() < 0.22) {
         const gEv = window.MVLife.Quests.triggerGlobalEvent(state);
-        if (gEv) { state.pendingEvent = gEv; saveRun(state); return state; }
+        if (gEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(gEv, state) : gEv; saveRun(state); return state; }
       }
       // 4) Momento Icônico dos Big 4 Animes (1 por run)
       const icoPool = (window.MVLife._PACK_A?.iconicAnimeEvents || []).filter((x) => !qs.iconicDone.includes(x.id));
       if (icoPool.length && qs.iconicDone.length < 1 && Math.random() < 0.16) {
         const ic = pick(icoPool);
         qs.iconicDone.push(ic.id);
-        state.pendingEvent = { id: ic.id, universe: ic.universe, npcName: ic.title, renderedText: ic.text, choices: ic.choices };
+        const icoEv = { id: ic.id, universe: ic.universe, npcName: ic.title, renderedText: ic.text, choices: ic.choices };
+        state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(icoEv, state) : icoEv;
         saveRun(state);
         return state;
       }
@@ -699,17 +700,28 @@ window.MVLife.Run = (() => {
       ...animeEvs
     ];
 
+    const ed = window.MVLife?.EventDirector;
+    const edScheduledDue = Boolean(ed?.hasScheduledDue?.(state, "life"));
     const mustTrigger = state.cycle >= 10 && !state.hadEvent;
-    if ((mustTrigger || Math.random() < 0.82) && pool.length) {
+    if (edScheduledDue || ((mustTrigger || Math.random() < 0.82) && (pool.length || ed?.getCatalog?.().length))) {
       state.hadEvent = true;
-      const tpl = pick(pool);
       const npcObj = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
-      state.pendingEvent = {
-        ...tpl,
-        npcName: npcObj.name,
-        npcImg: npcObj.img || "",
-        renderedText: tpl.text.replace(/\{LOCAL\}/g, loc.name).replace(/\{NPC\}/g, npcObj.name)
-      };
+      const tryDirector = ed && (edScheduledDue || Math.random() < 0.55);
+      const dirEv = tryDirector ? ed.pickEvent(state, "life", { locName: loc.name, npcName: npcObj.name, npcImg: npcObj.img || "" }) : null;
+      if (dirEv) {
+        state.pendingEvent = dirEv;
+      } else if (pool.length) {
+        const tpl = pick(pool);
+        const legacyEv = {
+          ...tpl,
+          npcName: npcObj.name,
+          npcImg: npcObj.img || "",
+          renderedText: tpl.text.replace(/\{LOCAL\}/g, loc.name).replace(/\{NPC\}/g, npcObj.name)
+        };
+        state.pendingEvent = ed?.stampEventFirstTime ? ed.stampEventFirstTime(legacyEv, state) : legacyEv;
+      } else {
+        advanceCycleCounter(state, ori);
+      }
     } else {
       advanceCycleCounter(state, ori);
     }
@@ -1027,6 +1039,7 @@ window.MVLife.Run = (() => {
         }
       }
     }
+    window.MVLife?.EventDirector?.applyChoiceOutcome?.(state, ch, ev);
     pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
 
@@ -1321,13 +1334,19 @@ window.MVLife.Run = (() => {
   function advanceWarPeriod(state) {
     if (!state) return state;
     if (state.phase === "adventure_day") {
-      // Encruzilhada da Tarde (65% dos dias no modo jogável -> dá peso narrativo e múltiplas decisões por dia!)
-      if (!window.MVLife._SIM_MODE && !state._isSim && state.crossroadsDay !== state.day && !state.pendingEvent && window.MVLife?.WarNarrative?.buildWarCrossroadsEvent && Math.random() < 0.65) {
+      // Encruzilhada da Tarde / EventDirector do Lobby (prioriza ecos agendados da Vida/Lobby!)
+      const edLobby = window.MVLife?.EventDirector;
+      const lobbyScheduledDue = Boolean(edLobby?.hasScheduledDue?.(state, "lobby"));
+      if (!window.MVLife._SIM_MODE && !state._isSim && state.crossroadsDay !== state.day && !state.pendingEvent && (lobbyScheduledDue || (window.MVLife?.WarNarrative?.buildWarCrossroadsEvent && Math.random() < 0.65))) {
         state.crossroadsDay = state.day;
         state.warPeriod = "tarde";
-        queuePendingEvent(state, window.MVLife.WarNarrative.buildWarCrossroadsEvent(state));
-        saveRun(state);
-        return state;
+        const dirLobbyEv = (lobbyScheduledDue || Math.random() < 0.40) ? edLobby?.pickEvent?.(state, "lobby", {}) : null;
+        const nextEv = dirLobbyEv || window.MVLife?.WarNarrative?.buildWarCrossroadsEvent?.(state);
+        if (nextEv) {
+          queuePendingEvent(state, nextEv);
+          saveRun(state);
+          return state;
+        }
       }
       maybeDuskEvent(state);
       state.phase = "adventure_night";
@@ -1342,6 +1361,7 @@ window.MVLife.Run = (() => {
 
   function queuePendingEvent(state, event) {
     if (!state || !event) return;
+    if (window.MVLife?.EventDirector?.stampEventFirstTime) window.MVLife.EventDirector.stampEventFirstTime(event, state);
     state.pendingLobbyResult = null;
     if (window.MVLife._SIM_MODE || state._isSim) {
       state.pendingEvent = event;
@@ -1464,6 +1484,7 @@ window.MVLife.Run = (() => {
     }
 
     if (rival && (rival.infoKnown >= 40 || ch.findHideout)) rival.hideoutFound = true;
+    window.MVLife?.EventDirector?.applyChoiceOutcome?.(state, ch, ev);
     pushChron(state, (ch.log || "Evento concluído.").replace(/\{RIVAL\}/g, ev.rivalRef || "Rival"), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
     advanceWarPeriod(state);

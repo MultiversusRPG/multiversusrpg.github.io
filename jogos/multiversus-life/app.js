@@ -2110,7 +2110,10 @@ ${RUN.classId ? `<div class="skill-list-item">
         : "";
       popupBody.innerHTML = `
         <div class="mv-popup-event-toolbar">
-          <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
+          <div class="mv-popup-event-badges">
+            <span class="beta-badge">${RUN.phase === "cycles" ? `EVENTO DO CICLO ${RUN.cycle} • ${RUN.age} ANOS` : `EVENTO DO DIA ${RUN.day}`}</span>
+            ${RUN.pendingEvent._isFirstTime ? '<span class="mv-event-first-badge" title="Primeira vez que você encontra este evento">✦ INÉDITO</span>' : ""}
+          </div>
           <button type="button" id="btn-minimize-popup" class="mv-popup-minimize-btn" aria-label="Minimizar ações do evento">− Minimizar ações</button>
         </div>
         ${buildEventContextHtml(RUN)}

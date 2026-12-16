@@ -1,0 +1,419 @@
+{
+  "_schemaGuide": {
+    "descricao": "Catálogo unificado do EventDirector (Multiversus Life). Copie este bloco _schemaGuide para criar novos eventos em qualquer chat futuro.",
+    "categorias": [
+      "basic",
+      "origin",
+      "regional",
+      "lobby",
+      "faction",
+      "arc",
+      "continuation"
+    ],
+    "placeholdersTexto": [
+      "{LOCAL}",
+      "{NPC}",
+      "{RIVAL}",
+      "{NAME}",
+      "{AREA}"
+    ],
+    "camposEvento": {
+      "id": "string único (ex: ev_contrabando_1) — usado para memória e selo ✦ INÉDITO",
+      "category": "basic | origin | regional | lobby | faction | arc | continuation",
+      "title": "título curto exibido no cabeçalho/log",
+      "npcName": "nome fixo opcional (se omitido, usa NPC local da região)",
+      "weight": "peso base no sorteio (padrão 10; eventos com mais condicionais ganham bônus automático)",
+      "oncePerRun": "boolean (padrão true — não repete na mesma vida)",
+      "continuationOnly": "boolean (true = só entra via scheduleNext, nunca no sorteio solto)",
+      "when": "bloco de condicionais (opcional, também aceito dentro de cada choice!)",
+      "text": "narrativa do evento (aceita placeholders)",
+      "choices": "array de escolhas compatíveis com run.js (label, when, effects, temp, statCheck, questCombat, questRewards, endgameHook, setFlags, clearFlags, scheduleNext, log)"
+    },
+    "condicionaisWhen": {
+      "phase": "'life' (ciclos) | 'lobby' (Guerra 14d)",
+      "cycleMin": "número mínimo do ciclo (fase life)",
+      "cycleMax": "número máximo do ciclo (fase life)",
+      "dayMin": "dia mínimo no Lobby (1..14)",
+      "dayMax": "dia máximo no Lobby (1..14)",
+      "act": "array ou número do Ato da Guerra [1, 2, 3]",
+      "origins": "array de originId (ex: ['humano', 'divino', 'hibrido'])",
+      "classes": "array de classId",
+      "locations": "array de locationId (ex: ['cidade_progresso', 'fissuras', 'grecia', 'continente_negro', 'eltoriel'])",
+      "areas": "array de areaId atual no Lobby",
+      "statsMin": "objeto { arcanismo, atletismo, experiencia, vontade, amizade, saude, unidades }",
+      "statsMax": "objeto { ... } teto máximo",
+      "tempMin": "objeto { justica, compaixao, ambicao, obsessao }",
+      "tempMax": "objeto { ... }",
+      "hpPctMax": "número 0..100 (dispara se saúde/HP estiver abaixo desse %)",
+      "hasBond": "boolean (exige vínculo ativo)",
+      "hasAlly": "boolean (exige aliado no Lobby)",
+      "hasNemesis": "boolean (exige nêmesis no Lobby)",
+      "bountyMin": "número mínimo de Cartaz CPJAUR",
+      "dragonMin": "número mínimo de Patente D.R.A.G.O.N.",
+      "questDone": "string ou array de questId concluída (ex: 'q1_viego')",
+      "hasFlags": "array de flags obrigatórias na run",
+      "notFlags": "array de flags proibidas na run"
+    },
+    "consequenciasEscolha": {
+      "setFlags": "array de strings gravadas na run",
+      "clearFlags": "array de strings removidas da run",
+      "scheduleNext": "{ eventId, phase?: 'life'|'lobby', delayMin?: 2, delayMax?: 4, dayMin?: 3 } ou array de agendamentos"
+    }
+  },
+  "events": [
+    {
+      "id": "ev_fin_carga_cpjaur_1",
+      "category": "regional",
+      "title": "Carga Sem Selo da CPJAUR",
+      "npcName": "Corretor Clandestino",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 14,
+        "notFlags": [
+          "carga_cpjaur_resolvida"
+        ]
+      },
+      "text": "Num beco de {LOCAL}, um corretor ferido empurra uma maleta lacrada com código da CPJAUR para seus braços antes de sumir na multidão: 'Segura isso por alguns ciclos — se abrir, o rastreador acorda no Lobby!'",
+      "choices": [
+        {
+          "label": "Esconder a maleta fechada e cobrar o favor quando ele voltar",
+          "effects": {
+            "unidades": 14,
+            "experiencia": 6
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "guardou_carga_cpjaur"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_carga_cpjaur_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Você escondeu a maleta lacrada em {LOCAL} sem quebrar o selo."
+        },
+        {
+          "label": "Desarmar o lacre arcano em silêncio e ficar com o conteúdo",
+          "when": {
+            "statsMin": {
+              "arcanismo": 45
+            }
+          },
+          "statCheck": {
+            "stat": "arcanismo",
+            "target": 52,
+            "onFail": {
+              "effects": {
+                "saude": -10,
+                "experiencia": 4
+              },
+              "setFlags": [
+                "rastro_carga_cpjaur",
+                "carga_cpjaur_resolvida"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_fin_carga_cpjaur_lobby",
+                "phase": "lobby",
+                "dayMin": 2
+              },
+              "log": "O selo disparou uma descarga fria ao abrir — você sobreviveu, mas deixou assinatura ativa."
+            }
+          },
+          "effects": {
+            "arcanismo": 8,
+            "unidades": 26
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "abriu_carga_cpjaur",
+            "carga_cpjaur_resolvida"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_carga_cpjaur_lobby",
+            "phase": "lobby",
+            "dayMin": 3
+          },
+          "log": "Você neutralizou o selo da CPJAUR e absorveu os módulos internos da maleta."
+        },
+        {
+          "label": "Entregar a maleta intacta a um posto discreto da D.R.A.G.O.N.",
+          "effects": {
+            "vontade": 6,
+            "amizade": 6
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 12
+          },
+          "setFlags": [
+            "entregou_carga_dragon",
+            "carga_cpjaur_resolvida"
+          ],
+          "log": "A D.R.A.G.O.N. recolheu a maleta e registrou sua cooperação."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_carga_cpjaur_2",
+      "category": "continuation",
+      "title": "O Retorno do Corretor",
+      "npcName": "Corretor Clandestino",
+      "weight": 20,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "guardou_carga_cpjaur"
+        ]
+      },
+      "text": "O corretor reaparece em {LOCAL} já recuperado, conferindo o lacre intacto da maleta com um sorriso aliviado: 'Você manteve a palavra. Antes do Lobby te puxar, escolhe como quer receber.'",
+      "choices": [
+        {
+          "label": "Cobrar o pagamento em Unidades e contatos de rota",
+          "effects": {
+            "unidades": 28,
+            "experiencia": 8
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "aliado_corretor",
+            "carga_cpjaur_resolvida"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_carga_cpjaur_lobby",
+            "phase": "lobby",
+            "dayMin": 4
+          },
+          "log": "O corretor quitou a dívida e deixou uma senha de emergência para o Lobby."
+        },
+        {
+          "label": "Pedir treino prático de evasão contra patrulhas da CPJAUR",
+          "effects": {
+            "atletismo": 8,
+            "vontade": 8,
+            "experiencia": 6
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "treino_evasao_cpjaur",
+            "carga_cpjaur_resolvida"
+          ],
+          "log": "Você aprendeu a ler ângulos cegos de drones e rastreadores."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_carga_cpjaur_lobby",
+      "category": "continuation",
+      "title": "Eco da Maleta no Lobby",
+      "npcName": "Sinal Clandestino",
+      "weight": 20,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 2
+      },
+      "text": "Um terminal quebrado em {AREA} pisca com o mesmo código da maleta que você cruzou antes da convocação. O passado fora do Lobby acaba de alcançar sua posição.",
+      "choices": [
+        {
+          "label": "Ativar a senha do corretor e puxar dados de campo",
+          "when": {
+            "hasFlags": [
+              "aliado_corretor"
+            ]
+          },
+          "endgameHook": {
+            "dragonAdd": 10
+          },
+          "setFlags": [
+            "eco_maleta_fechado"
+          ],
+          "log": "A senha liberou um pacote limpo de coordenadas e reconhecimento da D.R.A.G.O.N.!"
+        },
+        {
+          "label": "Apagar sua assinatura antes que a CPJAUR feche o cerco",
+          "when": {
+            "notFlags": [
+              "aliado_corretor"
+            ]
+          },
+          "endgameHook": {
+            "bountyReset": false,
+            "dragonAdd": 6
+          },
+          "setFlags": [
+            "eco_maleta_fechado"
+          ],
+          "log": "Você fritou o terminal a tempo, evitando que o rastreador da maleta delatasse sua posição."
+        },
+        {
+          "label": "Deixar o terminal ligado como isca e recuar nas sombras",
+          "setFlags": [
+            "eco_maleta_fechado"
+          ],
+          "log": "Você abandonou o sinal aceso em {AREA} para confundir perseguidores."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_pulso_vulneravel",
+      "category": "basic",
+      "title": "Fissura de Sangue Frio",
+      "weight": 12,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "hpPctMax": 70
+      },
+      "text": "Com o corpo ainda marcado pelos últimos confrontos em {LOCAL}, você encontra um curandeiro itinerante que reconhece a energia residual do Universo Nexus em suas feridas.",
+      "choices": [
+        {
+          "label": "Aceitar o tratamento completo e descansar um ciclo",
+          "effects": {
+            "saude": 18,
+            "vontade": 5
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "tratado_curandeiro"
+          ],
+          "log": "O curandeiro fechou suas feridas e estabilizou seu fluxo interno."
+        },
+        {
+          "label": "Recusar descanso e converter a dor em disciplina marcial",
+          "when": {
+            "tempMin": {
+              "obsessao": 3
+            }
+          },
+          "effects": {
+            "atletismo": 10,
+            "vontade": 10,
+            "saude": -4
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "log": "Você suportou a dor de pé, endurecendo seus reflexos além do limite."
+        },
+        {
+          "label": "Trocar informações da região por suprimentos de campo",
+          "effects": {
+            "saude": 10,
+            "experiencia": 6,
+            "unidades": 10
+          },
+          "log": "Vocês trocaram mapas de {LOCAL} por pomadas e reservas úteis."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_sussurro_origem",
+      "category": "origin",
+      "title": "Ressonância de Linhagem",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 5,
+        "statsMin": {
+          "vontade": 35
+        }
+      },
+      "text": "Em um pátio silencioso de {LOCAL}, um observador antigo encara sua aura e murmura sobre a origem do seu poder: 'Poucos chegam ao Lobby entendendo o peso da própria marca.'",
+      "choices": [
+        {
+          "label": "Meditar ao lado do observador para refinar seu controle arcano",
+          "effects": {
+            "arcanismo": 9,
+            "vontade": 7
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "despertou_ressonancia"
+          ],
+          "log": "A conversa trouxe clareza sobre o limite real da sua energia."
+        },
+        {
+          "label": "Testar sua força em um breve embate de treino",
+          "effects": {
+            "atletismo": 9,
+            "experiencia": 7,
+            "saude": -5
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "despertou_ressonancia"
+          ],
+          "log": "O embate curto revelou brechas na sua guarda antes que custassem caro."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_lobby_sinal_dragon",
+      "category": "lobby",
+      "title": "Transmissão Cifrada em {AREA}",
+      "npcName": "Operador D.R.A.G.O.N.",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 2,
+        "dayMax": 12
+      },
+      "text": "Enquanto cruza {AREA}, seu comunicador capta uma frequência curta da D.R.A.G.O.N. oferecendo cobertura discreta em troca de telemetria sobre os Destruidores locais.",
+      "choices": [
+        {
+          "label": "Enviar os registros de campo e reforçar sua patente",
+          "endgameHook": {
+            "dragonAdd": 15
+          },
+          "setFlags": [
+            "colab_dragon_lobby"
+          ],
+          "log": "Você transmitiu a telemetria de {AREA} e ganhou crédito direto com a D.R.A.G.O.N."
+        },
+        {
+          "label": "Inverter o sinal para mascarar seu rastro na CPJAUR",
+          "when": {
+            "bountyMin": 100
+          },
+          "endgameHook": {
+            "bountyReset": true
+          },
+          "setFlags": [
+            "sinal_cpjaur_limpo"
+          ],
+          "log": "Você usou a brecha do canal para limpar seu rastro de procura da CPJAUR!"
+        },
+        {
+          "label": "Ignorar a transmissão e manter silêncio total de rádio",
+          "log": "Você cortou o receptor e seguiu sem entregar sua localização."
+        }
+      ]
+    }
+  ]
+}

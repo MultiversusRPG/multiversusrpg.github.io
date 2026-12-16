@@ -20,11 +20,13 @@ window.MVLife.PacksLoader = (() => {
         fetchJsonSafe("./data/events-pack-c.json", {}),
         fetchJsonSafe("./data/arsenal-pack-d.json", {}),
         fetchJsonSafe("./data/pve-pack-h.json", {}),
-        fetchJsonSafe("./data/community-destroyers.json", { destroyers: [] })
-      ]).then(([packA, packC, packD, packH, commDest]) => {
+        fetchJsonSafe("./data/community-destroyers.json", { destroyers: [] }),
+        fetchJsonSafe("./data/eventos-final.json", { events: [] })
+      ]).then(([packA, packC, packD, packH, commDest, eventosFinal]) => {
         window.MVLife._PACK_A = packA || {};
         window.MVLife._PACK_C = packC || {};
         window.MVLife._PACK_H = packH || {};
+        window.MVLife._EVENTOS_FINAL = eventosFinal || { events: [] };
         window.MVLife._COMM_DESTROYERS = Array.isArray(commDest?.destroyers) ? commDest.destroyers : [];
         window.MVLife._PACK_D = window.MVLife?.Arsenal?.mergePackD
           ? window.MVLife.Arsenal.mergePackD(rules, expansionData, packD || {})
