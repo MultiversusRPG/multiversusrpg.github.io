@@ -486,53 +486,107 @@ window.MVLife.BulkSim = (() => {
     const defA = fA.defense || 8, defB = fB.defense || 8;
     const actA = (fA.actives || [])[0] || null;
     const actB = (fB.actives || [])[0] || null;
+    const skActHooksA = actA?.hooks?.active || {};
+    const skActHooksB = actB?.hooks?.active || {};
+    const pasCombA = (fA.passives || []).reduce((acc, p) => {
+      const c = p?.hooks?.combat || {};
+      acc.pgPct += Number(c.pgPct || 0);
+      acc.defFlat += Number(c.defFlat || 0);
+      acc.costDelta += Number(c.costFlatDelta || 0);
+      acc.nxDef += Math.min(3, Number(c.nxOnDefend || 0));
+      if (c.onLowHp) acc.lowHpArrow += Number(c.onLowHp.arrow || 1);
+      if (c.dmgVsLowHp) acc.lowHpDmg = Math.max(acc.lowHpDmg, Number(c.dmgVsLowHp.pgPct || 0));
+      return acc;
+    }, { pgPct: 0, defFlat: 0, costDelta: 0, nxDef: 0, lowHpArrow: 0, lowHpDmg: 0 });
+    const pasCombB = (fB.passives || []).reduce((acc, p) => {
+      const c = p?.hooks?.combat || {};
+      acc.pgPct += Number(c.pgPct || 0);
+      acc.defFlat += Number(c.defFlat || 0);
+      acc.costDelta += Number(c.costFlatDelta || 0);
+      acc.nxDef += Math.min(3, Number(c.nxOnDefend || 0));
+      if (c.onLowHp) acc.lowHpArrow += Number(c.onLowHp.arrow || 1);
+      if (c.dmgVsLowHp) acc.lowHpDmg = Math.max(acc.lowHpDmg, Number(c.dmgVsLowHp.pgPct || 0));
+      return acc;
+    }, { pgPct: 0, defFlat: 0, costDelta: 0, nxDef: 0, lowHpArrow: 0, lowHpDmg: 0 });
+
     const hA = (fA.items || [])[0]?.hooks || {};
     const hB = (fB.items || [])[0]?.hooks || {};
-    const costDeltaA = Number(hA.combat?.costFlatDelta || 0);
-    const costDeltaB = Number(hB.combat?.costFlatDelta || 0);
-    const pgPctA = Number(hA.combat?.pgPct || 0);
-    const pgPctB = Number(hB.combat?.pgPct || 0);
-    const lowHpBonusA = Number(hA.combat?.dmgVsLowHp?.pgPct || 0);
-    const lowHpBonusB = Number(hB.combat?.dmgVsLowHp?.pgPct || 0);
-    const nxDefA = Math.min(3, Number(hA.combat?.nxOnDefend || 0));
-    const nxDefB = Math.min(3, Number(hB.combat?.nxOnDefend || 0));
+    const costDeltaA = Number(hA.combat?.costFlatDelta || 0) + pasCombA.costDelta;
+    const costDeltaB = Number(hB.combat?.costFlatDelta || 0) + pasCombB.costDelta;
+    const pgPctA = Number(hA.combat?.pgPct || 0) + pasCombA.pgPct;
+    const pgPctB = Number(hB.combat?.pgPct || 0) + pasCombB.pgPct;
+    const lowHpBonusA = Math.max(Number(hA.combat?.dmgVsLowHp?.pgPct || 0), pasCombA.lowHpDmg);
+    const lowHpBonusB = Math.max(Number(hB.combat?.dmgVsLowHp?.pgPct || 0), pasCombB.lowHpDmg);
+    const nxDefA = Math.min(3, Math.max(0, Math.round(Number(hA.combat?.nxOnDefend || 0) * 0.45 + pasCombA.nxDef)));
+    const nxDefB = Math.min(3, Math.max(0, Math.round(Number(hB.combat?.nxOnDefend || 0) * 0.45 + pasCombB.nxDef)));
+    const effDefA = defA + pasCombA.defFlat;
+    const effDefB = defB + pasCombB.defFlat;
 
-    const doTurn = (atk, def, act, myHp, myHpMax, myNx, mySh, oppDef, oppHp, oppHpMax, extra = {}) => {
-      let effAtk = atk * (1 + (extra.pgPct || 0));
+    const doTurn = (atk, def, act, myHp, myHpMax, myNx, mySh, oppDef, oppHp, oppHpMax, oppNx, extra = {}) => {
+      let arrowBoost = (extra.lowHpArrow && myHp <= myHpMax * 0.40) ? (0.06 * Math.min(2, extra.lowHpArrow)) : 0;
+      if (extra.pendingDebuff) arrowBoost -= 0.08 * Math.min(2, extra.pendingDebuff);
+      let effAtk = atk * (1 + (extra.pgPct || 0) + arrowBoost);
       if (extra.lowHpBonus && oppHp <= oppHpMax * 0.35) effAtk *= (1 + extra.lowHpBonus);
       let dmg = Math.max(8, Math.round(effAtk * 0.40 + rnd(-4, 14) - oppDef * 0.36));
       let nx = myNx, hp = myHp, sh = mySh;
+      let nextOppDebuff = 0;
+      let nxDrained = 0;
       const realCost = act ? Math.max(1, (act.cost || 22) + (extra.costDelta || 0)) : 22;
       if (act && nx >= realCost) {
         nx -= realCost;
+        const ah = act.hooks?.active || {};
         if (act.healPct) hp = Math.min(myHpMax, hp + Math.round(myHpMax * (act.healPct / 100)));
-        if (act.shieldPct) sh += Math.round(myHpMax * (act.shieldPct / 100));
+        if (act.shieldPct || ah.shieldPct) {
+          const sp = act.shieldPct ? (act.shieldPct / 100) : Number(ah.shieldPct || 0);
+          sh += Math.round(myHpMax * sp);
+        }
         const mult = act.mult || (1 + ((act.bonusPg || 18) / 78));
-        dmg = Math.round(dmg * mult) + (act.pierce ? Math.round(oppDef * 0.36) : 0);
+        const guardBreak = Number(ah.breakGuard || 0);
+        dmg = Math.round(dmg * mult) + (act.pierce ? Math.round(oppDef * 0.36) : 0) + Math.round(oppDef * guardBreak * 0.5);
+        const execThr = Number(ah.executeThreshold || 0.35);
+        if (ah.executeBonus && oppHp <= oppHpMax * execThr) {
+          dmg = Math.round(dmg * (1 + Number(ah.executeBonus)));
+        }
+        if (ah.nxDrain) nxDrained = Math.min(oppNx || 0, Number(ah.nxDrain));
+        if (ah.nxRefund) nx = Math.min(myNx + realCost, nx + Math.min(4, Math.max(1, Math.round(Number(ah.nxRefund) * 0.5))));
+        if (ah.applyDebuffArrow) nextOppDebuff = Math.min(2, Math.max(1, Math.abs(Number(ah.applyDebuffArrow) || 1)));
       } else {
         nx = Math.min(fA.nexusMax || 110, Math.max(0, nx - 3 + (extra.nxDef || 0)));
       }
       if (actA && atk === pgA && fA.extraLifesteal) hp = Math.min(myHpMax, hp + Math.round(dmg * (fA.extraLifesteal / 100)));
-      return { dmg, nx, hp, sh };
+      return { dmg, nx, hp, sh, nextOppDebuff, nxDrained };
     };
 
+    let debuffA = 0, debuffB = 0;
     for (let r = 1; r <= rounds && hpA > 0 && hpB > 0; r++) {
       if (aStartsFirst) {
-        const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB, hpB, fB.hpMax || 260, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA });
+        const resA = doTurn(pgA, effDefA, actA, hpA, fA.hpMax || 260, nxA, shA, effDefB, hpB, fB.hpMax || 260, nxB, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA, lowHpArrow: pasCombA.lowHpArrow, pendingDebuff: debuffA });
         hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
+        if (resA.nxDrained) nxB = Math.max(0, nxB - resA.nxDrained);
+        if (resA.nextOppDebuff) debuffB = resA.nextOppDebuff;
+        debuffA = 0;
         const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
         if (hpB > 0) {
-          const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA, hpA, fA.hpMax || 260, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB });
+          const resB = doTurn(pgB, effDefB, actB, hpB, fB.hpMax || 260, nxB, shB, effDefA, hpA, fA.hpMax || 260, nxA, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB, lowHpArrow: pasCombB.lowHpArrow, pendingDebuff: debuffB });
           hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
+          if (resB.nxDrained) nxA = Math.max(0, nxA - resB.nxDrained);
+          if (resB.nextOppDebuff) debuffA = resB.nextOppDebuff;
+          debuffB = 0;
           const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
         }
       } else {
-        const resB = doTurn(pgB, defB, actB, hpB, fB.hpMax || 260, nxB, shB, defA, hpA, fA.hpMax || 260, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB });
+        const resB = doTurn(pgB, effDefB, actB, hpB, fB.hpMax || 260, nxB, shB, effDefA, hpA, fA.hpMax || 260, nxA, { costDelta: costDeltaB, pgPct: pgPctB, lowHpBonus: lowHpBonusB, nxDef: nxDefB, lowHpArrow: pasCombB.lowHpArrow, pendingDebuff: debuffB });
         hpB = resB.hp; nxB = resB.nx; shB = resB.sh;
+        if (resB.nxDrained) nxA = Math.max(0, nxA - resB.nxDrained);
+        if (resB.nextOppDebuff) debuffA = resB.nextOppDebuff;
+        debuffB = 0;
         const absA = Math.min(shA, resB.dmg); shA -= absA; hpA -= (resB.dmg - absA);
         if (hpA > 0) {
-          const resA = doTurn(pgA, defA, actA, hpA, fA.hpMax || 260, nxA, shA, defB, hpB, fB.hpMax || 260, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA });
+          const resA = doTurn(pgA, effDefA, actA, hpA, fA.hpMax || 260, nxA, shA, effDefB, hpB, fB.hpMax || 260, nxB, { costDelta: costDeltaA, pgPct: pgPctA, lowHpBonus: lowHpBonusA, nxDef: nxDefA, lowHpArrow: pasCombA.lowHpArrow, pendingDebuff: debuffA });
           hpA = resA.hp; nxA = resA.nx; shA = resA.sh;
+          if (resA.nxDrained) nxB = Math.max(0, nxB - resA.nxDrained);
+          if (resA.nextOppDebuff) debuffB = resA.nextOppDebuff;
+          debuffA = 0;
           const absB = Math.min(shB, resA.dmg); shB -= absB; hpB -= (resA.dmg - absB);
         }
       }

@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.18 — Fix NaN em Snapshot GM & Hooks na Simulação de Itens",
+  "version": "Beta v2.10.19 — Teste Real de Hooks em Habilidades Ativas e Passivas",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.19",
+      "date": "16/12/2026",
+      "title": "Teste Real de Hooks em Habilidades Ativas e Passivas",
+      "changes": [
+        "Estendido simBalancedDuel e runSkillBalanceAudit em engine/bulk-sim.js para executar na prática os hooks de combate das Habilidades Ativas (breakGuard, executeBonus, nxDrain, nxRefund, applyDebuffArrow, shieldPct) e das Passivas (pgPct, defFlat, costFlatDelta, nxOnDefend, onLowHp, dmgVsLowHp)."
+      ]
+    },
     {
       "id": "v2.10.18",
       "date": "16/12/2026",
