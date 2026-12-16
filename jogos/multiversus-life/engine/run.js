@@ -390,33 +390,44 @@ window.MVLife.Run = (() => {
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99, kitSlots: 3, memSlots: 2 };
     const cap = potObj.maxPct;
     const addStat = (k, v) => { state.stats[k] = Math.min(cap, Math.max(0, (state.stats[k] || 0) + v)); };
+    const applyFocusGain = (k, baseVal) => {
+      const fb = window.MVLife?.SystemEffects?.getLifeFocusBonus ? window.MVLife.SystemEffects.getLifeFocusBonus(state, k) : 0;
+      const finalVal = fb > 0 ? Math.max(baseVal, Math.round(baseVal * (1 + fb))) : baseVal;
+      addStat(k, finalVal);
+      return finalVal;
+    };
     const addHealth = (v) => { state.stats.saude = Math.min(100, Math.max(5, (state.stats.saude || 50) + v)); };
     const locName = (rules.locations.find((l) => l.id === state.locationId)?.name) || "Dimensão X";
 
     if (focus === "equilibrado") {
-      const a1 = rnd(3, 5), a2 = rnd(3, 5), a3 = rnd(3, 5), a4 = rnd(2, 4), a5 = rnd(2, 4);
-      addStat("arcanismo", a1); addStat("atletismo", a2); addStat("experiencia", a3); addStat("vontade", a4); addStat("amizade", a5);
+      const a1 = applyFocusGain("arcanismo", rnd(3, 5));
+      const a2 = applyFocusGain("atletismo", rnd(3, 5));
+      const a3 = applyFocusGain("experiencia", rnd(3, 5));
+      const a4 = applyFocusGain("vontade", rnd(2, 4));
+      const a5 = applyFocusGain("amizade", rnd(2, 4));
       addHealth(2);
       pushChron(state, `Manteve uma rotina equilibrada em ${locName}, evoluindo corpo, mente e vínculos de forma constante.`, [`Arc +${a1}`, `Atl +${a2}`, `Exp +${a3}`, `Von +${a4}`, `Ami +${a5}`]);
     } else if (focus === "treino_magico") {
-      const gA = rnd(7, 12), gV = rnd(3, 5);
-      addStat("arcanismo", gA); addStat("vontade", gV); addHealth(-2);
+      const gA = applyFocusGain("arcanismo", rnd(7, 12));
+      const gV = applyFocusGain("vontade", rnd(3, 5));
+      addHealth(-2);
       const tr = trainMatchingTechnique(state, "magica", "Treino Mágico", rules);
       if (tr.eventTriggered) return true;
       const chips = [`Arcanismo +${gA}`, `Vontade +${gV}`];
       if (tr.chip) chips.push(tr.chip);
       pushChron(state, `Dedicou o ciclo ao Treino Mágico em ${locName}, refinando circuitos arcanos e técnicas espirituais.`, chips);
     } else if (focus === "treino_fisico") {
-      const gAt = rnd(7, 12), gV = rnd(3, 5);
-      addStat("atletismo", gAt); addStat("vontade", gV); addHealth(-3);
+      const gAt = applyFocusGain("atletismo", rnd(7, 12));
+      const gV = applyFocusGain("vontade", rnd(3, 5));
+      addHealth(-3);
       const tr = trainMatchingTechnique(state, "fisica", "Treino Físico", rules);
       if (tr.eventTriggered) return true;
       const chips = [`Atletismo +${gAt}`, `Vontade +${gV}`];
       if (tr.chip) chips.push(tr.chip);
       pushChron(state, `Realizou Treino Físico intenso em ${locName}, fortalecendo o corpo e o domínio marcial.`, chips);
     } else if (focus === "experiencia") {
-      const gE = rnd(7, 12), gV = rnd(2, 4);
-      addStat("experiencia", gE); addStat("vontade", gV);
+      const gE = applyFocusGain("experiencia", rnd(7, 12));
+      const gV = applyFocusGain("vontade", rnd(2, 4));
       if (!state.potentialRevealed && (state.stats.experiencia >= 30 || Math.random() < 0.35)) {
         state.potentialRevealed = true;
         pushChron(state, `✨ [Descoberta] Após muito estudo e autoconhecimento, você compreendeu seu teto: Potencial ${state.potential}!`, [`Potencial ${state.potential}`]);

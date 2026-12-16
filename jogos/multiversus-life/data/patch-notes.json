@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.23 — Ajuste Fino de Ativas Defensivas & Passivas de Destaque",
+  "version": "Beta v2.10.25 — Bônus de Foco por Atributo (focusBonus) Ativo nos Ciclos",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.25",
+      "date": "16/12/2026",
+      "title": "Bônus de Foco por Atributo (focusBonus) Ativo nos Ciclos",
+      "changes": [
+        "Conectado SystemEffects.getLifeFocusBonus dentro de applyCycleFocusAction em engine/run.js para que itens e passivas com hooks.life.focusBonus aumentem os ganhos reais nos ciclos de treino."
+      ]
+    },
     {
       "id": "v2.10.23",
       "date": "16/12/2026",
