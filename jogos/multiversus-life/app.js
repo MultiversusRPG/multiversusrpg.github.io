@@ -1877,12 +1877,15 @@ ${RUN.classId ? `<div class="skill-list-item">
                     <div class="cb-act-top"><strong>🗡️ Ponto Vital</strong><span class="cb-tag sp">1 Selo • ${isAssassin ? "50%" : "35%"}</span></div>
                     <span class="cb-act-desc">Golpe de assassinato direto na <b>Saúde</b> do alvo (alta chance de Hit-Kill).</span>
                   </button>
-                  ${(p.actives || []).map((sk) => `
-                    <button type="button" class="cb-act-btn" data-rc-skill="${escapeHtml(String(sk.id ?? ""))}">
+                  ${(p.actives || []).map((sk) => {
+                    const _j = window.MVLife?.WarNarrative?.resolveActiveJuice ? window.MVLife.WarNarrative.resolveActiveJuice(sk) : { family: "strike" };
+                    return `
+                    <button type="button" class="cb-act-btn cb-active-btn juice-${_j.family}" data-rc-skill="${escapeHtml(String(sk.id ?? ""))}">
                       <div class="cb-act-top"><strong>${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, c))} (${escapeHtml(String(sk.rank || "B"))})</strong><span class="cb-tag cost">${escapeHtml(String(sk.nexusCost ?? "—"))} NX</span></div>
                       <span class="cb-act-desc">${escapeHtml(typeof sk.desc === "string" ? sk.desc : "")}</span>
                     </button>
-                  `).join("")}
+                  `;
+                  }).join("")}
                 </div>`}
                 </div>
               </div>

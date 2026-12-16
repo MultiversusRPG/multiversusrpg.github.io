@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.8.6 — Estabilidade do Banner de Clash durante Reações",
+  "version": "Beta v2.8.7 — Juice e Animações por Família nas Habilidades Ativas",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.7",
+      "date": "16/12/2026",
+      "title": "Juice e Animações por Família nas Habilidades Ativas",
+      "changes": [
+        "Adicionado resolveActiveJuice em engine/war-narrative.js classificando 100% das habilidades ativas cadastradas em famílias visuais (blade, beam, barrier, shadow, seal, strike) com destaque nos botões de combate e animações CSS dedicadas no card de ativa."
+      ]
+    },
     {
       "id": "v2.8.6",
       "date": "16/12/2026",

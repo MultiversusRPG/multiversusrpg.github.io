@@ -571,6 +571,35 @@ window.MVLife.WarNarrative = (() => {
   }
 
   // -------------------- 5. RENDERIZAÇÃO HTML DO CARD DE CHOQUE (COMBATE & CRÔNICA) --------------------
+  function resolveActiveJuice(skill = null, fallbackLabel = "") {
+    const raw = [
+      skill?.id || "",
+      skill?.name || "",
+      skill?.kind || "",
+      skill?.type || "",
+      skill?.category || "",
+      skill?.desc || "",
+      fallbackLabel || ""
+    ].join(" ").toLowerCase();
+
+    if (/barreira|guarda|escudo|egide|égide|susanoo|dominio|domínio|defesa|reversa|cura|regenera/.test(raw)) {
+      return { family: "barrier", label: "Barreira / Aura" };
+    }
+    if (/sombra|penumbra|fantasma|ocult|furtiv|vazio|fenda|dimensional|espacial|kokusen/.test(raw)) {
+      return { family: "shadow", label: "Fenda / Sombra" };
+    }
+    if (/selo|invoca|ritual|pacto|bankai|genki/.test(raw)) {
+      return { family: "seal", label: "Selo / Manifestação" };
+    }
+    if (/feixe|raio|relampago|relâmpago|sopro|chama|fogo|canhao|canhão|tempestade|kamehameha|overload|energia|ki/.test(raw)) {
+      return { family: "beam", label: "Descarga / Energia" };
+    }
+    if (/corte|estocada|lamina|lâmina|getsuga|haki|perfura|rasga|machado/.test(raw)) {
+      return { family: "blade", label: "Corte / Perfuração" };
+    }
+    return { family: "strike", label: "Impacto / Técnica" };
+  }
+
   function buildClashCardHtml(cc, compact = false) {
     if (!cc) return "";
     const safeText = (value, fallback = "") => escapeHtmlText(readableActionText(value, fallback));
@@ -580,10 +609,12 @@ window.MVLife.WarNarrative = (() => {
     const activeSkillCard = cc.cardType === "active-skill" || Boolean(cc.activeSkillSide) || playerHasActive || enemyHasActive;
     const activeSideLabel = cc.activeSkillSide === "enemy" || (!cc.activeSkillSide && enemyHasActive && !playerHasActive) ? "Rival"
       : (cc.activeSkillSide === "player" || (!cc.activeSkillSide && playerHasActive && !enemyHasActive) ? "Você" : "Ambos");
+    const activeSkillObj = cc.activeSkill && typeof cc.activeSkill === "object" ? cc.activeSkill : null;
+    const activeJuice = resolveActiveJuice(activeSkillObj, cc.activeSkillName || cc.pActLbl || cc.eActLbl || "");
     const activeSkillName = cc.activeSkillName
       || (playerHasActive ? cc.pActLbl.replace(/^⚡\s*/, "") : (enemyHasActive ? cc.eActLbl.replace(/^⚡\s*/, "") : ""));
     return `
-      <div class="clash-card ${clashClass} ${compact ? "compact" : ""} ${activeSkillCard ? "active-skill-card" : ""}">
+      <div class="clash-card ${clashClass} ${compact ? "compact" : ""} ${activeSkillCard ? `active-skill-card active-juice-${activeJuice.family}` : ""}">
         <div class="cc-top">
           <span class="cc-badge ${clashClass}">${safeText(cc.clashBadge)}</span>
           <small class="cc-meta">Rodada ${safeText(cc.round, "1")} · Você: <b>${safeText(cc.pStatus, "—")}</b> · Rival: <b>${safeText(cc.eStatus, "—")}</b></small>
@@ -618,6 +649,7 @@ window.MVLife.WarNarrative = (() => {
   }
 
   return {
+    resolveActiveJuice,
     healthTag, logPeriodOpening, buildWarCrossroadsEvent,
     appendNightEchoesAndDawn, getPostureHint, getCombatPostureDisplay,
     prettyActionLabel, enrichTurnResult, buildClashCardHtml
