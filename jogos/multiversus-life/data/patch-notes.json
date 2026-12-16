@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.0 — Correção de capHud no Painel Lateral STATUS",
+  "version": "Beta v2.10.1 — Expansão do Catálogo Reativo (18 Eventos & 4 Mini-Arcos MV)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.1",
+      "date": "16/12/2026",
+      "title": "Expansão do Catálogo Reativo (18 Eventos & 4 Mini-Arcos MV)",
+      "changes": [
+        "Expandido data/eventos-final.json de 3 para 18 eventos temáticos do Multiversus RPG (4 mini-arcos com continuação e eco Vida->Lobby + 7 eventos reativos por atributo, vínculo, facção e HP%)."
+      ]
+    },
     {
       "id": "v2.10.0",
       "date": "16/12/2026",

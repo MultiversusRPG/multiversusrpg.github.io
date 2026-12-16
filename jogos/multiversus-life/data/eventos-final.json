@@ -269,6 +269,900 @@
           "log": "Você abandonou o sinal aceso em {AREA} para confundir perseguidores."
         }
       ]
+    },
+    {
+      "id": "ev_fin_recrutador_dragon_1",
+      "category": "faction",
+      "title": "O Olheiro da D.R.A.G.O.N.",
+      "npcName": "Agente Sem Insígnia",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 11,
+        "notFlags": [
+          "arco_olheiro_resolvido"
+        ]
+      },
+      "text": "Em {LOCAL}, um observador discreto da D.R.A.G.O.N. fecha o caderno ao ver você passar: 'Seu índice de Energia Nexus chamou atenção antes da hora. Quer provar que aguenta campo real?'",
+      "choices": [
+        {
+          "label": "Aceitar o teste prático de campo agora mesmo",
+          "statCheck": {
+            "stat": "atletismo",
+            "target": 40,
+            "onFail": {
+              "effects": {
+                "saude": -8,
+                "experiencia": 6,
+                "vontade": 4
+              },
+              "temp": {
+                "justica": 1
+              },
+              "setFlags": [
+                "selo_olheiro_dragon"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_fin_recrutador_dragon_2",
+                "phase": "life",
+                "delayMin": 2,
+                "delayMax": 4
+              },
+              "log": "Você apanhou no teste prático em {LOCAL}, mas o olheiro respeitou sua teimosia e marcou seu nome."
+            }
+          },
+          "effects": {
+            "atletismo": 6,
+            "vontade": 6,
+            "experiencia": 8
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 10
+          },
+          "setFlags": [
+            "selo_olheiro_dragon"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_recrutador_dragon_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Você passou no teste da D.R.A.G.O.N. com folga e recebeu um código de contato."
+        },
+        {
+          "label": "Vender a localização do olheiro para um corretor da CPJAUR",
+          "effects": {
+            "unidades": 24,
+            "experiencia": 6
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "traiu_olheiro_dragon",
+            "arco_olheiro_resolvido"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_recrutador_dragon_lobby",
+            "phase": "lobby",
+            "dayMin": 3
+          },
+          "log": "Você lucrou rápido entregando a rota do olheiro — mas esse tipo de favor sempre volta com juros."
+        },
+        {
+          "label": "Recusar o convite e manter sua rotina fora do radar",
+          "effects": {
+            "vontade": 5,
+            "experiencia": 4
+          },
+          "setFlags": [
+            "arco_olheiro_resolvido"
+          ],
+          "log": "Você recusou o teste e manteve seu perfil discreto em {LOCAL}."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_recrutador_dragon_2",
+      "category": "continuation",
+      "title": "Escolta de Dossiê da D.R.A.G.O.N.",
+      "npcName": "Agente Sem Insígnia",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "selo_olheiro_dragon"
+        ]
+      },
+      "text": "O mesmo olheiro reaparece em {LOCAL} com um envelope blindado: 'Preciso atravessar o setor antes que drones da CPJAUR fechem a rua. Se cobrir minha saída, eu te marco apoio dentro do Lobby.'",
+      "choices": [
+        {
+          "label": "Cobrir a retaguarda até o ponto de extração",
+          "effects": {
+            "vontade": 8,
+            "amizade": 6,
+            "experiencia": 8
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "questRewards": {
+            "dragonAdd": 14
+          },
+          "setFlags": [
+            "apoio_dragon_lobby",
+            "arco_olheiro_resolvido"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_recrutador_dragon_lobby",
+            "phase": "lobby",
+            "dayMin": 4
+          },
+          "log": "A extração foi limpa. O olheiro jurou que um canal da D.R.A.G.O.N. vai responder por você no Lobby."
+        },
+        {
+          "label": "Copiar o conteúdo do dossiê antes de entregar",
+          "when": {
+            "statsMin": {
+              "arcanismo": 40
+            }
+          },
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 10,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "copiou_dossie_dragon",
+            "arco_olheiro_resolvido"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_recrutador_dragon_lobby",
+            "phase": "lobby",
+            "dayMin": 4
+          },
+          "log": "Você extraiu os dados em silêncio antes da entrega — informação preciosa sobre o experimento."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_recrutador_dragon_lobby",
+      "category": "continuation",
+      "title": "Frequência da D.R.A.G.O.N. em {AREA}",
+      "npcName": "Canal Encriptado",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 3
+      },
+      "text": "Seu comunicador capta um pulso curto da D.R.A.G.O.N. atravessando a interferência de {AREA}.",
+      "choices": [
+        {
+          "label": "Acionar o código de apoio prometido pelo olheiro",
+          "when": {
+            "hasFlags": [
+              "apoio_dragon_lobby"
+            ]
+          },
+          "endgameHook": {
+            "dragonAdd": 14
+          },
+          "healHpPct": 12,
+          "healNxPct": 14,
+          "setFlags": [
+            "eco_olheiro_fechado"
+          ],
+          "log": "Um pacote tático da D.R.A.G.O.N. caiu no setor: suprimentos e reconhecimento oficial!"
+        },
+        {
+          "label": "Usar os dados copiados do dossiê para antecipar patrulhas",
+          "when": {
+            "hasFlags": [
+              "copiou_dossie_dragon"
+            ]
+          },
+          "infoGain": 18,
+          "exposureAdd": -8,
+          "setFlags": [
+            "eco_olheiro_fechado"
+          ],
+          "log": "Os dados copiados revelaram falhas de varredura em {AREA} (+18% Info, -8% Exposição)."
+        },
+        {
+          "label": "Despistar o rastreamento de represália da D.R.A.G.O.N.",
+          "when": {
+            "hasFlags": [
+              "traiu_olheiro_dragon"
+            ]
+          },
+          "exposureAdd": 6,
+          "effects": {
+            "vontade": 6,
+            "experiencia": 6
+          },
+          "setFlags": [
+            "eco_olheiro_fechado"
+          ],
+          "log": "A conta da traição chegou em {AREA} — você escapou por pouco, mas deixou rastro."
+        },
+        {
+          "label": "Cortar a frequência e seguir em silêncio",
+          "exposureAdd": -4,
+          "setFlags": [
+            "eco_olheiro_fechado"
+          ],
+          "log": "Você encerrou o sinal antes de chamar atenção em {AREA}."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_fenda_silenciosa_1",
+      "category": "arc",
+      "title": "A Fenda Silenciosa",
+      "npcName": "Eco Dimensional",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 15,
+        "notFlags": [
+          "fenda_silenciosa_encerrada"
+        ]
+      },
+      "text": "Num terreno vazio de {LOCAL}, o ar se dobra numa fenda prateada sem som. Quem olha de perto vê fragmentos de outros multiversos — e sente o próprio corpo ressoar.",
+      "choices": [
+        {
+          "label": "Estender a mão e absorver o pulso da fenda",
+          "effects": {
+            "arcanismo": 10,
+            "saude": -8,
+            "experiencia": 6
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "setFlags": [
+            "marcado_pela_fenda"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_fenda_silenciosa_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "A fenda gravou uma marca fria no seu pulso. Sua Energia Nexus ficou mais densa e inquieta."
+        },
+        {
+          "label": "Estabilizar as bordas da fissura para proteger os moradores",
+          "effects": {
+            "vontade": 8,
+            "amizade": 6
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "setFlags": [
+            "selou_fenda_local",
+            "fenda_silenciosa_encerrada"
+          ],
+          "log": "Você conteve o vazamento antes que a fenda engolisse o quarteirão em {LOCAL}."
+        },
+        {
+          "label": "Anotar a frequência dimensional à distância",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 4
+          },
+          "setFlags": [
+            "fenda_silenciosa_encerrada"
+          ],
+          "log": "Você registrou os padrões da anomalia sem se expor ao colapso."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_fenda_silenciosa_2",
+      "category": "continuation",
+      "title": "Despertar da Marca Dimensional",
+      "npcName": "Eco Dimensional",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "marcado_pela_fenda"
+        ]
+      },
+      "text": "Durante a madrugada em {LOCAL}, a marca da Fenda Silenciosa arde no seu braço, projetando imagens de uma arena que você ainda não visitou: o Lobby.",
+      "choices": [
+        {
+          "label": "Forçar a sincronia total com a marca (alto risco)",
+          "effects": {
+            "arcanismo": 12,
+            "vontade": 8,
+            "saude": -10
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "setFlags": [
+            "ressonancia_fenda_ativa",
+            "fenda_silenciosa_encerrada"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_fenda_lobby",
+            "phase": "lobby",
+            "dayMin": 5
+          },
+          "log": "A dor quase apagou sua consciência, mas sua leitura dimensional saltou de patamar."
+        },
+        {
+          "label": "Purgar a marca antes que ela consuma seu corpo",
+          "effects": {
+            "saude": 10,
+            "vontade": 6
+          },
+          "temp": {
+            "justica": 1
+          },
+          "clearFlags": [
+            "marcado_pela_fenda"
+          ],
+          "setFlags": [
+            "fenda_silenciosa_encerrada"
+          ],
+          "log": "Você dissolveu a marca com disciplina e recuperou o equilíbrio físico."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_fenda_lobby",
+      "category": "continuation",
+      "title": "Ressonância da Fenda em {AREA}",
+      "npcName": "Eco Dimensional",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 5,
+        "hasFlags": [
+          "ressonancia_fenda_ativa"
+        ]
+      },
+      "text": "As barreiras do Lobby tremem em {AREA} — e a marca no seu braço responde imediatamente, abrindo um bolsão de Energia Nexus pura.",
+      "choices": [
+        {
+          "label": "Drenar o bolsão para recarregar seu núcleo",
+          "healNxPct": 24,
+          "healHpPct": 8,
+          "exposureAdd": 4,
+          "setFlags": [
+            "fenda_lobby_usada"
+          ],
+          "log": "Energia pura inundou seu corpo em {AREA} (+24% NX, +8% HP)."
+        },
+        {
+          "label": "Usar a ressonância para mapear assinaturas de rivais",
+          "infoGain": 20,
+          "exposureAdd": -3,
+          "setFlags": [
+            "fenda_lobby_usada"
+          ],
+          "log": "A fenda ecoou posições ocultas pela arena (+20% Info)."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_mercado_cinzento_1",
+      "category": "basic",
+      "title": "Crédito no Mercado Cinzento",
+      "npcName": "Vendedor de Relíquias",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "mercado_cinzento_fechado"
+        ]
+      },
+      "text": "Num galpão discreto de {LOCAL}, um mercador exibe um amplificador de treino ilegal: 'Leva hoje sem pagar nada. Quando você ficar forte, eu venho cobrar.'",
+      "choices": [
+        {
+          "label": "Aceitar o amplificador fiado e acelerar seu crescimento",
+          "effects": {
+            "atletismo": 8,
+            "arcanismo": 8,
+            "experiencia": 6
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "divida_mercado_cinzento"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_mercado_cinzento_2",
+            "phase": "life",
+            "delayMin": 3,
+            "delayMax": 5
+          },
+          "log": "Você levou o amplificador sem pagar — sabendo que a cobrança viria depois."
+        },
+        {
+          "label": "Pagar à vista em Unidades e encerrar qualquer vínculo",
+          "when": {
+            "statsMin": {
+              "unidades": 22
+            }
+          },
+          "effects": {
+            "unidades": -22,
+            "atletismo": 7,
+            "arcanismo": 7
+          },
+          "setFlags": [
+            "mercado_cinzento_fechado"
+          ],
+          "log": "Você quitou na hora e saiu de {LOCAL} sem dever nada a ninguém."
+        },
+        {
+          "label": "Recusar o equipamento suspeito",
+          "effects": {
+            "vontade": 5
+          },
+          "setFlags": [
+            "mercado_cinzento_fechado"
+          ],
+          "log": "Você deixou o galpão sem cair em dívidas obscuras."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_mercado_cinzento_2",
+      "category": "continuation",
+      "title": "A Cobrança do Mercado Cinzento",
+      "npcName": "Cobrador do Mercado",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "divida_mercado_cinzento"
+        ]
+      },
+      "text": "Dois cobradores bloqueiam sua saída em {LOCAL}: 'O prazo do amplificador acabou. Ou paga em Unidades agora, ou faz um serviço sujo pra gente.'",
+      "choices": [
+        {
+          "label": "Quitar a dívida com juros em Unidades",
+          "when": {
+            "statsMin": {
+              "unidades": 28
+            }
+          },
+          "effects": {
+            "unidades": -28,
+            "vontade": 6
+          },
+          "clearFlags": [
+            "divida_mercado_cinzento"
+          ],
+          "setFlags": [
+            "mercado_cinzento_fechado"
+          ],
+          "log": "Você pagou cada centavo e encerrou a dívida de cabeça erguida."
+        },
+        {
+          "label": "Encarar os cobradores na força bruta",
+          "statCheck": {
+            "stat": "atletismo",
+            "target": 48,
+            "onFail": {
+              "effects": {
+                "saude": -14,
+                "unidades": -10
+              },
+              "clearFlags": [
+                "divida_mercado_cinzento"
+              ],
+              "setFlags": [
+                "mercado_cinzento_fechado"
+              ],
+              "log": "A briga foi feia — você saiu ferido e perdeu parte das suas reservas."
+            }
+          },
+          "effects": {
+            "atletismo": 6,
+            "vontade": 8,
+            "experiencia": 6
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "clearFlags": [
+            "divida_mercado_cinzento"
+          ],
+          "setFlags": [
+            "mercado_cinzento_fechado"
+          ],
+          "log": "Você derrubou os dois cobradores e deixou claro que ninguém te intimida em {LOCAL}."
+        },
+        {
+          "label": "Aceitar transportar um pacote selado para quitar o débito",
+          "effects": {
+            "experiencia": 8,
+            "unidades": 10
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "clearFlags": [
+            "divida_mercado_cinzento"
+          ],
+          "setFlags": [
+            "mercado_cinzento_fechado",
+            "favor_submundo"
+          ],
+          "log": "Você quitou a dívida fazendo o transporte clandestino nas sombras de {LOCAL}."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_auditoria_cpjaur",
+      "category": "faction",
+      "title": "Varredura Silenciosa da CPJAUR",
+      "npcName": "Inspetor da CPJAUR",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 6,
+        "cycleMax": 18
+      },
+      "text": "Sensores móveis da CPJAUR fecham duas quadras em {LOCAL} procurando indivíduos com potencial elevado. Um inspetor analisa seu rosto de longe.",
+      "choices": [
+        {
+          "label": "Suprimir sua Energia Nexus e passar como civil comum",
+          "statCheck": {
+            "stat": "vontade",
+            "target": 46,
+            "onFail": {
+              "effects": {
+                "experiencia": 4
+              },
+              "temp": {
+                "obsessao": 1
+              },
+              "setFlags": [
+                "fichado_cpjaur"
+              ],
+              "log": "Os sensores captaram um pico breve — seu nome entrou na lista de observação da CPJAUR."
+            }
+          },
+          "effects": {
+            "vontade": 8,
+            "experiencia": 6
+          },
+          "log": "Você ocultou perfeitamente sua assinatura e atravessou a barreira sem deixar registro."
+        },
+        {
+          "label": "Aproveitar a distração para ler os terminais da patrulha",
+          "when": {
+            "statsMin": {
+              "experiencia": 40
+            }
+          },
+          "effects": {
+            "experiencia": 10,
+            "arcanismo": 5
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "Você captou dados sobre os critérios de convocação do Lobby antes de sumir."
+        },
+        {
+          "label": "Desviar por rotas secundárias e evitar o setor",
+          "effects": {
+            "atletismo": 5,
+            "vontade": 4
+          },
+          "log": "Você contornou o bloqueio da CPJAUR pelos telhados de {LOCAL}."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_duelo_telhados",
+      "category": "basic",
+      "title": "Desafio nos Telhados de {LOCAL}",
+      "npcName": "Duelista Errante",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 5,
+        "cycleMax": 16,
+        "statsMin": {
+          "atletismo": 35
+        }
+      },
+      "text": "Um lutador experiente bloqueia sua passagem no alto dos telhados de {LOCAL}: 'Ouvi falar do seu ritmo. Uma troca limpa, sem matar — quem cair primeiro paga o jantar.'",
+      "choices": [
+        {
+          "label": "Aceitar o duelo limpo e testar seus limites",
+          "statCheck": {
+            "stat": "atletismo",
+            "target": 50,
+            "onFail": {
+              "effects": {
+                "saude": -6,
+                "atletismo": 6,
+                "experiencia": 6
+              },
+              "temp": {
+                "justica": 1
+              },
+              "log": "Você perdeu a troca, mas aprendeu ajustes valiosos de postura e tempo de reação."
+            }
+          },
+          "effects": {
+            "atletismo": 10,
+            "vontade": 6,
+            "amizade": 6
+          },
+          "temp": {
+            "justica": 2
+          },
+          "log": "Você venceu o duelo nos telhados e ganhou o respeito do lutador!"
+        },
+        {
+          "label": "Usar pressão de Energia Nexus para encerrar antes do contato",
+          "when": {
+            "statsMin": {
+              "arcanismo": 45
+            }
+          },
+          "effects": {
+            "arcanismo": 8,
+            "vontade": 6
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "Sua aura fez o duelista recuar um passo com um sorriso tenso."
+        },
+        {
+          "label": "Recusar o desafio e poupar energia",
+          "effects": {
+            "saude": 6,
+            "vontade": 4
+          },
+          "log": "Você declinou com calma e preservou seu corpo."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_arquivo_lobby",
+      "category": "regional",
+      "title": "Arquivo Selado do Experimento",
+      "npcName": "Terminal Esquecido",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 16,
+        "statsMin": {
+          "arcanismo": 35
+        }
+      },
+      "text": "Num subsolo abandonado de {LOCAL}, um terminal antigo ainda pisca com registros fragmentados sobre convocações passadas do Lobby e o preço do Desejo.",
+      "choices": [
+        {
+          "label": "Decifrar os registros criptografados até o fim",
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 10,
+            "vontade": 4
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "setFlags": [
+            "leu_arquivo_lobby"
+          ],
+          "log": "Você descobriu padrões reais sobre como o Lobby seleciona seus participantes."
+        },
+        {
+          "label": "Repassar a localização do terminal para a D.R.A.G.O.N.",
+          "effects": {
+            "amizade": 6,
+            "vontade": 6
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 10
+          },
+          "log": "A D.R.A.G.O.N. recolheu o terminal e registrou sua contribuição."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_pacto_vinculo",
+      "category": "arc",
+      "title": "Promessa Antes do Chamado",
+      "npcName": "{NPC}",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 7,
+        "cycleMax": 18,
+        "hasBond": true,
+        "notFlags": [
+          "promessa_antes_do_lobby"
+        ]
+      },
+      "text": "Em uma noite silenciosa em {LOCAL}, alguém importante da sua jornada segura seu braço: 'Se o Lobby realmente te puxar, promete que não vai esquecer quem você é lá dentro.'",
+      "choices": [
+        {
+          "label": "Fazer a promessa de voltar inteiro e fiel a si mesmo",
+          "effects": {
+            "vontade": 10,
+            "amizade": 10
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "promessa_antes_do_lobby"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_fin_eco_promessa_lobby",
+            "phase": "lobby",
+            "dayMin": 4
+          },
+          "log": "A promessa ficou gravada na sua memória — ela vai ecoar quando a guerra apertar."
+        },
+        {
+          "label": "Dizer a verdade fria: lá dentro, só importa vencer",
+          "effects": {
+            "vontade": 8,
+            "experiencia": 6
+          },
+          "temp": {
+            "obsessao": 2,
+            "ambicao": 1
+          },
+          "log": "O silêncio pesou em {LOCAL}, mas você não mentiu sobre até onde pretende ir."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_eco_promessa_lobby",
+      "category": "continuation",
+      "title": "Lembrança em {AREA}",
+      "npcName": "Memória Viva",
+      "weight": 22,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 4,
+        "hasFlags": [
+          "promessa_antes_do_lobby"
+        ]
+      },
+      "text": "Enquanto o silêncio pesa sobre {AREA}, a promessa feita antes da convocação volta nítida à sua mente — renovando sua postura no meio da Guerra.",
+      "choices": [
+        {
+          "label": "Ancorar-se na promessa e recuperar o fôlego",
+          "healHpPct": 14,
+          "healNxPct": 14,
+          "temp": {
+            "compaixao": 1,
+            "justica": 1
+          },
+          "setFlags": [
+            "eco_promessa_resolvido"
+          ],
+          "log": "Você estabilizou corpo e mente em {AREA} (+14% HP, +14% NX)."
+        },
+        {
+          "label": "Transformar a promessa em foco frio para vencer o Feast",
+          "infoGain": 14,
+          "exposureAdd": -6,
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "eco_promessa_resolvido"
+          ],
+          "log": "Sua mente clareou em {AREA}: leitura afiada e rastro limpo (+14% Info, -6% Exposição)."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_sinal_feast_antecipado",
+      "category": "lobby",
+      "title": "Drone Derrubado da CPJAUR",
+      "npcName": "Carcaça de Drone",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 6,
+        "dayMax": 12
+      },
+      "text": "Entre os destroços de {AREA}, um drone de monitoramento da CPJAUR ainda transmite dados corrompidos sobre colapsos de setor e movimentação de rivais.",
+      "choices": [
+        {
+          "label": "Extrair o mapa tático do chip de memória",
+          "infoGain": 18,
+          "exposureAdd": 4,
+          "log": "Você puxou rotas de rivais do drone antes que ele fritasse (+18% Info, +4% Exposição)."
+        },
+        {
+          "label": "Destruir o transmissor e apagar sua presença da área",
+          "exposureAdd": -10,
+          "endgameHook": {
+            "dragonAdd": 6
+          },
+          "log": "Você neutralizou o drone em {AREA} e derrubou sua Exposição (-10% Exposição)."
+        }
+      ]
+    },
+    {
+      "id": "ev_fin_abrigo_competidor_lobby",
+      "category": "lobby",
+      "title": "Abrigo Abandonado em {AREA}",
+      "npcName": "Esconderijo Antigo",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 2,
+        "hpPctMax": 65
+      },
+      "text": "Ferido e com a respiração curta em {AREA}, você encontra um abrigo improvisado deixado por um competidor que não voltou da última noite.",
+      "choices": [
+        {
+          "label": "Usar os suprimentos médicos e selos de emergência do abrigo",
+          "healHpPct": 18,
+          "healNxPct": 12,
+          "log": "Você tratou seus ferimentos no abrigo escondido em {AREA} (+18% HP, +12% NX)."
+        },
+        {
+          "label": "Vasculhar as anotações deixadas sobre outros competidores",
+          "infoGain": 16,
+          "healHpPct": 8,
+          "log": "As anotações revelaram hábitos de rivais enquanto você recuperava parte do fôlego (+16% Info, +8% HP)."
+        }
+      ]
     }
   ]
 }
