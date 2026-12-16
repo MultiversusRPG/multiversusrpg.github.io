@@ -277,27 +277,148 @@ window.MVLife.Bonds = (() => {
     return state;
   }
 
-  // Falas em Combate (Estilo + Personalidade + Vínculo + Destruidor de Sistemas)
-  function getCombatBark(rival, moment = "start") {
+  // Falas em Combate (Estilo + Personalidade + Vínculo + Classe + HP + Ativas + Anti-Repetição)
+  function getCombatBark(rival, moment = "start", ctx = {}) {
     if (!rival) return "";
+    const pickFresh = (arr) => {
+      const valid = (arr || []).filter(Boolean);
+      if (!valid.length) return "";
+      const last = ctx.lastQuote || rival._lastBark || "";
+      const filtered = valid.filter((line) => !last || !last.includes(line));
+      return pick(filtered.length ? filtered : valid);
+    };
+
     if (rival.isSystemDestroyer) {
-      const lines = {
-        start: "⚠️ [Destruidor de Sistemas]: \"ERRO 0xFF... Este Lobby é uma gaiola defeituosa. Vou apagar todos os 7 competidores.\"",
-        hit:   "⚠️ [Destruidor de Sistemas]: \"Seu código resistiu ao corte? Interessante... vou elevar a sobrecarga.\"",
-        low:   "⚠️ [Destruidor de Sistemas]: \"ALERTA CRÍTICO! Um mortal não deveria rasgar minha malha!\""
+      const dLines = {
+        start: [
+          "ERRO 0xFF... Este Lobby é uma gaiola defeituosa. Vou apagar todos os 7 competidores.",
+          "Sinal de anomalia confirmado. Iniciando protocolo de expurgo da arena."
+        ],
+        hit: [
+          "Seu código resistiu ao corte? Interessante... vou elevar a sobrecarga.",
+          "Dano estrutural detectado. Recalibrando vetor de aniquilação."
+        ],
+        low: [
+          "ALERTA CRÍTICO! Um mortal não deveria rasgar minha malha!",
+          "Integridade abaixo de 35%. Liberando contenção máxima!"
+        ],
+        active_enemy: [
+          "Compilando técnica de ruptura. Nenhuma barreira do Lobby suporta isto.",
+          "Sobrecarga dimensional autorizada. Apagando setor alvo!"
+        ],
+        active_player: [
+          "Assinatura de técnica anômala detectada! Tentando neutralizar...",
+          "Energia Nexus fora do padrão — interessante, mas insuficiente."
+        ]
       };
-      return lines[moment] || lines.start;
+      const chosen = pickFresh(dLines[moment] || dLines.start);
+      rival._lastBark = chosen;
+      return `⚠️ [Destruidor de Sistemas]: "${chosen}"`;
     }
-    if (moment === "start") {
-      if (rival.relationType === "amante")   return `💞 [${rival.name}]: "Não acredito que o Lobby nos forçou a lutar... por favor, não morra!"`;
-      if (rival.relationType === "camarada") return `🤝 [${rival.name}]: "Que droga de destino nos jogou na mesma arena... vamos sair vivos!"`;
-      if (rival.relationType === "rival")    return `⚔️ [${rival.name}]: "Finalmente! Esperei a vida inteira por esse tira-teima!"`;
-      if (rival.relationType === "inimigo")  return `💀 [${rival.name}]: "Hoje eu acerto todas as contas que temos pendentes!"`;
-    }
+
     const p = getPersonality(rival.personalityId);
-    const pool = p.barks[moment] || p.barks.start;
-    const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rival) : rival.name;
-    return `${p.icon} [${lbl} • ${p.name}]: "${pick(pool)}"`;
+    const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rival) : (rival.name || "Competidor");
+    const rel = rival.betrayed ? "traido" : (rival.relationType || (rival.allied ? "camarada" : ((rival.affinity || 0) >= 3 ? "camarada" : ((rival.affinity || 0) <= -3 ? "inimigo" : ""))));
+    const skillName = ctx.activeSkillName ? String(ctx.activeSkillName).replace(/^⚡\s*/, "") : "essa técnica";
+    const clsKey = String(ctx.rivalClass || rival.cls?.id || rival.cls?.name || "").toLowerCase();
+
+    const relLines = {
+      amante: {
+        start: ["Não acredito que o Lobby nos forçou a lutar... por favor, não morra!", "Eu não queria cruzar lâminas com você. Aguente firme!"],
+        low: ["Se eu cair aqui, prometa que vai sair desta arena vivo!", "Meu corpo não responde mais... não hesite por minha causa."],
+        player_low: ["Pare! Você está no limite — recue antes que eu não consiga segurar o golpe!", "Você está sangrando demais! Não me obrigue a continuar!"],
+        active_enemy: [`Perdoe-me... vou usar ${skillName} para encerrar isso sem te destruir!`],
+        active_player: [`Você cresceu tanto... ${skillName} quase me tirou o fôlego!`]
+      },
+      camarada: {
+        start: ["Que droga de destino nos jogou na mesma arena... vamos sair vivos!", "Se temos que lutar, que seja com respeito até o fim."],
+        low: ["Nada mal, parceiro... você realmente evoluiu desde a última vez.", "Você me encurralou bonito. Vou dar tudo que resta!"],
+        player_low: ["Recue enquanto ainda dá tempo! Não quero terminar essa luta assim.", "Sua guarda caiu — tome fôlego ou isso acaba agora!"],
+        active_enemy: [`Sem segurar nada agora: ${skillName}!`],
+        active_player: [`Belo movimento com ${skillName}! Quase não acompanhei!`]
+      },
+      rival: {
+        start: ["Finalmente! Esperei a vida inteira por esse tira-teima!", "Hoje descobrimos de verdade quem está um passo à frente."],
+        low: ["Tsc... admito, esse golpe doeu. Mas ainda não acabou!", "É isso que eu queria ver! Vamos até o último fôlego!"],
+        player_low: ["Já está tremendo? Achei que fosse durar mais contra mim!", "Mostre mais garra — não vou aceitar uma vitória fácil!"],
+        active_enemy: [`Tente segurar minha carta na manga: ${skillName}!`],
+        active_player: [`${skillName}? Ótimo! Agora a luta ficou séria!`]
+      },
+      inimigo: {
+        start: ["Hoje eu acerto todas as contas que temos pendentes!", "Você não sai deste setor respirando."],
+        low: ["Maldito... como você ainda está de pé?!", "Nem que eu caia junto, vou te arrastar comigo!"],
+        player_low: ["Acabou para você. Sinta o peso de cada erro que cometeu!", "É o fim da linha — ninguém vem te salvar aqui."],
+        active_enemy: [`Desapareça sob ${skillName}!`],
+        active_player: [`Truque barato! ${skillName} não vai te salvar!`]
+      },
+      traido: {
+        start: ["Você quebrou nossa palavra. Agora vai pagar com juros!", "Nunca mais confio em ninguém neste Lobby — comece a rezar."],
+        low: ["Mesmo ferido, meu rancor ainda é maior que a sua guarda!"],
+        player_low: ["O preço da traição chega rápido, não é?"],
+        active_enemy: [`Isto é pela nossa aliança quebrada: ${skillName}!`]
+      }
+    };
+
+    if (rel && relLines[rel]?.[moment]) {
+      const relIcon = rel === "amante" ? "💞" : (rel === "camarada" ? "🤝" : (rel === "rival" ? "⚔️" : "💀"));
+      const chosen = pickFresh(relLines[rel][moment]);
+      rival._lastBark = chosen;
+      return `${relIcon} [${lbl}]: "${chosen}"`;
+    }
+
+    const classLines = {
+      vanguarda: {
+        start: ["Venha de frente. Minha guarda não cede fácil.", "Vamos testar se sua força aguenta um choque direto."],
+        active_enemy: [`Segure o impacto total de ${skillName}!`],
+        low: ["Ainda aguento de pé! Vai precisar de mais que isso!"]
+      },
+      arcanista: {
+        start: ["Seu fluxo de Nexus é barulhento demais. Fácil de ler.", "Mantenha distância ou vire cinzas no meu circuito."],
+        active_enemy: [`Fórmula concluída — liberando ${skillName}!`],
+        low: ["Meu circuito está instável... preciso encerrar este cálculo agora."]
+      },
+      assassino: {
+        start: ["Você deixou três aberturas só ao respirar.", "Quando perceber o corte, já terá acabado."],
+        active_enemy: [`Um instante de descuido basta: ${skillName}!`],
+        low: ["Droga... você leu meu passo nas sombras."]
+      },
+      atirador: {
+        start: ["Linha de tiro travada. Não se mexa muito.", "A essa distância, cada passo seu é previsível."],
+        active_enemy: [`Alvo confirmado — disparando ${skillName}!`],
+        low: ["Preciso reabrir distância antes que ele feche o cerco!"]
+      },
+      estrategista: {
+        start: ["Já simulei seus próximos dois movimentos.", "Cada troca aqui me entrega mais dados sobre você."],
+        active_enemy: [`Xeque tático: ${skillName}!`],
+        low: ["Variável fora da curva... hora de mudar o plano."]
+      },
+      berserker: {
+        start: ["Mais forte! Quero sentir o chão tremer nessa luta!", "Esqueça a guarda — vamos trocar golpes até um cair!"],
+        active_enemy: [`SINTA TUDO DE UMA VEZ: ${skillName}!`],
+        low: ["É AGORA QUE O SANGUE FERVE DE VERDADE!"]
+      }
+    };
+
+    const situational = {
+      active_enemy: [`Prepare-se — ${skillName}!`, `Não vou economizar Nexus agora: ${skillName}!`],
+      active_player: [`${skillName}?! Preciso absorver esse impacto!`, `Que descarga de Nexus... não posso deixar isso acertar em cheio!`],
+      low: ["Estou no limite... mas ainda tenho uma última cartada!", "Respiração pesada... não vou cair sem levar algo junto!"],
+      player_low: ["Sua postura está cedendo. Mais um golpe limpo e acabou!", "Você está no limite — não vou dar espaço para se recuperar!"],
+      hit: ["Tsc! Você acertou em cheio... não vou deixar passar de novo.", "Bom golpe. Agora é minha vez de pressionar!"],
+      win: ["Leu errado minha intenção. O ritmo agora é meu!", "Essa abertura foi clara demais."]
+    };
+
+    const candidates = [];
+    for (const [k, tbl] of Object.entries(classLines)) {
+      if (clsKey.includes(k) && tbl[moment]) candidates.push(...tbl[moment]);
+    }
+    if (situational[moment]) candidates.push(...situational[moment]);
+    const pPool = p.barks?.[moment] || (moment === "win" ? p.barks?.hit : null) || p.barks?.start || [];
+    candidates.push(...pPool);
+
+    const chosen = pickFresh(candidates) || "Mostre do que realmente é feito.";
+    rival._lastBark = chosen;
+    return `${p.icon} [${lbl} • ${p.name}]: "${chosen}"`;
   }
 
   // Cenas de Exploração Finita por Universo (Lobby)

@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.9.0 — Sincronia Real de Velocidade (1x, 2x, 4x, 8x) e Ritmo de Leitura",
+  "version": "Beta v2.9.1 — Relações Vivas: Falas Dinâmicas de Combate e Encontros de NPC no Lobby",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.1",
+      "date": "16/12/2026",
+      "title": "Relações Vivas: Falas Dinâmicas de Combate e Encontros de NPC no Lobby",
+      "changes": [
+        "Expandido getCombatBark em engine/bonds.js e sua chamada em engine/war-narrative.js para gerar falas dinâmicas por vínculo (amante, camarada, rival, inimigo, traído), uso de Habilidade Ativa, estado de HP (risco crítico/vantagem), classe/arquétipo e personalidade, com filtro anti-repetição entre rodadas.",
+        "Adicionados 3 encontros únicos de interação com NPCs no Lobby em buildWarCrossroadsEvent (trégua/troca de pistas, rival ferido sem guarda e sinal cifrado da CPJAUR) com impacto direto em Afinidade, Info, Exposição e peso maior quando já existe vínculo ativo."
+      ]
+    },
     {
       "id": "v2.9.0",
       "date": "16/12/2026",

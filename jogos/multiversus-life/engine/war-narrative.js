@@ -249,6 +249,109 @@ window.MVLife.WarNarrative = (() => {
       }
     ];
 
+    if (rv) {
+      const rvAff = Number(rv.affinity || 0);
+      const rvMood = rv.allied || rvAff >= 3 ? "aliado cauteloso" : (rvAff <= -2 ? "hostil e tenso" : "desconfiado");
+      const npcEncounters = [
+        {
+          id: "cw_npc_truce",
+          title: `Encontro no Lobby · Conversa com ${rvLbl}`,
+          text: `Em um corredor silencioso de ${z}, você dá de frente com ${rvLbl} (${rvMood}). Nenhuma arma foi sacada ainda — o olhar mede se vale negociar antes que a noite caia.`,
+          choices: [
+            {
+              label: "🤝 Propor troca franca de pistas e rotas (+Afinidade, +Info)",
+              effects: { amizade: 4, experiencia: 4 },
+              affinity: 2,
+              infoGain: 14,
+              temp: { compaixao: 1, justica: 1 },
+              log: `Você e ${rvLbl} trocaram rotas seguras e sinais da arena (+2 Afinidade, +14% Info).`
+            },
+            {
+              label: "👁️ Sustentar o olhar e blefar sobre sua força (+Info, -Afinidade)",
+              effects: { vontade: 5, experiencia: 4 },
+              affinity: -1,
+              infoGain: 16,
+              temp: { ambicao: 2 },
+              log: `Seu blefe fez ${rvLbl} revelar parte da própria postura defensiva (+16% Info, -1 Afinidade).`
+            },
+            {
+              label: "🎒 Dividir suprimentos básicos para ganhar confiança (+Afinidade, +HP)",
+              effects: { unidades: -8, amizade: 5 },
+              affinity: 2,
+              healHpPct: 8,
+              temp: { compaixao: 2 },
+              log: `${rvLbl} aceitou o gesto sem baixar a guarda, mas guardou o favor (+2 Afinidade, +8% HP).`
+            }
+          ]
+        },
+        {
+          id: "cw_npc_wounded",
+          title: `Encontro no Lobby · ${rvLbl} sem Guarda`,
+          text: `Atrás de uma barricada em ${z}, você encontra ${rvLbl} recuperando o fôlego após escapar de um confronto recente. O competidor ainda não notou sua aproximação.`,
+          choices: [
+            {
+              label: "🩺 Ajudar a estabilizar o ferimento e firmar respeito (+Afinidade, +Justiça)",
+              effects: { amizade: 5, vontade: 4 },
+              affinity: 2,
+              infoGain: 10,
+              temp: { compaixao: 2, justica: 1 },
+              log: `${rvLbl} se surpreendeu com sua ajuda e prometeu lembrar disso antes do Feast (+2 Afinidade, +10% Info).`
+            },
+            {
+              label: "🔍 Observar em silêncio como ele cura seu Nexus (+Info, +Obsessão)",
+              effects: { experiencia: 6 },
+              infoGain: 18,
+              exposureAdd: -3,
+              temp: { obsessao: 2 },
+              log: `Sem se revelar, você mapeou os tempos de recuperação de ${rvLbl} (+18% Info, -3% Exposição).`
+            },
+            {
+              label: "💰 Exigir parte dos suprimentos para deixá-lo em paz (+Unidades, -Afinidade)",
+              effects: { unidades: 14, vontade: 4 },
+              affinity: -2,
+              temp: { ambicao: 2 },
+              log: `${rvLbl} entregou suprimentos sob pressão, mas jurou revanche (+14 Unidades, -2 Afinidade).`
+            }
+          ]
+        },
+        {
+          id: "cw_npc_signal",
+          title: `Encontro no Lobby · Sinal Cifrado de ${rvLbl}`,
+          text: `Um transmissor deixado próximo a ${z} pulsa com uma frequência curta atribuída a ${rvLbl}: um aviso sobre movimentação da CPJAUR e uma proposta velada de encontro.`,
+          choices: [
+            {
+              label: "📡 Responder na mesma frequência e alinhar abrigo (+Afinidade, -Exposição)",
+              effects: { amizade: 4, vontade: 4 },
+              affinity: 1,
+              infoGain: 12,
+              exposureAdd: -4,
+              temp: { justica: 1 },
+              log: `O sinal de retorno confirmou rotas limpas longe dos drones da CPJAUR (+1 Afinidade, +12% Info).`
+            },
+            {
+              label: "🛰️ Triangular a origem do transmissor (+Info, Descobre Esconderijo)",
+              effects: { experiencia: 5, arcanismo: 3 },
+              infoGain: 15,
+              findHideout: true,
+              temp: { obsessao: 2 },
+              log: `Você rastreou o eco do transmissor até o ponto de apoio de ${rvLbl} (+15% Info).`
+            },
+            {
+              label: "🛡️ Ignorar a isca e canalizar Nexus em silêncio (+NX, -Exposição)",
+              healNxPct: 10,
+              exposureAdd: -4,
+              effects: { vontade: 4 },
+              log: "Você não mordeu a isca, recuperou Energia Nexus e apagou sua trilha (+10% NX)."
+            }
+          ]
+        }
+      ];
+      pool.push(...npcEncounters);
+      if (Math.abs(rvAff) >= 2 || rv.allied || rv.relationType) {
+        pool.push(pick(npcEncounters));
+      }
+    }
+
     const chosen = pick(pool);
     return {
       id: `${chosen.id}_d${state.day || 1}`,
@@ -499,9 +602,31 @@ window.MVLife.WarNarrative = (() => {
         : `${actor} acionou ${activeSkillName || "uma Habilidade Ativa"} durante a troca.`;
     }
 
-    // Fala do rival (usa personalidade se houver)
+    // Fala dinâmica do rival (vínculo, ativa, estado de HP, classe/arquétipo e personalidade)
+    const pHpPct = Math.round(((p.hp || 0) / Math.max(1, p.hpMax || 100)) * 100);
+    const eHpPct = Math.round(((e.hp || 0) / Math.max(1, e.hpMax || 100)) * 100);
+    const barkMoment = activeSkillSide === "enemy" || activeSkillSide === "both"
+      ? "active_enemy"
+      : (activeSkillSide === "player"
+        ? "active_player"
+        : (eHpPct <= 35
+          ? "low"
+          : (pHpPct <= 35
+            ? "player_low"
+            : (clashType === "win" || clashType === "comeback"
+              ? "hit"
+              : (clashType === "lose" ? "win" : "start")))));
     const bark = window.MVLife?.Bonds?.getCombatBark
-      ? window.MVLife.Bonds.getCombatBark(e, clashType === "lose" ? "hit" : "start")
+      ? window.MVLife.Bonds.getCombatBark(e, barkMoment, {
+          clashType,
+          activeSkillSide,
+          activeSkillName,
+          round: combat.turn || 1,
+          playerHpPct: pHpPct,
+          enemyHpPct: eHpPct,
+          rivalClass: e.cls?.id || e.cls?.name || e.archetype || "",
+          lastQuote: e._lastBark || ""
+        })
       : "";
     const rivalQuote = bark || pick([
       "“Mostre do que realmente é feito.”",
