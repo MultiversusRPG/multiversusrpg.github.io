@@ -81,8 +81,8 @@
         {
           "label": "Esconder a maleta fechada e cobrar o favor quando ele voltar",
           "effects": {
-            "unidades": 14,
-            "experiencia": 6
+            "unidades": 9,
+            "experiencia": 4
           },
           "temp": {
             "ambicao": 1
@@ -126,8 +126,8 @@
             }
           },
           "effects": {
-            "arcanismo": 8,
-            "unidades": 26
+            "arcanismo": 6,
+            "unidades": 17
           },
           "temp": {
             "ambicao": 2
@@ -146,8 +146,8 @@
         {
           "label": "Entregar a maleta intacta a um posto discreto da D.R.A.G.O.N.",
           "effects": {
-            "vontade": 6,
-            "amizade": 6
+            "vontade": 4,
+            "amizade": 4
           },
           "temp": {
             "justica": 2
@@ -389,9 +389,9 @@
         {
           "label": "Cobrir a retaguarda até o ponto de extração",
           "effects": {
-            "vontade": 5,
-            "amizade": 4,
-            "experiencia": 5,
+            "vontade": 4,
+            "amizade": 3,
+            "experiencia": 4,
             "saude": -5
           },
           "temp": {
@@ -420,9 +420,9 @@
             }
           },
           "effects": {
-            "arcanismo": 5,
-            "experiencia": 6,
-            "unidades": 8,
+            "arcanismo": 4,
+            "experiencia": 5,
+            "unidades": 6,
             "saude": -4
           },
           "temp": {

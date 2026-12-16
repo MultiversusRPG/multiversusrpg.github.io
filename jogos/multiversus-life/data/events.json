@@ -543,8 +543,8 @@
           "affinity": 1,
           "log": "Vocês trocaram pistas sem sacar armas (+20% Info sobre {RIVAL}).",
           "effects": {
-            "experiencia": 6,
-            "amizade": 6
+            "experiencia": 4,
+            "amizade": 4
           }
         },
         {
@@ -553,8 +553,8 @@
           "affinity": 0,
           "log": "Você mapeou a postura e os hábitos de {RIVAL} (+28% Info).",
           "effects": {
-            "experiencia": 8,
-            "vontade": 4
+            "experiencia": 5,
+            "vontade": 3
           }
         },
         {
@@ -563,9 +563,9 @@
           "affinity": -1,
           "log": "Você tomou os suprimentos sob pressão (+18 Unidades, +6 Von, +6 Atl), mas {RIVAL} guardou rancor (-1 Afinidade).",
           "effects": {
-            "vontade": 6,
-            "atletismo": 6,
-            "unidades": 18
+            "vontade": 4,
+            "atletismo": 4,
+            "unidades": 11
           }
         }
       ]

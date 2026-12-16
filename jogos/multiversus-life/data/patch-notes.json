@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.25 — Bônus de Foco por Atributo (focusBonus) Ativo nos Ciclos",
+  "version": "Beta v2.10.26 — Refino de Eventos no Topo da Curva (Mercado & Carga CPJAUR)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.26",
+      "date": "16/12/2026",
+      "title": "Refino de Eventos no Topo da Curva (Mercado & Carga CPJAUR)",
+      "changes": [
+        "Ajustados ganhos de atributos e Unidades em day_encontro_mercado, Carga Sem Selo da CPJAUR e Escolta de Dossiê da D.R.A.G.O.N. para reduzir picos fora da curva."
+      ]
+    },
     {
       "id": "v2.10.25",
       "date": "16/12/2026",
