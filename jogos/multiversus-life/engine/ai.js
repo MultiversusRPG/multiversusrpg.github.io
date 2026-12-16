@@ -129,14 +129,21 @@ window.MVLife.AI = (() => {
       return { action: "fuga", activeSkill: null, freeAction, spMode };
     }
 
-    // 4. Habilidade Ativa (evita spam de duradoura já ativa)
-    if (ai.nexus >= 10 && Math.random() < (arch.activeChance || 0.32) && ai.actives?.length) {
-      let skill = (preferredSkillId && ai.actives.find((x) => x.id === preferredSkillId)) || pick(ai.actives);
-      if (skill.kind === "duration" && (ai.buffs || []).some((b) => b.name === skill.name)) {
-        const inst = ai.actives.filter((x) => x.kind !== "duration");
-        skill = inst.length ? pick(inst) : null;
+    // 4. Habilidade Ativa (valida custo real em NX + cooldown via SystemEffects)
+    if ((ai.nexus || 0) > 0 && Math.random() < (arch.activeChance || 0.32) && ai.actives?.length) {
+      const SE = window.MVLife?.SystemEffects;
+      const canPay = (sk) => {
+        if (!sk) return false;
+        if (sk.kind === "duration" && (ai.buffs || []).some((b) => b.name === sk.name)) return false;
+        if (SE?.canUseActiveSkill) return SE.canUseActiveSkill(ai, sk, ai._combatTurn || 1).ok;
+        const cost = Number(sk.cost ?? sk.nexusCost ?? 14);
+        return Number(ai.nexus || 0) >= cost;
+      };
+      const usableActives = ai.actives.filter(canPay);
+      if (usableActives.length) {
+        const skill = (preferredSkillId && usableActives.find((x) => x.id === preferredSkillId)) || pick(usableActives);
+        if (skill) return { action: "ataque", activeSkill: skill, freeAction, spMode };
       }
-      if (skill) return { action: "ataque", activeSkill: skill, freeAction, spMode };
     }
 
     // 5. Escolha ponderada no Triângulo conforme o Arquétipo

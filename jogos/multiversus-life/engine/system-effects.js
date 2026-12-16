@@ -261,6 +261,89 @@ window.MVLife.SystemEffects = (() => {
     return { ok: false, msg: "Ação de combate desconhecida." };
   }
 
+  // -------------------- 5. MOTOR DE HABILIDADES ATIVAS (CUSTO, COOLDOWN & EFEITOS) --------------------
+  function getSkillRealCost(actor, skill, state = null) {
+    if (!skill) return 0;
+    const base = Number(skill.cost ?? skill.nexusCost ?? 14);
+    if (base <= 0) return 0;
+    return computeSkillNexusCost(actor, base, state);
+  }
+
+  function isSkillOnCooldown(actor, skill, currentTurn = 1) {
+    if (!actor || !skill?.id) return false;
+    const readyAt = Number(actor._skillReadyTurn?.[skill.id] || 0);
+    return readyAt > Number(currentTurn || 1);
+  }
+
+  function markSkillUsed(actor, skill, currentTurn = 1) {
+    if (!actor || !skill?.id) return;
+    const cd = Number(skill.cooldown || skill.hooks?.active?.cooldown || 0);
+    if (cd > 0) {
+      actor._skillReadyTurn = actor._skillReadyTurn || {};
+      actor._skillReadyTurn[skill.id] = Number(currentTurn || 1) + cd + 1;
+    }
+  }
+
+  function canUseActiveSkill(actor, skill, currentTurn = 1, state = null) {
+    if (!actor || !skill) return { ok: false, reason: "Habilidade inválida", cost: 0 };
+    const cost = getSkillRealCost(actor, skill, state);
+    const curNx = Number(actor.nexus || 0);
+    if (curNx < cost) return { ok: false, reason: `Nexus insuficiente (${curNx}/${cost})`, cost };
+    if (isSkillOnCooldown(actor, skill, currentTurn)) {
+      const rem = Number(actor._skillReadyTurn[skill.id]) - Number(currentTurn || 1);
+      return { ok: false, reason: `Em recarga (${rem} turno(s))`, cost };
+    }
+    return { ok: true, reason: "", cost };
+  }
+
+  function resolveActiveSkillEffects(attacker, defender, skill, combat = null, ctx = {}) {
+    const notes = [];
+    if (!attacker || !skill) return { notes, extraPen: 0, extraMult: 1 };
+    const h = getHooksFor(skill).combat || {};
+    const actH = skill.hooks?.active || {};
+    let extraPen = 0;
+    let extraMult = 1;
+
+    if (actH.breakGuard && (ctx.oppAction === "defesa" || ctx.reactionMode === "recuar")) {
+      extraPen += Number(actH.breakGuard) || 0.35;
+      notes.push("💥 Quebra-Guarda");
+    }
+    if (actH.executeThreshold && defender) {
+      const dRatio = (Number(defender.hp) || 0) / Math.max(1, Number(defender.hpMax) || 100);
+      if (dRatio <= Number(actH.executeThreshold)) {
+        extraMult += Number(actH.executeBonus || 0.25);
+        notes.push("☠️ Execução");
+      }
+    }
+    if (actH.nxDrain && defender) {
+      const drained = Math.min(Number(defender.nexus || 0), Number(actH.nxDrain));
+      if (drained > 0) {
+        defender.nexus = Math.max(0, Number(defender.nexus || 0) - drained);
+        notes.push(`🌀 Drenou ${drained} NX`);
+      }
+    }
+    if (actH.nxRefund) {
+      const gain = Number(actH.nxRefund);
+      attacker.nexus = Math.min(Number(attacker.nexusMax || 100), Number(attacker.nexus || 0) + gain);
+      notes.push(`🔷 +${gain} NX`);
+    }
+    if (actH.applyDebuffArrow && combat) {
+      const isPlayerAtk = combat.player === attacker;
+      if (isPlayerAtk) combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - Math.abs(Number(actH.applyDebuffArrow));
+      else combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) - Math.abs(Number(actH.applyDebuffArrow));
+      notes.push("😨 Pressão (▼)");
+    }
+    if (actH.shieldPct) {
+      const val = Math.round((Number(attacker.hpMax) || 100) * Number(actH.shieldPct));
+      attacker.buffs = attacker.buffs || [];
+      attacker.buffs.push({ name: skill.name || "Barreira", effectType: "buff_def", value: Math.max(6, Math.round(val * 0.4)), turns: 2 });
+      notes.push("🛡️ Barreira Ativa");
+    }
+    if (h.pgPct) extraMult += Number(h.pgPct);
+
+    return { notes, extraPen, extraMult };
+  }
+
   let _boundGlobal = false;
   function bindGlobalListeners() {
     if (_boundGlobal || typeof document === "undefined") return;
@@ -296,6 +379,7 @@ window.MVLife.SystemEffects = (() => {
     registerEffect, collectSources, getHooksFor, bindGlobalListeners,
     applyCycleHooks, getWarModifiers, computeSkillNexusCost, getCombatModifiers,
     getAvailableLobbyActions, buildLobbyEffectsPanelHtml, executeLobbyEffectAction,
-    getAvailableCombatActions, buildCombatEffectsBarHtml, executeCombatEffectAction
+    getAvailableCombatActions, buildCombatEffectsBarHtml, executeCombatEffectAction,
+    getSkillRealCost, isSkillOnCooldown, markSkillUsed, canUseActiveSkill, resolveActiveSkillEffects
   };
 })();

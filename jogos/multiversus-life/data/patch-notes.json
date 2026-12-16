@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.5 — Integração SystemEffects, Botões das Joias & Hooks no Arsenal",
+  "version": "Beta v2.10.6 — Motor de Ativas no SystemEffects & Correção de Spam 0% NX",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.6",
+      "date": "16/12/2026",
+      "title": "Motor de Ativas no SystemEffects & Correção de Spam 0% NX",
+      "changes": [
+        "Corrigido bug onde NPCs com 0% ou pouco NX spammavam Habilidades Ativas em engine/ai.js, agora validando custo real (cost/nexusCost) e cooldown.",
+        "Adicionado motor de Habilidades Ativas em engine/system-effects.js (getSkillRealCost, canUseActiveSkill, markSkillUsed, resolveActiveSkillEffects) suportando Quebra-Guarda, Dreno/Reembolso de NX, Execução, Pressão e Barreiras."
+      ]
+    },
     {
       "id": "v2.10.5",
       "date": "16/12/2026",

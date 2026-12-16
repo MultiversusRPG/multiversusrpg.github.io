@@ -377,7 +377,14 @@
       "pierce": true,
       "homing": true,
       "desc": "Disparo mágico teleguiado criado para rasgar barreiras: ignora evasão e perfura 42% da defesa mágica/física do alvo.",
-      "mult": 1.22
+      "mult": 1.22,
+      "hooks": {
+        "active": {
+          "breakGuard": 0.42,
+          "nxDrain": 6,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "act_kokusen",
