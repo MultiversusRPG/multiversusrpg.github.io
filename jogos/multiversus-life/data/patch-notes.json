@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.19 — Teste Real de Hooks em Habilidades Ativas e Passivas",
+  "version": "Beta v2.10.20 — Simulador Atualizado (4 Joias, Conquistador de Sistemas, Efeitos Reais & Gear de Desenv.)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.20",
+      "date": "16/12/2026",
+      "title": "Simulador Atualizado (4 Joias, Conquistador de Sistemas, Efeitos Reais & Gear de Desenv.)",
+      "changes": [
+        "Atualizados runBulkLifeAnalysis e runBulkWarAnalysis em engine/bulk-sim.js para incluir fugas de colapso das 4 Joias, patamares da Coroa de Karsus e o desfecho Conquistador de Sistemas.",
+        "Integrados modificadores de combate e custo real de NX do SystemEffects nos confrontos simulados e adicionadas métricas de itens/passivas que aceleram o desenvolvimento."
+      ]
+    },
     {
       "id": "v2.10.19",
       "date": "16/12/2026",

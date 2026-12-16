@@ -5,6 +5,34 @@ window.MVLife.BulkSim = (() => {
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pct = (n, d) => d ? ((n / d) * 100).toFixed(1) + "%" : "0.0%";
   const tickUi = () => new Promise((r) => setTimeout(r, 10));
+  function countDevelopmentHooks(st) {
+    const sources = [
+      ...(st?.acquiredItems || []),
+      ...(st?.acquiredPassives || []),
+      ...(st?.acquiredActives || [])
+    ];
+    let devScore = 0;
+    let devItemsCount = 0;
+    for (const src of sources) {
+      const h = src?.hooks || {};
+      let s = 0;
+      if (h.life?.focusBonus && typeof h.life.focusBonus === "object") {
+        s += Object.values(h.life.focusBonus).reduce((a, b) => a + (Number(b) || 0) * 100, 0);
+      }
+      if (h.life?.saudeProtect) s += Number(h.life.saudeProtect) * 50;
+      if (h.life?.cycleUnits) s += Number(h.life.cycleUnits) * 2;
+      if (h.war?.infoGainBonus) s += Number(h.war.infoGainBonus) * 3;
+      if (h.war?.nightExposureMod) s += Math.abs(Number(h.war.nightExposureMod)) * 4;
+      if (h.war?.regenMult && Number(h.war.regenMult) > 1) s += (Number(h.war.regenMult) - 1) * 50;
+      if (h.combat?.costFlatDelta && Number(h.combat.costFlatDelta) < 0) s += Math.abs(Number(h.combat.costFlatDelta)) * 6;
+      if (s > 0) {
+        devScore += Math.round(s);
+        devItemsCount++;
+      }
+    }
+    return { devScore, devItemsCount };
+  }
+
   function rollWeightedPotential() {
     const r = Math.random() * 100;
     if (r < 20) return "C";
@@ -26,6 +54,7 @@ window.MVLife.BulkSim = (() => {
       let globalDeaths = 0, totalBonds = 0, lovers = 0, comrades = 0, rivals = 0;
       let totalItems = 0, totalActives = 0, totalPassives = 0, totalTechs = 0;
       let totalBounty = 0, totalDragon = 0, houndsCount = 0, devilsCount = 0, totalEvents = 0;
+      let sumDevScore = 0, runsWithDevGear = 0, reactiveTriggered = 0;
 
       for (let i = 0; i < count; i++) {
         if (i % 20 === 0) {
@@ -45,6 +74,7 @@ window.MVLife.BulkSim = (() => {
           guard++;
           if (st.pendingEvent) {
             totalEvents++;
+            if (st.pendingEvent._fromDirector || st.pendingEvent.reactive) reactiveTriggered++;
             const chIdx = Math.floor(Math.random() * Math.max(1, (st.pendingEvent.choices || []).length));
             window.MVLife.Run.resolveCycleEvent(st, chIdx, rules, expansionData);
             continue;
@@ -81,6 +111,9 @@ window.MVLife.BulkSim = (() => {
         totalActives += (st.acquiredActives || []).length;
         totalPassives += (st.acquiredPassives || []).length;
         totalTechs += (st.techniques || []).length;
+        const _dev = countDevelopmentHooks(st);
+        sumDevScore += _dev.devScore;
+        if (_dev.devItemsCount > 0) runsWithDevGear++;
 
         const eg = st.endgame || {};
         totalBounty += (eg.bounty || 0);
@@ -111,6 +144,7 @@ window.MVLife.BulkSim = (() => {
         `\n[2. MÉDIAS POR VIDA (ATÉ O LOBBY)]`,
         `• Eventos resolvidos/vida: ${(totalEvents / count).toFixed(1)} | Mortes antes do Lobby: ${globalDeaths} (${pct(globalDeaths, count)})`,
         `• Kit médio: ${(totalItems / count).toFixed(2)} Itens | ${(totalActives / count).toFixed(2)} Ativas | ${(totalPassives / count).toFixed(2)} Passivas | ${(totalTechs / count).toFixed(2)} Técnicas`,
+        `• Desenvolvimento (Itens/Passivas): score médio ${(sumDevScore / count).toFixed(1)} | runs com gear de desenv.: ${pct(runsWithDevGear, count)} | eventos reativos: ${reactiveTriggered}`,
         `• Vínculos médios: ${(totalBonds / count).toFixed(1)}/vida (Camaradas: ${(comrades / count).toFixed(2)}, Amantes: ${(lovers / count).toFixed(2)}, Rivais/Inimigos: ${(rivals / count).toFixed(2)})`,
         `• CPJAUR/D.R.A.G.O.N.: Cartaz médio ${Math.round(totalBounty / count).toLocaleString("pt-BR")} U | Patente média ${Math.round(totalDragon / count)} pts | Cães de Caça: ${houndsCount}x | Dados & Diabos: ${devilsCount}x`,
         `\n[3. QUESTS TEIA CONCLUÍDAS]`, ...(qLines.length ? qLines : ["  (nenhuma concluída)"]),
@@ -135,8 +169,10 @@ window.MVLife.BulkSim = (() => {
       let playerWins = 0, playerDeaths = 0, playerSurrenders = 0;
       let destroyerSpawns = 0, destroyerDefeated = 0;
       let miniBossKills = 0, bossKills = 0, totalLevelUps = 0;
-      let jewelPlayer = 0, jewelNpc = 0, jewelLost = 0, jewelDespawn = 0, fourJewelRuns = 0;
+      let jewelPlayer = 0, jewelNpc = 0, jewelLost = 0, jewelDespawn = 0, jewelEscapes = 0;
+      let twoJewelRuns = 0, threeJewelRuns = 0, fourJewelRuns = 0, conquerorEndings = 0;
       let totalNpcDeaths = 0, totalNpcSurrenders = 0, sumSurvivorsAtFeast = 0;
+      let sumDevScoreWar = 0, devWinnerWins = 0, devWinnerTotal = 0, clashesSimulated = 0;
 
       for (let i = 0; i < count; i++) {
         if (i % 10 === 0) {
@@ -163,6 +199,10 @@ window.MVLife.BulkSim = (() => {
 
         const clsId = st.classId || "vanguarda";
         classStats[clsId] = classStats[clsId] || { n: 0, w: 0 }; classStats[clsId].n++;
+        const _warDev = countDevelopmentHooks(st);
+        sumDevScoreWar += _warDev.devScore;
+        const _hasDev = _warDev.devScore >= 12;
+        if (_hasDev) devWinnerTotal++;
         originStats[ori.id] = originStats[ori.id] || { n: 0, w: 0 }; originStats[ori.id].n++;
         potStats[st.potential] = potStats[st.potential] || { n: 0, w: 0 }; potStats[st.potential].n++;
 
@@ -198,7 +238,22 @@ window.MVLife.BulkSim = (() => {
           const openZ = (st.adventureMap || []).filter((z) => !z.collapsed);
           if ([3, 5, 7, 9, 11, 12, 13].includes(d) && openZ.length > 2) {
             const col = openZ.find((z) => !(st.feastZones || []).includes(z.name));
-            if (col) col.collapsed = true;
+            if (col) {
+              col.collapsed = true;
+              const _egCol = window.MVLife?.Endgame?.ensureEndgameState?.(st);
+              const _altZones = (st.adventureMap || []).filter((z) => !z.collapsed && z.name !== col.name);
+              (_egCol?.jewelsMap || []).forEach((j) => {
+                if (!j.claimed && !j.claimedBy && !j.lost && !j.despawned && j.zone === col.name) {
+                  if (_altZones.length >= 2 && (j.escapes || 0) < 2) {
+                    j.zone = pick(_altZones).name;
+                    j.escapes = (j.escapes || 0) + 1;
+                    jewelEscapes++;
+                  } else {
+                    j.lost = true;
+                  }
+                }
+              });
+            }
           }
           if (openZ.length && Math.random() < 0.45) st.currentZone = pick(openZ).name;
 
@@ -220,14 +275,33 @@ window.MVLife.BulkSim = (() => {
           if (syns.length && st.fighter) st.fighter.pg = Math.round(st.fighter.pg * (1 + (syns[0].bonus?.pgPct || 0.12)));
           window.MVLife?.AITactics?.clampCombatPower?.(st.fighter, basePg);
 
-          // Simula duelo tático de até 5 rodadas com decisão real da IA (cura, defesa, selo de emergência, ativa)
+          // Confronto tático real usando SystemEffects (modificadores de combate & custo de ativa) + IA
+          const _seMods = window.MVLife?.SystemEffects?.getCombatModifiers?.(st.fighter, bossFinal.fighter || bossFinal, null) || { pgMult: 1, defFlat: 0, arrowBonus: 0, nxOnDefend: 0 };
           let pHp = st.fighter?.hp || 100;
           let rHp = (bossFinal.fighter || bossFinal).hp || 100;
+          let pNx = st.fighter?.nexus ?? 50;
           for (let rd = 1; rd <= 6 && pHp > 0 && rHp > 0; rd++) {
+            clashesSimulated++;
             const aiAct = window.MVLife?.AITactics?.decideCombatAction?.(bossFinal, st.fighter, rd) || { type: "basic" };
-            const pDmg = Math.max(8, Math.round(_pgOf(st.fighter) * 0.42 + rnd(2, 10) - (bossFinal.fighter?.defense || 0) * 0.35));
+            const _pAct = (st.fighter?.actives || [])[0] || null;
+            const _realCost = _pAct && window.MVLife?.SystemEffects?.getSkillRealCost
+              ? window.MVLife.SystemEffects.getSkillRealCost(st.fighter, _pAct)
+              : (_pAct?.cost || 20);
+            let _pMult = _seMods.pgMult || 1;
+            if (_pAct && pNx >= _realCost) {
+              pNx -= _realCost;
+              _pMult += 0.20;
+              if (_pAct.hooks?.active?.nxRefund) {
+                pNx = Math.min(st.fighter?.nexusMax || 100, pNx + Math.min(4, Math.round(Number(_pAct.hooks.active.nxRefund) * 0.5)));
+              }
+            } else {
+              pNx = Math.min(st.fighter?.nexusMax || 100, pNx + 3 + (_seMods.nxOnDefend || 0));
+            }
+            const _pDefEff = (bossFinal.fighter?.defense || 0) - Math.round((_pAct?.hooks?.active?.breakGuard || 0) * 15);
+            const pDmg = Math.max(8, Math.round((_pgOf(st.fighter) * _pMult) * 0.42 + rnd(2, 10) - Math.max(0, _pDefEff) * 0.35));
             const rDmgMult = aiAct.type === "active" ? 1.25 : (aiAct.type === "defend" ? 0.45 : 1.0);
-            const rDmg = Math.max(6, Math.round(_pgOf(bossFinal) * 0.40 * rDmgMult + rnd(2, 10) - (st.fighter?.defense || 0) * 0.35));
+            const _myDefEff = (st.fighter?.defense || 0) + (_seMods.defFlat || 0);
+            const rDmg = Math.max(6, Math.round(_pgOf(bossFinal) * 0.40 * rDmgMult + rnd(2, 10) - _myDefEff * 0.35));
             rHp -= aiAct.type === "defend" ? Math.round(pDmg * 0.60) : pDmg;
             if (rHp > 0) pHp -= rDmg;
           }
@@ -244,13 +318,25 @@ window.MVLife.BulkSim = (() => {
           }
         }
 
-        if (wonFeast) { playerWins++; classStats[clsId].w++; originStats[ori.id].w++; potStats[st.potential].w++; }
+        if (wonFeast) {
+          playerWins++;
+          classStats[clsId].w++;
+          originStats[ori.id].w++;
+          potStats[st.potential].w++;
+          if (_hasDev) devWinnerWins++;
+        }
         (st.rivals || []).forEach((r) => { if (r.surrendered) totalNpcSurrenders++; else if (!r.alive) totalNpcDeaths++; });
         const eg = st.endgame || {};
         (eg.jewelsMap || []).forEach((j) => {
           if (j.claimed) jewelPlayer++; else if (j.claimedBy) jewelNpc++; else if (j.despawned) jewelDespawn++; else if (j.lost) jewelLost++;
         });
-        if ((eg.jewelsOwned || []).length >= 4) fourJewelRuns++;
+        const _ownedCount = (eg.jewelsOwned || []).length;
+        if (_ownedCount >= 2) twoJewelRuns++;
+        if (_ownedCount >= 3) threeJewelRuns++;
+        if (_ownedCount >= 4) {
+          fourJewelRuns++;
+          if (wonFeast) conquerorEndings++;
+        }
       }
 
       onProgress?.(100, "Concluído!");
@@ -282,7 +368,9 @@ window.MVLife.BulkSim = (() => {
         `\n[5. PvE, DESTRUIDOR #8 & 4 JOIAS MULTIVERSAIS]`,
         `• Mini-Boss abatidos: ${miniBossKills} | Boss MV abatidos: ${bossKills} | Level Ups médios/guerra: ${(totalLevelUps / count).toFixed(2)}`,
         `• Destruidor de Sistemas (#8): invadiu ${destroyerSpawns} guerras (${pct(destroyerSpawns, count)}) | derrotado ${destroyerDefeated}x`,
-        `• Destino das 4 Joias (${count * 4} totais): Jogador ${jewelPlayer} | NPCs ${jewelNpc} | Colapso ${jewelLost} | Despawn ${jewelDespawn} | Runs 4/4 Joias: ${fourJewelRuns}`,
+        `• Destino das 4 Joias (${count * 4} totais): Jogador ${jewelPlayer} | NPCs ${jewelNpc} | Fugas de Colapso ${jewelEscapes} | Colapso ${jewelLost} | Despawn ${jewelDespawn}`,
+        `• Coroa de Karsus & Final Canônico: 2+ Joias ${twoJewelRuns}x | 3+ Joias ${threeJewelRuns}x | 4/4 Joias ${fourJewelRuns}x | Conquistador de Sistemas (4/4 + Feast): ${conquerorEndings}x`,
+        `• Confrontos & Desenvolvimento: ${clashesSimulated} trocas simuladas | Score médio de desenv.: ${(sumDevScoreWar / count).toFixed(1)} | WR c/ gear de desenv.: ${pct(devWinnerWins, devWinnerTotal)}`,
         `\n[6. ALERTAS AUTOMÁTICOS DE BALANCEAMENTO]`, ...alerts
       ].join("\n");
     } catch (err) {
