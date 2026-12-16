@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.8.4 — Iconografia Vetorial Autoral e Limpeza do Menu Inicial",
+  "version": "Beta v2.8.5 — Sincronia de Escala nas Barras de Status",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.5",
+      "date": "16/12/2026",
+      "title": "Sincronia de Escala nas Barras de Status",
+      "changes": [
+        "Unificada a escala máxima das barras de Arcanismo, Atletismo, Experiência, Vontade e Amizade entre a HUD superior e o painel lateral STATUS usando capHud, mantendo Saúde e Unidades na mesma base de 100 para que os percentuais correspondam visualmente."
+      ]
+    },
     {
       "id": "v2.8.4",
       "date": "16/12/2026",

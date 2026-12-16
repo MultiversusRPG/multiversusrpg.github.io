@@ -967,8 +967,8 @@
           { k: "Exp", v: s.experiencia || 0, p: Math.min(100, ((s.experiencia || 0) / capHud) * 100), c: "#38bdf8" },
           { k: "Von", v: s.vontade || 0, p: Math.min(100, ((s.vontade || 0) / capHud) * 100), c: "#f59e0b" },
           { k: "Ami", v: s.amizade || 0, p: Math.min(100, ((s.amizade || 0) / capHud) * 100), c: "#f472b6" },
-          { k: "Saúde", v: s.saude || 0, p: Math.min(100, s.saude || 0), c: "#4ade80" },
-          { k: "Uni", v: s.unidades || 0, p: Math.min(100, s.unidades || 0), c: "#eab308" }
+          { k: "Saúde", v: s.saude || 0, p: Math.min(100, ((s.saude || 0) / 100) * 100), c: "#4ade80" },
+          { k: "Uni", v: s.unidades || 0, p: Math.min(100, ((s.unidades || 0) / 100) * 100), c: "#eab308" }
         ];
 
     const miniHtml = miniItems.map((m) =>
@@ -2045,13 +2045,13 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="bar-track" style="height:9px;margin-bottom:0;"><div class="bar-fill bar-nx" style="width:${statusNexus.percent}%"></div></div>
               </div>
             ` : ""}
-            ${barRow("Arcanismo", s.arcanismo, 140, "#a855f7")}
-            ${barRow("Atletismo", s.atletismo, 140, "#ef4444")}
-            ${barRow("Experiência", s.experiencia, 140, "#38bdf8")}
-            ${barRow("Vontade", s.vontade, 140, "#f59e0b")}
-            ${barRow("Amizade", s.amizade, 140, "#ec4899")}
+            ${barRow("Arcanismo", s.arcanismo, capHud, "#a855f7")}
+            ${barRow("Atletismo", s.atletismo, capHud, "#ef4444")}
+            ${barRow("Experiência", s.experiencia, capHud, "#38bdf8")}
+            ${barRow("Vontade", s.vontade, capHud, "#f59e0b")}
+            ${barRow("Amizade", s.amizade, capHud, "#ec4899")}
             ${barRow("Saúde", s.saude, 100, "#22c55e")}
-            ${barRow("Unidades", s.unidades, 140, "#eab308")}
+            ${barRow("Unidades", s.unidades, 100, "#eab308")}
             ${window.MVLife?.WarV2?.buildAlignmentHtml ? window.MVLife.WarV2.buildAlignmentHtml(RUN.temperament) : ""}
           </div>
           ${sideBottom}
