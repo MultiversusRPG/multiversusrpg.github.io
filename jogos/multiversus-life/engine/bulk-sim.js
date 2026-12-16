@@ -624,9 +624,9 @@ window.MVLife.BulkSim = (() => {
         nx -= realCost;
         const ah = act.hooks?.active || {};
         if (act.healPct) hp = Math.min(myHpMax, hp + Math.round(myHpMax * (act.healPct / 100)));
-        if (act.shieldPct || ah.shieldPct) {
-          const sp = act.shieldPct ? (act.shieldPct / 100) : Number(ah.shieldPct || 0);
-          sh += Math.round(myHpMax * sp);
+        if ((act.shieldPct || ah.shieldPct) && sh < Math.round(myHpMax * 0.22)) {
+          const sp = act.shieldPct ? Math.min(0.18, act.shieldPct / 100) : Math.min(0.18, Number(ah.shieldPct || 0));
+          sh = Math.min(Math.round(myHpMax * 0.24), sh + Math.round(myHpMax * sp));
         }
         const mult = act.mult || (1 + ((act.bonusPg || 18) / 78));
         const guardBreak = Number(ah.breakGuard || 0);
@@ -773,7 +773,10 @@ window.MVLife.BulkSim = (() => {
       const wr = (w / trials) * 100;
       const pScore = Math.round((Math.round(ib.pg * 2 + ib.hp * 0.4 + ib.def * 1.5 + ib.nx * 0.5 + ib.pierce * 10)) + computeHooksEffectWeight(it));
       const rar = String(it.rarity || "B");
-      const tag = (rar.startsWith("B") && wr >= 65) ? "🔴 FORTE P/ RANK B" : ((rar === "S" || rar === "SS" || rar === "MV") && wr < 52 ? "🔵 FRACO P/ RANK" : "🟢 OK");
+      const isUtilityItem = pScore <= 22 && !ib.pg && !ib.pierce;
+      const tag = (rar.startsWith("B") && wr >= 72 && !isUtilityItem)
+        ? "🔴 FORTE P/ RANK B"
+        : ((rar === "S" || rar === "SS" || rar === "MV") && wr < 45 ? "🔵 FRACO P/ RANK" : "🟢 OK");
       rows.push({ name: it.name, rar, uni: it.universe || "Base", pScore, wr, tag });
     }
 

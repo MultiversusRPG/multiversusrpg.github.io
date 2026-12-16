@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.20 — Simulador Atualizado (4 Joias, Conquistador de Sistemas, Efeitos Reais & Gear de Desenv.)",
+  "version": "Beta v2.10.21 — Ajuste Geral de Escudos no Simulador, Régua de Itens & Outliers Rank B",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.21",
+      "date": "16/12/2026",
+      "title": "Ajuste Geral de Escudos no Simulador, Régua de Itens & Outliers Rank B",
+      "changes": [
+        "Adicionado teto de barreira no simBalancedDuel (engine/bulk-sim.js) para evitar acúmulo excessivo de escudo a cada rodada em habilidades de duração/cura.",
+        "Refinada a classificação de itens utilitários vs. Rank B no balanceador e aparados os bônus de combate dos 4 outliers de Rank B preservando RP e efeitos."
+      ]
+    },
     {
       "id": "v2.10.20",
       "date": "16/12/2026",
