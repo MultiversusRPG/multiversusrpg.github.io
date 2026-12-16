@@ -54,9 +54,10 @@ window.MVLife.AITactics = (() => {
 
   function clampCombatPower(fighter, basePg) {
     if (!fighter) return;
-    const capPg = Math.max(125, Math.round((basePg || 65) * 1.75));
-    if (fighter.pg > capPg) fighter.pg = capPg;
-    if ((fighter.defense || 0) > 48) fighter.defense = 48;
+    const refPg = Math.max(45, Number(basePg) || Number(fighter.pg) || 65);
+    const capPg = Math.max(125, Math.round(refPg * 1.75));
+    if (Number(fighter.pg || 0) > capPg) fighter.pg = capPg;
+    if (Number(fighter.defense || 0) > 48) fighter.defense = 48;
   }
 
   function decideCombatAction(rival, opponentFighter, round = 1) {
@@ -75,7 +76,12 @@ window.MVLife.AITactics = (() => {
       return { type: "active", active: healAct, style: st, note: `${st.icon} ${rival.name} canalizou ${healAct.name} para sobreviver!` };
     }
 
-    if (hpRatio <= st.seloHp && (f.systemPoints || 0) > 0 && !rival.isSystemDestroyer) {
+    const shouldRetreatEarly = (st.id === "assassin" || st.id === "sustain") && hpRatio <= st.retreatHp && oppRatio > hpRatio + 0.20 && (f.systemPoints || 0) === 0;
+    if (shouldRetreatEarly && Number(round || 1) >= 2 && Math.random() < 0.35) {
+      return { type: "defend", style: st, note: `${st.icon} ${rival.name} (${st.name}) recuou para a guarda tática temendo o próximo golpe.` };
+    }
+
+    if (hpRatio <= st.seloHp && oppRatio > 0.14 && (f.systemPoints || 0) > 0 && !rival.isSystemDestroyer) {
       f.systemPoints -= 1;
       const heal = Math.round((f.hpMax || 100) * 0.28);
       f.hp = Math.min(f.hpMax || 100, (f.hp || 0) + heal);
@@ -142,6 +148,7 @@ window.MVLife.AITactics = (() => {
           f.pg = getPg(f) + 3;
           f.hpMax = hpMax + 6;
           f.hp = Math.min(f.hpMax, (f.hp || hpMax) + 6);
+          clampCombatPower(f, f.pg);
           return;
         }
       }
@@ -223,6 +230,7 @@ window.MVLife.AITactics = (() => {
       winner.kills = (winner.kills || 0) + 1;
       fw.hp = Math.max(18, Math.round((fw.hp || 80) * 0.76));
       fw.pg = getPg(fw) + 4;
+      clampCombatPower(fw, fw.pg);
       loser.deathCause = `Eliminado por ${wLbl} em ${loser.zone} (Dia ${state.day || 1})`;
       if (window.MVLife?.Endgame?.registerCorpse) window.MVLife.Endgame.registerCorpse(state, loser, false);
       state.chronicle = state.chronicle || [];

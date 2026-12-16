@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.9.3 — Diretor de Eventos Condicionais, Memória de Run & Selo Inédito",
+  "version": "Beta v2.9.5 — Refino Tático da IA de Combate & Guerra (Rodada 1)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.5",
+      "date": "16/12/2026",
+      "title": "Refino Tático da IA de Combate & Guerra (Rodada 1)",
+      "changes": [
+        "Aplicado clampCombatPower após ganhos de PG em abates de criaturas e rivais em runStrategicWarTurn (engine/ai-tactics.js).",
+        "Evitado gasto de ponto de sistema quando o alvo já está em risco crítico de queda e adicionada guarda tática para estilos cautelosos em decideCombatAction."
+      ]
+    },
     {
       "id": "v2.9.3",
       "date": "16/12/2026",
