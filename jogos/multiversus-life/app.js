@@ -1355,6 +1355,7 @@
 
   function submitRunCombatTurn(choice) {
     if (!RUN?.activeCombat) return;
+    const hadReaction = Boolean(RUN.activeCombat.pendingEnemyActiveReaction);
     const prepared = window.MVLife.Combat.preparePlayerTurn(RUN.activeCombat, choice);
     if (!prepared.ok) { alert(prepared.msg); return; }
     if (prepared.bonusOnly) {
@@ -1363,6 +1364,16 @@
       return;
     }
     if (prepared.requiresReaction) {
+      if (hadReaction) {
+        const panel = runStage?.querySelector(".cb-active-reaction-panel");
+        if (panel) {
+          panel.classList.remove("cb-react-nudge");
+          void panel.offsetWidth;
+          panel.classList.add("cb-react-nudge");
+          panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -1581,8 +1592,15 @@ ${RUN.classId ? `<div class="skill-list-item">
       const _cbPlAv = safeRunAv ? '<img src="' + escapeHtml(safeRunAv) + '" class="cb-av-pic" onerror="this.remove()" />' : '';
       const _cc = c.lastClashCard;
       const _rp = c.lastRoundPopup;
-      const _roundBannerHtml = (_cc && !window._mvHideRoundPop && window.MVLife?.WarNarrative?.buildClashCardHtml)
-        ? ('<div class="cb-clash-wrap">' + window.MVLife.WarNarrative.buildClashCardHtml(_cc, false) + '</div>')
+      const _hasPendingReaction = Boolean(c.pendingEnemyActiveReaction);
+      const _clashKey = _cc ? `${c.turn || 0}|${_cc.round || ""}|${_cc.clashType || ""}|${_cc.playerAction || ""}|${_cc.enemyAction || ""}` : "";
+      const _clashAlreadyShown = Boolean(_clashKey && window._mvLastClashKey === _clashKey);
+      if (_clashKey && !_hasPendingReaction) window._mvLastClashKey = _clashKey;
+      const _clashWrapCls = _clashAlreadyShown ? "cb-clash-wrap cb-clash-static" : "cb-clash-wrap";
+      const _roundBannerHtml = _hasPendingReaction
+        ? ""
+        : (_cc && !window._mvHideRoundPop && window.MVLife?.WarNarrative?.buildClashCardHtml)
+        ? ('<div class="' + _clashWrapCls + '">' + window.MVLife.WarNarrative.buildClashCardHtml(_cc, false) + '</div>')
         : (_rp && !window._mvHideRoundPop) ? (
         '<div class="cb-round-pop">' +
           '<div class="cb-rp-head"><strong>' + _rp.headline + '</strong><button type="button" class="cb-collapse-btn" id="btn-close-rpop">✕</button></div>' +

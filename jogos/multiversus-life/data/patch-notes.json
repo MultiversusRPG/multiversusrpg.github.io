@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.8.5 — Sincronia de Escala nas Barras de Status",
+  "version": "Beta v2.8.6 — Estabilidade do Banner de Clash durante Reações",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.6",
+      "date": "16/12/2026",
+      "title": "Estabilidade do Banner de Clash durante Reações",
+      "changes": [
+        "Corrigido o glitch em que clicar em outra ação durante uma reação pendente re-renderizava o aviso de clash da rodada anterior como se tivesse ocorrido um novo ataque; agora o painel de reação recebe destaque/foco sem re-renderizar a tela.",
+        "O banner de clash fica oculto enquanto há uma reação de Habilidade Ativa pendente e usa trava por rodada (.cb-clash-static) para não repetir a animação de entrada ao cancelar a reação ou usar Ações Bônus."
+      ]
+    },
     {
       "id": "v2.8.5",
       "date": "16/12/2026",
