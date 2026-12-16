@@ -1247,6 +1247,7 @@
         '<button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>' +
         '<button type="button" class="btn btn-green" data-night="fortificar_base" ' + (fortificationUnavailable ? "disabled" : "") + ' title="' + fortificationTitle + '">🧱 Fortificar Base</button>' +
         '<button type="button" class="btn btn-purple" data-night="falso_rastro" title="Consome a ação noturna. Reduz rastros diante de rivais ativos e dificulta o rastreamento desta noite.">🌫️ Falso Rastro</button>' +
+        (window.MVLife?.SystemEffects?.buildLobbyEffectsPanelHtml ? window.MVLife.SystemEffects.buildLobbyEffectsPanelHtml(RUN) : "") +
         (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="' + classActionTitle + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     }
 
@@ -3758,3 +3759,8 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
   };
 })();
+
+// Listener desacoplado do SystemEffects (v2.10.5)
+window.addEventListener("mv:system-effect-applied", () => {
+  try { if (typeof renderRunStage === "function") renderRunStage(); } catch (_) {}
+});

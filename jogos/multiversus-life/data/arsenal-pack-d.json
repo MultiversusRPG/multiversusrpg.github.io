@@ -550,7 +550,24 @@
       "pg": 4,
       "def": 3,
       "hp": 10,
-      "desc": "Reveste o corpo em energia amaldiçoada densa (+4 PG, +3 Def, +10 HP)."
+      "desc": "Reveste o corpo em energia amaldiçoada densa (+4 PG, +3 Def, +10 HP).",
+      "tags": [
+        "magica",
+        "nexus"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.15
+          }
+        },
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     },
     {
       "id": "pas_fluxo_zona",
@@ -666,7 +683,23 @@
       "pierce": 0.15,
       "desc": "Tomo de magia ofensiva pura (+9 PG, +18 NX, +15% Perfuração).",
       "hp": 16,
-      "def": 5
+      "def": 5,
+      "tags": [
+        "arcano",
+        "nexus"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 5
+        },
+        "combat": {
+          "costFlatDelta": -2,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.12
+          }
+        }
+      }
     },
     {
       "id": "it_dedo_aki",

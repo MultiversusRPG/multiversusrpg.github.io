@@ -261,8 +261,39 @@ window.MVLife.SystemEffects = (() => {
     return { ok: false, msg: "Ação de combate desconhecida." };
   }
 
+  let _boundGlobal = false;
+  function bindGlobalListeners() {
+    if (_boundGlobal || typeof document === "undefined") return;
+    _boundGlobal = true;
+    document.addEventListener("click", (ev) => {
+      const lobbyBtn = ev.target?.closest?.("[data-se-lobby]");
+      if (lobbyBtn && !lobbyBtn.disabled) {
+        const actionId = lobbyBtn.getAttribute("data-se-lobby");
+        const run = window.RUN || window.MVLife?._ACTIVE_RUN || null;
+        if (!run) return;
+        const res = executeLobbyEffectAction(run, actionId, { adventureAreas: window.MVLife?._ADVENTURE_AREAS || [] });
+        if (res?.msg) {
+          run.chronicle = run.chronicle || [];
+          run.chronicle.unshift({ meta: `Dia ${run.day || 1}`, text: res.msg, chips: ["✨ SystemEffects"] });
+        }
+        window.dispatchEvent(new CustomEvent("mv:system-effect-applied", { detail: { scope: "lobby", actionId, res } }));
+        return;
+      }
+      const combatBtn = ev.target?.closest?.("[data-se-combat]");
+      if (combatBtn && !combatBtn.disabled) {
+        const actionId = combatBtn.getAttribute("data-se-combat");
+        const run = window.RUN || window.MVLife?._ACTIVE_RUN || null;
+        const combat = run?.activeCombat || null;
+        if (!combat) return;
+        const res = executeCombatEffectAction(combat, actionId);
+        window.dispatchEvent(new CustomEvent("mv:system-effect-applied", { detail: { scope: "combat", actionId, res } }));
+      }
+    });
+  }
+  bindGlobalListeners();
+
   return {
-    registerEffect, collectSources, getHooksFor,
+    registerEffect, collectSources, getHooksFor, bindGlobalListeners,
     applyCycleHooks, getWarModifiers, computeSkillNexusCost, getCombatModifiers,
     getAvailableLobbyActions, buildLobbyEffectsPanelHtml, executeLobbyEffectAction,
     getAvailableCombatActions, buildCombatEffectsBarHtml, executeCombatEffectAction

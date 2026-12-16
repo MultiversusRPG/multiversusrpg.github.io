@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.4 — Motor SystemEffects (Hooks de Itens, Passivas & Joias)",
+  "version": "Beta v2.10.5 — Integração SystemEffects, Botões das Joias & Hooks no Arsenal",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.5",
+      "date": "16/12/2026",
+      "title": "Integração SystemEffects, Botões das Joias & Hooks no Arsenal",
+      "changes": [
+        "Ligado listener delegado global de SystemEffects para os botões das 4 Joias no Lobby e Combate sem inflar app.js.",
+        "Conectado engine/combat.js ao SystemEffects.getCombatModifiers para aplicar Coroa de Karsus e hooks de Passivas/Itens.",
+        "Adicionados hooks declarativos em data/arsenal-pack-d.json como padrão para novas Passivas, Itens e futuros Packs."
+      ]
+    },
     {
       "id": "v2.10.4",
       "date": "16/12/2026",

@@ -220,7 +220,10 @@ window.MVLife.Combat = (() => {
 
     const activeScaled = activeSkill ? Math.round((activeSkill.bonusPg || 0) * getSkillRankMult(activeSkill)) : 0;
     const itemPgBonus = (attacker.items || []).reduce((a, it) => a + (Number(it.pgBonus ?? it.pg) || 0), 0);
-    const karsusAtkMult = window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(attacker).pgMult : 1;
+    const seAtkMods = window.MVLife?.SystemEffects?.getCombatModifiers
+      ? window.MVLife.SystemEffects.getCombatModifiers(attacker, defender)
+      : (window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(attacker) : { pgMult: 1, defFlat: 0, arrowBonus: 0 });
+    const karsusAtkMult = seAtkMods.pgMult || 1;
     const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg + itemPgBonus;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
@@ -230,8 +233,11 @@ window.MVLife.Combat = (() => {
     const scale = activeSkill ? activeSkill.scale : "anti-unidade";
     const danoBruto = pg * getScaleMult(scale, scenario) * infoMult;
 
+    const seDefMods = window.MVLife?.SystemEffects?.getCombatModifiers
+      ? window.MVLife.SystemEffects.getCombatModifiers(defender, attacker)
+      : (window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(defender) : { defFlat: 0 });
     const itemDefBonus = (defender.items || []).reduce((a, it) => a + (Number(it.defBonus ?? it.def) || 0), 0)
-      + (window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(defender).defFlat : 0);
+      + (seDefMods.defFlat || 0);
     const defBuff = itemDefBonus + (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
     const defPostura = (oppAction === "defesa" ? 16 : 6) + (reactionMode === "recuar" ? 22 : 0) + defClassBonus;
     const defAtrib = (Math.max(defender.attrs.corpo, defender.attrs.coordenacao, defender.attrs.mente) * 0.45 + defender.attrs.poder * 0.25);
