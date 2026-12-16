@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.13 — Visual Completo de RP/Efeitos/Atributos, Fix 'undefined NX' & Iniciais",
+  "version": "Beta v2.10.14 — Fix ReferenceError 'RUN' antes da inicialização no app.js",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.14",
+      "date": "16/12/2026",
+      "title": "Fix ReferenceError 'RUN' antes da inicialização no app.js",
+      "changes": [
+        "Substituídas referências diretas a RUN nos trechos injetados de app.js por leitura segura via window.RUN / window.MVLife._ACTIVE_RUN para evitar ReferenceError na inicialização."
+      ]
+    },
     {
       "id": "v2.10.13",
       "date": "16/12/2026",
