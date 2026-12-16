@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.6 — Motor de Ativas no SystemEffects & Correção de Spam 0% NX",
+  "version": "Beta v2.10.7 — Ativas Conectadas ao SystemEffects & Fix Definitivo de 0% NX",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.7",
+      "date": "16/12/2026",
+      "title": "Ativas Conectadas ao SystemEffects & Fix Definitivo de 0% NX",
+      "changes": [
+        "Corrigida dedução de custo em engine/combat.js (unificando cost/nexusCost via SystemEffects.getSkillRealCost), eliminando o bug de habilidades sem nexusCost disparando com 0% NX.",
+        "Plugado SystemEffects.resolveActiveSkillEffects e markSkillUsed em computeStrike para aplicar Quebra-Guarda, Execução, Dreno/Reembolso de NX, Barreiras e Cooldown em combate real."
+      ]
+    },
     {
       "id": "v2.10.6",
       "date": "16/12/2026",

@@ -132,16 +132,20 @@ window.MVLife.Combat = (() => {
   // Calcula o dano de um golpe SEM aplicar imediatamente (para permitir troca simultânea justa)
   function computeStrike({ attacker, defender, action, attackMode, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod }) {
     const notes = [];
-    const nexusCost = activeSkill ? activeSkill.nexusCost : 3;
+    const SE = window.MVLife?.SystemEffects;
+    const nexusCost = activeSkill
+      ? (SE?.getSkillRealCost ? SE.getSkillRealCost(attacker, activeSkill) : Number(activeSkill.cost ?? activeSkill.nexusCost ?? 14))
+      : 3;
     let exhausted = false;
 
-    if (attacker.nexus < nexusCost) {
+    if (Number(attacker.nexus || 0) < nexusCost) {
       attacker.nexus = 0;
       exhausted = true;
       attacker.hp = Math.max(1, attacker.hp - Math.round(attacker.hpMax * 0.03));
       notes.push("Exaustão (0 NX)");
     } else {
-      attacker.nexus -= nexusCost;
+      attacker.nexus = Math.max(0, Number(attacker.nexus || 0) - nexusCost);
+      if (activeSkill && SE?.markSkillUsed) SE.markSkillUsed(attacker, activeSkill, attacker._combatTurn || 1);
     }
 
     if (activeSkill && activeSkill.kind === "duration") {
@@ -211,7 +215,11 @@ window.MVLife.Combat = (() => {
 
     const wpReq = clsId === "estrategista" ? 55 : 70;
     const wpActive = Boolean(useWeakpoint && (attacker.infoKnown >= wpReq || spMode === "vencer"));
-    let pen = activeSkill?.penetration || 0;
+    const activeFx = (activeSkill && !exhausted && SE?.resolveActiveSkillEffects)
+      ? SE.resolveActiveSkillEffects(attacker, defender, activeSkill, null, { oppAction, reactionMode })
+      : { notes: [], extraPen: 0, extraMult: 1 };
+    if (activeFx.notes?.length) notes.push(...activeFx.notes);
+    let pen = (activeSkill?.penetration || 0) + (activeFx.extraPen || 0);
     if (wpActive) { pen += 0.35; notes.push("🎯 Ponto Fraco"); }
 
     const clampedArrows = clamp(totalArrows, -3, 3);
@@ -228,7 +236,7 @@ window.MVLife.Combat = (() => {
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
     const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
-    const pg = base * fatorAtrib * triMult * multSituacao * luck.mult * (karsusAtkMult || 1);
+    const pg = base * fatorAtrib * triMult * multSituacao * luck.mult * (karsusAtkMult || 1) * (activeFx.extraMult || 1);
 
     const scale = activeSkill ? activeSkill.scale : "anti-unidade";
     const danoBruto = pg * getScaleMult(scale, scenario) * infoMult;
