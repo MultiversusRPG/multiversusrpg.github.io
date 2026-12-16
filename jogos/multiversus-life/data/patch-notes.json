@@ -1,7 +1,26 @@
 {
-  "version": "Beta v2.7.9 — Fallbacks de Combate, Foco e Saque",
+  "version": "Beta v2.8.1 — Level Up, Protocolo Noturno e Ações Estratégicas",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.1",
+      "date": "16/12/2026",
+      "title": "Level Up, Protocolo Noturno e Ações Estratégicas",
+      "changes": [
+        "Corrigido o binding dos botões Subir Nível; a confirmação valida a pendência, a fase e eventos ativos, aplica atributos e melhorias, registra o avanço, salva a run e mostra o motivo quando bloqueada.",
+        "Adicionadas as Posturas Noturnas Sombra, Vigilância e Canalização, com padrão seguro para saves antigos e simulações, troca imediata antes da ação e efeitos de exposição, leitura, surpresa e recuperação.",
+        "A central noturna ganhou Fortificar Base (com limite, recuperação local e contramedida de infiltração) e Falso Rastro (redução de exposição e rastreamento dificultado); ações válidas consomem um período e registram efeitos reais."
+      ]
+    },
+    {
+      "id": "v2.8.0",
+      "date": "16/12/2026",
+      "title": "Tela de Resultado do Lobby",
+      "changes": [
+        "Após ações, escolhas e encontros concluídos no Lobby, uma tela apresenta o resultado e os ganhos/efeitos quando não há combate, evento ou escolha seguinte ativo ou enfileirado.",
+        "O botão Fechar (também disponível pelo Esc ou clique fora) dispensa a tela sem remover o registro correspondente da crônica."
+      ]
+    },
     {
       "id": "v2.7.9",
       "date": "16/12/2026",

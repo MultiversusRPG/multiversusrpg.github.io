@@ -3,6 +3,32 @@ window.MVLife = window.MVLife || {};
 window.MVLife.Run = (() => {
   const NARRATIVE_READ_PAUSE_MS = 1200;
   const choiceAmountPattern = /([+−-])\s*(\d+(?:[.,]\d+)?\s*[kK]?)\s*(%(?:\s*(?:HP(?:\s*\/\s*NX)?|Nexus|NX|Info|Sa[uú]de|Exposi[cç][aã]o|Cartaz|Patente|D\.R\.A\.G\.O\.N\.?))?|Unidades?|Uni\b|HP\b|Sa[uú]de\b|Nexus\b|NX\b|Info\b|Exposi[cç][aã]o\b|Afinidade\b|Amizade\b|Selo\s+de\s+Comando\b|Selos?\b|Patente\b|D\.R\.A\.G\.O\.N\.?|PG\b|Def(?:esa)?\b|Arcanismo\b|Experi[eê]ncia\b|Vontade\b|Atletismo\b|Setinhas?\b|Cartaz\b|Rel[ií]quia\b|Unidade\b|Item\b|Faixa\b|Arc\b|Atl\b|Exp\b|Von\b|Ami\b)?/gi;
+  const NIGHT_POSTURES = Object.freeze({
+    sombra: Object.freeze({
+      label: "Sombra",
+      description: "Reduz rastros e favorece a evasão quando há risco de interceptação.",
+      reconAmbushChance: 0.34,
+      hideAmbushChance: 0.06,
+      infoBonus: 0,
+      recoveryBonus: 0
+    }),
+    vigilancia: Object.freeze({
+      label: "Vigilância",
+      description: "Amplia a leitura dos rivais e ajuda a perceber emboscadas.",
+      reconAmbushChance: 0.24,
+      hideAmbushChance: 0.08,
+      infoBonus: 8,
+      recoveryBonus: 0
+    }),
+    canalizacao: Object.freeze({
+      label: "Canalização",
+      description: "Concentra energia para recuperar ao amanhecer, mas deixa rastro fora da Base.",
+      reconAmbushChance: 0.48,
+      hideAmbushChance: 0.18,
+      infoBonus: 0,
+      recoveryBonus: 0.04
+    })
+  });
 
   function describeChoiceAmount(sign, unit, source, offset, matchLength) {
     const context = `${unit || ""} ${source.slice(Math.max(0, offset - 36), offset + matchLength + 36)}`;
@@ -67,6 +93,71 @@ window.MVLife.Run = (() => {
     return Boolean(state &&
       (state.phase === "adventure_day" || state.phase === "adventure_night") &&
       !(state.warPeriod === "dia0" && !state.warTutorialDone));
+  }
+
+  function ensureNightPosture(state) {
+    if (!state) return "sombra";
+    if (!Object.prototype.hasOwnProperty.call(NIGHT_POSTURES, state.nightPosture)) {
+      state.nightPosture = "sombra";
+    }
+    return state.nightPosture;
+  }
+
+  function setNightPosture(state, posture) {
+    if (!state || state.phase !== "adventure_night" || state.pendingEvent ||
+      (Array.isArray(state.pendingEventQueue) && state.pendingEventQueue.length) ||
+      state.activeCombat || state.activePve) {
+      return { ok: false, msg: "A Postura Noturna só pode ser trocada antes da ação da noite." };
+    }
+    if (!Object.prototype.hasOwnProperty.call(NIGHT_POSTURES, posture)) {
+      return { ok: false, msg: "Postura Noturna inválida." };
+    }
+    state.nightPosture = posture;
+    saveRun(state);
+    return { ok: true, posture };
+  }
+
+  function getNewChronicleEntries(state, previousEntry) {
+    if (!Array.isArray(state?.chronicle)) return [];
+    if (!previousEntry) return state.chronicle.slice();
+    const previousIndex = state.chronicle.indexOf(previousEntry);
+    return state.chronicle.slice(0, previousIndex >= 0 ? previousIndex : 1);
+  }
+
+  function queueLobbyResult(state, entries) {
+    if (!canShowLobbyResult(state)) return false;
+    const resultEntries = (Array.isArray(entries) ? entries : [entries])
+      .filter((entry) => entry && typeof entry.text === "string" && entry.text.trim());
+    if (!resultEntries.length) return false;
+
+    state.pendingLobbyResult = {
+      meta: resultEntries[0].meta || "",
+      text: resultEntries.map((entry) => entry.text.trim()).join("\n\n"),
+      prompt: resultEntries.find((entry) => entry.prompt)?.prompt || "",
+      choiceLabel: resultEntries.find((entry) => entry.choiceLabel)?.choiceLabel || "",
+      chips: [...new Set(resultEntries.flatMap((entry) => Array.isArray(entry.chips) ? entry.chips : []))]
+    };
+    saveRun(state);
+    return true;
+  }
+
+  function canShowLobbyResult(state) {
+    return Boolean(isLobbyAdventurePhase(state) &&
+      !state.pendingEvent &&
+      !(Array.isArray(state.pendingEventQueue) && state.pendingEventQueue.length) &&
+      !state.activeCombat &&
+      !state.activePve);
+  }
+
+  function getPendingLobbyResult(state) {
+    return canShowLobbyResult(state) ? state.pendingLobbyResult || null : null;
+  }
+
+  function dismissLobbyResult(state) {
+    if (!state?.pendingLobbyResult) return false;
+    state.pendingLobbyResult = null;
+    saveRun(state);
+    return true;
   }
 
   function canLootCorpse(state, isImmediateKill = false) {
@@ -495,6 +586,8 @@ window.MVLife.Run = (() => {
       potentialRevealed: false,
       chronicle: [{ meta: "Ano 1 • C1", text: `Em ${loc.name}, ${name || "Viajante"} (${ori.name}) inicia sua vida na Dimensão X. Seu verdadeiro Potencial ainda é desconhecido.`, chips: [] }],
       pendingEvent: null,
+      pendingLobbyResult: null,
+      nightPosture: "sombra",
       day: 1,
       totalDays,
       zones: ["Setor Central (Feast)", "Ruínas do Norte", "Distrito Industrial", "Cais Nebuloso", "Torre de Vigia", "Subsolo Nexus"],
@@ -514,7 +607,13 @@ window.MVLife.Run = (() => {
 
   function saveRun(state) {
     if (window.MVLife._SIM_MODE || state?._isSim) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
-  function loadRun() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
+  function loadRun() {
+    try {
+      const state = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      if (state) ensureNightPosture(state);
+      return state;
+    } catch { return null; }
+  }
   function clearRun() { localStorage.removeItem(SAVE_KEY); }
 
   function stepCycle(state, focus, rules, eventsData, namesData, liveSync, expansionData = null) {
@@ -1142,23 +1241,28 @@ window.MVLife.Run = (() => {
     const dest = MapMod.getAreaById(state.mapAreas, targetAreaId);
     if (!dest || dest.collapsed) return state;
 
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const wasDay = state.phase === "adventure_day";
     state.currentAreaId = dest.id;
     state.currentZone = dest.name;
     pushChron(state, `🧭 [${wasDay ? "Dia" : "Noite"} ${state.day}] Você avançou no mapa para ${dest.name} (${dest.universe} — ${dest.tag}).`, [`Área: ${dest.name}`]);
 
+    let resultEntries;
     if (wasDay) {
       maybeDuskEvent(state);
       state.phase = "adventure_night";
     } else {
+      resultEntries = getNewChronicleEntries(state, previousChronicleEntry);
       endNightAndRest(state);
     }
+    queueLobbyResult(state, resultEntries || getNewChronicleEntries(state, previousChronicleEntry));
     saveRun(state);
     return state;
   }
 
   function doDayAction(state, action, eventsData) {
     if (state.phase !== "adventure_day") return state;
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered);
     const hiddenRival = alive.find((r) => !r.hideoutFound) || alive[0];
     const localRival = alive.find((r) => r.zone === state.currentZone) || alive[0];
@@ -1203,6 +1307,7 @@ window.MVLife.Run = (() => {
 
     maybeDuskEvent(state);
     state.phase = "adventure_night";
+    queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
     saveRun(state);
     return state;
   }
@@ -1232,6 +1337,7 @@ window.MVLife.Run = (() => {
 
   function queuePendingEvent(state, event) {
     if (!state || !event) return;
+    state.pendingLobbyResult = null;
     if (window.MVLife._SIM_MODE || state._isSim) {
       state.pendingEvent = event;
       return;
@@ -1243,7 +1349,10 @@ window.MVLife.Run = (() => {
   function releaseQueuedEvent(state) {
     if (!state || state.pendingEvent || !Array.isArray(state.pendingEventQueue)) return state;
     state.pendingEvent = state.pendingEventQueue.shift() || null;
-    if (state.pendingEvent) saveRun(state);
+    if (state.pendingEvent) {
+      state.pendingLobbyResult = null;
+      saveRun(state);
+    }
     return state;
   }
 
@@ -1252,15 +1361,18 @@ window.MVLife.Run = (() => {
     if (!state || !intel?.interactRivalBase) {
       return { ok: false, msg: "Ação de base indisponível." };
     }
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const result = intel.interactRivalBase(state, rivalId, mode);
     if (!result?.ok) return result || { ok: false, msg: "Ação de base não concluída." };
     advanceWarPeriod(state);
+    queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
     return { ...result, consumedAction: true };
   }
 
   function resolveDayEvent(state, choiceIdx) {
     const ev = state.pendingEvent;
     if (!ev) return state;
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const ch = ev.choices[choiceIdx] || ev.choices[0];
     const rival = state.rivals.find((r) => r.name === ev.rivalRef);
     const chips = ["Evento da Guerra"];
@@ -1349,11 +1461,16 @@ window.MVLife.Run = (() => {
     if (rival && (rival.infoKnown >= 40 || ch.findHideout)) rival.hideoutFound = true;
     pushChron(state, (ch.log || "Evento concluído.").replace(/\{RIVAL\}/g, ev.rivalRef || "Rival"), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
-    return advanceWarPeriod(state);
+    advanceWarPeriod(state);
+    queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
+    return state;
   }
 
   function doNightAction(state, action, targetIdx) {
     if (state.phase !== "adventure_night") return state;
+    const postureId = ensureNightPosture(state);
+    const posture = NIGHT_POSTURES[postureId];
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const MapMod = window.MVLife?.Map;
     const alive = state.rivals.filter((r) => r.alive && !r.surrendered && (r.affinity || 0) < 4);
     const adjAlive = state.mapAreas?.length && MapMod ? alive.filter((r) => MapMod.areAdjacent(state.mapAreas, state.currentAreaId, r.areaId)) : alive;
@@ -1361,7 +1478,7 @@ window.MVLife.Run = (() => {
 
     if (action === "cacar" && knownTargets.length) {
       const target = knownTargets[targetIdx] || knownTargets[0];
-      state.fighter.infoKnown = target.infoKnown || 20;
+      state.fighter.infoKnown = Math.min(100, (Number(target.infoKnown) || 20) + posture.infoBonus);
       pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
       const startBark = window.MVLife?.Bonds?.getCombatBark ? window.MVLife.Bonds.getCombatBark((typeof rival !== "undefined" ? rival : (typeof target !== "undefined" ? target : (typeof foe !== "undefined" ? foe : null))), "start") : "";
       if (state.feastDominated && state.fighter) {
@@ -1381,20 +1498,21 @@ window.MVLife.Run = (() => {
     if (action === "recon" && alive.length) {
       const reconPool = adjAlive.length ? adjAlive : alive;
       const target = reconPool.find((r) => !r.hideoutFound) || pick(reconPool);
-      target.infoKnown = Math.min(100, (target.infoKnown || 10) + 18); target.info = target.infoKnown;
+      const previousInfo = Number(target.infoKnown) || 10;
+      target.infoKnown = Math.min(100, previousInfo + 18 + posture.infoBonus); target.info = target.infoKnown;
       target.hideoutFound = true;
       state.infoHistory.push(`Noite ${state.day}: Reconhecimento revelou esconderijo de ${target.name} (Info ${target.infoKnown}%)`);
-      pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", "Info +18%"]);
+      pushChron(state, `👁️ [Noite ${state.day}] Reconhecimento noturno revelou o esconderijo de ${target.name} em ${target.zone}!`, ["Esconderijo Descoberto", `Info +${target.infoKnown - previousInfo}%`]);
 
       // Risco real: sair para reconhecer à noite permite que outro participante te ataque!
-      if (adjAlive.length && Math.random() < 0.48) {
+      if (adjAlive.length && Math.random() < posture.reconAmbushChance) {
         const ambusher = pick(adjAlive);
         state.fighter.infoKnown = ambusher.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] Durante o reconhecimento, ${ambusher.infoKnown >= 25 ? ambusher.name : "um rival"} te interceptou na escuridão!`, ["Emboscado"]);
         state.activeCombat = {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
-          player: state.fighter, enemy: ambusher, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
+          player: state.fighter, enemy: ambusher, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: postureId === "canalizacao" ? "enemy" : "player",
           history: [`⚠️ Noite ${state.day}: Você foi interceptado por ${ambusher.infoKnown >= 25 ? ambusher.name : "um Ser"} durante o reconhecimento!`]
         };
         state.phase = "combat";
@@ -1404,10 +1522,12 @@ window.MVLife.Run = (() => {
     } else if (action === "patrulhar" && alive.length) {
       if (adjAlive.length && Math.random() < 0.55) {
         const prey = pick(adjAlive);
-        prey.infoKnown = Math.min(100, (prey.infoKnown || 15) + 15);
+        const previousInfo = Number(prey.infoKnown) || 15;
+        prey.infoKnown = Math.min(100, previousInfo + 15 + posture.infoBonus);
         prey.hideoutFound = true;
         state.fighter.infoKnown = prey.infoKnown;
-        pushChron(state, `🦇 [Noite ${state.day}] Sua patrulha interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} circulando à noite!`, ["Interceptação"]);
+        state.infoHistory.push(`Noite ${state.day}: Patrulha leu os movimentos de ${prey.name} (Info ${prey.infoKnown}%)`);
+        pushChron(state, `🦇 [Noite ${state.day}] Sua patrulha interceptou ${prey.infoKnown >= 25 ? prey.name : "um Ser"} circulando à noite!`, ["Interceptação", `Info +${prey.infoKnown - previousInfo}%`]);
         state.activeCombat = {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
@@ -1420,14 +1540,14 @@ window.MVLife.Run = (() => {
       }
       pushChron(state, `🦇 [Noite ${state.day}] Patrulhou ${state.currentZone}, mas nenhum rival cruzou seu caminho.`, ["Patrulha"]);
     } else if (action === "ocultar") {
-      if (Math.random() < 0.15 && adjAlive.length) {
+      if (Math.random() < posture.hideAmbushChance && adjAlive.length) {
         const hunter = pick(adjAlive);
         state.fighter.infoKnown = hunter.infoKnown || 20;
         pushChron(state, `⚠️ [Noite ${state.day}] ${hunter.infoKnown >= 25 ? hunter.name : "Um rival"} descobriu e atacou seu esconderijo!`, ["Base Atacada"]);
         state.activeCombat = {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
         masterManaMax: state.masterManaMax ?? state.fighter.nexusMax ?? 100,
-          player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: "enemy",
+          player: state.fighter, enemy: hunter, scenario: "1v1", turn: 0, ended: false, winner: null, initiator: postureId === "canalizacao" ? "enemy" : "player",
           history: [`⚠️ Noite ${state.day}: Seu esconderijo foi descoberto por ${hunter.infoKnown >= 25 ? hunter.name : "um Ser"}!`]
         };
         state.phase = "combat";
@@ -1435,14 +1555,52 @@ window.MVLife.Run = (() => {
         return state;
       }
       pushChron(state, `🌑 [Noite ${state.day}] Permaneceu oculto no esconderijo em segurança.`, ["Descanso Seguro"]);
+    } else if (action === "fortificar_base") {
+      const result = window.MVLife?.Intel?.fortifyPlayerBaseAtNight?.(state) || {
+        ok: false,
+        msg: "A fortificação noturna está indisponível."
+      };
+      if (!result.ok) {
+        pushChron(state, `⚠️ [Fortificar Base] ${result.msg}`, ["Ação não concluída"]);
+        saveRun(state);
+        return state;
+      }
+      pushChron(
+        state,
+        `🧱 [Fortificar Base] A defesa da Base foi elevada para o nível ${result.fortificationLevel}; você recuperou ${result.hpRecovered} HP e ${result.nexusRecovered} Energia Nexus.`,
+        [`Fortificação Nv.${result.fortificationLevel}`, `HP +${result.hpRecovered}`, `NX +${result.nexusRecovered}`, "Contramedida noturna preparada"]
+      );
+    } else if (action === "falso_rastro") {
+      const result = window.MVLife?.Intel?.createNightFalseTrail?.(state) || {
+        ok: false,
+        msg: "A contrainformação está indisponível."
+      };
+      if (!result.ok) {
+        pushChron(state, `⚠️ [Falso Rastro] ${result.msg}`, ["Ação não concluída"]);
+        saveRun(state);
+        return state;
+      }
+      const effectText = result.rivalsAffected
+        ? `A contrainformação desviou a atenção de ${result.rivalsAffected} rival(is) ativo(s), removendo ${result.exposureReduced} pontos de Exposição acumulada.`
+        : "A contrainformação foi armada; nenhum rival ativo tinha Exposição registrada para apagar.";
+      pushChron(state, `🌫️ [Falso Rastro] ${effectText} A leitura inimiga ficará menos confiável nesta noite.`, [
+        `Rivais afetados: ${result.rivalsAffected}`,
+        `Exposição removida: ${result.exposureReduced} pontos`,
+        "Rastreamento dificultado nesta noite"
+      ]);
     }
 
+    const resultEntries = getNewChronicleEntries(state, previousChronicleEntry);
     endNightAndRest(state);
+    const overnightEntries = getNewChronicleEntries(state, previousChronicleEntry)
+      .filter((entry) => ["dawn", "night_echo", "night_warn"].includes(entry.kind));
+    queueLobbyResult(state, [...overnightEntries, ...resultEntries]);
     saveRun(state);
     return state;
   }
 
   function finishCombatInRun(state) {
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     const _cbRef = state.activeCombat;
     if (_cbRef?.richLog?.length) {
       state.chronicle = state.chronicle || [];
@@ -1510,8 +1668,10 @@ window.MVLife.Run = (() => {
       const openZ = (state.adventureMap || state.mapAreas || []).filter((z) => !z.collapsed && z.name !== state.currentZone);
       if (openZ.length) c.rivalRef.zone = pick(openZ).name;
       pushChron(state, `🏃 [Recuo Tático] ${c.rivalRef.name} escapou vivo do combate para outro setor!`, ["Rival Recuou"]);
+      const resultEntries = getNewChronicleEntries(state, previousChronicleEntry).filter((entry) => entry.kind !== "clash");
       state.activeCombat = null;
       state.phase = "adventure_day";
+      queueLobbyResult(state, resultEntries);
       saveRun(state);
       return state;
     }
@@ -1525,10 +1685,12 @@ window.MVLife.Run = (() => {
       state.defeatedSystemDestroyer = true;
       pushChron(state, "💥 FEITO LENDÁRIO! Você derrubou o Destruidor de Sistemas (Competidor #8)!", ["Destruidor Derrotado"]);
     }
+    const resultEntries = getNewChronicleEntries(state, previousChronicleEntry).filter((entry) => entry.kind !== "clash");
     const wasFeast = Boolean(c.isFeastFight);
     state.activeCombat = null;
     if (wasFeast) state.phase = "feast";
     else endNightAndRest(state);
+    queueLobbyResult(state, resultEntries);
     saveRun(state);
     return state;
   }
@@ -1542,15 +1704,32 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
     if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(state);
     const f = state.fighter;
+    const posture = NIGHT_POSTURES[ensureNightPosture(state)];
+    const postureRecovery = posture.recoveryBonus;
     const fator = state.stats.saude >= 40 ? 1.0 : 0.5;
     const _hpBeforeRest = f.hp; const _nxBeforeRest = f.nexus;
     const _inBaseRest = state.playerBase?.zone === state.currentZone;
     const _travPen = state.movedOnDay === state.day ? 0.65 : 1.0;
-    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.18, 0.10 + (f.attrs?.corpo || 10) * 0.004) + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
-    f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * (0.13 + (_inBaseRest ? 0.05 : 0)) * fator * _travPen));
+    const channelExposureGain = ensureNightPosture(state) === "canalizacao" && !_inBaseRest ? 3 : 0;
+    let channelExposureTargets = 0;
+    if (channelExposureGain) {
+      (state.rivals || []).forEach((r) => {
+        if (!r.alive || r.surrendered) return;
+        r.exposureOnPlayer = Math.min(100, (Number(r.exposureOnPlayer) || 0) + channelExposureGain);
+        channelExposureTargets += 1;
+      });
+    }
+    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.18, 0.10 + (f.attrs?.corpo || 10) * 0.004) + (_inBaseRest ? 0.05 : 0) + postureRecovery) * fator * _travPen));
+    f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * (0.13 + (_inBaseRest ? 0.05 : 0) + postureRecovery) * fator * _travPen));
     window.MVLife?.ClassActions?.onPlayerRestOrDawn?.(state, false);
     if (!window.MVLife._SIM_MODE && !state._isSim) {
-      window.MVLife?.WarNarrative?.appendNightEchoesAndDawn?.(state, { hpRec: Math.max(0, f.hp - _hpBeforeRest), nxRec: Math.max(0, f.nexus - _nxBeforeRest), inBase: _inBaseRest });
+      window.MVLife?.WarNarrative?.appendNightEchoesAndDawn?.(state, {
+        hpRec: Math.max(0, f.hp - _hpBeforeRest),
+        nxRec: Math.max(0, f.nexus - _nxBeforeRest),
+        inBase: _inBaseRest,
+        channelExposureTargets,
+        channelExposureGain
+      });
     }
     state.masterManaMax = f.nexusMax || 100;
     state.masterMana = state.masterManaMax;
@@ -1981,6 +2160,7 @@ window.MVLife.Run = (() => {
   }
 
   function buildPlayerBase(state) {
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     state.playerBase = { zone: state.currentZone, level: (state.playerBase?.zone === state.currentZone ? (state.playerBase.level || 1) + 1 : 1) };
     const f = state.fighter;
     if (f) {
@@ -1993,7 +2173,11 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.AITactics?.runStrategicWarTurn) window.MVLife.AITactics.runStrategicWarTurn(state); else simulateNpcWarClashes(state);
     if (window.MVLife?.Endgame?.tickNpcJewelsAndDespawn) window.MVLife.Endgame.tickNpcJewelsAndDespawn(state);
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
-    if (!state.pendingEvent) return advanceWarPeriod(state);
+    if (!state.pendingEvent) {
+      advanceWarPeriod(state);
+      queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
+      return state;
+    }
     saveRun(state);
     return state;
   }
@@ -2001,6 +2185,7 @@ window.MVLife.Run = (() => {
   function travelToAdjacentZone(state, targetZoneName, rules) {
     if (state.phase !== "adventure_day" || (state.warPeriod === "dia0" && !state.warTutorialDone)) return state;
     if (state.movedOnDay === state.day) return state;
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     state.movedOnDay = state.day;
     const zMatch = (state.mapAreas || state.adventureMap || []).find((a) => a.name === targetZoneName);
     if (zMatch) state.currentAreaId = zMatch.id;
@@ -2032,11 +2217,13 @@ window.MVLife.Run = (() => {
     }
     state.warPeriod = "noite";
     state.phase = "adventure_night";
+    queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
     saveRun(state);
     return state;
   }
 
   function dominateFeastZone(state) {
+    const previousChronicleEntry = state.chronicle?.[0] || null;
     if ((state.feastZones || []).includes(state.currentZone)) {
       state.feastDominated = true;
       pushChron(state, `👑 Você dominou o setor final (${state.currentZone})! Ganhou +2 passos de vantagem para defender o Feast!`, ["+2 Vantagem Feast"]);
@@ -2045,6 +2232,7 @@ window.MVLife.Run = (() => {
     }
     state.warPeriod = "tarde";
     state.pendingEvent = window.MVLife?.WarV2?.buildAfternoonEvent ? window.MVLife.WarV2.buildAfternoonEvent(state) : null;
+    queueLobbyResult(state, getNewChronicleEntries(state, previousChronicleEntry));
     saveRun(state);
     return state;
   }
@@ -2221,7 +2409,9 @@ window.MVLife.Run = (() => {
 
   return {
     advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getNarrativeReadDelayMs, getCycleDisplayMs, sanitizeChoiceLabel, releaseQueuedEvent, advanceToLobby: _advanceToLobbyAlias,
+    queueLobbyResult, getPendingLobbyResult, dismissLobbyResult, canShowLobbyResult,
     canLootCorpse, consumeCorpseLootPeriod, setRunFocus,
+    NIGHT_POSTURES, ensureNightPosture, setNightPosture,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,

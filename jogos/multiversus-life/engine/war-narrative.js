@@ -261,10 +261,14 @@ window.MVLife.WarNarrative = (() => {
   }
 
   // -------------------- 3. ECOS DA NOITE & CENA DA MADRUGADA --------------------
-  function appendNightEchoesAndDawn(state, { hpRec = 0, nxRec = 0, inBase = false } = {}) {
+  function appendNightEchoesAndDawn(state, { hpRec = 0, nxRec = 0, inBase = false, channelExposureTargets = 0, channelExposureGain = 0 } = {}) {
     const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
     const z = state.currentZone || "Lobby";
-
+    const posture = ["sombra", "vigilancia", "canalizacao"].includes(state.nightPosture)
+      ? state.nightPosture
+      : "sombra";
+    const fortifiedTonight = inBase && state.nightFortifiedDay === state.day;
+    const falseTrailTonight = state.nightFalseTrailDay === state.day;
     // Ecos da Noite (rumor de outro competidor + chance de espionagem na base!)
     if (alive.length) {
       const mover = pick(alive);
@@ -276,14 +280,20 @@ window.MVLife.WarNarrative = (() => {
       ];
       pushPeriodEntry(state, "Noite", pick(echoes), ["Eco da Arena"], { kind: "night_echo" });
 
-      if (Math.random() < 0.42) {
+      let spyChance = 0.42;
+      if (fortifiedTonight) spyChance *= 0.35;
+      if (falseTrailTonight) spyChance *= 0.35;
+      if (Math.random() < spyChance) {
         const spy = pick(alive);
-        spy.exposureOnPlayer = Math.min(100, (spy.exposureOnPlayer || 0) + 6);
+        let exposureGain = posture === "sombra" ? 3 : 6;
+        if (fortifiedTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
+        if (falseTrailTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
+        spy.exposureOnPlayer = Math.min(100, (Number(spy.exposureOnPlayer) || 0) + exposureGain);
         pushPeriodEntry(
           state,
           "Noite",
-          "Parece que alguém espionou o perímetro da sua posição durante a noite. Ficou um rastro tênue de presença.",
-          ["👁️ Espionagem", "Exposição +6%"],
+          `Uma tentativa de leitura do seu perímetro foi percebida durante a noite; sua Exposição aumentou ${exposureGain}%.`,
+          ["👁️ Tentativa de rastreamento", `Exposição +${exposureGain}%`],
           { kind: "night_warn" }
         );
       }
@@ -304,6 +314,9 @@ window.MVLife.WarNarrative = (() => {
     if (hpRec > 0) chips.push(`💚 HP +${hpRec}`);
     if (nxRec > 0) chips.push(`🔷 NX +${nxRec}`);
     if (inBase) chips.push("🏕️ Bônus da Base");
+    if (posture === "canalizacao" && !inBase && channelExposureTargets) {
+      chips.push(`Exposição +${channelExposureGain}% fora da Base`);
+    }
     // Madrugada reduz ligeiramente a exposição geral (-2%)
     (state.rivals || []).forEach((r) => {
       if (r.alive && (r.exposureOnPlayer || 0) > 0) r.exposureOnPlayer = Math.max(0, r.exposureOnPlayer - 2);

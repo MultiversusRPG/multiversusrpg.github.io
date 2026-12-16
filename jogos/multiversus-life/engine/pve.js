@@ -196,14 +196,31 @@ window.MVLife.PvE = (() => {
     return leveled;
   }
 
+  function getLevelUpAvailability(state) {
+    if (!state) return { ok: false, msg: "Run indisponível para aplicar o Level Up." };
+    const pendingLevelUps = Number(state.pendingLevelUps);
+    if (!Number.isFinite(pendingLevelUps) || pendingLevelUps <= 0) return { ok: false, msg: "Nenhum Level Up pendente." };
+    if (state.pendingEvent || (Array.isArray(state.pendingEventQueue) && state.pendingEventQueue.length)) {
+      return { ok: false, msg: "Resolva os eventos pendentes antes de aplicar o Level Up." };
+    }
+    if (!["adventure_day", "adventure_night"].includes(state.phase) || state.activeCombat || state.activePve) {
+      return { ok: false, msg: "Conclua o combate e retorne à Guerra antes de aplicar o Level Up." };
+    }
+    return { ok: true, msg: "" };
+  }
+
   // Aplica a escolha da Tela de Level Up (Treino de Atributo + Melhoria de 1 Skill até teto MV)
   function applyLevelUpChoice(state, attrChoice, skillTarget) {
+    const availability = getLevelUpAvailability(state);
+    if (!availability.ok) return availability;
     ensurePveState(state);
-    if ((state.pendingLevelUps || 0) <= 0) return { ok: false, msg: "Nenhum Level Up pendente." };
     state.pendingLevelUps -= 1;
 
-    const s = state.stats || {};
-    const add = (k, v) => { s[k] = Math.min(140, (s[k] || 0) + v); };
+    const s = state.stats || (state.stats = {});
+    const add = (k, v) => {
+      const current = Number(s[k]);
+      s[k] = Math.min(140, (Number.isFinite(current) ? current : 0) + v);
+    };
     let attrLog = "";
     if (attrChoice === "arcanismo") { add("arcanismo", 9); add("vontade", 4); attrLog = "+9 Arc, +4 Von"; }
     else if (attrChoice === "atletismo") { add("atletismo", 9); add("vontade", 4); attrLog = "+9 Atl, +4 Von"; }
@@ -213,11 +230,17 @@ window.MVLife.PvE = (() => {
 
     // Reflete ganho imediato na ficha de combate da guerra!
     if (state.fighter) {
-      state.fighter.hpMax = (state.fighter.hpMax || 100) + 14;
-      state.fighter.hp = Math.min(state.fighter.hpMax, (state.fighter.hp || 50) + 20);
-      state.fighter.nexusMax = (state.fighter.nexusMax || 50) + 8;
-      state.fighter.nexus = Math.min(state.fighter.nexusMax, (state.fighter.nexus || 20) + 12);
-      state.fighter.pg = (state.fighter.pg || 40) + 6;
+      const f = state.fighter;
+      const hpMax = Number(f.hpMax);
+      const nexusMax = Number(f.nexusMax);
+      const hp = Number(f.hp);
+      const nexus = Number(f.nexus);
+      const pg = Number(f.pg);
+      f.hpMax = Math.max(0, Number.isFinite(hpMax) ? hpMax : 100) + 14;
+      f.hp = Math.min(f.hpMax, Math.max(0, Number.isFinite(hp) ? hp : 50) + 20);
+      f.nexusMax = Math.max(0, Number.isFinite(nexusMax) ? nexusMax : 50) + 8;
+      f.nexus = Math.min(f.nexusMax, Math.max(0, Number.isFinite(nexus) ? nexus : 20) + 12);
+      f.pg = (Number.isFinite(pg) ? pg : 40) + 6;
     }
 
     // Melhoria de 1 Skill (Ativa / Passiva sobe Rank até MV; Técnica sobe Maestria!)
@@ -679,6 +702,10 @@ window.MVLife.PvE = (() => {
 
   // Modal de LEVEL UP (Escolhe Treino + 1 Skill para melhorar em 1 nível até MV)
   function buildLevelUpModalHtml(state) {
+    const availability = getLevelUpAvailability(state);
+    if (!availability.ok) {
+      return `<p class="lvlup-feedback" role="status">${availability.msg}</p><button type="button" id="btn-lvlup-cancel" class="btn">Fechar</button>`;
+    }
     const skills = [
       ...(state.acquiredActives || []).map((a, i) => ({ val: `active:${i}`, label: `⚡ Ativa: ${a.name} (Rank ${a.rank || "B"} → ${upgradeRank(a.rank)})` })),
       ...(state.acquiredPassives || []).map((p, i) => ({ val: `passive:${i}`, label: `✨ Passiva: ${p.name} (Rank ${p.rank || "B"} → ${upgradeRank(p.rank)})` })),
@@ -703,6 +730,7 @@ window.MVLife.PvE = (() => {
           ${skills.length ? skills.map((s) => `<option value="${s.val}">${s.label}</option>`).join("") : `<option value="">(Sem skills ainda — aplica bônus direto)</option>`}
         </select>
       </label>
+      <p id="lvlup-feedback" class="lvlup-feedback" role="status" aria-live="polite" hidden></p>
       <div style="display:flex;gap:8px;">
         <button type="button" id="btn-lvlup-cancel" class="btn">Depois</button>
         <button type="button" id="btn-lvlup-confirm" class="btn btn-green" style="flex:1;">✦ Confirmar Level Up ✦</button>
@@ -795,7 +823,7 @@ window.MVLife.PvE = (() => {
 
   return {
     startQuestCombat, initPveMapState, ensurePveState, getRadarAlerts, tickNpcPveActivity,
-    grantXp, applyLevelUpChoice, startPveEncounter, stepPveTurn,
+    grantXp, getLevelUpAvailability, applyLevelUpChoice, startPveEncounter, stepPveTurn,
     buildPveCombatHtml, buildLevelUpModalHtml, buildPveDashboardHtml
   };
 })();

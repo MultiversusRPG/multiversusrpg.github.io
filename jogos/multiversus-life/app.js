@@ -614,7 +614,15 @@
   const popupBody = document.getElementById("mv-popup-body");
   let centralBaseTargetId = "";
   let renderedDecisionEventKey = "";
-  popupEl?.addEventListener("click", (e) => { if (e.target === popupEl && !RUN?.pendingEvent) popupEl.classList.add("hidden"); });
+  popupEl?.addEventListener("click", (e) => {
+    if (e.target !== popupEl || RUN?.pendingEvent) return;
+    if (window.MVLife.Run.getPendingLobbyResult?.(RUN)) {
+      window.MVLife.Run.dismissLobbyResult(RUN);
+      renderRunStage();
+    } else {
+      popupEl.classList.add("hidden");
+    }
+  });
 
   function openRivalDossier(r) {
     if (!popupEl || !popupBody || !r) return;
@@ -1113,11 +1121,30 @@
 
   function buildWarUnifiedMenuHtml(run) {
     if (!run || (run.phase !== "adventure_day" && run.phase !== "adventure_night") || (run.warPeriod === "dia0" && !run.warTutorialDone)) return "";
+    if (window.MVLife?.Intel?.ensureIntelState) window.MVLife.Intel.ensureIntelState(run);
     if (window.MVLife?.PvE?.ensurePveState) window.MVLife.PvE.ensurePveState(run);
     if (window.MVLife?.Endgame?.initWarJewels) window.MVLife.Endgame.initWarJewels(run);
     if (window.MVLife?.Endgame?.syncLostJewels) window.MVLife.Endgame.syncLostJewels(run);
 
     const isNight = run.phase === "adventure_night";
+    const activeNightPosture = window.MVLife.Run.ensureNightPosture(run);
+    const nightPostureOptions = window.MVLife.Run.NIGHT_POSTURES;
+    const nightPostureHtml = isNight ? `
+      <section class="night-posture-panel" aria-label="Postura Noturna">
+        <div class="night-posture-heading">
+          <strong>POSTURA NOTURNA</strong>
+          <small>Escolha antes de executar a ação da noite.</small>
+        </div>
+        <div class="night-posture-options">
+          ${Object.entries(nightPostureOptions).map(([id, posture]) => `
+            <button type="button" class="night-posture-choice ${activeNightPosture === id ? "is-active" : ""}"
+              data-night-posture="${id}" aria-pressed="${activeNightPosture === id}">
+              <strong>${posture.label}</strong><small>${posture.description}</small>
+            </button>
+          `).join("")}
+        </div>
+      </section>
+    ` : "";
     const f = run.fighter || { hp: 100, hpMax: 100, nexus: 50, nexusMax: 50 };
     const fighterHp = window.MVLife.Stats.getCombatHpDisplay(f);
     const fighterNexus = window.MVLife.Stats.getCombatNexusDisplay(f);
@@ -1147,11 +1174,23 @@
       const adjAlive = run.mapAreas?.length && window.MVLife?.Map ? alive.filter((r) => window.MVLife.Map.areAdjacent(run.mapAreas, run.currentAreaId, r.areaId)) : alive;
       const known = adjAlive.filter((r) => r.hideoutFound);
       const isNightClassAct = run.classId === "sombra" || run.classId === "arcanista";
+      const hasLocalBase = Boolean(run.playerBase?.zone && run.playerBase.zone === run.currentZone);
+      const fortificationLevel = Math.min(4, Math.max(1, Number(run.baseRes?.fort) || 1));
+      const fortificationUnavailable = !hasLocalBase || fortificationLevel >= 4;
+      const fortificationTitle = !run.playerBase?.zone
+        ? "Consome a ação noturna. Construa uma Base antes de fortificá-la."
+        : !hasLocalBase
+          ? "Consome a ação noturna. Você precisa estar na sua Base."
+          : fortificationLevel >= 4
+            ? "A fortificação da Base já atingiu o limite."
+            : "Consome a ação noturna. Reforça a defesa e prepara uma contramedida contra infiltrações.";
       mainBtns =
         known.map((r, i) => '<button type="button" class="btn btn-rose" data-hunt="' + i + '">⚔️ Invadir ' + ((r.infoKnown || 0) >= 25 ? r.name : ("Esconderijo #" + (i + 1))) + ' (' + (r.infoKnown || 0) + '% Info)</button>').join("") +
         '<button type="button" class="btn btn-purple" data-night="recon">👁️ Reconhecimento Noturno (+Esconderijo / Risco)</button>' +
         '<button type="button" class="btn btn-cyan" data-night="patrulhar">🦇 Patrulhar / Emboscar</button>' +
         '<button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>' +
+        '<button type="button" class="btn btn-green" data-night="fortificar_base" ' + (fortificationUnavailable ? "disabled" : "") + ' title="' + fortificationTitle + '">🧱 Fortificar Base</button>' +
+        '<button type="button" class="btn btn-purple" data-night="falso_rastro" title="Consome a ação noturna. Reduz rastros diante de rivais ativos e dificulta o rastreamento desta noite.">🌫️ Falso Rastro</button>' +
         (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="' + classActionTitle + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     }
 
@@ -1237,6 +1276,7 @@
       '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">' +
         (isNight ? 'Escolha 1 ação noturna (avança para o próximo dia). Invasões só funcionam em esconderijos descobertos.' : 'Escolha 1 ação da Manhã (avança para a Noite). Todas as ações abaixo compartilham o mesmo turno.') +
       '</div>' +
+      nightPostureHtml +
       '<div class="action-grid">' + mainBtns + '</div>' +
       baseActionsHtml +
       (ctxBtns.length ? ('<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.28);"><div style="font-size:10.5px;color:var(--tech);font-weight:700;margin-bottom:6px;">📍 OPORTUNIDADES EM ' + String(run.currentZone || "").toUpperCase() + ' (CONSOMEM O PERÍODO):</div><div class="action-grid">' + ctxBtns.join("") + '</div></div>') : '') +
@@ -1278,6 +1318,10 @@
       runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
+
+    const previousNightPosture = RUN.nightPosture;
+    window.MVLife.Run.ensureNightPosture(RUN);
+    if (RUN.nightPosture !== previousNightPosture) window.MVLife.Run.saveRun(RUN);
 
     const s = RUN.stats || {};
     const rawPreviewF = RUN.fighter || window.MVLife.Stats.buildFighter({
@@ -1906,6 +1950,36 @@ ${RUN.classId ? `<div class="skill-list-item">
         renderRunStage();
         if (RUN.phase === "cycles" && !RUN.pendingEvent && !userPaused) startTimeline();
       }));
+    } else if (window.MVLife.Run.getPendingLobbyResult?.(RUN) && popupEl && popupBody) {
+      const result = window.MVLife.Run.getPendingLobbyResult(RUN);
+      popupBody.innerHTML = `
+        <section class="mv-lobby-result" aria-labelledby="mv-lobby-result-title">
+          <div class="mv-lobby-result-heading">
+            <span class="beta-badge">LOBBY • RESULTADO</span>
+            ${result.meta ? `<small>${escapeHtml(result.meta)}</small>` : ""}
+          </div>
+          <h2 id="mv-lobby-result-title">Resultado da jornada</h2>
+          ${result.prompt ? `<p class="mv-lobby-result-context">${escapeHtml(result.prompt)}</p>` : ""}
+          ${result.choiceLabel ? `<p class="mv-lobby-result-choice">${escapeHtml(result.choiceLabel)}</p>` : ""}
+          <p class="mv-lobby-result-text">${escapeHtml(result.text).replace(/\n/g, "<br>")}</p>
+          ${Array.isArray(result.chips) && result.chips.length ? `
+            <div class="mv-lobby-result-effects" aria-label="Ganhos e efeitos">
+              <strong>Ganhos e efeitos</strong>
+              <ul>${result.chips.map((chip) => `<li>${escapeHtml(chip)}</li>`).join("")}</ul>
+            </div>
+          ` : ""}
+          <button type="button" class="btn btn-cyan mv-lobby-result-close" data-close-lobby-result>Fechar</button>
+        </section>
+      `;
+      popupMinimized = false;
+      document.getElementById("mv-popup-dock")?.classList.add("hidden");
+      popupEl.classList.remove("hidden");
+      popupBody.scrollTop = 0;
+      popupBody.querySelector("[data-close-lobby-result]")?.addEventListener("click", () => {
+        window.MVLife.Run.dismissLobbyResult(RUN);
+        popupEl.classList.add("hidden");
+        renderRunStage();
+      });
     } else if (popupEl && !popupBody?.querySelector("#btn-close-dos")) {
       popupEl.classList.add("hidden");
       popupMinimized = false;
@@ -1957,6 +2031,11 @@ ${RUN.classId ? `<div class="skill-list-item">
     }));
     runStage.querySelectorAll("[data-night]").forEach((b) => b.addEventListener("click", () => {
       RUN = window.MVLife.Run.doNightAction(RUN, b.dataset.night, 0);
+      renderRunStage();
+    }));
+    runStage.querySelectorAll("[data-night-posture]").forEach((b) => b.addEventListener("click", () => {
+      const result = window.MVLife.Run.setNightPosture(RUN, b.dataset.nightPosture);
+      if (!result.ok) { alert(result.msg); return; }
       renderRunStage();
     }));
     // Recolher/Expandir seções de combate
@@ -2541,7 +2620,12 @@ ${RUN.classId ? `<div class="skill-list-item">
   // Atalho Esc para fechar popups
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && popupEl && !popupEl.classList.contains("hidden") && !RUN?.pendingEvent) {
-      popupEl.classList.add("hidden");
+      if (window.MVLife.Run.getPendingLobbyResult?.(RUN)) {
+        window.MVLife.Run.dismissLobbyResult(RUN);
+        renderRunStage();
+      } else {
+        popupEl.classList.add("hidden");
+      }
     }
   });
 
@@ -2824,11 +2908,15 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     const actBtn = e.target.closest("[data-pve-act]");
     if (actBtn && RUN.activePve) {
+      const previousChronicleEntry = RUN.chronicle?.[0];
       const val = actBtn.dataset.pveAct;
       if (val.startsWith("active:")) {
         window.MVLife.PvE.stepPveTurn(RUN, "active", Number(val.split(":")[1]), RUN.activePve.targetIdx || 0);
       } else {
         window.MVLife.PvE.stepPveTurn(RUN, val, -1, RUN.activePve.targetIdx || 0);
+      }
+      if (!RUN.activePve && RUN.chronicle?.[0] !== previousChronicleEntry) {
+        window.MVLife.Run.queueLobbyResult(RUN, RUN.chronicle[0]);
       }
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
@@ -2836,18 +2924,29 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
 
     if (e.target.closest("#btn-pve-finish") && RUN) {
+      const pveTitle = RUN.activePve?.title || "";
+      const pveResult = RUN.chronicle?.find((entry) =>
+        entry && typeof entry.text === "string" && pveTitle && entry.text.includes(pveTitle)
+      );
       const retPhase = RUN.activePve?.returnPhase || "adventure_day";
       RUN.activePve = null;
       RUN.phase = retPhase;
       if ((retPhase === "adventure_day" || retPhase === "adventure_night") && window.MVLife?.Run?.advanceWarPeriod) {
         window.MVLife.Run.advanceWarPeriod(RUN);
       }
+      if (pveResult) window.MVLife.Run.queueLobbyResult(RUN, pveResult);
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
     }
 
-    if (e.target.closest("#btn-open-lvlup") && popupEl && popupBody) {
+    if (e.target.closest("#btn-open-lvlup, #btn-open-levelup")) {
+      const availability = window.MVLife.PvE?.getLevelUpAvailability?.(RUN) || {
+        ok: false,
+        msg: "O sistema de Level Up está indisponível."
+      };
+      if (!availability.ok) { alert(availability.msg); return; }
+      if (!popupEl || !popupBody) { alert("A tela de Level Up não está disponível."); return; }
       popupBody.innerHTML = window.MVLife.PvE.buildLevelUpModalHtml(RUN);
       popupEl.classList.remove("hidden");
       return;
@@ -2857,9 +2956,23 @@ ${RUN.classId ? `<div class="skill-list-item">
       return;
     }
     if (e.target.closest("#btn-lvlup-confirm")) {
+      if (!window.MVLife.PvE?.applyLevelUpChoice) {
+        alert("O sistema de Level Up está indisponível.");
+        return;
+      }
       const attr = document.getElementById("lvlup-attr")?.value || "equilibrado";
       const sk = document.getElementById("lvlup-skill")?.value || "";
-      window.MVLife.PvE.applyLevelUpChoice(RUN, attr, sk);
+      const result = window.MVLife.PvE.applyLevelUpChoice(RUN, attr, sk);
+      if (!result.ok) {
+        const feedback = popupBody?.querySelector("#lvlup-feedback");
+        if (feedback) {
+          feedback.textContent = result.msg || "Não foi possível aplicar o Level Up.";
+          feedback.hidden = false;
+        } else {
+          alert(result.msg || "Não foi possível aplicar o Level Up.");
+        }
+        return;
+      }
       popupEl?.classList.add("hidden");
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();

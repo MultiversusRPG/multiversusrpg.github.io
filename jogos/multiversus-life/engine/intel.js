@@ -245,6 +245,60 @@ window.MVLife.Intel = (() => {
     return { ok: true };
   }
 
+  function fortifyPlayerBaseAtNight(state) {
+    if (!state) return { ok: false, msg: "Run indisponível." };
+    if (state.phase !== "adventure_night" || state.pendingEvent || state.activeCombat || state.activePve) {
+      return { ok: false, msg: "A Base só pode ser fortificada antes de uma ação noturna disponível." };
+    }
+    ensureIntelState(state);
+    if (!state.playerBase?.zone) return { ok: false, msg: "Construa uma Base antes de fortificá-la." };
+    if (state.playerBase.zone !== state.currentZone) return { ok: false, msg: "Você precisa estar na sua Base para fortificá-la." };
+
+    const currentFort = Math.min(4, Math.max(1, Math.floor(Number(state.baseRes.fort) || 1)));
+    if (currentFort >= 4) return { ok: false, msg: "A fortificação da Base já atingiu o limite." };
+    const nextFort = currentFort + 1;
+    state.baseRes.fort = nextFort;
+    state.playerBase.level = nextFort;
+    state.nightFortifiedDay = Number(state.day) || 1;
+
+    const fighter = state.fighter;
+    const hpMax = Math.max(0, Number(fighter?.hpMax) || 0);
+    const nexusMax = Math.max(0, Number(fighter?.nexusMax) || 0);
+    const hpBefore = Math.max(0, Number(fighter?.hp) || 0);
+    const nexusBefore = Math.max(0, Number(fighter?.nexus) || 0);
+    if (fighter) {
+      fighter.hp = Math.min(hpMax, hpBefore + Math.round(hpMax * 0.04));
+      fighter.nexus = Math.min(nexusMax, nexusBefore + Math.round(nexusMax * 0.04));
+    }
+
+    return {
+      ok: true,
+      fortificationLevel: nextFort,
+      hpRecovered: fighter ? fighter.hp - hpBefore : 0,
+      nexusRecovered: fighter ? fighter.nexus - nexusBefore : 0
+    };
+  }
+
+  function createNightFalseTrail(state) {
+    if (!state) return { ok: false, msg: "Run indisponível." };
+    if (state.phase !== "adventure_night" || state.pendingEvent || state.activeCombat || state.activePve) {
+      return { ok: false, msg: "O Falso Rastro só pode ser preparado antes de uma ação noturna disponível." };
+    }
+    ensureIntelState(state);
+    let rivalsAffected = 0;
+    let exposureReduced = 0;
+    (state.rivals || []).filter((r) => r.alive && !r.surrendered).forEach((r) => {
+      const currentExposure = Math.max(0, Math.min(100, Number(r.exposureOnPlayer) || 0));
+      if (!currentExposure) return;
+      const nextExposure = Math.max(0, currentExposure - 12);
+      exposureReduced += currentExposure - nextExposure;
+      rivalsAffected += 1;
+      r.exposureOnPlayer = nextExposure;
+    });
+    state.nightFalseTrailDay = Number(state.day) || 1;
+    return { ok: true, rivalsAffected, exposureReduced };
+  }
+
   // Interações com a Base descoberta de um Rival (Espionar / Atacar Direto / Contratar Mercenários com Unidades)
   function interactRivalBase(state, rivalId, mode) {
     ensureIntelState(state);
@@ -632,7 +686,7 @@ window.MVLife.Intel = (() => {
 
   return {
     investigateArenaNaturally, WISH_LIST, ensureIntelState, investigateTarget, hideAndReduceExposure,
-    runNpcIntelTurn, managePlayerBase, interactRivalBase, getRivalBaseActionAvailability, buildSpontaneousContactEvent,
+    runNpcIntelTurn, managePlayerBase, fortifyPlayerBaseAtNight, createNightFalseTrail, interactRivalBase, getRivalBaseActionAvailability, buildSpontaneousContactEvent,
     recordObservedSkill, checkNpcSurrender, createKidnappedAlly, sendKidnappedToFight,
     buildFullDossierHtml, buildIntelDashboardHtml, buildDramaticWishSceneHtml
   };
