@@ -154,7 +154,16 @@
       "effectId": "fx_nexus_overclock",
       "desc": "Condensador dimensional que barateia técnicas e amplifica finalizações (+14 PG, +22 NX, -3 custo NX).",
       "rpDesc": "Fragmento estável coletado à beira de uma Fenda Silenciosa; zumbe sempre que você prepara uma técnica.",
-      "effectText": "Combate: -3 custo de NX e +12% dano contra alvos feridos (<35% HP)."
+      "effectText": "Combate: -3 custo de NX e +12% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "costFlatDelta": -3,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.12
+          }
+        }
+      }
     }
   ],
   "passives": [
@@ -225,7 +234,16 @@
       "effectId": "fx_iron_will",
       "desc": "Recusa-se a cair quando a luta aperta (+24 HP, +6 Def e +1▲ automático abaixo de 40% HP).",
       "rpDesc": "Postura ensinada pelos veteranos da D.R.A.G.O.N.: quando o corpo falha, a vontade assume o comando.",
-      "effectText": "Combate: +1▲ automático abaixo de 40% HP e +4 Def fixa."
+      "effectText": "Combate: +1▲ automático abaixo de 40% HP e +4 Def fixa.",
+      "hooks": {
+        "combat": {
+          "defFlat": 4,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     }
   ],
   "freeActions": [
