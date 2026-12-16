@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.3 — Poderes das 4 Joias, Stack Coroa de Karsus & Arsenal Unificado",
+  "version": "Beta v2.10.4 — Motor SystemEffects (Hooks de Itens, Passivas & Joias)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.4",
+      "date": "16/12/2026",
+      "title": "Motor SystemEffects (Hooks de Itens, Passivas & Joias)",
+      "changes": [
+        "Criado engine/system-effects.js centralizando hooks declarativos (life, war, combat) para Passivas, Itens, futuros Packs e ações especiais das 4 Joias fora do app.js."
+      ]
+    },
     {
       "id": "v2.10.3",
       "date": "16/12/2026",

@@ -1,0 +1,270 @@
+window.MVLife = window.MVLife || {};
+
+window.MVLife.SystemEffects = (() => {
+  const CUSTOM_REGISTRY = {};
+
+  function registerEffect(id, def) {
+    if (!id || !def || typeof def !== "object") return;
+    CUSTOM_REGISTRY[String(id)] = def;
+  }
+
+  function collectSources(stateOrFighter) {
+    if (!stateOrFighter || typeof stateOrFighter !== "object") return [];
+    const seen = new Set();
+    const out = [];
+    const pushList = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach((x) => {
+        if (!x || typeof x !== "object") return;
+        const key = x.id || x.name;
+        if (key && seen.has(key)) return;
+        if (key) seen.add(key);
+        out.push(x);
+      });
+    };
+    pushList(stateOrFighter.acquiredItems);
+    pushList(stateOrFighter.items);
+    pushList(stateOrFighter.fighter?.items);
+    pushList(stateOrFighter.acquiredPassives);
+    pushList(stateOrFighter.passives);
+    pushList(stateOrFighter.fighter?.passives);
+    if (stateOrFighter.originTrait) out.push(stateOrFighter.originTrait);
+    return out;
+  }
+
+  function getHooksFor(src) {
+    const base = (src && typeof src.hooks === "object") ? src.hooks : {};
+    const reg = src?.effectId && CUSTOM_REGISTRY[src.effectId] ? CUSTOM_REGISTRY[src.effectId] : {};
+    return {
+      life: { ...(reg.life || {}), ...(base.life || {}) },
+      war: { ...(reg.war || {}), ...(base.war || {}) },
+      combat: { ...(reg.combat || {}), ...(base.combat || {}) },
+      lobbyAction: base.lobbyAction || reg.lobbyAction || null,
+      combatAction: base.combatAction || reg.combatAction || null
+    };
+  }
+
+  // -------------------- 1. HOOKS DE VIDA (CICLOS) --------------------
+  function applyCycleHooks(state, gains = {}) {
+    const out = { ...gains };
+    const sources = collectSources(state);
+    sources.forEach((src) => {
+      const life = getHooksFor(src).life;
+      if (life.cycleUnits) out.unidades = (Number(out.unidades) || 0) + Number(life.cycleUnits);
+      if (life.focusBonus && typeof life.focusBonus === "object") {
+        Object.entries(life.focusBonus).forEach(([stat, pct]) => {
+          if (Number(out[stat]) > 0) {
+            out[stat] = Math.round(Number(out[stat]) * (1 + Number(pct)));
+          }
+        });
+      }
+      if (life.saudeProtect && Number(out.saude) < 0) {
+        out.saude = Math.round(Number(out.saude) * Math.max(0, 1 - Number(life.saudeProtect)));
+      }
+    });
+    return out;
+  }
+
+  // -------------------- 2. HOOKS DE GUERRA / LOBBY --------------------
+  function getWarModifiers(state) {
+    const EG = window.MVLife?.Endgame;
+    let nexusCostMult = EG?.getNexusCostMult ? EG.getNexusCostMult(state) : 1.0;
+    let regenMult = EG?.getEternityRegenMult ? EG.getEternityRegenMult(state) : 1.0;
+    let freeTeleport = Boolean(EG?.canFreeTeleportWithEnergyJewel?.(state));
+    let nightExposureMod = 0;
+    let infoGainBonus = 0;
+
+    collectSources(state).forEach((src) => {
+      const w = getHooksFor(src).war;
+      if (w.nexusCostMult) nexusCostMult *= Number(w.nexusCostMult);
+      if (w.regenMult) regenMult *= Number(w.regenMult);
+      if (w.freeTeleport) freeTeleport = true;
+      if (w.nightExposureMod) nightExposureMod += Number(w.nightExposureMod);
+      if (w.infoGainBonus) infoGainBonus += Number(w.infoGainBonus);
+    });
+
+    return {
+      nexusCostMult: Math.max(0.25, Number(nexusCostMult.toFixed(3))),
+      regenMult: Number(regenMult.toFixed(3)),
+      freeTeleport,
+      nightExposureMod,
+      infoGainBonus
+    };
+  }
+
+  function computeSkillNexusCost(fighter, baseCost, state = null) {
+    const raw = Math.max(0, Number(baseCost) || 0);
+    if (!raw) return 0;
+    const EG = window.MVLife?.Endgame;
+    let mult = EG?.getNexusCostMult ? EG.getNexusCostMult(fighter || state) : 1.0;
+    let flat = 0;
+    collectSources(fighter || state).forEach((src) => {
+      const c = getHooksFor(src).combat;
+      if (c.costMult) mult *= Number(c.costMult);
+      if (c.costFlatDelta) flat += Number(c.costFlatDelta);
+    });
+    return Math.max(1, Math.round(raw * mult + flat));
+  }
+
+  // -------------------- 3. HOOKS DE COMBATE --------------------
+  function getCombatModifiers(attacker, defender = null, combat = null) {
+    const EG = window.MVLife?.Endgame;
+    const karsus = EG?.getKarsusCombatMods ? EG.getKarsusCombatMods(attacker) : { pgMult: 1, defFlat: 0, arrowBonus: 0 };
+    let pgMult = Number(karsus.pgMult) || 1;
+    let defFlat = Number(karsus.defFlat) || 0;
+    let arrowBonus = Number(karsus.arrowBonus) || 0;
+    let nxOnDefend = 0;
+
+    const hpRatio = (Number(attacker?.hp) || 0) / Math.max(1, Number(attacker?.hpMax) || 100);
+    const oppRatio = (Number(defender?.hp) || 100) / Math.max(1, Number(defender?.hpMax) || 100);
+
+    collectSources(attacker).forEach((src) => {
+      const c = getHooksFor(src).combat;
+      if (c.pgPct) pgMult += Number(c.pgPct);
+      if (c.defFlat) defFlat += Number(c.defFlat);
+      if (c.nxOnDefend) nxOnDefend += Number(c.nxOnDefend);
+      if (c.onLowHp && hpRatio <= Number(c.onLowHp.threshold || 0.4)) {
+        arrowBonus += Number(c.onLowHp.arrow || 0);
+      }
+      if (c.dmgVsLowHp && oppRatio <= Number(c.dmgVsLowHp.threshold || 0.35)) {
+        pgMult += Number(c.dmgVsLowHp.pgPct || 0);
+      }
+    });
+
+    return {
+      pgMult: Number(pgMult.toFixed(3)),
+      defFlat: Math.round(defFlat),
+      arrowBonus: Math.max(-2, Math.min(3, arrowBonus)),
+      nxOnDefend: Math.round(nxOnDefend)
+    };
+  }
+
+  // -------------------- 4. AÇÕES ESPECIAIS (LOBBY & COMBATE) --------------------
+  function getAvailableLobbyActions(state) {
+    const EG = window.MVLife?.Endgame;
+    const list = [];
+    if (!state) return list;
+
+    if (EG?.hasJewel?.(state, "jewel_eternity")) {
+      const used = state.endgame?.eternityUsedDay === state.day;
+      list.push({
+        id: "jewel_eternity_turn",
+        icon: "⏳",
+        label: used ? "Eternidade (Usada hoje)" : "Joia da Eternidade: +1 Turno",
+        disabled: used,
+        desc: "Concede +1 turno extra de manhã/noite hoje (+33% regen passiva)."
+      });
+    }
+    if (EG?.hasJewel?.(state, "jewel_matter")) {
+      list.push({
+        id: "jewel_matter_base",
+        icon: "🪨",
+        label: "Joia da Matéria: Base Instantânea",
+        disabled: Boolean(state.playerBase?.instantMatterBase && state.playerBase?.zone === state.currentZone),
+        desc: "Ergue instantaneamente uma Fortaleza Completa (Nível 4) na área atual."
+      });
+    }
+    if (EG?.hasJewel?.(state, "jewel_reality")) {
+      list.push({
+        id: "jewel_reality_swap",
+        icon: "🌟",
+        label: "Joia do Desejo: Trocar Área",
+        disabled: false,
+        desc: "Substitui permanentemente a área atual por outra área aleatória do Multiverso."
+      });
+    }
+    if (EG?.hasJewel?.(state, "jewel_energy")) {
+      list.push({
+        id: "jewel_energy_info",
+        icon: "🟣",
+        label: "Joia da Energia (Ativa: -50% NX & Teleporte Livre)",
+        disabled: true,
+        desc: "Passiva ativa: metade do custo de Nexus e deslocamento livre no mapa."
+      });
+    }
+    return list;
+  }
+
+  function buildLobbyEffectsPanelHtml(state) {
+    const actions = getAvailableLobbyActions(state);
+    const EG = window.MVLife?.Endgame;
+    const crown = EG?.getKarsusCrownTier ? EG.getKarsusCrownTier(state) : null;
+    if (!actions.length && (!crown || crown.count === 0)) return "";
+    return `
+      <div class="se-panel" style="margin:8px 0;padding:10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(232,185,90,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="color:#fde68a;font-size:12px;">✨ PODERES DE JOIAS & EFEITOS ESPECIAIS</strong>
+          ${crown && crown.count > 0 ? `<small style="color:#38bdf8;">👑 ${crown.title}</small>` : ""}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${actions.map((a) => `
+            <button type="button" class="btn" data-se-lobby="${a.id}" ${a.disabled ? "disabled" : ""} title="${a.desc}" style="font-size:11.5px;padding:6px 10px;">
+              ${a.icon} ${a.label}
+            </button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function executeLobbyEffectAction(state, actionId, deps = {}) {
+    const EG = window.MVLife?.Endgame;
+    if (!EG || !state) return { ok: false, msg: "Sistema de efeitos indisponível." };
+    if (actionId === "jewel_eternity_turn") return EG.useEternityExtraTurn(state);
+    if (actionId === "jewel_matter_base") return EG.useMatterInstantBase(state);
+    if (actionId === "jewel_reality_swap") {
+      const catalog = deps.adventureAreas || window.MVLife?._ADVENTURE_AREAS || [];
+      return EG.useRealitySwapArea(state, catalog);
+    }
+    return { ok: false, msg: "Ação especial desconhecida." };
+  }
+
+  function getAvailableCombatActions(combat) {
+    const EG = window.MVLife?.Endgame;
+    const list = [];
+    if (!combat?.player) return list;
+    const turn = combat.turn || 1;
+    if (EG?.hasJewel?.(combat.player, "jewel_matter")) {
+      list.push({
+        id: "jewel_matter_forge",
+        icon: "🪨",
+        label: "Forja da Matéria (+▲ Livre)",
+        disabled: combat._matterUsedTurn === turn
+      });
+    }
+    if (EG?.hasJewel?.(combat.player, "jewel_reality")) {
+      list.push({
+        id: "jewel_reality_shift",
+        icon: "🌟",
+        label: "Mudança de Realidade (▼ Área)",
+        disabled: combat._realityUsedTurn === turn
+      });
+    }
+    return list;
+  }
+
+  function buildCombatEffectsBarHtml(combat) {
+    const actions = getAvailableCombatActions(combat);
+    if (!actions.length) return "";
+    return `
+      <div class="se-combat-bar" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;">
+        ${actions.map((a) => `
+          <button type="button" class="btn" data-se-combat="${a.id}" ${a.disabled ? "disabled" : ""} style="font-size:11.5px;padding:5px 10px;border-color:rgba(232,185,90,0.6);">
+            ${a.icon} ${a.label}
+          </button>`).join("")}
+      </div>`;
+  }
+
+  function executeCombatEffectAction(combat, actionId) {
+    const EG = window.MVLife?.Endgame;
+    if (!EG || !combat) return { ok: false, msg: "Combate indisponível." };
+    if (actionId === "jewel_matter_forge") return EG.useMatterCombatForge(combat);
+    if (actionId === "jewel_reality_shift") return EG.useRealityShift(combat);
+    return { ok: false, msg: "Ação de combate desconhecida." };
+  }
+
+  return {
+    registerEffect, collectSources, getHooksFor,
+    applyCycleHooks, getWarModifiers, computeSkillNexusCost, getCombatModifiers,
+    getAvailableLobbyActions, buildLobbyEffectsPanelHtml, executeLobbyEffectAction,
+    getAvailableCombatActions, buildCombatEffectsBarHtml, executeCombatEffectAction
+  };
+})();
