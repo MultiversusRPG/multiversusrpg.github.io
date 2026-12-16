@@ -45,15 +45,17 @@ window.MVLife.GMInspector = (() => {
     if (forceFetch && typeof fetch === "function") {
       const ts = Date.now();
       const loadJson = async (url) => { try { const r = await fetch(url + "?v=" + ts); return r.ok ? await r.json() : null; } catch { return null; } };
-      const [pa, pc, pd, ph] = await Promise.all([
+      const [pa, pc, pd, ph, ef] = await Promise.all([
         loadJson("./data/quests-pack-a.json"),
         loadJson("./data/events-pack-c.json"),
         loadJson("./data/arsenal-pack-d.json"),
-        loadJson("./data/pve-pack-h.json")
+        loadJson("./data/pve-pack-h.json"),
+        loadJson("./data/eventos-final.json")
       ]);
       if (pa) window.MVLife._PACK_A = pa;
       if (pc) window.MVLife._PACK_C = pc;
       if (ph) window.MVLife._PACK_H = ph;
+      if (ef) window.MVLife._EVENTOS_FINAL = ef;
       if (pd && window.MVLife?.Arsenal?.mergePackD) window.MVLife._PACK_D = window.MVLife.Arsenal.mergePackD(rules, exp, pd);
     }
     await ensurePatchNotes(forceFetch);
@@ -82,6 +84,7 @@ window.MVLife.GMInspector = (() => {
       version: _patchNotesCache?.version || "Beta v2.4",
       capturedAt: new Date().toLocaleString("pt-BR"),
       warDays: 14,
+      directorEvents: Array.isArray(window.MVLife?._EVENTOS_FINAL?.events) ? window.MVLife._EVENTOS_FINAL.events.length : 0,
       origins: (rules.origins || []).length,
       classes: (rules.classes || []).length,
       actives: (rules.actives || []).length,
@@ -547,6 +550,12 @@ window.MVLife.GMInspector = (() => {
       (list || []).forEach((ev) => push("eventos", "Pacote C", "Regional • " + reg, ev.id, ev.npcName || ev.id, (ev.text || "").slice(0, 120), ev));
     });
     (pc.animeCycleEvents || []).forEach((ev) => push("eventos", "Pacote C", "Big 4 • " + (ev.universe || ""), ev.id, ev.npcName || ev.id, (ev.text || "").slice(0, 120), ev));
+    const efEvents = Array.isArray(window.MVLife?._EVENTOS_FINAL?.events) ? window.MVLife._EVENTOS_FINAL.events : [];
+    efEvents.forEach((ev) => {
+      if (!ev) return;
+      const cat = ev.category || "basic";
+      push("eventos", "EventDirector (eventos-final.json)", "Reativo • " + cat, ev.id, ev.title || ev.npcName || ev.id, (ev.text || "").slice(0, 125), ev);
+    });
 
     const dummy = { stats: { atletismo: 60, arcanismo: 60, experiencia: 60, vontade: 60, amizade: 60, saude: 100, unidades: 50 }, temperament: {} };
     const packA = window.MVLife._PACK_A || {};
@@ -647,6 +656,7 @@ window.MVLife.GMInspector = (() => {
     const notes = _patchNotesCache || { version: cur.version, patches: [] };
     const metricLabels = [
       ["warDays", "Dias Fixos da Guerra"],
+      ["directorEvents", "Eventos Reativos (Director)"],
       ["deepQuests", "Deep Quests (6 Etapas)"],
       ["questStagesTotal", "Etapas nas Quests Teia"],
       ["endings", "Finais no Álbum"],
@@ -810,6 +820,7 @@ window.MVLife.GMInspector = (() => {
           if (curEvScope === "origem" && !kl.includes("origem")) return false;
           if (curEvScope === "big4" && !kl.includes("big 4")) return false;
           if (curEvScope === "guerra" && !kl.includes("guerra")) return false;
+          if (curEvScope === "director" && !kl.includes("reativo")) return false;
         }
         if (curQuery && !r.searchBlob.includes(curQuery)) return false;
         return true;
@@ -832,7 +843,7 @@ window.MVLife.GMInspector = (() => {
           </div>`;
       } else {
         bodyHtml = `
-          ${curTab === "eventos" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","📜 Todos"],["geral","🎭 Cotidianos/Gerais"],["continente","🌍 Por Continente"],["origem","🧬 Por Origem"],["big4","⚡ Big 4"],["guerra","⚔️ Guerra"]].map(([eid, elbl]) => '<button type="button" class="gm-tab-pill ' + (curEvScope === eid ? "active" : "") + '" data-gm-evscope="' + eid + '">' + elbl + '</button>').join("") + '</div>' : ""}
+          ${curTab === "eventos" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","📜 Todos"],["geral","🎭 Cotidianos/Gerais"],["continente","🌍 Por Continente"],["origem","🧬 Por Origem"],["big4","⚡ Big 4"],["guerra","⚔️ Guerra"],["director","✨ Reativos (MV)"]].map(([eid, elbl]) => '<button type="button" class="gm-tab-pill ' + (curEvScope === eid ? "active" : "") + '" data-gm-evscope="' + eid + '">' + elbl + '</button>').join("") + '</div>' : ""}
           <div class="gm-list-bar">
             <small style="color:#94a3b8;">Exibindo <b>${filtered.length}</b> registro(s) — clique em qualquer card para expandir:</small>
             <button type="button" id="btn-gm-exp-all" class="btn" style="padding:5px 10px;font-size:11px;">↕ Expandir / Recolher Todos</button>

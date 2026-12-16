@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.1 — Expansão do Catálogo Reativo (18 Eventos & 4 Mini-Arcos MV)",
+  "version": "Beta v2.10.2 — Integração do EventDirector no GM Inspector",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.2",
+      "date": "16/12/2026",
+      "title": "Integração do EventDirector no GM Inspector",
+      "changes": [
+        "Adicionado card Eventos Reativos (Director) no resumo do GM Inspector, recarga de data/eventos-final.json, listagem completa na aba Eventos e sub-filtro ✨ Reativos (MV)."
+      ]
+    },
     {
       "id": "v2.10.1",
       "date": "16/12/2026",
