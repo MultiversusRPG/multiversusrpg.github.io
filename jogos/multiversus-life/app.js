@@ -1091,7 +1091,21 @@
       ? '<div class="destroyer-alert">⚠️ <b>ANOMALIA #8 DETECTADA:</b> O <b>Destruidor de Sistemas</b> invadiu a Guerra do Lobby! Poder acima da escala normal (S–MV).</div>'
       : '';
 
-    return destAlert + '<div class="adv-map-box-v3">' +
+    const _actObj = window.MVLife?.WarNarrative?.getWarActAndObjective ? window.MVLife.WarNarrative.getWarActAndObjective(run) : null;
+    const actCompass = _actObj
+      ? '<div class="adv-act-compass tone-' + _actObj.tone + '">' +
+          '<div class="adv-act-top">' +
+            '<span class="adv-act-pill">' + escapeHtml(_actObj.actTitle) + '</span>' +
+            '<div class="adv-act-rel">' +
+              '<span class="adv-rel-chip ally">🤝 Aliados: ' + _actObj.alliesCount + '</span>' +
+              '<span class="adv-rel-chip nemesis">💀 Nêmesis: ' + _actObj.nemesesCount + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="adv-act-goal"><b>🎯 Objetivo do Dia:</b> ' + escapeHtml(_actObj.objective) + '</div>' +
+        '</div>'
+      : '';
+
+    return actCompass + destAlert + '<div class="adv-map-box-v3">' +
       '<div class="adv-map-head-v3">' +
         '<div><strong style="font-size:12px;color:var(--tech);">🗺️ MAPA DO LOBBY (' + map.length + ' ÁREAS • ' + (run.phase === "adventure_night" ? "🌙 NOITE" : "☀️ MANHÃ") + ' • DIA ' + run.day + '/' + run.totalDays + ')</strong>' +
         '<div style="font-size:11px;color:var(--gold);">Você é o Competidor #' + (run.playerCompNum || 1) + ' • Local: <b>' + run.currentZone + '</b>' + (run.playerBase ? (' • 🏕️ Base em ' + run.playerBase.zone) : '') + '</div></div>' +

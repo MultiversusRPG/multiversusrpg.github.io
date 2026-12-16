@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.9.1 — Relações Vivas: Falas Dinâmicas de Combate e Encontros de NPC no Lobby",
+  "version": "Beta v2.9.2 — Guerra em 3 Atos, Bússola do Dia & Consequências de Aliado/Nêmesis",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.2",
+      "date": "16/12/2026",
+      "title": "Guerra em 3 Atos, Bússola do Dia & Consequências de Aliado/Nêmesis",
+      "changes": [
+        "Adicionado getWarActAndObjective em engine/war-narrative.js e a faixa Bússola do Dia (.adv-act-compass) no Lobby em app.js, dividindo os 14 dias em 3 Atos + Feast com objetivo prioritário dinâmico e contador de Aliados e Nêmesis.",
+        "Relações agora geram efeitos mecânicos reais na noite/madrugada: Aliados ativos enviam apoio (+8 Unidades e -3% Exposição) e reduzem a chance de rastreamento, enquanto Nêmesis caçam ativamente o jogador elevando a Exposição.",
+        "Recompensas das Etapas 1 e 2 do Evento Global A Ruína de Viego (g_ruin) calibradas em engine/quests.js para alinhar com o Radar Anti-Power-Creep."
+      ]
+    },
     {
       "id": "v2.9.1",
       "date": "16/12/2026",

@@ -383,20 +383,47 @@ window.MVLife.WarNarrative = (() => {
       ];
       pushPeriodEntry(state, "Noite", pick(echoes), ["Eco da Arena"], { kind: "night_echo" });
 
-      let spyChance = 0.42;
-      if (fortifiedTonight) spyChance *= 0.35;
-      if (falseTrailTonight) spyChance *= 0.35;
-      if (Math.random() < spyChance) {
-        const spy = pick(alive);
-        let exposureGain = posture === "sombra" ? 3 : 6;
-        if (fortifiedTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
-        if (falseTrailTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
-        spy.exposureOnPlayer = Math.min(100, (Number(spy.exposureOnPlayer) || 0) + exposureGain);
+      const allies = alive.filter((r) => r.allied || Number(r.affinity || 0) >= 4);
+      const nemeses = alive.filter((r) => !r.allied && (r.betrayed || Number(r.affinity || 0) <= -3));
+      const activeAlly = allies.length ? pick(allies) : null;
+      const activeNemesis = nemeses.length ? pick(nemeses) : null;
+      const labelOf = (r) => ((Number(r.infoKnown || r.info || 0) >= 25 || r.allied) ? r.name : `Competidor #${r.compNum || "?"}`);
+
+      if (activeAlly) {
+        const allyLbl = labelOf(activeAlly);
+        const giftUni = 8;
+        if (state.stats) state.stats.unidades = (Number(state.stats.unidades) || 0) + giftUni;
+        alive.forEach((r) => {
+          if (r !== activeAlly && (r.exposureOnPlayer || 0) > 0) r.exposureOnPlayer = Math.max(0, r.exposureOnPlayer - 3);
+        });
         pushPeriodEntry(
           state,
           "Noite",
-          `Uma tentativa de leitura do seu perímetro foi percebida durante a noite; sua Exposição aumentou ${exposureGain}%.`,
-          ["👁️ Tentativa de rastreamento", `Exposição +${exposureGain}%`],
+          `${allyLbl} (Aliado) cobriu seus rastros no perímetro e deixou um pacote de apoio antes de sumir na neblina.`,
+          ["🤝 Apoio de Aliado", `Unidades +${giftUni}`, "Exposição -3%"],
+          { kind: "night_ally" }
+        );
+      }
+
+      let spyChance = activeNemesis ? 0.62 : 0.42;
+      if (fortifiedTonight) spyChance *= 0.35;
+      if (falseTrailTonight) spyChance *= 0.35;
+      if (activeAlly) spyChance *= 0.72;
+      if (Math.random() < spyChance) {
+        const spy = activeNemesis || pick(alive);
+        const isNemesisHunt = Boolean(activeNemesis && spy === activeNemesis);
+        let exposureGain = (posture === "sombra" ? 3 : 6) + (isNemesisHunt ? 3 : 0);
+        if (fortifiedTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
+        if (falseTrailTonight) exposureGain = Math.max(1, Math.round(exposureGain / 2));
+        spy.exposureOnPlayer = Math.min(100, (Number(spy.exposureOnPlayer) || 0) + exposureGain);
+        const spyMsg = isNemesisHunt
+          ? `${labelOf(spy)} (Nêmesis) caçou seu rastro durante a noite e fechou o cerco sobre sua posição (+${exposureGain}% Exposição).`
+          : `Uma tentativa de leitura do seu perímetro foi percebida durante a noite; sua Exposição aumentou ${exposureGain}%.`;
+        pushPeriodEntry(
+          state,
+          "Noite",
+          spyMsg,
+          [isNemesisHunt ? "💀 Caçada de Nêmesis" : "👁️ Tentativa de rastreamento", `Exposição +${exposureGain}%`],
           { kind: "night_warn" }
         );
       }
@@ -773,8 +800,65 @@ window.MVLife.WarNarrative = (() => {
       </div>`;
   }
 
+  function getWarActAndObjective(state) {
+    const day = Number(state?.day || 1);
+    const total = Number(state?.totalDays || 14);
+    const alive = (state?.rivals || []).filter((r) => r.alive && !r.surrendered);
+    const allies = alive.filter((r) => r.allied || Number(r.affinity || 0) >= 4);
+    const nemeses = alive.filter((r) => !r.allied && (r.betrayed || Number(r.affinity || 0) <= -3));
+    const hasDestroyer = alive.some((r) => r.isSystemDestroyer);
+    const maxExp = alive.reduce((m, r) => Math.max(m, Number(r.exposureOnPlayer || 0)), 0);
+    const knownCount = alive.filter((r) => Number(r.infoKnown || r.info || 0) >= 25).length;
+
+    let actNum = 1, actTitle = "ATO I · RECONHECIMENTO", tone = "cyan";
+    if (day >= total) {
+      actNum = 4; actTitle = "CLÍMAX · O FEAST"; tone = "gold";
+    } else if (day >= 10) {
+      actNum = 3; actTitle = "ATO III · CERCO FINAL"; tone = "crimson";
+    } else if (day >= 5) {
+      actNum = 2; actTitle = "ATO II · CAÇADA & CRISE"; tone = "amber";
+    }
+
+    let objective = "";
+    if (actNum === 4) {
+      objective = "Sobreviva ao confronto decisivo do Feast e reivindique o topo do Lobby.";
+    } else if (maxExp >= 65) {
+      objective = "Exposição crítica: use Sombra ou Falso Rastro à noite para evitar emboscadas.";
+    } else if (hasDestroyer) {
+      objective = "Anomalia #8 ativa: evite confrontos despreparado, acumule Info e recursos.";
+    } else if (actNum === 1) {
+      if (!state?.playerBase) objective = "Monte sua Base em uma área segura para garantir recuperação e defesa.";
+      else if (knownCount < Math.min(2, alive.length)) objective = "Investigue rivais para revelar identidades (25%+ Info) e evitar lutas às cegas.";
+      else if (!allies.length) objective = "Aproveite encontros no Lobby para firmar 1 aliança antes do Ato II.";
+      else objective = "Fortaleça sua ficha e mapeie esconderijos antes da escalada do Dia 5.";
+    } else if (actNum === 2) {
+      if (nemeses.length) objective = `Um Nêmesis está caçando você — reforce sua Base ou neutralize a ameaça antes do Ato III.`;
+      else objective = "Dispute Joias/PvE para ganhar poder real e prepare-se para os colapsos de área.";
+    } else {
+      const inFeastZone = Array.isArray(state?.feastZones) && state.feastZones.includes(state?.currentZone);
+      if (Array.isArray(state?.feastZones) && state.feastZones.length && !state?.feastDominated) {
+        objective = inFeastZone
+          ? "Domine a área atual do Feast para entrar no Dia 14 com vantagem tática."
+          : `Desloque-se para uma área do Feast (${state.feastZones.join(" ou ")}) e preserve HP/Nexus.`;
+      } else {
+        objective = "Preserve HP, Energia Nexus e Selos de Comando para o Feast do Dia 14.";
+      }
+    }
+
+    return {
+      actNum,
+      actTitle,
+      tone,
+      objective,
+      alliesCount: allies.length,
+      nemesesCount: nemeses.length,
+      maxExposure: maxExp
+    };
+  }
+
   return {
     resolveActiveJuice,
+    getWarActAndObjective,
     healthTag, logPeriodOpening, buildWarCrossroadsEvent,
     appendNightEchoesAndDawn, getPostureHint, getCombatPostureDisplay,
     prettyActionLabel, enrichTurnResult, buildClashCardHtml

@@ -938,9 +938,9 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
               },
               onWin: {
                 globalNext: { id: "g_ruin", nextStep: 2 },
-                effects: { atletismo: 10, vontade: 8 },
+                effects: { atletismo: 12, vontade: 10, experiencia: 6, unidades: 32 },
                 temp: { justica: 2 },
-                log: "Você dispersou os Espectros da Névoa e alcançou a zona de contenção!"
+                log: "Você dispersou os Espectros da Névoa e recuperou suprimentos da contenção (+32 Uni)!"
               }
             },
             log: "Os Espectros avançam pela névoa verde — combate real iniciado!"
@@ -955,10 +955,10 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
                 log: "A Névoa alcançou seus calcanhares queimando sua vitalidade (-12 Saúde), mas você atravessou o primeiro cerco!"
               }
             },
-            effects: { atletismo: 10, vontade: 6, saude: -4 },
+            effects: { atletismo: 12, vontade: 8, unidades: 24, saude: -4 },
             temp: { justica: 1 },
             globalNext: { id: "g_ruin", nextStep: 2 },
-            log: "Você cruzou a praça antes que a Névoa fechasse as saídas!"
+            log: "Você cruzou a praça antes que a Névoa fechasse as saídas e recolheu provisões (+24 Uni)!"
           },
           {
             label: "🧿 Queimar 18 Unidades em talismãs de contenção para atravessar seguro",
@@ -985,10 +985,10 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
                 log: "O luto primordial esmagou seu fôlego (-12 Saúde), mas você recusou ceder e alcançou a torre do transmissor!"
               }
             },
-            effects: { vontade: 12, amizade: 8, saude: -4 },
+            effects: { vontade: 14, amizade: 10, experiencia: 6, unidades: 30, saude: -4 },
             temp: { justica: 2, compaixao: 2 },
             globalNext: { id: "g_ruin", nextStep: 3 },
-            log: "Sua determinação afastou os sussurros do Fim e salvou dezenas de civis no caminho!"
+            log: "Sua determinação afastou os sussurros do Fim; civis resgatados entregaram recursos da D.R.A.G.O.N. (+30 Uni)!"
           },
           {
             label: "✨ Erguer uma barreira arcana contra a corrupção (Teste Arcanismo)",
@@ -1000,10 +1000,10 @@ window.MVLife.Quests.buildPolishedGlobalStepEvent = function buildPolishedGlobal
                 log: "A barreira rachou sob o peso da Ruína (-11 Saúde), mas segurou tempo suficiente para avançar!"
               }
             },
-            effects: { arcanismo: 12, experiencia: 8 },
+            effects: { arcanismo: 14, experiencia: 10, vontade: 6, unidades: 28 },
             temp: { justica: 1 },
             globalNext: { id: "g_ruin", nextStep: 3 },
-            log: "Seu selo arcano purificou um corredor inteiro através da Névoa Negra!"
+            log: "Seu selo arcano purificou um corredor inteiro e recuperou módulos intactos (+28 Uni)!"
           },
           {
             label: "🧿 Queimar 18 Unidades em selos de proteção da D.R.A.G.O.N.",
