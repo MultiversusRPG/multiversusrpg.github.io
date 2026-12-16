@@ -99,16 +99,24 @@ window.MVLife.AITactics = (() => {
       return { type: "defend", style: st, note: `${st.icon} ${rival.name} (${st.name}) fechou a guarda para sobreviver e recuperar Nexus.` };
     }
 
-    if (usable.length && (oppRatio < 0.38 || Math.random() < st.activeBias)) {
-      const best = usable.slice().sort((a, b) => (b.bonusPg || 15) - (a.bonusPg || 15))[0];
-      return { type: "active", active: best, style: st, note: `${st.icon} ${rival.name} (${st.name}) disparou ${best.name}!` };
+    const effectiveBias = Math.min(0.92, st.activeBias + (Number(round || 1) === 1 && st.id === "burst" ? 0.08 : 0));
+    if (usable.length && (oppRatio < 0.38 || Math.random() < effectiveBias)) {
+      const ranked = usable.slice().sort((a, b) => {
+        const scoreA = (Number(b.bonusPg) || 15) + (b.aoe && oppRatio < 0.55 ? 6 : 0);
+        const scoreB = (Number(a.bonusPg) || 15) + (a.aoe && oppRatio < 0.55 ? 6 : 0);
+        return scoreA - scoreB;
+      });
+      const pickedSkill = ranked.length > 1 && Math.random() < 0.25 ? ranked[1] : ranked[0];
+      return { type: "active", active: pickedSkill, style: st, note: `${st.icon} ${rival.name} (${st.name}) disparou ${pickedSkill.name}!` };
     }
 
     return { type: "basic", style: st, note: `${st.icon} ${rival.name} atacou buscando brechas.` };
   }
 
   function runStrategicWarTurn(state) {
-    const alive = (state.rivals || []).filter((r) => r.alive && !r.surrendered);
+    if (!state || typeof state !== "object") return;
+    if (!Array.isArray(state.rivals)) state.rivals = [];
+    const alive = state.rivals.filter((r) => r && r.alive && !r.surrendered);
     if (!alive.length) return;
     const map = state.adventureMap || state.mapAreas || [];
     const openZones = map.filter((z) => !z.collapsed);

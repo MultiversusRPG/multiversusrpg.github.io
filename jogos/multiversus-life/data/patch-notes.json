@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.9.5 — Refino Tático da IA de Combate & Guerra (Rodada 1)",
+  "version": "Beta v2.9.6 — Refino Tático da IA de Combate & Guerra (Rodada 2)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.9.6",
+      "date": "16/12/2026",
+      "title": "Refino Tático da IA de Combate & Guerra (Rodada 2)",
+      "changes": [
+        "Priorização inteligente de Habilidades Ativas com leve variação tática e guarda em runStrategicWarTurn em engine/ai-tactics.js."
+      ]
+    },
     {
       "id": "v2.9.5",
       "date": "16/12/2026",
