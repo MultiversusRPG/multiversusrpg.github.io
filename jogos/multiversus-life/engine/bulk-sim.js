@@ -798,17 +798,22 @@ window.MVLife.BulkSim = (() => {
     (packH.miniBosses || []).forEach((m) => pushEntry("Mini-Boss", m));
     (packH.bosses || []).forEach((m) => pushEntry("Boss MV", m));
 
-    const avgRatio = rows.length ? Number((rows.reduce((a, r) => a + r.ratio, 0) / rows.length).toFixed(2)) : 1;
+    const tierAvg = {};
+    for (const tier of ["Minion", "Mini-Boss", "Boss MV"]) {
+      const sub = rows.filter((r) => r.tier === tier);
+      tierAvg[tier] = sub.length ? Number((sub.reduce((a, r) => a + r.ratio, 0) / sub.length).toFixed(2)) : 1;
+    }
     rows.sort((a, b) => b.threat - a.threat);
 
     return [
       "=== 👾 BALANCEADOR PvE (MINIONS, MINI-BOSSES & BOSSES MV) ===",
-      `Total Auditado: ${rows.length} inimigos | Relação Recompensa/Ameaça Média: ${avgRatio}`,
+      `Total Auditado: ${rows.length} inimigos | Médias por Tier — Minion: x${tierAvg["Minion"]} | Mini-Boss: x${tierAvg["Mini-Boss"]} | Boss MV: x${tierAvg["Boss MV"]}`,
       "",
       ...rows.map((r) => {
-        const tag = r.ratio > avgRatio * 1.45
+        const refAvg = tierAvg[r.tier] || 1;
+        const tag = r.ratio > refAvg * 1.35
           ? "🔴 RECOMP. ALTA"
-          : (r.ratio < avgRatio * 0.55 ? "🔵 RECOMP. BAIXA" : "🟢 EQUILIBRADO");
+          : (r.ratio < refAvg * 0.65 ? "🔵 RECOMP. BAIXA" : "🟢 EQUILIBRADO");
         return `• ${tag.padEnd(15)} | Ameaça:${String(r.threat).padStart(3)} | Recomp:${String(r.reward).padStart(3)} (x${r.ratio.toFixed(2)}) | HP:${r.hp} PG:${r.pg} XP:${r.xp} | [${r.tier}${r.extra ? "/" + r.extra : ""}] ${r.name}`;
       })
     ].join("\n");

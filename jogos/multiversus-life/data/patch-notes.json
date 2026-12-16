@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.8.8 — Central Unificada de Simulação & Radar Anti-Power-Creep",
+  "version": "Beta v2.8.9 — Calibração Anti-Power-Creep (Passivas, Ativas, Eventos & PvE)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.8.9",
+      "date": "16/12/2026",
+      "title": "Calibração Anti-Power-Creep (Passivas, Ativas, Eventos & PvE)",
+      "changes": [
+        "Adicionados os atributos base (pg, def, hp/nx) às 8 passivas de anime em data/expansion-pack.json que antes ficavam zeradas no buildFighter, e aparados os excessos das 5 passivas líderes (rules.json e arsenal-pack-d.json).",
+        "Calibradas as 4 habilidades ativas fora da curva (Energia Reversa, Égide de Atena, Relâmpago do Olimpo e Sobrecarga Hex-Tech) e o Anel dos Votos de Athenas (Rank B+) em data/arsenal-pack-d.json.",
+        "Equilibrados os eventos ori_div_centelha e day_encontro_mercado em data/events.json, e atualizado runPveBalanceAudit em engine/bulk-sim.js para comparar Recompensa/Ameaça dentro de cada tier (Minion, Mini-Boss e Boss MV)."
+      ]
+    },
     {
       "id": "v2.8.8",
       "date": "16/12/2026",

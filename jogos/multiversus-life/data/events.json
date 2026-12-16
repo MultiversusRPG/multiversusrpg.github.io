@@ -1,121 +1,406 @@
 {
   "temperaments": [
-    { "id": "justica", "name": "Justiça", "desc": "Intervém por princípios, protege aliados e rejeita trapaças." },
-    { "id": "obsessao", "name": "Obsessão", "desc": "Arrisca tudo pelo poder, pela verdade ou pela vitória." },
-    { "id": "compaixao", "name": "Compaixão", "desc": "Busca tréguas, poupa rivais e constrói vínculos reais." },
-    { "id": "ambicao", "name": "Ambição", "desc": "Explora brechas, acumula recursos e mira o topo sem hesitar." }
+    {
+      "id": "justica",
+      "name": "Justiça",
+      "desc": "Intervém por princípios, protege aliados e rejeita trapaças."
+    },
+    {
+      "id": "obsessao",
+      "name": "Obsessão",
+      "desc": "Arrisca tudo pelo poder, pela verdade ou pela vitória."
+    },
+    {
+      "id": "compaixao",
+      "name": "Compaixão",
+      "desc": "Busca tréguas, poupa rivais e constrói vínculos reais."
+    },
+    {
+      "id": "ambicao",
+      "name": "Ambição",
+      "desc": "Explora brechas, acumula recursos e mira o topo sem hesitar."
+    }
   ],
   "techniques": [
-    { "id": "tm_respiracao", "name": "Respiração do Circuito", "originTag": "Memória Herdada", "stat": "arcanismo", "desc": "+12 Nexus Máx por nível de Maestria." },
-    { "id": "tm_postura", "name": "Postura de Aço Frio", "originTag": "Linhagem Marcial", "stat": "atletismo", "desc": "+2 Corpo e +10% defesa por nível de Maestria." },
-    { "id": "tm_leitura", "name": "Olho do Cronista", "originTag": "Registro D.R.A.G.O.N.", "stat": "experiencia", "desc": "+12% ganho de Informação por nível de Maestria." },
-    { "id": "tm_vontade", "name": "Núcleo Inabalável", "originTag": "Cicatriz Dimensional", "stat": "vontade", "desc": "+15 HP Máx e resistência à exaustão por nível." }
+    {
+      "id": "tm_respiracao",
+      "name": "Respiração do Circuito",
+      "originTag": "Memória Herdada",
+      "stat": "arcanismo",
+      "desc": "+12 Nexus Máx por nível de Maestria."
+    },
+    {
+      "id": "tm_postura",
+      "name": "Postura de Aço Frio",
+      "originTag": "Linhagem Marcial",
+      "stat": "atletismo",
+      "desc": "+2 Corpo e +10% defesa por nível de Maestria."
+    },
+    {
+      "id": "tm_leitura",
+      "name": "Olho do Cronista",
+      "originTag": "Registro D.R.A.G.O.N.",
+      "stat": "experiencia",
+      "desc": "+12% ganho de Informação por nível de Maestria."
+    },
+    {
+      "id": "tm_vontade",
+      "name": "Núcleo Inabalável",
+      "originTag": "Cicatriz Dimensional",
+      "stat": "vontade",
+      "desc": "+15 HP Máx e resistência à exaustão por nível."
+    }
   ],
   "cycleEvents": [
     {
-      "id": "ev_pedra_magica", "tone": "comico",
+      "id": "ev_pedra_magica",
+      "tone": "comico",
       "text": "Num beco de {LOCAL}, {NPC} te para com um sorriso suspeito tentando te vender uma 'pedra mágica super rara' por 10 Unidades.",
       "choices": [
-        { "label": "Comprar a pedra (-10 Unidades)", "costUnidades": 10, "effects": { "arcanismo": 10, "experiencia": 6 }, "temp": { "obsessao": 1 }, "log": "A pedra vibrou de verdade! (+10 Arcanismo, +6 Experiência)." },
-        { "label": "Dar risada e barganhar", "effects": { "amizade": 8, "unidades": 6 }, "temp": { "ambicao": 1 }, "log": "{NPC} riu da sua cara de pau e pagou um café (+8 Amizade, +6 Unidades)." },
-        { "label": "Denunciar o golpe", "effects": { "vontade": 8 }, "temp": { "justica": 2 }, "log": "Você afastou o golpe e ganhou respeito local (+8 Vontade)." }
+        {
+          "label": "Comprar a pedra (-10 Unidades)",
+          "costUnidades": 10,
+          "effects": {
+            "arcanismo": 10,
+            "experiencia": 6
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "A pedra vibrou de verdade! (+10 Arcanismo, +6 Experiência)."
+        },
+        {
+          "label": "Dar risada e barganhar",
+          "effects": {
+            "amizade": 8,
+            "unidades": 6
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "{NPC} riu da sua cara de pau e pagou um café (+8 Amizade, +6 Unidades)."
+        },
+        {
+          "label": "Denunciar o golpe",
+          "effects": {
+            "vontade": 8
+          },
+          "temp": {
+            "justica": 2
+          },
+          "log": "Você afastou o golpe e ganhou respeito local (+8 Vontade)."
+        }
       ]
     },
     {
-      "id": "ev_treino_rua", "tone": "comico",
+      "id": "ev_treino_rua",
+      "tone": "comico",
       "text": "{NPC} apareceu no meio da praça de {LOCAL} desafiando qualquer um para uma queda de braço valendo almoço grátis.",
       "choices": [
-        { "label": "Aceitar o desafio na marra", "effects": { "atletismo": 12, "saude": -4 }, "temp": { "obsessao": 1 }, "log": "Quase deslocou o ombro, mas saiu muito mais forte (+12 Atletismo, -4 Saúde)." },
-        { "label": "Ajudar a organizar a plateia", "effects": { "amizade": 10, "unidades": 8 }, "temp": { "compaixao": 1 }, "log": "Virou amigo de todo mundo no bairro (+10 Amizade, +8 Unidades)." }
+        {
+          "label": "Aceitar o desafio na marra",
+          "effects": {
+            "atletismo": 12,
+            "saude": -4
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "Quase deslocou o ombro, mas saiu muito mais forte (+12 Atletismo, -4 Saúde)."
+        },
+        {
+          "label": "Ajudar a organizar a plateia",
+          "effects": {
+            "amizade": 10,
+            "unidades": 8
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "log": "Virou amigo de todo mundo no bairro (+10 Amizade, +8 Unidades)."
+        }
       ]
     },
     {
-      "id": "ev_conversa_bar", "tone": "comico",
+      "id": "ev_conversa_bar",
+      "tone": "comico",
       "text": "Você encontrou {NPC} discutindo seriamente com um gato de rua em {LOCAL} sobre política da Dimensão X.",
       "choices": [
-        { "label": "Defender o gato na discussão", "effects": { "amizade": 10, "experiencia": 6 }, "temp": { "compaixao": 2 }, "log": "{NPC} admitiu que o gato tinha bons argumentos (+10 Amizade, +6 Experiência)." },
-        { "label": "Anotar tudo discretamente", "effects": { "experiencia": 12 }, "temp": { "ambicao": 1 }, "log": "No meio da loucura havia segredos reais de facção (+12 Experiência)." }
+        {
+          "label": "Defender o gato na discussão",
+          "effects": {
+            "amizade": 10,
+            "experiencia": 6
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "log": "{NPC} admitiu que o gato tinha bons argumentos (+10 Amizade, +6 Experiência)."
+        },
+        {
+          "label": "Anotar tudo discretamente",
+          "effects": {
+            "experiencia": 12
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "No meio da loucura havia segredos reais de facção (+12 Experiência)."
+        }
       ]
     }
   ],
   "locationEvents": {
     "italia": [
       {
-        "id": "loc_it_leilao", "tone": "serio",
+        "id": "loc_it_leilao",
+        "tone": "serio",
         "text": "Em um palácio antigo da Itália, {NPC} te convida para um leilão clandestino de relíquias de famílias antigas.",
         "choices": [
-          { "label": "Dar lance em um grimório (-15 Unidades)", "costUnidades": 15, "effects": { "arcanismo": 14, "experiencia": 8 }, "temp": { "ambicao": 2 }, "log": "O grimório continha anotações raras (+14 Arcanismo, +8 Experiência)." },
-          { "label": "Fazer networking nos bastidores", "effects": { "amizade": 12, "unidades": 12 }, "temp": { "compaixao": 1 }, "log": "Contatos valiosos na nobreza italiana (+12 Amizade, +12 Unidades)." }
+          {
+            "label": "Dar lance em um grimório (-15 Unidades)",
+            "costUnidades": 15,
+            "effects": {
+              "arcanismo": 14,
+              "experiencia": 8
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "O grimório continha anotações raras (+14 Arcanismo, +8 Experiência)."
+          },
+          {
+            "label": "Fazer networking nos bastidores",
+            "effects": {
+              "amizade": 12,
+              "unidades": 12
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Contatos valiosos na nobreza italiana (+12 Amizade, +12 Unidades)."
+          }
         ]
       }
     ],
     "grecia": [
       {
-        "id": "loc_gr_arena", "tone": "serio",
+        "id": "loc_gr_arena",
+        "tone": "serio",
         "text": "Nas ruínas de mármore da Grécia, {NPC} propõe um duelo amistoso sob o olhar de estátuas antigas.",
         "choices": [
-          { "label": "Lutar com força total", "effects": { "atletismo": 14, "vontade": 10, "saude": -5 }, "temp": { "justica": 1, "obsessao": 1 }, "log": "Seu vigor ecoou nas colunas (+14 Atletismo, +10 Vontade)." },
-          { "label": "Estudar as inscrições no chão", "effects": { "experiencia": 12, "arcanismo": 8 }, "temp": { "obsessao": 1 }, "log": "Você decifrou um rito de campeões antigos (+12 Exp, +8 Arcanismo)." }
+          {
+            "label": "Lutar com força total",
+            "effects": {
+              "atletismo": 14,
+              "vontade": 10,
+              "saude": -5
+            },
+            "temp": {
+              "justica": 1,
+              "obsessao": 1
+            },
+            "log": "Seu vigor ecoou nas colunas (+14 Atletismo, +10 Vontade)."
+          },
+          {
+            "label": "Estudar as inscrições no chão",
+            "effects": {
+              "experiencia": 12,
+              "arcanismo": 8
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Você decifrou um rito de campeões antigos (+12 Exp, +8 Arcanismo)."
+          }
         ]
       }
     ],
     "cidade_progresso": [
       {
-        "id": "loc_cp_lab", "tone": "serio",
+        "id": "loc_cp_lab",
+        "tone": "serio",
         "text": "Um laboratório hex-tech na Cidade do Progresso sofreu sobrecarga. {NPC} pede ajuda para conter o núcleo.",
         "choices": [
-          { "label": "Recalibrar os circuitos", "effects": { "experiencia": 14, "unidades": 14 }, "temp": { "ambicao": 1 }, "log": "Você recebeu pagamento generoso pela engenharia (+14 Exp, +14 Unidades)." },
-          { "label": "Proteger os técnicos na saída", "effects": { "vontade": 10, "amizade": 10 }, "temp": { "justica": 2 }, "log": "Todos saíram ilesos graças a você (+10 Vontade, +10 Amizade)." }
+          {
+            "label": "Recalibrar os circuitos",
+            "effects": {
+              "experiencia": 14,
+              "unidades": 14
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Você recebeu pagamento generoso pela engenharia (+14 Exp, +14 Unidades)."
+          },
+          {
+            "label": "Proteger os técnicos na saída",
+            "effects": {
+              "vontade": 10,
+              "amizade": 10
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Todos saíram ilesos graças a você (+10 Vontade, +10 Amizade)."
+          }
         ]
       }
     ],
     "continente_negro": [
       {
-        "id": "loc_cn_selva", "tone": "serio",
+        "id": "loc_cn_selva",
+        "tone": "serio",
         "text": "Na mata densa do Continente Negro, uma tempestade anômala prendeu você e {NPC} perto de um santuário perdido.",
         "choices": [
-          { "label": "Atravessar a tempestade no peito", "effects": { "atletismo": 15, "vontade": 12, "saude": -8 }, "temp": { "obsessao": 2 }, "log": "Seu corpo se adaptou ao ambiente extremo (+15 Atletismo, +12 Vontade)." },
-          { "label": "Montar abrigo e dividir suprimentos", "effects": { "saude": 12, "amizade": 10 }, "temp": { "compaixao": 2 }, "log": "Vocês passaram a noite seguros e fortalecidos (+12 Saúde, +10 Amizade)." }
+          {
+            "label": "Atravessar a tempestade no peito",
+            "effects": {
+              "atletismo": 15,
+              "vontade": 12,
+              "saude": -8
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Seu corpo se adaptou ao ambiente extremo (+15 Atletismo, +12 Vontade)."
+          },
+          {
+            "label": "Montar abrigo e dividir suprimentos",
+            "effects": {
+              "saude": 12,
+              "amizade": 10
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Vocês passaram a noite seguros e fortalecidos (+12 Saúde, +10 Amizade)."
+          }
         ]
       }
     ],
     "fissuras": [
       {
-        "id": "loc_fis_eco", "tone": "serio",
+        "id": "loc_fis_eco",
+        "tone": "serio",
         "text": "O céu das Fissuras rachou por segundos, revelando reflexos de outros mundos. {NPC} tenta capturar a luz.",
         "choices": [
-          { "label": "Absorver a ressonância Nexus", "effects": { "arcanismo": 16, "saude": -7 }, "temp": { "obsessao": 2 }, "log": "Energia pura correu pelas suas veias (+16 Arcanismo, -7 Saúde)." },
-          { "label": "Estabilizar a borda da fenda", "effects": { "vontade": 12, "experiencia": 10 }, "temp": { "justica": 2 }, "log": "Você evitou que a fissura engolisse a rua (+12 Vontade, +10 Exp)." }
+          {
+            "label": "Absorver a ressonância Nexus",
+            "effects": {
+              "arcanismo": 16,
+              "saude": -7
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Energia pura correu pelas suas veias (+16 Arcanismo, -7 Saúde)."
+          },
+          {
+            "label": "Estabilizar a borda da fenda",
+            "effects": {
+              "vontade": 12,
+              "experiencia": 10
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Você evitou que a fissura engolisse a rua (+12 Vontade, +10 Exp)."
+          }
         ]
       }
     ],
     "kurushimu": [
       {
-        "id": "loc_kur_dojo", "tone": "serio",
+        "id": "loc_kur_dojo",
+        "tone": "serio",
         "text": "Em Kurushimu, {NPC} abre as portas de um dojo clandestino para um treino de sobrevivência sem regras.",
         "choices": [
-          { "label": "Entrar no tatame até cair", "effects": { "atletismo": 14, "vontade": 10, "saude": -6 }, "temp": { "obsessao": 2 }, "log": "Cada golpe te deixou mais afiado (+14 Atletismo, +10 Vontade)." },
-          { "label": "Observar os mestres da arquibancada", "effects": { "experiencia": 14 }, "temp": { "ambicao": 1 }, "log": "Você decorou os padrões de guarda (+14 Experiência)." }
+          {
+            "label": "Entrar no tatame até cair",
+            "effects": {
+              "atletismo": 14,
+              "vontade": 10,
+              "saude": -6
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Cada golpe te deixou mais afiado (+14 Atletismo, +10 Vontade)."
+          },
+          {
+            "label": "Observar os mestres da arquibancada",
+            "effects": {
+              "experiencia": 14
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Você decorou os padrões de guarda (+14 Experiência)."
+          }
         ]
       }
     ],
     "inglaterra": [
       {
-        "id": "loc_ing_sociedade", "tone": "serio",
+        "id": "loc_ing_sociedade",
+        "tone": "serio",
         "text": "Sob a névoa da Inglaterra, {NPC} entrega um envelope lacrado de uma sociedade ocultista local.",
         "choices": [
-          { "label": "Aceitar o contrato de investigação", "effects": { "experiencia": 12, "arcanismo": 10, "unidades": 10 }, "temp": { "ambicao": 1 }, "log": "O mistério rendeu conhecimento e pagamento (+12 Exp, +10 Arc, +10 Uni)." },
-          { "label": "Recusar e alertar os alvos", "effects": { "vontade": 10, "amizade": 10 }, "temp": { "justica": 2 }, "log": "Você ganhou aliados fiéis na cidade (+10 Vontade, +10 Amizade)." }
+          {
+            "label": "Aceitar o contrato de investigação",
+            "effects": {
+              "experiencia": 12,
+              "arcanismo": 10,
+              "unidades": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "O mistério rendeu conhecimento e pagamento (+12 Exp, +10 Arc, +10 Uni)."
+          },
+          {
+            "label": "Recusar e alertar os alvos",
+            "effects": {
+              "vontade": 10,
+              "amizade": 10
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Você ganhou aliados fiéis na cidade (+10 Vontade, +10 Amizade)."
+          }
         ]
       }
     ],
     "eltoriel": [
       {
-        "id": "loc_elt_torre", "tone": "serio",
+        "id": "loc_elt_torre",
+        "tone": "serio",
         "text": "Na torre cristalina de Eltoriel, {NPC} te desafia a sustentar uma barreira arcana por uma hora inteira.",
         "choices": [
-          { "label": "Forçar os circuitos ao máximo", "effects": { "arcanismo": 16, "vontade": 8 }, "temp": { "obsessao": 2 }, "log": "Os arcanistas aplaudiram seu controle (+16 Arcanismo, +8 Vontade)." },
-          { "label": "Usar eficiência técnica em vez de força", "effects": { "experiencia": 12, "arcanismo": 10 }, "temp": { "ambicao": 1 }, "log": "Você otimizou o fluxo sem se desgastar (+12 Exp, +10 Arcanismo)." }
+          {
+            "label": "Forçar os circuitos ao máximo",
+            "effects": {
+              "arcanismo": 16,
+              "vontade": 8
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Os arcanistas aplaudiram seu controle (+16 Arcanismo, +8 Vontade)."
+          },
+          {
+            "label": "Usar eficiência técnica em vez de força",
+            "effects": {
+              "experiencia": 12,
+              "arcanismo": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Você otimizou o fluxo sem se desgastar (+12 Exp, +10 Arcanismo)."
+          }
         ]
       }
     ]
@@ -123,41 +408,126 @@
   "originEvents": {
     "humano": [
       {
-        "id": "ori_hum_superacao", "tone": "serio",
+        "id": "ori_hum_superacao",
+        "tone": "serio",
         "text": "[Origem: Humano] Mesmo sem dons sobrenaturais inatos, você percebe que seu ritmo de aprendizado supera o de {NPC}.",
         "choices": [
-          { "label": "Dobrar o ritmo de estudo e treino", "effects": { "experiencia": 12, "atletismo": 8 }, "temp": { "obsessao": 1 }, "log": "A adaptação humana cobriu a diferença (+12 Exp, +8 Atletismo)." },
-          { "label": "Usar empatia para unir pessoas", "effects": { "amizade": 14, "vontade": 6 }, "temp": { "compaixao": 2 }, "log": "Seu carisma abriu portas inesperadas (+14 Amizade, +6 Vontade)." }
+          {
+            "label": "Dobrar o ritmo de estudo e treino",
+            "effects": {
+              "experiencia": 12,
+              "atletismo": 8
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "A adaptação humana cobriu a diferença (+12 Exp, +8 Atletismo)."
+          },
+          {
+            "label": "Usar empatia para unir pessoas",
+            "effects": {
+              "amizade": 14,
+              "vontade": 6
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Seu carisma abriu portas inesperadas (+14 Amizade, +6 Vontade)."
+          }
         ]
       }
     ],
     "mago": [
       {
-        "id": "ori_mag_circuito", "tone": "serio",
+        "id": "ori_mag_circuito",
+        "tone": "serio",
         "text": "[Origem: Mago] Seus circuitos arcanos entram em ressonância espontânea enquanto conversa com {NPC}.",
         "choices": [
-          { "label": "Expandir os canais de mana", "effects": { "arcanismo": 15, "saude": -5 }, "temp": { "obsessao": 2 }, "log": "Seus circuitos suportam muito mais Energia Nexus (+15 Arcanismo)." },
-          { "label": "Selar o excesso com disciplina", "effects": { "vontade": 10, "experiencia": 10 }, "temp": { "justica": 1 }, "log": "Controle cirúrgico sobre sua magia (+10 Vontade, +10 Exp)." }
+          {
+            "label": "Expandir os canais de mana",
+            "effects": {
+              "arcanismo": 15,
+              "saude": -5
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Seus circuitos suportam muito mais Energia Nexus (+15 Arcanismo)."
+          },
+          {
+            "label": "Selar o excesso com disciplina",
+            "effects": {
+              "vontade": 10,
+              "experiencia": 10
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Controle cirúrgico sobre sua magia (+10 Vontade, +10 Exp)."
+          }
         ]
       }
     ],
     "monstro": [
       {
-        "id": "ori_mon_instinto", "tone": "serio",
+        "id": "ori_mon_instinto",
+        "tone": "serio",
         "text": "[Origem: Monstro] Seu instinto predatório desperta diante de uma ameaça local; {NPC} recua um passo.",
         "choices": [
-          { "label": "Abraçar o instinto bruto", "effects": { "atletismo": 16, "saude": 8 }, "temp": { "obsessao": 2 }, "log": "Seu vigor monstruoso se intensificou (+16 Atletismo, +8 Saúde)." },
-          { "label": "Controlar a fera para não assustar ninguém", "effects": { "vontade": 12, "amizade": 8 }, "temp": { "compaixao": 2 }, "log": "{NPC} passou a confiar em você (+12 Vontade, +8 Amizade)." }
+          {
+            "label": "Abraçar o instinto bruto",
+            "effects": {
+              "atletismo": 16,
+              "saude": 8
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Seu vigor monstruoso se intensificou (+16 Atletismo, +8 Saúde)."
+          },
+          {
+            "label": "Controlar a fera para não assustar ninguém",
+            "effects": {
+              "vontade": 12,
+              "amizade": 8
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "{NPC} passou a confiar em você (+12 Vontade, +8 Amizade)."
+          }
         ]
       }
     ],
     "divindade": [
       {
-        "id": "ori_div_centelha", "tone": "serio",
+        "id": "ori_div_centelha",
+        "tone": "serio",
         "text": "[Origem: Divindade] Um eco da sua centelha divina chama atenção em {LOCAL}. {NPC} se ajoelha sem entender o porquê.",
         "choices": [
-          { "label": "Aceitar a reverência e liderar", "effects": { "vontade": 12, "amizade": 10, "arcanismo": 8 }, "temp": { "ambicao": 2 }, "log": "Sua presença impôs respeito imediato (+12 Von, +10 Ami, +8 Arc)." },
-          { "label": "Ocultar a centelha e caminhar como igual", "effects": { "experiencia": 12, "amizade": 10 }, "temp": { "compaixao": 2 }, "log": "Você preferiu aprender vivendo entre mortais (+12 Exp, +10 Ami)." }
+          {
+            "label": "Aceitar a reverência e liderar",
+            "effects": {
+              "vontade": 8,
+              "amizade": 7,
+              "arcanismo": 6
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Sua presença impôs respeito imediato (+8 Von, +7 Ami, +6 Arc)."
+          },
+          {
+            "label": "Ocultar a centelha e caminhar como igual",
+            "effects": {
+              "experiencia": 12,
+              "amizade": 10
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Você preferiu aprender vivendo entre mortais (+12 Exp, +10 Ami)."
+          }
         ]
       }
     ]
@@ -167,24 +537,68 @@
       "id": "day_encontro_mercado",
       "text": "Durante o dia em {ZONA}, você cruza com {RIVAL} inspecionando suprimentos abandonados.",
       "choices": [
-        { "label": "Trocar informações (+20% Info, +1 Afinidade)", "infoGain": 20, "affinity": 1, "log": "Vocês trocaram pistas sem sacar armas (+20% Info sobre {RIVAL})." },
-        { "label": "Observar escondido (+28% Info)", "infoGain": 28, "affinity": 0, "log": "Você mapeou a postura e os hábitos de {RIVAL} (+28% Info)." },
-        { "label": "Provocar e tomar os suprimentos (+15 Unidades, -1 Afinidade)", "unidades": 15, "affinity": -1, "log": "Você levou os suprimentos, mas {RIVAL} guardou rancor (-1 Afinidade)." }
+        {
+          "label": "Trocar informações (+20% Info, +1 Afinidade)",
+          "infoGain": 20,
+          "affinity": 1,
+          "log": "Vocês trocaram pistas sem sacar armas (+20% Info sobre {RIVAL}).",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 6
+          }
+        },
+        {
+          "label": "Observar escondido (+28% Info)",
+          "infoGain": 28,
+          "affinity": 0,
+          "log": "Você mapeou a postura e os hábitos de {RIVAL} (+28% Info).",
+          "effects": {
+            "experiencia": 8,
+            "vontade": 4
+          }
+        },
+        {
+          "label": "Provocar e tomar os suprimentos (+15 Unidades, -1 Afinidade)",
+          "unidades": 18,
+          "affinity": -1,
+          "log": "Você tomou os suprimentos sob pressão (+18 Unidades, +6 Von, +6 Atl), mas {RIVAL} guardou rancor (-1 Afinidade).",
+          "effects": {
+            "vontade": 6,
+            "atletismo": 6,
+            "unidades": 18
+          }
+        }
       ]
     },
     {
       "id": "day_sinal_lobby",
       "text": "Um terminal do Lobby pisca em {ZONA} oferecendo uma recarga rápida em troca de expor sua posição.",
       "choices": [
-        { "label": "Usar o terminal (+25% Nexus, +15% HP)", "healHpPct": 15, "healNxPct": 25, "log": "Energia restaurada! Mas o pulso iluminou o setor." },
-        { "label": "Hackear o terminal (+1 Selo de Comando se Experiência ≥ 40)", "spCheck": 40, "log": "Você extraiu um fragmento do sistema do experimento!" },
-        { "label": "Ignorar e seguir em silêncio (+10 Saúde)", "saude": 10, "log": "Você preservou seu fôlego e evitou chamar atenção (+10 Saúde)." }
+        {
+          "label": "Usar o terminal (+25% Nexus, +15% HP)",
+          "healHpPct": 15,
+          "healNxPct": 25,
+          "log": "Energia restaurada! Mas o pulso iluminou o setor."
+        },
+        {
+          "label": "Hackear o terminal (+1 Selo de Comando se Experiência ≥ 40)",
+          "spCheck": 40,
+          "log": "Você extraiu um fragmento do sistema do experimento!"
+        },
+        {
+          "label": "Ignorar e seguir em silêncio (+10 Saúde)",
+          "saude": 10,
+          "log": "Você preservou seu fôlego e evitou chamar atenção (+10 Saúde)."
+        }
       ]
     }
   ],
   "wishes": [
-    "Reescrever a própria origem", "Destruir a máquina do Lobby",
-    "Trazer de volta alguém perdido", "Alcançar o patamar MV absoluto",
-    "Libertar sua facção na Dimensão X", "Descobrir a verdade da CPJAUR"
+    "Reescrever a própria origem",
+    "Destruir a máquina do Lobby",
+    "Trazer de volta alguém perdido",
+    "Alcançar o patamar MV absoluto",
+    "Libertar sua facção na Dimensão X",
+    "Descobrir a verdade da CPJAUR"
   ]
 }

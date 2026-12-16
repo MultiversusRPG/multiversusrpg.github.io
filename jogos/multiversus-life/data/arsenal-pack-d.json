@@ -398,11 +398,11 @@
       "icon": "💚",
       "universe": "Kurushimu • Jujutsu",
       "scale": "anti-unidade",
-      "cost": 20,
-      "bonusPg": 14,
-      "healPct": 26,
-      "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 26% do HP Máximo em combate e limpa queimaduras.",
-      "mult": 1.18
+      "cost": 25,
+      "bonusPg": 8,
+      "healPct": 16,
+      "desc": "Multiplica energia negativa por si mesma gerando cura positiva: restaura 16% do HP Máximo em combate e limpa queimaduras.",
+      "mult": 1.02
     },
     {
       "id": "act_dominio_simples",
@@ -461,11 +461,11 @@
       "icon": "🌩️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 26,
-      "bonusPg": 20,
-      "pierce": 0.22,
+      "cost": 27,
+      "bonusPg": 16,
+      "pierce": 0.18,
       "desc": "Descarga divina invocada dos céus da Grécia: alto poder destrutivo capaz de rachar defesas fortificadas.",
-      "mult": 1.28
+      "mult": 1.2
     },
     {
       "id": "act_egide_atena",
@@ -473,12 +473,12 @@
       "icon": "🛡️",
       "universe": "Grécia • Divino",
       "scale": "anti-fortaleza",
-      "cost": 21,
-      "bonusPg": 12,
+      "cost": 25,
+      "bonusPg": 8,
       "duration": 3,
-      "shieldPct": 24,
-      "desc": "Escudo sagrado por 3 turnos: reduz 32% de todo dano recebido e sustenta a linha contra chefes.",
-      "mult": 1.16
+      "shieldPct": 16,
+      "desc": "Escudo sagrado por 3 turnos: reduz dano recebido com barreira sustentada contra golpes pesados e chefes.",
+      "mult": 1.04
     },
     {
       "id": "act_pacto_enxofre",
@@ -499,9 +499,9 @@
       "icon": "⚙️",
       "universe": "Cidade do Progresso",
       "scale": "anti-fortaleza",
-      "cost": 21,
-      "bonusPg": 23,
-      "pierce": 0.24,
+      "cost": 25,
+      "bonusPg": 18,
+      "pierce": 0.18,
       "desc": "Descarga combinada de magia refinada e engenharia pesada da metrópole."
     },
     {
@@ -547,10 +547,10 @@
       "icon": "🟣",
       "category": "MAGICA",
       "universe": "Kurushimu • Jujutsu",
-      "pg": 6,
-      "def": 4,
-      "hp": 14,
-      "desc": "Reveste o corpo em energia amaldiçoada densa (+9 PG, +6 Def, +14 HP)."
+      "pg": 4,
+      "def": 3,
+      "hp": 10,
+      "desc": "Reveste o corpo em energia amaldiçoada densa (+4 PG, +3 Def, +10 HP)."
     },
     {
       "id": "pas_fluxo_zona",
@@ -568,10 +568,10 @@
       "icon": "🏔️",
       "category": "COMBATE",
       "universe": "Shamium",
-      "pg": 8,
-      "def": 6,
-      "pierce": 0.08,
-      "desc": "Treino dos três pilares de Shamium (+8 PG, +6 Def, +8% Perfuração)."
+      "pg": 6,
+      "def": 4,
+      "pierce": 0.06,
+      "desc": "Treino dos três pilares de Shamium (+6 PG, +4 Def, +6% Perfuração)."
     },
     {
       "id": "pas_voto_grego",
@@ -601,10 +601,10 @@
       "icon": "🌋",
       "category": "COMBATE",
       "universe": "Dimensão X",
-      "hp": 16,
-      "def": 3,
-      "desc": "Vigor forjado nas cinzas das eras antigas (+26 HP, +7 Def).",
-      "pg": 6
+      "hp": 12,
+      "def": 2,
+      "desc": "Vigor forjado nas cinzas das eras antigas (+12 HP, +4 PG, +2 Def).",
+      "pg": 4
     },
     {
       "id": "pas_pele_maldicao",
@@ -648,10 +648,10 @@
       "category": "MAGICA",
       "universe": "Fissuras",
       "nx": 12,
-      "pg": 6,
-      "desc": "Ressonância contínua com o Nexus (+28 NX, +6 PG).",
-      "hp": 14,
-      "def": 3
+      "pg": 4,
+      "desc": "Ressonância contínua com o Nexus (+12 NX, +4 PG, +10 HP, +2 Def).",
+      "hp": 10,
+      "def": 2
     }
   ],
   "items": [
@@ -782,11 +782,11 @@
       "icon": "💍",
       "rarity": "B+",
       "universe": "Grécia • Athenas",
-      "nx": 12,
-      "def": 5,
-      "pg": 10,
-      "desc": "Símbolo da assembleia grega (+20 NX, +7 Def, +4 PG).",
-      "hp": 16
+      "nx": 10,
+      "def": 4,
+      "pg": 6,
+      "desc": "Símbolo da assembleia grega (+10 NX, +6 PG, +4 Def, +8 HP).",
+      "hp": 8
     },
     {
       "id": "it_implante_mk4",

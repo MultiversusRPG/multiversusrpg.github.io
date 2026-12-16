@@ -389,12 +389,12 @@
       "id": "p_passo",
       "name": "Reflexo Predatório",
       "tag": "evasiva",
-      "pgBonus": 6,
-      "defBonus": 4,
-      "desc": "+6 PG em Contra-Ataque/Coordenação e +4 Redução.",
-      "pg": 7,
-      "def": 3,
-      "hp": 8
+      "pgBonus": 5,
+      "defBonus": 3,
+      "desc": "+5 PG em Contra-Ataque/Coordenação, +4 PG base, +3 Redução.",
+      "pg": 4,
+      "def": 2,
+      "hp": 6
     },
     {
       "id": "p_circ",

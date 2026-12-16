@@ -5,72 +5,96 @@
       "universe": "Dragon Ball",
       "name": "Zenkai Saiyajin",
       "tag": "fisica",
-      "pgBonus": 9,
-      "defBonus": 5,
-      "desc": "Cada troca pesada eleva seu ímpeto (+9 PG e +5 Redução em trocas físicas)."
+      "pgBonus": 5,
+      "defBonus": 3,
+      "desc": "Cada troca pesada eleva seu ímpeto (+9 PG e +5 Redução em trocas físicas).",
+      "pg": 5,
+      "def": 3,
+      "hp": 10
     },
     {
       "id": "p_dbz_ki",
       "universe": "Dragon Ball",
       "name": "Sentido de Ki",
       "tag": "tatica",
-      "pgBonus": 7,
-      "defBonus": 6,
-      "desc": "Detecta a intenção do rival pelo fluxo de Ki (+7 PG e +6 Redução)."
+      "pgBonus": 4,
+      "defBonus": 3,
+      "desc": "Detecta a intenção do rival pelo fluxo de Ki (+7 PG e +6 Redução).",
+      "pg": 4,
+      "def": 3,
+      "nx": 12
     },
     {
       "id": "p_nar_sabio",
       "universe": "Naruto",
       "name": "Modo Sábio",
       "tag": "magica",
-      "pgBonus": 10,
-      "defBonus": 5,
-      "desc": "Absorve energia natural do ambiente (+10 PG e +5 Redução)."
+      "pgBonus": 5,
+      "defBonus": 3,
+      "desc": "Absorve energia natural do ambiente (+10 PG e +5 Redução).",
+      "pg": 5,
+      "def": 3,
+      "nx": 10
     },
     {
       "id": "p_nar_olho",
       "universe": "Naruto",
       "name": "Olho Copiador",
       "tag": "evasiva",
-      "pgBonus": 8,
-      "defBonus": 6,
-      "desc": "Antecipa contra-ataques e lê movimentos do alvo (+8 PG e +6 Redução)."
+      "pgBonus": 4,
+      "defBonus": 3,
+      "desc": "Antecipa contra-ataques e lê movimentos do alvo (+8 PG e +6 Redução).",
+      "pg": 4,
+      "def": 3,
+      "hp": 8
     },
     {
       "id": "p_ble_shunpo",
       "universe": "Bleach",
       "name": "Shunpo",
       "tag": "evasiva",
-      "pgBonus": 9,
-      "defBonus": 4,
-      "desc": "Deslocamento instantâneo em combate (+9 PG em manobras evasivas)."
+      "pgBonus": 5,
+      "defBonus": 3,
+      "desc": "Deslocamento instantâneo em combate (+9 PG em manobras evasivas).",
+      "pg": 5,
+      "def": 3,
+      "hp": 6
     },
     {
       "id": "p_ble_hierro",
       "universe": "Bleach",
       "name": "Hierro Espiritual",
       "tag": "fisica",
-      "pgBonus": 5,
-      "defBonus": 11,
-      "desc": "Pele condensada por pressão espiritual (+11 Redução Real e +5 PG)."
+      "pgBonus": 3,
+      "defBonus": 5,
+      "desc": "Pele condensada por pressão espiritual (+11 Redução Real e +5 PG).",
+      "pg": 3,
+      "def": 5,
+      "hp": 12
     },
     {
       "id": "p_op_borracha",
       "universe": "One Piece",
       "name": "Corpo Elástico",
       "tag": "fisica",
-      "pgBonus": 7,
-      "defBonus": 9,
-      "desc": "Absorve impactos físicos com elasticidade (+9 Redução e +7 PG)."
+      "pgBonus": 4,
+      "defBonus": 4,
+      "desc": "Absorve impactos físicos com elasticidade (+9 Redução e +7 PG).",
+      "pg": 4,
+      "def": 4,
+      "hp": 12
     },
     {
       "id": "p_op_vontade",
       "universe": "One Piece",
       "name": "Vontade do D.",
       "tag": "social",
-      "pgBonus": 9,
-      "defBonus": 5,
-      "desc": "Recusa cair sob pressão extrema (+9 PG e +5 Redução)."
+      "pgBonus": 5,
+      "defBonus": 3,
+      "desc": "Recusa cair sob pressão extrema (+9 PG e +5 Redução).",
+      "pg": 5,
+      "def": 3,
+      "hp": 10
     }
   ],
   "animeActives": [
