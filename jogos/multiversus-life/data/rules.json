@@ -383,7 +383,21 @@
       "desc": "+8 Redução Real e +4 PG em trocas físicas.",
       "hp": 22,
       "def": 6,
-      "pg": 3
+      "pg": 3,
+      "rpDesc": "Cicatrizes de treinos brutais endureceram seu corpo como ferro temperado nas ruas da Dimensão X.",
+      "effectText": "Vida: -15% perda de Saúde • Combate: +3 Def fixa.",
+      "tags": [
+        "fisica",
+        "barrier"
+      ],
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.15
+        },
+        "combat": {
+          "defFlat": 3
+        }
+      }
     },
     {
       "id": "p_passo",
@@ -394,7 +408,23 @@
       "desc": "+5 PG em Contra-Ataque/Coordenação, +4 PG base, +3 Redução.",
       "pg": 4,
       "def": 2,
-      "hp": 6
+      "hp": 6,
+      "rpDesc": "Seus pés reagem meio segundo antes do pensamento — instinto moldado por quem nunca pôde errar uma esquiva.",
+      "effectText": "Vida: +12% Atletismo nos ciclos • Guerra: -2% Exposição noturna.",
+      "tags": [
+        "stealth",
+        "fisica"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "atletismo": 0.12
+          }
+        },
+        "war": {
+          "nightExposureMod": -2
+        }
+      }
     },
     {
       "id": "p_circ",
@@ -405,7 +435,23 @@
       "desc": "+8 PG em golpes de Poder/Arcanismo.",
       "pg": 5,
       "nx": 22,
-      "hp": 10
+      "hp": 10,
+      "rpDesc": "Seus circuitos internos conduzem Energia Nexus sem desperdício, como se ressoassem discretamente com A Raiz.",
+      "effectText": "Vida: +12% Arcanismo • Combate: -2 custo de NX em Ativas.",
+      "tags": [
+        "nexus",
+        "magica"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.12
+          }
+        },
+        "combat": {
+          "costFlatDelta": -2
+        }
+      }
     },
     {
       "id": "p_olho",
@@ -416,7 +462,24 @@
       "desc": "+7 PG e ajuda na penetração de defesa.",
       "pg": 6,
       "def": 2,
-      "hp": 10
+      "hp": 10,
+      "rpDesc": "Um olhar frio capaz de enxergar a falha de postura antes mesmo de o adversário levantar a guarda.",
+      "effectText": "Guerra: +4% Info • Combate: +10% dano contra alvos abaixo de 35% HP.",
+      "tags": [
+        "stealth",
+        "blade"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 4
+        },
+        "combat": {
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.1
+          }
+        }
+      }
     },
     {
       "id": "p_aura",
@@ -427,7 +490,26 @@
       "desc": "+5 PG e +5 Redução por pressão psicológica.",
       "pg": 6,
       "hp": 14,
-      "def": 3
+      "def": 3,
+      "rpDesc": "Sua simples presença pesa no ambiente, forçando rivais indecisos a recuar um passo antes do combate começar.",
+      "effectText": "Vida: +12% Vontade • Combate: +1▲ automático abaixo de 40% HP.",
+      "tags": [
+        "dragon",
+        "seal"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "vontade": 0.12
+          }
+        },
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     }
   ],
   "actives": [
@@ -441,7 +523,18 @@
       "bonusPg": 18,
       "penetration": 0.2,
       "desc": "Golpe focado Anti-Unidade. Perfura 20% da redução do alvo.",
-      "cost": 23
+      "cost": 23,
+      "rpDesc": "Técnica clássica dos duelistas da Dimensão X: concentra todo o peso do corpo em um único ponto para rasgar guardas fechadas.",
+      "effectText": "Combate: +20% Quebra-Guarda contra alvos em Defesa/Recuo.",
+      "tags": [
+        "blade",
+        "fisica"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.2
+        }
+      }
     },
     {
       "id": "a_ruptura",
@@ -453,7 +546,20 @@
       "bonusPg": 18,
       "penetration": 0.3,
       "desc": "Impacto Anti-Fortaleza pesado. Estilhaça barreiras e guardas.",
-      "cost": 24
+      "cost": 24,
+      "rpDesc": "Disparo bruto usado para derrubar muralhas de contenção no Lobby; faz o ar tremer antes mesmo do impacto.",
+      "effectText": "Combate: +30% Quebra-Guarda e aplica Pressão (▼) no rival.",
+      "tags": [
+        "beam",
+        "nexus"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.3,
+          "applyDebuffArrow": 1,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "a_varredura",
@@ -465,7 +571,20 @@
       "bonusPg": 18,
       "penetration": 0.1,
       "desc": "Onda Anti-Exército em área. Excelente contra múltiplos alvos.",
-      "cost": 24
+      "cost": 24,
+      "rpDesc": "Descarga em leque nascida de flutuações da Energia Nexus — varre o terreno sem deixar espaço para manobra.",
+      "effectText": "Combate: drena 5 NX do rival e aplica Pressão (▼).",
+      "tags": [
+        "nexus",
+        "fenda"
+      ],
+      "hooks": {
+        "active": {
+          "nxDrain": 5,
+          "applyDebuffArrow": 1,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "a_sobreguarda",
@@ -478,7 +597,20 @@
       "value": 16,
       "attr": "mente",
       "desc": "Duradoura (3 turnos): +16 Redução Real e regenera +4% HP por turno.",
-      "cost": 23
+      "cost": 23,
+      "rpDesc": "Um domo translúcido de Éter condensado que lembra os protocolos de sobrevivência dos primeiros convocados.",
+      "effectText": "Combate: ergue Barreira Ativa e devolve +4 NX ao ativar.",
+      "tags": [
+        "barrier",
+        "nexus"
+      ],
+      "hooks": {
+        "active": {
+          "shieldPct": 0.14,
+          "nxRefund": 4,
+          "cooldown": 2
+        }
+      }
     },
     {
       "id": "a_corrosao",
@@ -491,7 +623,21 @@
       "value": 6,
       "attr": "poder",
       "desc": "Duradoura (3 turnos): causa 6% de HP em queimadura por turno no alvo.",
-      "cost": 23
+      "cost": 23,
+      "rpDesc": "Chamas frias que não queimam apenas carne, mas corroem a própria estrutura de Energia Nexus do oponente.",
+      "effectText": "Combate: drena 6 NX do alvo e causa +15% de dano de Execução (<35% HP).",
+      "tags": [
+        "magica",
+        "fenda"
+      ],
+      "hooks": {
+        "active": {
+          "nxDrain": 6,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.15,
+          "cooldown": 2
+        }
+      }
     }
   ]
 }

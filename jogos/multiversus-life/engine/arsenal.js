@@ -73,6 +73,16 @@ window.MVLife.Arsenal = (() => {
     return pills.length ? `<div class="ar-pills">${pills.join("")}</div>` : "";
   }
 
+  function buildEffectLineHtml(obj) {
+    if (!obj?.effectText) return "";
+    return `<div class="ar-fx" style="margin-top:4px;font-size:10.5px;color:#7dd3fc;line-height:1.3;">✨ ${obj.effectText}</div>`;
+  }
+  function buildTipBodyHtml(obj, fallbackDesc) {
+    const rp = obj?.rpDesc ? `<p style="font-style:italic;color:#cbd5e1;margin-bottom:4px;">"${obj.rpDesc}"</p>` : "";
+    const fx = obj?.effectText ? `<p style="color:#7dd3fc;font-weight:600;margin-bottom:4px;">✨ ${obj.effectText}</p>` : "";
+    return `${rp}${fx}<p>${obj?.desc || fallbackDesc}</p>`;
+  }
+
   function buildItemsSectionHtml(run) {
     const items = run?.acquiredItems || [];
     if (!items.length) {
@@ -87,9 +97,10 @@ window.MVLife.Arsenal = (() => {
         </div>
         ${it.universe ? `<div class="ar-sub">${it.universe}</div>` : ""}
         ${buildStatPills(it)}
+        ${buildEffectLineHtml(it)}
         <div class="ar-tip">
           <b>${it.icon || "🎒"} ${it.name} (${it.rarity || it.rank || "B"})</b>
-          <p>${it.desc || "Relíquia equipada para a Guerra do Lobby."}</p>
+          ${buildTipBodyHtml(it, "Relíquia equipada para a Guerra do Lobby.")}
         </div>
       </div>`;
     }).join("")}</div>`;
@@ -109,9 +120,10 @@ window.MVLife.Arsenal = (() => {
         </div>
         <div class="ar-sub">${a.universe || "Dimensão X"}${a.scale ? " • " + a.scale : ""}</div>
         ${buildStatPills(a)}
+        ${buildEffectLineHtml(a)}
         <div class="ar-tip">
           <b>${a.icon || "⚡"} ${a.name} (Rank ${a.rank || "B"})</b>
-          <p>${a.desc || "Habilidade ativa de combate."}</p>
+          ${buildTipBodyHtml(a, "Habilidade ativa de combate.")}
         </div>
       </div>`;
     }).join("")}</div>`;
@@ -131,7 +143,7 @@ window.MVLife.Arsenal = (() => {
         ${buildStatPills(p)}
         <div class="ar-tip">
           <b>${p.icon || "✨"} ${p.name}</b>
-          <p>${p.desc || "Habilidade passiva permanente."}</p>
+          ${buildTipBodyHtml(p, "Habilidade passiva permanente.")}
         </div>
       </div>`;
     }).join("")}</div>`;

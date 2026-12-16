@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.11 — Teleporte Grátis Real, Ações Livres em Combate & Fuga de Joias",
+  "version": "Beta v2.10.12 — Rework RP & Efeitos Únicos de Todo o Arsenal (81 Peças)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.12",
+      "date": "16/12/2026",
+      "title": "Rework RP & Efeitos Únicos de Todo o Arsenal (81 Peças)",
+      "changes": [
+        "Adicionados rpDesc (lore temática), effectText (resumo de build) e hooks únicos do SystemEffects em todos os 81 Itens, Passivas e Habilidades Ativas (rules, pack-d, expansion e arsenal-final) preservando 100% dos atributos numéricos balanceados.",
+        "Atualizado engine/arsenal.js para exibir o efeito único direto nos cards e o texto de RP em itálico nos tooltips."
+      ]
+    },
     {
       "id": "v2.10.11",
       "date": "16/12/2026",

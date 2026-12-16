@@ -113,7 +113,9 @@
         "life": {
           "saudeProtect": 0.2
         }
-      }
+      },
+      "rpDesc": "Cantil de liga leve distribuído a recrutas na Dimensão X — simples, confiável e indispensável em rotinas puxadas.",
+      "effectText": "Vida: -20% perda de Saúde em treinos e eventos."
     },
     {
       "id": "it_fin_visor_cpjaur",
@@ -133,7 +135,9 @@
           "infoGainBonus": 6,
           "nightExposureMod": -2
         }
-      }
+      },
+      "rpDesc": "Lente de varredura silenciosa confiscada de um posto avançado da CPJAUR.",
+      "effectText": "Guerra: +6% Info e -2% Exposição noturna."
     },
     {
       "id": "it_fin_nucleo_fenda",
@@ -148,7 +152,9 @@
       "pg": 14,
       "nx": 22,
       "effectId": "fx_nexus_overclock",
-      "desc": "Condensador dimensional que barateia técnicas e amplifica finalizações (+14 PG, +22 NX, -3 custo NX)."
+      "desc": "Condensador dimensional que barateia técnicas e amplifica finalizações (+14 PG, +22 NX, -3 custo NX).",
+      "rpDesc": "Fragmento estável coletado à beira de uma Fenda Silenciosa; zumbe sempre que você prepara uma técnica.",
+      "effectText": "Combate: -3 custo de NX e +12% dano contra alvos feridos (<35% HP)."
     }
   ],
   "passives": [
@@ -169,7 +175,9 @@
         "war": {
           "nightExposureMod": -2
         }
-      }
+      },
+      "rpDesc": "Hábito de quem aprendeu a atravessar becos vigiados sem acordar nem os sensores mais sensíveis.",
+      "effectText": "Guerra: -2% Exposição noturna."
     },
     {
       "id": "pas_fin_fluxo_frio",
@@ -193,7 +201,9 @@
         "combat": {
           "nxOnDefend": 6
         }
-      }
+      },
+      "rpDesc": "Respiração ritmada que transforma a defensiva em momento de recarga de Energia Nexus.",
+      "effectText": "Vida: +15% Arcanismo • Combate: +6 NX ao Defender."
     },
     {
       "id": "pas_fin_vontade_inabalavel",
@@ -209,7 +219,9 @@
       "hp": 24,
       "def": 6,
       "effectId": "fx_iron_will",
-      "desc": "Recusa-se a cair quando a luta aperta (+24 HP, +6 Def e +1▲ automático abaixo de 40% HP)."
+      "desc": "Recusa-se a cair quando a luta aperta (+24 HP, +6 Def e +1▲ automático abaixo de 40% HP).",
+      "rpDesc": "Postura ensinada pelos veteranos da D.R.A.G.O.N.: quando o corpo falha, a vontade assume o comando.",
+      "effectText": "Combate: +1▲ automático abaixo de 40% HP e +4 Def fixa."
     }
   ],
   "freeActions": [
@@ -284,7 +296,9 @@
           "breakGuard": 0.35,
           "cooldown": 1
         }
-      }
+      },
+      "rpDesc": "Ataque direto de ombro e peso total projetado para punir quem tenta se esconder atrás da defesa.",
+      "effectText": "Combate: +35% Quebra-Guarda contra Defesa/Recuo (Recarga: 1t)."
     },
     {
       "id": "act_fin_sifao_eter",
@@ -307,7 +321,9 @@
           "nxRefund": 6,
           "cooldown": 2
         }
-      }
+      },
+      "rpDesc": "Um toque arcano que inverte o fluxo do choque, arrancando Energia Nexus do rival para o seu núcleo.",
+      "effectText": "Combate: drena 10 NX do rival e recupera +6 NX (Recarga: 2t)."
     },
     {
       "id": "act_fin_colapso_horizonte",
@@ -333,7 +349,9 @@
           "applyDebuffArrow": 1,
           "cooldown": 3
         }
-      }
+      },
+      "rpDesc": "Técnica rara nascida do estudo da Coroa de Karsus: dobra a linha do horizonte sobre o inimigo sem deixar rota de fuga.",
+      "effectText": "Combate: +45% Quebra-Guarda, +30% Execução (<35% HP) e Pressão (▼)."
     }
   ]
 }

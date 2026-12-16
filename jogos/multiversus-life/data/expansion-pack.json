@@ -10,7 +10,26 @@
       "desc": "Cada troca pesada eleva seu ímpeto (+9 PG e +5 Redução em trocas físicas).",
       "pg": 5,
       "def": 3,
-      "hp": 10
+      "hp": 10,
+      "rpDesc": "Cada batalha levada ao limite reescreve seu corpo para voltar ainda mais perigoso na troca seguinte.",
+      "effectText": "Vida: +15% Atletismo • Combate: +1▲ automático abaixo de 40% HP.",
+      "tags": [
+        "fisica",
+        "dragon"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "atletismo": 0.15
+          }
+        },
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     },
     {
       "id": "p_dbz_ki",
@@ -22,7 +41,21 @@
       "desc": "Detecta a intenção do rival pelo fluxo de Ki (+7 PG e +6 Redução).",
       "pg": 4,
       "def": 3,
-      "nx": 12
+      "nx": 12,
+      "rpDesc": "Você não precisa ver o rival para saber onde ele está — a assinatura de energia entrega intenção e distância.",
+      "effectText": "Guerra: +5% Info • Combate: +5 NX ao Defender.",
+      "tags": [
+        "nexus",
+        "stealth"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 5
+        },
+        "combat": {
+          "nxOnDefend": 5
+        }
+      }
     },
     {
       "id": "p_nar_sabio",
@@ -34,7 +67,21 @@
       "desc": "Absorve energia natural do ambiente (+10 PG e +5 Redução).",
       "pg": 5,
       "def": 3,
-      "nx": 10
+      "nx": 10,
+      "rpDesc": "Ao harmonizar corpo e energia natural do ambiente, suas técnicas consomem menos e batem com mais peso.",
+      "effectText": "Guerra: +15% regen • Combate: -2 custo de NX em Ativas.",
+      "tags": [
+        "magica",
+        "nexus"
+      ],
+      "hooks": {
+        "war": {
+          "regenMult": 1.15
+        },
+        "combat": {
+          "costFlatDelta": -2
+        }
+      }
     },
     {
       "id": "p_nar_olho",
@@ -46,7 +93,24 @@
       "desc": "Antecipa contra-ataques e lê movimentos do alvo (+8 PG e +6 Redução).",
       "pg": 4,
       "def": 3,
-      "hp": 8
+      "hp": 8,
+      "rpDesc": "Seus olhos gravam o ritmo muscular do oponente, antecipando golpes antes que se completem.",
+      "effectText": "Guerra: +5% Info • Combate: +10% dano contra alvos feridos.",
+      "tags": [
+        "stealth",
+        "blade"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 5
+        },
+        "combat": {
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.1
+          }
+        }
+      }
     },
     {
       "id": "p_ble_shunpo",
@@ -58,7 +122,23 @@
       "desc": "Deslocamento instantâneo em combate (+9 PG em manobras evasivas).",
       "pg": 5,
       "def": 3,
-      "hp": 6
+      "hp": 6,
+      "rpDesc": "Um único passo que comprime distância num piscar de olhos — ideal para emboscadas e recuos limpos.",
+      "effectText": "Guerra: -4% Exposição noturna • Vida: +12% Atletismo.",
+      "tags": [
+        "stealth",
+        "shadow"
+      ],
+      "hooks": {
+        "war": {
+          "nightExposureMod": -4
+        },
+        "life": {
+          "focusBonus": {
+            "atletismo": 0.12
+          }
+        }
+      }
     },
     {
       "id": "p_ble_hierro",
@@ -70,7 +150,21 @@
       "desc": "Pele condensada por pressão espiritual (+11 Redução Real e +5 PG).",
       "pg": 3,
       "def": 5,
-      "hp": 12
+      "hp": 12,
+      "rpDesc": "Pressão espiritual condensada na superfície da pele até lâminas comuns ricochetearem em faíscas.",
+      "effectText": "Vida: -15% perda de Saúde • Combate: +5 Def fixa.",
+      "tags": [
+        "barrier",
+        "fisica"
+      ],
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.15
+        },
+        "combat": {
+          "defFlat": 5
+        }
+      }
     },
     {
       "id": "p_op_borracha",
@@ -82,7 +176,21 @@
       "desc": "Absorve impactos físicos com elasticidade (+9 Redução e +7 PG).",
       "pg": 4,
       "def": 4,
-      "hp": 12
+      "hp": 12,
+      "rpDesc": "Impactos contundentes simplesmente se dissipam na elasticidade absurda do seu corpo.",
+      "effectText": "Vida: -20% perda de Saúde • Combate: +4 Def fixa.",
+      "tags": [
+        "fisica",
+        "barrier"
+      ],
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2
+        },
+        "combat": {
+          "defFlat": 4
+        }
+      }
     },
     {
       "id": "p_op_vontade",
@@ -94,7 +202,26 @@
       "desc": "Recusa cair sob pressão extrema (+9 PG e +5 Redução).",
       "pg": 5,
       "def": 3,
-      "hp": 10
+      "hp": 10,
+      "rpDesc": "Um sorriso teimoso diante do impossível — mesmo quando tudo parece perdido, sua vontade se recusa a quebrar.",
+      "effectText": "Vida: +15% Vontade • Combate: +1▲ automático abaixo de 40% HP.",
+      "tags": [
+        "dragon",
+        "seal"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "vontade": 0.15
+          }
+        },
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     }
   ],
   "animeActives": [
@@ -108,7 +235,21 @@
       "attr": "poder",
       "bonusPg": 24,
       "penetration": 0.25,
-      "desc": "Feixe concentrado de Ki (Anti-Fortaleza). Escalável de C a MV."
+      "desc": "Feixe concentrado de Ki (Anti-Fortaleza). Escalável de C a MV.",
+      "rpDesc": "As mãos se fecham na cintura e a energia azul concentra-se num ponto cegante — um clássico eco do Universo Nexus.",
+      "effectText": "Combate: +30% Quebra-Guarda e +18% Execução (<35% HP).",
+      "tags": [
+        "beam",
+        "nexus"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.3,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.18,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "a_dbz_genki",
@@ -120,7 +261,21 @@
       "attr": "poder",
       "bonusPg": 30,
       "penetration": 0.2,
-      "desc": "Esfera de energia coletiva (Anti-Exército). Impacto devastador."
+      "desc": "Esfera de energia coletiva (Anti-Exército). Impacto devastador.",
+      "rpDesc": "Uma esfera luminosa alimentada pela vitalidade ao redor — pesada, lenta de erguer, mas devastadora ao descer.",
+      "effectText": "Combate: +40% Quebra-Guarda, aplica Pressão (▼) e drena 8 NX.",
+      "tags": [
+        "beam",
+        "dragon"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.4,
+          "applyDebuffArrow": 1,
+          "nxDrain": 8,
+          "cooldown": 3
+        }
+      }
     },
     {
       "id": "a_nar_rasengan",
@@ -132,7 +287,20 @@
       "attr": "coordenacao",
       "bonusPg": 19,
       "penetration": 0.22,
-      "desc": "Esfera espiral de chakra (Anti-Unidade). Perfura 28% da guarda."
+      "desc": "Esfera espiral de chakra (Anti-Unidade). Perfura 28% da guarda.",
+      "rpDesc": "Esfera de energia girando em múltiplas direções na palma da mão, feita para moer defesas ao contato.",
+      "effectText": "Combate: +28% Quebra-Guarda e devolve +4 NX pelo giro limpo.",
+      "tags": [
+        "fisica",
+        "nexus"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.28,
+          "nxRefund": 4,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "a_nar_susanoo",
@@ -145,7 +313,20 @@
       "effectType": "buff_def",
       "value": 24,
       "attr": "mente",
-      "desc": "Duradoura (3t): ergue aura espiritual (+20 Redução, cura e impacto inicial)."
+      "desc": "Duradoura (3t): ergue aura espiritual (+20 Redução, cura e impacto inicial).",
+      "rpDesc": "Um colosso espectral de chakra se ergue ao redor do usuário, transformando defesa em intimidação pura.",
+      "effectText": "Combate: ergue Barreira Ativa pesada e aplica Pressão (▼).",
+      "tags": [
+        "barrier",
+        "seal"
+      ],
+      "hooks": {
+        "active": {
+          "shieldPct": 0.22,
+          "applyDebuffArrow": 1,
+          "cooldown": 3
+        }
+      }
     },
     {
       "id": "a_ble_getsuga",
@@ -157,7 +338,21 @@
       "attr": "corpo",
       "bonusPg": 23,
       "penetration": 0.22,
-      "desc": "Corte lunar de Reiatsu concentrada (Anti-Unidade)."
+      "desc": "Corte lunar de Reiatsu concentrada (Anti-Unidade).",
+      "rpDesc": "A lâmina bebe a pressão espiritual do portador e a arremessa em um crescente afiado que rasga o horizonte.",
+      "effectText": "Combate: +25% Quebra-Guarda e +18% Execução (<35% HP).",
+      "tags": [
+        "blade",
+        "beam"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.25,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.18,
+          "cooldown": 1
+        }
+      }
     },
     {
       "id": "a_ble_bankai",
@@ -170,7 +365,20 @@
       "effectType": "dot",
       "value": 10,
       "attr": "poder",
-      "desc": "Duradoura (3t): pressão espiritual contínua (impacto inicial + 8% HP/turno)."
+      "desc": "Duradoura (3t): pressão espiritual contínua (impacto inicial + 8% HP/turno).",
+      "rpDesc": "A liberação final da alma da espada: o ar fica denso e cada segundo sob sua aura esmaga a resistência rival.",
+      "effectText": "Combate: aplica Pressão (▼) e drena 8 NX do alvo.",
+      "tags": [
+        "blade",
+        "fenda"
+      ],
+      "hooks": {
+        "active": {
+          "applyDebuffArrow": 1,
+          "nxDrain": 8,
+          "cooldown": 3
+        }
+      }
     },
     {
       "id": "a_op_gear",
@@ -182,7 +390,20 @@
       "attr": "corpo",
       "bonusPg": 25,
       "penetration": 0.2,
-      "desc": "Aceleração sanguínea brutal (Anti-Unidade) com golpe esmagador."
+      "desc": "Aceleração sanguínea brutal (Anti-Unidade) com golpe esmagador.",
+      "rpDesc": "O sangue ferve em alta pressão e vapor escapa da pele — um salto explosivo de velocidade e impacto direto.",
+      "effectText": "Combate: +25% Quebra-Guarda e devolve +5 NX pelo ritmo acelerado.",
+      "tags": [
+        "fisica",
+        "dragon"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.25,
+          "nxRefund": 5,
+          "cooldown": 2
+        }
+      }
     },
     {
       "id": "a_op_haki_corte",
@@ -194,7 +415,20 @@
       "attr": "sentidos",
       "bonusPg": 19,
       "penetration": 0.2,
-      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 20% da redução."
+      "desc": "Corte revestido de Haki (Anti-Fortaleza). Ignora 20% da redução.",
+      "rpDesc": "Vontade pura revestindo o golpe em relâmpagos negros — atravessa armaduras e dobra rivais hesitantes.",
+      "effectText": "Combate: +35% Quebra-Guarda e aplica Pressão (▼).",
+      "tags": [
+        "blade",
+        "dragon"
+      ],
+      "hooks": {
+        "active": {
+          "breakGuard": 0.35,
+          "applyDebuffArrow": 1,
+          "cooldown": 2
+        }
+      }
     }
   ],
   "animeTechniques": [
@@ -261,7 +495,21 @@
       "pg": 10,
       "hp": 28,
       "def": 6,
-      "nx": 14
+      "nx": 14,
+      "rpDesc": "Pequeno grão verde guardado com zelo absoluto — dizem que basta um para devolver o vigor de dias inteiros.",
+      "effectText": "Vida: -20% perda de Saúde • Guerra: +20% regeneração no descanso.",
+      "tags": [
+        "barrier",
+        "fisica"
+      ],
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2
+        },
+        "war": {
+          "regenMult": 1.2
+        }
+      }
     },
     {
       "id": "it_scouter",
@@ -276,7 +524,23 @@
       "pg": 7,
       "hp": 12,
       "def": 3,
-      "nx": 8
+      "nx": 8,
+      "rpDesc": "Lente ocular barulhenta que mede a pressão do inimigo em segundos (antes de explodir se o rival for forte demais).",
+      "effectText": "Guerra: +6% Info em investigações • Vida: +10% Experiência.",
+      "tags": [
+        "cpjaur",
+        "stealth"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 6
+        },
+        "life": {
+          "focusBonus": {
+            "experiencia": 0.1
+          }
+        }
+      }
     },
     {
       "id": "it_kunai_selo",
@@ -291,7 +555,21 @@
       "pg": 13,
       "hp": 14,
       "def": 5,
-      "nx": 12
+      "nx": 12,
+      "rpDesc": "Lâmina marcada com selos de deslocamento no cabo — perfeita para sumir do radar quando o cerco fecha.",
+      "effectText": "Guerra: -3% Exposição noturna • Combate: +5 NX ao Defender.",
+      "tags": [
+        "blade",
+        "shadow"
+      ],
+      "hooks": {
+        "war": {
+          "nightExposureMod": -3
+        },
+        "combat": {
+          "nxOnDefend": 5
+        }
+      }
     },
     {
       "id": "it_pergaminho",
@@ -306,7 +584,23 @@
       "pg": 17,
       "hp": 22,
       "def": 6,
-      "nx": 24
+      "nx": 24,
+      "rpDesc": "Rolo lacrado com tinta antiga carregando segredos que ninguém deveria ler sem preparo de Energia Nexus.",
+      "effectText": "Vida: +15% Arcanismo • Combate: -3 custo de NX em Ativas.",
+      "tags": [
+        "magica",
+        "seal"
+      ],
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.15
+          }
+        },
+        "combat": {
+          "costFlatDelta": -3
+        }
+      }
     },
     {
       "id": "it_zanpakuto",
@@ -321,7 +615,22 @@
       "pg": 14,
       "hp": 16,
       "def": 5,
-      "nx": 10
+      "nx": 10,
+      "rpDesc": "Espada espiritual que sussurra o próprio nome apenas para quem aprende a ouvir a própria alma em combate.",
+      "effectText": "Combate: +8% PG e +10% dano contra alvos abaixo de 35% HP.",
+      "tags": [
+        "blade",
+        "nexus"
+      ],
+      "hooks": {
+        "combat": {
+          "pgPct": 0.08,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.1
+          }
+        }
+      }
     },
     {
       "id": "it_mascara_vizard",
@@ -336,7 +645,22 @@
       "pg": 19,
       "hp": 26,
       "def": 7,
-      "nx": 16
+      "nx": 16,
+      "rpDesc": "Fragmento ósseo que desperta um instinto selvagem quando o usuário sangra — poder bruto em troca de calma.",
+      "effectText": "Combate: +1▲ automático abaixo de 40% HP e +8% PG.",
+      "tags": [
+        "fenda",
+        "shadow"
+      ],
+      "hooks": {
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          },
+          "pgPct": 0.08
+        }
+      }
     },
     {
       "id": "it_fruta_menor",
@@ -351,7 +675,22 @@
       "pg": 18,
       "hp": 30,
       "def": 8,
-      "nx": 18
+      "nx": 18,
+      "rpDesc": "Fruta espiralada de gosto horrível que reescreve o corpo de quem a morde com uma anomalia permanente.",
+      "effectText": "Vida: -15% perda de Saúde • Combate: +5 Def fixa e +6% PG.",
+      "tags": [
+        "fisica",
+        "fenda"
+      ],
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.15
+        },
+        "combat": {
+          "defFlat": 5,
+          "pgPct": 0.06
+        }
+      }
     },
     {
       "id": "it_log_pose",
@@ -366,7 +705,19 @@
       "pg": 6,
       "hp": 16,
       "def": 4,
-      "nx": 10
+      "nx": 10,
+      "rpDesc": "Bússola de vidro que aponta sempre para o próximo destino seguro mesmo quando o mapa do Lobby entra em caos.",
+      "effectText": "Guerra: +5% Info e -2% Exposição noturna.",
+      "tags": [
+        "stealth",
+        "dragon"
+      ],
+      "hooks": {
+        "war": {
+          "infoGainBonus": 5,
+          "nightExposureMod": -2
+        }
+      }
     }
   ],
   "regionalStarters": {
