@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.7.6 — Minimização de Eventos, Escolhas sem Spoiler Numérico & Vocabulário Autoral",
-  "updatedAt": "2026-12-15",
+  "version": "Beta v2.7.7 — Fila de Eventos e Ritmo de Leitura da Crônica",
+  "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.7.7",
+      "date": "16/12/2026",
+      "title": "Fila de Eventos e Ritmo de Leitura da Crônica",
+      "changes": [
+        "Encruzilhadas geradas ao concluir um evento da Guerra agora entram em uma fila e só abrem após a mensagem de resultado ser revelada e ter uma pausa de leitura.",
+        "O cronômetro de revelação do chat persiste entre re-renderizações; o ciclo aguarda a conclusão da mensagem e uma pausa adicional antes de avançar, inclusive nas velocidades altas."
+      ]
+    },
     {
       "id": "v2.7.6",
       "date": "15/12/2026",

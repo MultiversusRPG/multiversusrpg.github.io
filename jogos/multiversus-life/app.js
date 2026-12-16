@@ -639,6 +639,10 @@
   let featuredMessageTimer = null;
   let featuredMessageKey = "";
   let featuredMessageVisible = 0;
+  let featuredMessageText = "";
+  let featuredMessageStartedAt = 0;
+  let queuedEventTimer = null;
+  let queuedEventTimerKey = "";
 
   function getLatestRunMessageText(state) {
     return state?.chronicle?.[0]?.text || state?.log?.[state.log.length - 1] || "Início da jornada.";
@@ -651,38 +655,75 @@
     }
   }
 
+  function clearQueuedEventTimer() {
+    if (queuedEventTimer) {
+      clearTimeout(queuedEventTimer);
+      queuedEventTimer = null;
+    }
+    queuedEventTimerKey = "";
+  }
+
+  function scheduleQueuedEvent(state, latest) {
+    if (!state || state.pendingEvent || !state.pendingEventQueue?.length) {
+      clearQueuedEventTimer();
+      return;
+    }
+    const queued = state.pendingEventQueue[0];
+    const message = String(latest?.text || getLatestRunMessageText(state));
+    const key = `${state.phase}|${latest?.meta || ""}|${message}|${queued.id || queued.renderedText || ""}`;
+    if (queuedEventTimer && queuedEventTimerKey === key) return;
+    clearQueuedEventTimer();
+    queuedEventTimerKey = key;
+    const scheduledState = state;
+    queuedEventTimer = setTimeout(() => {
+      queuedEventTimer = null;
+      queuedEventTimerKey = "";
+      if (RUN !== scheduledState || RUN.pendingEvent || !RUN.pendingEventQueue?.length) return;
+      RUN = window.MVLife.Run.releaseQueuedEvent(RUN);
+      renderRunStage();
+    }, window.MVLife.Run.getNarrativeReadDelayMs(message));
+  }
+
   function animateFeaturedMessage(state, latest) {
-    const node = document.getElementById("run-featured-text");
-    if (!node) return;
     const text = String(latest?.text || "");
     const key = `${latest?.meta || ""}\u0000${text}\u0000${(latest?.chips || []).join("\u0000")}`;
     const isNewMessage = key !== featuredMessageKey;
-    clearFeaturedMessageTimer();
     if (isNewMessage) {
       featuredMessageKey = key;
       featuredMessageVisible = 0;
+      featuredMessageText = text;
+      featuredMessageStartedAt = Date.now();
     }
 
+    const node = document.getElementById("run-featured-text");
+    if (!node) return;
     node.textContent = text.slice(0, featuredMessageVisible);
-    if (featuredMessageVisible >= text.length) return;
-    const revealMs = window.MVLife.Run.getNarrativeRevealMs(text);
-    const startedAt = Date.now() - Math.floor((featuredMessageVisible / Math.max(1, text.length)) * revealMs);
+    if (featuredMessageVisible >= text.length) {
+      node.classList.remove("is-typing");
+      clearFeaturedMessageTimer();
+      return;
+    }
     node.classList.add("is-typing");
-    featuredMessageTimer = setInterval(() => {
-      if (!document.contains(node)) {
-        clearFeaturedMessageTimer();
-        return;
-      }
-      const nextVisible = Math.min(text.length, Math.floor(((Date.now() - startedAt) / revealMs) * text.length));
-      if (nextVisible > featuredMessageVisible) {
-        featuredMessageVisible = nextVisible;
-        node.textContent = text.slice(0, featuredMessageVisible);
-      }
-      if (featuredMessageVisible >= text.length) {
-        clearFeaturedMessageTimer();
-        node.classList.remove("is-typing");
-      }
-    }, 32);
+    if (!featuredMessageTimer) {
+      featuredMessageTimer = setInterval(() => {
+        const activeNode = document.getElementById("run-featured-text");
+        if (!activeNode) {
+          clearFeaturedMessageTimer();
+          return;
+        }
+        const activeText = featuredMessageText;
+        const revealMs = window.MVLife.Run.getNarrativeRevealMs(activeText);
+        const nextVisible = Math.min(activeText.length, Math.floor(((Date.now() - featuredMessageStartedAt) / revealMs) * activeText.length));
+        if (nextVisible > featuredMessageVisible) {
+          featuredMessageVisible = nextVisible;
+          activeNode.textContent = activeText.slice(0, featuredMessageVisible);
+        }
+        if (featuredMessageVisible >= activeText.length) {
+          clearFeaturedMessageTimer();
+          activeNode.classList.remove("is-typing");
+        }
+      }, 32);
+    }
 
     if (isNewMessage && !state.pendingEvent && (state.phase === "adventure_day" || state.phase === "adventure_night")) {
       const featured = document.getElementById("run-featured");
@@ -1177,8 +1218,11 @@
     if (!RUN) {
       stopTimeline();
       clearFeaturedMessageTimer();
+      clearQueuedEventTimer();
       featuredMessageKey = "";
       featuredMessageVisible = 0;
+      featuredMessageText = "";
+      featuredMessageStartedAt = 0;
       runStage.innerHTML = `<p style="color:var(--muted);margin-bottom:12px;">Nenhuma run em andamento. Use <strong>▶ Teste Real</strong> ou clique em <strong>🆕 Nova Run</strong> acima para começar do Ano 1!</p>`;
       return;
     }
@@ -1747,6 +1791,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       </div>
     `;
     animateFeaturedMessage(RUN, latest);
+    scheduleQueuedEvent(RUN, latest);
 
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {

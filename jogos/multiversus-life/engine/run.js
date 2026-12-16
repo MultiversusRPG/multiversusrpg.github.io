@@ -1,6 +1,7 @@
 window.MVLife = window.MVLife || {};
 
 window.MVLife.Run = (() => {
+  const NARRATIVE_READ_PAUSE_MS = 1200;
   const choiceAmountPattern = /([+−-])\s*(\d+(?:[.,]\d+)?\s*[kK]?)\s*(%(?:\s*(?:HP(?:\s*\/\s*NX)?|Nexus|NX|Info|Sa[uú]de|Exposi[cç][aã]o|Cartaz|Patente|D\.R\.A\.G\.O\.N\.?))?|Unidades?|Uni\b|HP\b|Sa[uú]de\b|Nexus\b|NX\b|Info\b|Exposi[cç][aã]o\b|Afinidade\b|Amizade\b|Selo\s+de\s+Comando\b|Selos?\b|Patente\b|D\.R\.A\.G\.O\.N\.?|PG\b|Def(?:esa)?\b|Arcanismo\b|Experi[eê]ncia\b|Vontade\b|Atletismo\b|Setinhas?\b|Cartaz\b|Rel[ií]quia\b|Unidade\b|Item\b|Faixa\b|Arc\b|Atl\b|Exp\b|Von\b|Ami\b)?/gi;
 
   function describeChoiceAmount(sign, unit, source, offset, matchLength) {
@@ -959,7 +960,11 @@ window.MVLife.Run = (() => {
   function getCycleDisplayMs(message, speed = 1) {
     const multiplier = Number(speed) || 1;
     const baseMs = multiplier >= 8 ? 170 : (multiplier >= 4 ? 450 : (multiplier >= 2 ? 950 : 1800));
-    return Math.max(baseMs, getNarrativeRevealMs(message) + 350);
+    return Math.max(baseMs, getNarrativeReadDelayMs(message));
+  }
+
+  function getNarrativeReadDelayMs(message) {
+    return getNarrativeRevealMs(message) + NARRATIVE_READ_PAUSE_MS;
   }
 
 
@@ -1189,7 +1194,7 @@ window.MVLife.Run = (() => {
       if (!window.MVLife._SIM_MODE && !state._isSim && state.crossroadsDay !== state.day && !state.pendingEvent && window.MVLife?.WarNarrative?.buildWarCrossroadsEvent && Math.random() < 0.65) {
         state.crossroadsDay = state.day;
         state.warPeriod = "tarde";
-        state.pendingEvent = window.MVLife.WarNarrative.buildWarCrossroadsEvent(state);
+        queuePendingEvent(state, window.MVLife.WarNarrative.buildWarCrossroadsEvent(state));
         saveRun(state);
         return state;
       }
@@ -1201,6 +1206,23 @@ window.MVLife.Run = (() => {
       endNightAndRest(state);
     }
     saveRun(state);
+    return state;
+  }
+
+  function queuePendingEvent(state, event) {
+    if (!state || !event) return;
+    if (window.MVLife._SIM_MODE || state._isSim) {
+      state.pendingEvent = event;
+      return;
+    }
+    if (!Array.isArray(state.pendingEventQueue)) state.pendingEventQueue = [];
+    state.pendingEventQueue.push(event);
+  }
+
+  function releaseQueuedEvent(state) {
+    if (!state || state.pendingEvent || !Array.isArray(state.pendingEventQueue)) return state;
+    state.pendingEvent = state.pendingEventQueue.shift() || null;
+    if (state.pendingEvent) saveRun(state);
     return state;
   }
 
@@ -2159,7 +2181,7 @@ window.MVLife.Run = (() => {
   }
 
   return {
-    advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getCycleDisplayMs, sanitizeChoiceLabel, advanceToLobby: _advanceToLobbyAlias,
+    advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getNarrativeReadDelayMs, getCycleDisplayMs, sanitizeChoiceLabel, releaseQueuedEvent, advanceToLobby: _advanceToLobbyAlias,
 
     simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,
