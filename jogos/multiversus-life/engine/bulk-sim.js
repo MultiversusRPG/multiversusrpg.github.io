@@ -685,14 +685,16 @@ window.MVLife.BulkSim = (() => {
     rows.sort((a, b) => b.score - a.score);
     const avgScore = Math.round(rows.reduce((acc, r) => acc + r.score, 0) / Math.max(1, rows.length));
 
+    const _efData = (typeof window !== "undefined" ? window.MVLife?._EVENTOS_FINAL : null) || await loadJsonFallback("./data/eventos-final.json") || { events: [] };
     return [
-      `=== 🕸️ BALANCEADOR DE QUESTS TEIA & EVENTOS GLOBAIS (RECOMPENSA × RISCO) ===`,
+`=== 🕸️ BALANCEADOR DE QUESTS TEIA & EVENTOS GLOBAIS (RECOMPENSA × RISCO) ===`,
       `Média Geral de Recompensa: ${avgScore} pts`,
       "",
       ...rows.map((r) => {
         const tag = r.score > avgScore * 1.35 ? "🔴 ALTA RECOMP." : (r.score < avgScore * 0.65 ? "🔵 BAIXA RECOMP." : "🟢 EQUILIBRADA");
         return `• ${tag.padEnd(16)} | Score ${String(r.score).padStart(3)} | +Stats:${String(r.maxStat).padStart(2)} | +Uni:${String(r.maxUni).padStart(2)} | Risco Saúde:-${String(r.maxRisk).padStart(2)} | Lutas:${r.combats} | Drops:${r.drops} | [${r.kind}] ${r.name}`;
-      })
+      }),
+      ...auditReactiveEventsSuite(_efData)
     ].join("\n");
   }
 
@@ -706,6 +708,59 @@ window.MVLife.BulkSim = (() => {
     } catch (_) {
       return null;
     }
+  }
+
+  function auditReactiveEventsSuite(eventsFinal) {
+    const evList = Array.isArray(eventsFinal?.events) ? eventsFinal.events : [];
+    const ED = typeof window !== "undefined" ? window.MVLife?.EventDirector : null;
+    if (!evList.length) {
+      return ["", "[EVENTOS REATIVOS / EVENT DIRECTOR]", "• Nenhum evento encontrado em eventos-final.json."];
+    }
+    const ids = new Set(evList.map((e) => e?.id).filter(Boolean));
+    let withWhen = 0;
+    let withSchedule = 0;
+    let brokenTarget = 0;
+    const sampleState = {
+      phase: "cycles",
+      cycle: 3,
+      day: 2,
+      stats: { atletismo: 50, arcanismo: 50, experiencia: 50, vontade: 50, amizade: 50, saude: 85, unidades: 30 },
+      _flags: {}
+    };
+    if (ED?.ensureState) ED.ensureState(sampleState);
+    let condChecked = 0;
+    let condPassed = 0;
+
+    for (const ev of evList) {
+      if (ev.when) withWhen++;
+      if (ED?.checkConditions) {
+        condChecked++;
+        if (ED.checkConditions(ev.when, sampleState)) condPassed++;
+      }
+      const choices = Array.isArray(ev.choices) ? ev.choices : (Array.isArray(ev.options) ? ev.options : []);
+      for (const ch of choices) {
+        const snList = ch?.scheduleNext ? (Array.isArray(ch.scheduleNext) ? ch.scheduleNext : [ch.scheduleNext]) : [];
+        if (snList.length) withSchedule++;
+        for (const sc of snList) {
+          if (sc?.eventId && !ids.has(sc.eventId)) brokenTarget++;
+        }
+      }
+    }
+
+    let outcomeCheck = "n/a";
+    if (ED?.applyChoiceOutcome) {
+      const testEv = evList[0];
+      const testCh = (Array.isArray(testEv.choices) ? testEv.choices[0] : null) || { setFlags: { _audit_ok: true } };
+      ED.applyChoiceOutcome(sampleState, testEv, testCh);
+      outcomeCheck = "ok";
+    }
+
+    return [
+      "",
+      "[EVENTOS REATIVOS / EVENT DIRECTOR]",
+      `• Catálogo reativo: ${evList.length} eventos | Com condição (when): ${withWhen} | Com continuação (scheduleNext): ${withSchedule}`,
+      `• Teste de condições em estado base: ${condPassed}/${condChecked} elegíveis | Alvos órfãos em scheduleNext: ${brokenTarget} | Outcome engine: ${outcomeCheck}`
+    ];
   }
 
   function scoreEventChoices(ev) {
@@ -749,6 +804,7 @@ window.MVLife.BulkSim = (() => {
     const eventsData = deps.eventsData || await loadJsonFallback("./data/events.json") || {};
     const packC = deps.packC || (typeof window !== "undefined" ? window.MVLife?._PACK_C : null) || await loadJsonFallback("./data/events-pack-c.json") || {};
     const expData = deps.expansionData || await loadJsonFallback("./data/expansion-pack.json") || {};
+    const eventosFinal = deps.eventosFinal || (typeof window !== "undefined" ? window.MVLife?._EVENTOS_FINAL : null) || await loadJsonFallback("./data/eventos-final.json") || { events: [] };
 
     const buckets = [
       ["Ciclo", eventsData.cycleEvents],
@@ -759,7 +815,8 @@ window.MVLife.BulkSim = (() => {
       ["PacoteC-Reg", packC.regionalEvents],
       ["PacoteC-Anime", packC.animeCycleEvents],
       ["Expansão-Ciclo", expData.cycleEvents],
-      ["Expansão-Reg", expData.regionalEvents]
+      ["Expansão-Reg", expData.regionalEvents],
+      ["Eventos-Final (Reativo)", eventosFinal.events]
     ];
 
     const rows = [];
@@ -802,7 +859,7 @@ window.MVLife.BulkSim = (() => {
     const low = rows.filter((r) => r.score < Math.max(4, avg * 0.45));
 
     return [
-      "=== 📜 BALANCEADOR DE EVENTOS NORMAIS (ANTI-POWER-CREEP) ===",
+"=== 📜 BALANCEADOR DE EVENTOS NORMAIS (ANTI-POWER-CREEP) ===",
       `Total Auditado: ${rows.length} eventos | Média de Impacto: ${avg} pts | Acima: ${high.length} | Abaixo: ${low.length}`,
       "",
       ...rows.map((r) => {
@@ -810,7 +867,8 @@ window.MVLife.BulkSim = (() => {
           ? "🔴 POWER CREEP"
           : (r.score < Math.max(4, avg * 0.45) ? "🔵 FRACO" : "🟢 EQUILIBRADO");
         return `• ${tag.padEnd(15)} | Score ${String(r.score).padStart(3)} | +Stats:${String(r.bestGain).padStart(2)} | +Uni:${String(r.bestUni).padStart(3)} | Risco:-${String(r.maxRisk).padStart(2)} | [${r.group}] ${r.title}`;
-      })
+      }),
+      ...auditReactiveEventsSuite(eventosFinal)
     ].join("\n");
   }
 

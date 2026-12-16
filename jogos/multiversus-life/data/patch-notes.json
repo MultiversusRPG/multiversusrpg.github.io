@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.16 — Economia de NX Contida, Log de Pressão (▼) & Balanceadores Atualizados",
+  "version": "Beta v2.10.17 — Auditoria de Eventos Finais & Eventos Reativos nos Balanceadores",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.17",
+      "date": "16/12/2026",
+      "title": "Auditoria de Eventos Finais & Eventos Reativos nos Balanceadores",
+      "changes": [
+        "Incluído eventos-final.json (Eventos-Final Reativo) em runEventBalanceAudit e adicionada suíte de teste dos Eventos Reativos / EventDirector (condições when, scheduleNext e outcomes).",
+        "Integrada a checagem de eventos reativos também em runQuestBalanceAudit."
+      ]
+    },
     {
       "id": "v2.10.16",
       "date": "16/12/2026",
