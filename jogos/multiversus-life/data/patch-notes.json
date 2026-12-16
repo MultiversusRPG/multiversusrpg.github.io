@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.2 — Integração do EventDirector no GM Inspector",
+  "version": "Beta v2.10.3 — Poderes das 4 Joias, Stack Coroa de Karsus & Arsenal Unificado",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.3",
+      "date": "16/12/2026",
+      "title": "Poderes das 4 Joias, Stack Coroa de Karsus & Arsenal Unificado",
+      "changes": [
+        "Unificada a leitura de atributos de itens (hp/hpFlat, nx/nexusFlat, pg/pgBonus, def/defBonus) em stats.js e combat.js.",
+        "Implementado o stack progressivo da Coroa de Karsus (2, 3 e 4 Joias) e as mecânicas exclusivas das 4 Joias (Energia, Eternidade, Matéria e Desejo/Realidade) em engine/endgame.js.",
+        "Adicionados condicionais when.hasItem, when.hasPassive e when.hasJewel em engine/event-director.js."
+      ]
+    },
     {
       "id": "v2.10.2",
       "date": "16/12/2026",

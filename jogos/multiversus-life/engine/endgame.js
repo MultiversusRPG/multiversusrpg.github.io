@@ -94,9 +94,19 @@ window.MVLife.Endgame = (() => {
       bonus: { def: 12, hp: 24 },
       check: (st) => (st.stats?.amizade || 0) >= 60 && (st.worldBonds || []).some((b) => b.relationType === "amante" || b.relationType === "camarada")
     },
+    { id: "syn_karsus_2", title: "Coroa de Karsus · 2 Joias", name: "Coroa de Karsus · 2 Joias", icon: "👑", transform: "Soberania Nascente",
+      reqDesc: "Reunir 2 Joias Multiversais na Guerra",
+      bonus: { pgPct: 0.15, def: 12, hp: 25 },
+      check: (st) => (st.endgame?.jewelsOwned?.length || 0) === 2
+    },
+    { id: "syn_karsus_3", title: "Coroa de Karsus · 3 Joias", name: "Coroa de Karsus · 3 Joias", icon: "👑", transform: "Trono da Fenda",
+      reqDesc: "Reunir 3 Joias Multiversais na Guerra",
+      bonus: { pgPct: 0.32, def: 22, hp: 45 },
+      check: (st) => (st.endgame?.jewelsOwned?.length || 0) === 3
+    },
     { id: "syn_4jewels", title: "Coroa de Karsus (4 Joias)", name: "Coroa de Karsus (4 Joias)", icon: "👑", transform: "Ascensão das 4 Entidades",
-      reqDesc: "Reunir as 4 Joias Multiversais na Guerra",
-      bonus: { pgPct: 0.35, def: 22, hp: 45 },
+      reqDesc: "Reunir as 4 Joias Multiversais na Guerra (Supremacia 1v1)",
+      bonus: { pgPct: 0.65, def: 38, hp: 85 },
       check: (st) => (st.endgame?.jewelsOwned?.length || 0) >= 4
     }
   ];
@@ -951,4 +961,158 @@ window.MVLife.Endgame = (() => {
     getUnlockedLegacyTraits, awakenTarotIfEligible, generateLegendCardDataUrl,
     buildSidebarReputationHtml, buildWarEndgameDashboardHtml
   };
+})();
+
+// === PATCH v2.10.3: Poderes Exclusivos das 4 Joias & Stack Coroa de Karsus ===
+(() => {
+  const api = window.MVLife.Endgame;
+  if (!api) return;
+
+  const JEWEL_ITEM_MAP = {
+    jewel_energy: "it_jewel_energy",
+    jewel_eternity: "it_jewel_eternity",
+    jewel_matter: "it_jewel_matter",
+    jewel_reality: "it_jewel_reality"
+  };
+
+  function getOwnedJewelIds(stateOrFighter) {
+    const owned = new Set();
+    const egList = stateOrFighter?.endgame?.jewelsOwned;
+    if (Array.isArray(egList)) egList.forEach((id) => owned.add(id));
+    const items = [
+      ...(Array.isArray(stateOrFighter?.acquiredItems) ? stateOrFighter.acquiredItems : []),
+      ...(Array.isArray(stateOrFighter?.items) ? stateOrFighter.items : []),
+      ...(Array.isArray(stateOrFighter?.fighter?.items) ? stateOrFighter.fighter.items : [])
+    ];
+    items.forEach((it) => {
+      const id = it?.id || "";
+      for (const [jId, itId] of Object.entries(JEWEL_ITEM_MAP)) {
+        if (id === itId || id === jId) owned.add(jId);
+      }
+    });
+    return [...owned];
+  }
+
+  function hasJewel(stateOrFighter, jewelId) {
+    return getOwnedJewelIds(stateOrFighter).includes(jewelId);
+  }
+
+  function getKarsusCrownTier(stateOrFighter) {
+    const count = getOwnedJewelIds(stateOrFighter).length;
+    if (count >= 4) return { count, tier: 4, title: "Coroa de Karsus (Completa)", pgMult: 1.65, defFlat: 38, arrowBonus: 2 };
+    if (count === 3) return { count, tier: 3, title: "Trono da Fenda (3/4)", pgMult: 1.32, defFlat: 22, arrowBonus: 1 };
+    if (count === 2) return { count, tier: 2, title: "Soberania Nascente (2/4)", pgMult: 1.15, defFlat: 12, arrowBonus: 0 };
+    return { count, tier: count, title: count === 1 ? "Fragmento de Karsus (1/4)" : "Sem Joias", pgMult: 1, defFlat: 0, arrowBonus: 0 };
+  }
+
+  function getKarsusCombatMods(fighter) {
+    return getKarsusCrownTier(fighter);
+  }
+
+  // 1) Joia da Energia: -50% custo de Nexus e teleporte livre para qualquer área aberta
+  function getNexusCostMult(stateOrFighter) {
+    return hasJewel(stateOrFighter, "jewel_energy") ? 0.5 : 1.0;
+  }
+  function canFreeTeleportWithEnergyJewel(state) {
+    return hasJewel(state, "jewel_energy");
+  }
+
+  // 2) Joia da Eternidade: +1 turno extra/dia e +33% regen na passagem de tempo
+  function getEternityRegenMult(state) {
+    return hasJewel(state, "jewel_eternity") ? 1.33 : 1.0;
+  }
+  function useEternityExtraTurn(state) {
+    if (!state || !hasJewel(state, "jewel_eternity")) return { ok: false, msg: "Você não possui a Joia da Eternidade." };
+    state.endgame = state.endgame || {};
+    if (state.endgame.eternityUsedDay === state.day) {
+      return { ok: false, msg: "A Joia da Eternidade já concedeu seu turno extra hoje." };
+    }
+    state.endgame.eternityUsedDay = state.day;
+    state.extraTurnsAvailable = (Number(state.extraTurnsAvailable) || 0) + 1;
+    return { ok: true, msg: "⏳ [Joia da Eternidade] O tempo se dobrou ao seu redor: +1 turno extra liberado neste dia!" };
+  }
+
+  // 3) Joia da Matéria: Base instantânea completa + Ação livre de buff de poder em combate
+  function useMatterInstantBase(state) {
+    if (!state || !hasJewel(state, "jewel_matter")) return { ok: false, msg: "Você não possui a Joia da Matéria." };
+    const zone = state.currentZone || "Lobby";
+    state.playerBase = {
+      zone,
+      areaId: state.currentAreaId || state.areaId || zone,
+      fort: 4,
+      level: 4,
+      instantMatterBase: true,
+      builtDay: state.day || 1
+    };
+    return { ok: true, msg: `🪨 [Joia da Matéria] Você moldou uma Fortaleza Completa (Nível Máx.) instantaneamente em ${zone}!` };
+  }
+  function useMatterCombatForge(combat) {
+    if (!combat?.player || !hasJewel(combat.player, "jewel_matter")) return { ok: false, msg: "Joia da Matéria indisponível." };
+    const turn = combat.turn || 1;
+    if (combat._matterUsedTurn === turn) return { ok: false, msg: "Forja da Matéria já usada nesta rodada." };
+    combat._matterUsedTurn = turn;
+    combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) + 1;
+    combat.pendingPlayerEffects = combat.pendingPlayerEffects || [];
+    combat.pendingPlayerEffects.push({
+      name: "Forja da Matéria",
+      effectType: "buff",
+      turns: 1,
+      source: "🪨 Joia da Matéria",
+      context: "Ação livre (+▲ de poder nesta rodada)"
+    });
+    (combat.history = combat.history || []).push("🪨 [Joia da Matéria] Ação livre: você condensou matéria pura em torno do golpe (+▲)!");
+    return { ok: true, msg: "Forja da Matéria ativada (+▲)." };
+  }
+
+  // 4) Joia da Realidade (Desejo): Mudança de Realidade (debuff em área) + Trocar Área permanente
+  function useRealityShift(combat) {
+    if (!combat?.player || !hasJewel(combat.player, "jewel_reality")) return { ok: false, msg: "Joia da Realidade indisponível." };
+    const turn = combat.turn || 1;
+    if (combat._realityUsedTurn === turn) return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
+    combat._realityUsedTurn = turn;
+    combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - 1;
+    combat.pendingEnemyEffects = combat.pendingEnemyEffects || [];
+    combat.pendingEnemyEffects.push({
+      name: "Mudança de Realidade",
+      effectType: "debuff",
+      turns: 1,
+      source: "🌟 Joia do Desejo",
+      context: "Debuff em área (▼ no rival nesta rodada)"
+    });
+    (combat.history = combat.history || []).push("🌟 [Mudança de Realidade] A realidade se distorceu em área, enfraquecendo a postura inimiga (▼)!");
+    return { ok: true, msg: "Mudança de Realidade ativada (▼ no rival)." };
+  }
+  function useRealitySwapArea(state, allAreasCatalog = []) {
+    if (!state || !hasJewel(state, "jewel_reality")) return { ok: false, msg: "Você não possui a Joia da Realidade (Desejo)." };
+    const map = state.mapAreas || state.adventureMap || [];
+    const curIdx = map.findIndex((a) => a.id === state.currentAreaId || a.name === state.currentZone);
+    if (curIdx === -1) return { ok: false, msg: "Área atual não localizada no mapa." };
+    const existingIds = new Set(map.map((a) => a.id));
+    const pool = (allAreasCatalog || []).filter((a) => a && a.id && !existingIds.has(a.id));
+    if (!pool.length) return { ok: false, msg: "Não há áreas reservas disponíveis para troca." };
+    const oldArea = map[curIdx];
+    const nextTpl = pool[Math.floor(Math.random() * pool.length)];
+    map[curIdx] = { ...oldArea, ...nextTpl, collapsed: Boolean(oldArea.collapsed) };
+    state.currentAreaId = map[curIdx].id;
+    state.currentZone = map[curIdx].name;
+    return {
+      ok: true,
+      oldName: oldArea.name,
+      newName: map[curIdx].name,
+      msg: `🌟 [Trocar Área] A Joia do Desejo reescreveu o setor permanentemente: ${oldArea.name} agora é ${map[curIdx].name}!`
+    };
+  }
+
+  api.getOwnedJewelIds = getOwnedJewelIds;
+  api.hasJewel = hasJewel;
+  api.getKarsusCrownTier = getKarsusCrownTier;
+  api.getKarsusCombatMods = getKarsusCombatMods;
+  api.getNexusCostMult = getNexusCostMult;
+  api.canFreeTeleportWithEnergyJewel = canFreeTeleportWithEnergyJewel;
+  api.getEternityRegenMult = getEternityRegenMult;
+  api.useEternityExtraTurn = useEternityExtraTurn;
+  api.useMatterInstantBase = useMatterInstantBase;
+  api.useMatterCombatForge = useMatterCombatForge;
+  api.useRealityShift = useRealityShift;
+  api.useRealitySwapArea = useRealitySwapArea;
 })();

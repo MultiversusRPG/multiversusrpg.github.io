@@ -148,6 +148,24 @@ window.MVLife.EventDirector = (() => {
       if (!qList.every((qId) => Boolean(completed[qId]))) return false;
     }
 
+    if (Array.isArray(when.hasItem) && when.hasItem.length) {
+      const ownedIds = new Set([
+        ...(state?.acquiredItems || []).map((x) => x?.id),
+        ...(state?.fighter?.items || []).map((x) => x?.id)
+      ]);
+      if (!when.hasItem.every((id) => ownedIds.has(id))) return false;
+    }
+    if (Array.isArray(when.hasPassive) && when.hasPassive.length) {
+      const ownedPass = new Set([
+        ...(state?.acquiredPassives || []).map((x) => x?.id),
+        ...(state?.fighter?.passives || []).map((x) => x?.id)
+      ]);
+      if (!when.hasPassive.every((id) => ownedPass.has(id))) return false;
+    }
+    if (Array.isArray(when.hasJewel) && when.hasJewel.length) {
+      const hasJ = (id) => window.MVLife?.Endgame?.hasJewel ? window.MVLife.Endgame.hasJewel(state, id) : (state?.endgame?.jewelsOwned || []).includes(id);
+      if (!when.hasJewel.every(hasJ)) return false;
+    }
     if (Array.isArray(when.hasFlags) && !when.hasFlags.every((f) => Boolean(ed.flags[f]))) return false;
     if (Array.isArray(when.notFlags) && when.notFlags.some((f) => Boolean(ed.flags[f]))) return false;
 
