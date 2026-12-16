@@ -424,6 +424,45 @@ window.MVLife.BulkSim = (() => {
   }
 
   
+  function computeHooksEffectWeight(obj) {
+    if (!obj || typeof obj !== "object") return 0;
+    let w = 0;
+    const h = obj.hooks || {};
+    if (h.life) {
+      if (h.life.cycleUnits) w += Number(h.life.cycleUnits) * 0.8;
+      if (h.life.saudeProtect) w += Number(h.life.saudeProtect) * 18;
+      if (h.life.focusBonus && typeof h.life.focusBonus === "object") {
+        w += Object.values(h.life.focusBonus).reduce((acc, v) => acc + (Number(v) || 0) * 45, 0);
+      }
+    }
+    if (h.war) {
+      if (h.war.nexusCostMult && Number(h.war.nexusCostMult) < 1) w += (1 - Number(h.war.nexusCostMult)) * 35;
+      if (h.war.regenMult && Number(h.war.regenMult) > 1) w += (Number(h.war.regenMult) - 1) * 30;
+      if (h.war.freeTeleport) w += 14;
+      if (h.war.nightExposureMod) w += Math.abs(Number(h.war.nightExposureMod)) * 2.2;
+      if (h.war.infoGainBonus) w += Number(h.war.infoGainBonus) * 1.6;
+    }
+    if (h.combat) {
+      if (h.combat.pgPct) w += Number(h.combat.pgPct) * 65;
+      if (h.combat.defFlat) w += Number(h.combat.defFlat) * 1.4;
+      if (h.combat.costFlatDelta) w += Math.abs(Number(h.combat.costFlatDelta)) * 3.5;
+      if (h.combat.nxOnDefend) w += Math.min(3, Number(h.combat.nxOnDefend)) * 2.5;
+      if (h.combat.onLowHp) w += (Number(h.combat.onLowHp.arrow) || 1) * 7;
+      if (h.combat.dmgVsLowHp) w += (Number(h.combat.dmgVsLowHp.pgPct) || 0.1) * 55;
+    }
+    if (h.active) {
+      if (h.active.breakGuard) w += Number(h.active.breakGuard) * 32;
+      if (h.active.executeBonus) w += Number(h.active.executeBonus) * 30;
+      if (h.active.nxDrain) w += Number(h.active.nxDrain) * 1.8;
+      if (h.active.nxRefund) w += Math.min(4, Number(h.active.nxRefund)) * 2.2;
+      if (h.active.applyDebuffArrow) w += Math.abs(Number(h.active.applyDebuffArrow)) * 8;
+      if (h.active.shieldPct) w += Number(h.active.shieldPct) * 40;
+      if (h.active.cooldown) w -= Number(h.active.cooldown) * 2.5;
+    }
+    if (!obj.hooks && obj.effectText) w += 4;
+    return Math.max(0, Math.round(w));
+  }
+
   function extractItemBonus(it) {
     if (!it) return { pg: 0, hp: 0, def: 0, nx: 0, pierce: 0, lifesteal: 0 };
     const m = it.mods || it.bonus || {};
@@ -577,7 +616,7 @@ window.MVLife.BulkSim = (() => {
         if (simBalancedDuel(fA, fB, t % 2 === 0)) w++;
       }
       const wr = (w / trials) * 100;
-      const pScore = Math.round(ib.pg * 2 + ib.hp * 0.4 + ib.def * 1.5 + ib.nx * 0.5 + ib.pierce * 10);
+      const pScore = Math.round((Math.round(ib.pg * 2 + ib.hp * 0.4 + ib.def * 1.5 + ib.nx * 0.5 + ib.pierce * 10)) + computeHooksEffectWeight(it));
       const rar = String(it.rarity || "B");
       const tag = (rar.startsWith("B") && wr >= 65) ? "🔴 FORTE P/ RANK B" : ((rar === "S" || rar === "SS" || rar === "MV") && wr < 52 ? "🔵 FRACO P/ RANK" : "🟢 OK");
       rows.push({ name: it.name, rar, uni: it.universe || "Base", pScore, wr, tag });

@@ -168,7 +168,7 @@ window.MVLife.SystemEffects = (() => {
       const c = getHooksFor(src).combat;
       if (c.pgPct) pgMult += Number(c.pgPct);
       if (c.defFlat) defFlat += Number(c.defFlat);
-      if (c.nxOnDefend) nxOnDefend += Number(c.nxOnDefend);
+      if (c.nxOnDefend) nxOnDefend += Math.min(2, Math.max(1, Math.round(Number(c.nxOnDefend) * 0.45)));
       if (c.onLowHp && hpRatio <= Number(c.onLowHp.threshold || 0.4)) {
         arrowBonus += Number(c.onLowHp.arrow || 0);
       }
@@ -181,7 +181,7 @@ window.MVLife.SystemEffects = (() => {
       pgMult: Number(pgMult.toFixed(3)),
       defFlat: Math.round(defFlat),
       arrowBonus: Math.max(-2, Math.min(3, arrowBonus)),
-      nxOnDefend: Math.round(nxOnDefend)
+      nxOnDefend: Math.min(3, Math.max(0, Math.round(nxOnDefend)))
     };
   }
 
@@ -391,15 +391,22 @@ window.MVLife.SystemEffects = (() => {
       }
     }
     if (actH.nxRefund) {
-      const gain = Number(actH.nxRefund);
-      attacker.nexus = Math.min(Number(attacker.nexusMax || 100), Number(attacker.nexus || 0) + gain);
-      notes.push(`🔷 +${gain} NX`);
+      const turnKey = Number(combat?.turn || attacker._combatTurn || 1);
+      if (attacker._lastNxRefundTurn !== turnKey) {
+        const gain = Math.min(4, Math.max(1, Math.round(Number(actH.nxRefund) * 0.5)));
+        attacker.nexus = Math.min(Number(attacker.nexusMax || 100), Number(attacker.nexus || 0) + gain);
+        attacker._lastNxRefundTurn = turnKey;
+        notes.push(`🔷 +${gain} NX (Retorno)`);
+      }
     }
-    if (actH.applyDebuffArrow && combat) {
-      const isPlayerAtk = combat.player === attacker;
-      if (isPlayerAtk) combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - Math.abs(Number(actH.applyDebuffArrow));
-      else combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) - Math.abs(Number(actH.applyDebuffArrow));
-      notes.push("😨 Pressão (▼)");
+    if (actH.applyDebuffArrow) {
+      const dec = Math.min(2, Math.max(1, Math.abs(Number(actH.applyDebuffArrow) || 1)));
+      if (combat) {
+        const isPlayerAtk = combat.player === attacker;
+        if (isPlayerAtk) combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - dec;
+        else combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) - dec;
+      }
+      notes.push(`😨 Pressão (-${dec}▼ p/ próx. troca)`);
     }
     if (actH.shieldPct) {
       const val = Math.round((Number(attacker.hpMax) || 100) * Number(actH.shieldPct));
