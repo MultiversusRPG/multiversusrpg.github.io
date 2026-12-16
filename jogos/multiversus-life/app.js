@@ -387,7 +387,7 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn btn-purple";
-    b.textContent = `${window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, duel)} (${sk.nexusCost} NX • ${typeof sk.scale === "string" ? sk.scale : "escala não catalogada"})`;
+    b.textContent = `${window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, duel)} (${window.MVLife?.SystemEffects?.getSkillRealCost ? window.MVLife.SystemEffects.getSkillRealCost(RUN?.fighter, sk) : (sk.cost ?? sk.nexusCost ?? 14)} NX • ${typeof sk.scale === "string" ? sk.scale : "escala não catalogada"})`;
     b.title = typeof sk.desc === "string" ? sk.desc : "";
     b.addEventListener("click", () => submitPlayerTurn({ action: "ataque", activeSkill: sk }));
     actSkillsRoot.appendChild(b);
@@ -558,7 +558,7 @@
         <h4 style="color:#fff;margin-bottom:8px;">Habilidades Ativas</h4>
         <table class="gm-table" style="margin-bottom:18px;">
           <thead><tr><th>Nome</th><th>Escala</th><th>Custo</th><th>Tipo</th><th>Descrição</th></tr></thead>
-          <tbody>${rules.actives.map((a) => `<tr><td><b>${a.name}</b></td><td>${a.scale}</td><td>${a.nexusCost} NX</td><td>${a.kind}</td><td>${a.desc}</td></tr>`).join("")}</tbody>
+          <tbody>${rules.actives.map((a) => `<tr><td><b>${a.name}</b></td><td>${a.scale}</td><td>${window.MVLife?.SystemEffects?.getSkillRealCost ? window.MVLife.SystemEffects.getSkillRealCost(RUN?.fighter, a) : (a.cost ?? a.nexusCost ?? 14)} NX</td><td>${a.kind}</td><td>${a.desc}</td></tr>`).join("")}</tbody>
         </table>
         <h4 style="color:#fff;margin-bottom:8px;">Habilidades Passivas (Pool de Sorteio)</h4>
         <table class="gm-table" style="margin-bottom:18px;">
@@ -631,7 +631,7 @@
 
   // Popula select de escolha de Ativa na reação
   const selReact = document.getElementById("sel-react-skill");
-  if (selReact) selReact.innerHTML = rules.actives.map((a) => `<option value="${a.id}">${a.name} (${a.nexusCost} NX)</option>`).join("");
+  if (selReact) selReact.innerHTML = rules.actives.map((a) => `<option value="${a.id}">${a.name} (${window.MVLife?.SystemEffects?.getSkillRealCost ? window.MVLife.SystemEffects.getSkillRealCost(RUN?.fighter, a) : (a.cost ?? a.nexusCost ?? 14)} NX)</option>`).join("");
 
   // ======================== FASE 2: INTERFACE DA RUN ========================
   window.MVLife?.Diagnostics?.runOneTimeCleanupIfNeeded?.();
@@ -1510,7 +1510,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <span class="${prof >= profMax ? "req-ok" : "req-no"}">${prof >= profMax ? "✔" : "•"} Proficiência ${prof} / ${profMax} (sobe no ${t.stat === "arcanismo" ? "Treino Mágico" : (t.stat === "atletismo" || t.stat === "vontade" ? "Treino Físico" : "Estudar & Investigar")})</span><br/>
               ` : "<span class='req-ok'>✔ Técnica dominada no potencial máximo.</span><br/>"}
               <div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.2);color:#94a3b8;">
-                <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Bônus"} — ${t.desc || ""}
+                <b style="color:#fde68a;">Batalha:</b> ${t.battleLabel || "Ação Bônus"} — ${window.MVLife?.Arsenal?.buildSkillDetailsHtml ? window.MVLife.Arsenal.buildSkillDetailsHtml(t) : (t.desc || "")}
               </div>
             </div>
           </div>`;
@@ -1518,7 +1518,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         ${(RUN.acquiredPassives || []).map((p) => `
           <div class="skill-list-item">
             <div class="skill-list-head"><strong>${p.name || "Passiva"}</strong><span class="skill-rank-tag">RANK ${p.rank || "B"} • ${String(p.tag || "PASSIVA").toUpperCase()}</span></div>
-            <p>${p.desc}</p>
+            <p>${window.MVLife?.Arsenal?.buildSkillDetailsHtml ? window.MVLife.Arsenal.buildSkillDetailsHtml(p) : (p.desc || "")}</p>
           </div>
         `).join("")}
         <h4 style="margin-top:12px;">◆ Itens Equipados <span>${(RUN.acquiredItems || []).length}</span></h4>
@@ -1526,8 +1526,8 @@ ${RUN.classId ? `<div class="skill-list-item">
         <h4 style="margin-top:12px;">◆ Habilidades Ativas <span>Energia Nexus</span></h4>
         ${(RUN.acquiredActives || []).map((act) => `
           <div class="skill-list-item">
-            <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">RANK ${act.rank || "B"} • ${act.nexusCost} NX</span></div>
-            <p>${act.desc}</p>
+            <div class="skill-list-head"><strong>${act.name}</strong><span class="skill-rank-tag">RANK ${act.rank || "B"} • ${window.MVLife?.SystemEffects?.getSkillRealCost ? window.MVLife.SystemEffects.getSkillRealCost(RUN?.fighter, act) : (act.cost ?? act.nexusCost ?? 14)} NX</span></div>
+            <p>${window.MVLife?.Arsenal?.buildSkillDetailsHtml ? window.MVLife.Arsenal.buildSkillDetailsHtml(act) : (act.desc || "")}</p>
           </div>
         `).join("")}
       </div>

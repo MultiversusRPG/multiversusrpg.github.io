@@ -56,13 +56,19 @@ window.MVLife.Arsenal = (() => {
   }
 
   function buildStatPills(obj) {
+    if (!obj || typeof obj !== "object") return "";
     const pills = [];
-    if (obj.pg) pills.push(`<span class="ar-pill pg">+${obj.pg} PG</span>`);
-    if (obj.bonusPg) pills.push(`<span class="ar-pill pg">+${obj.bonusPg} PG</span>`);
-    if (obj.def) pills.push(`<span class="ar-pill def">+${obj.def} Def</span>`);
-    if (obj.hp) pills.push(`<span class="ar-pill ${obj.hp > 0 ? "hp" : "neg"}">${obj.hp > 0 ? "+" : ""}${obj.hp} HP</span>`);
-    if (obj.nx) pills.push(`<span class="ar-pill nx">+${obj.nx} NX</span>`);
-    if (obj.pierce) pills.push(`<span class="ar-pill spec">Perfura ${Math.round(obj.pierce * 100)}%</span>`);
+    const pgVal = Number(obj.pg ?? obj.pgBonus ?? obj.bonusPg ?? 0);
+    const defVal = Number(obj.def ?? obj.defBonus ?? 0);
+    const hpVal = Number(obj.hp ?? obj.hpFlat ?? 0);
+    const nxVal = Number(obj.nx ?? obj.nexusFlat ?? 0);
+    const penVal = typeof obj.pierce === "number" ? obj.pierce : Number(obj.penetration || 0);
+    if (pgVal) pills.push(`<span class="ar-pill pg">${pgVal > 0 ? "+" : ""}${pgVal} PG</span>`);
+    if (defVal) pills.push(`<span class="ar-pill def">${defVal > 0 ? "+" : ""}${defVal} Def</span>`);
+    if (hpVal) pills.push(`<span class="ar-pill ${hpVal > 0 ? "hp" : "neg"}">${hpVal > 0 ? "+" : ""}${hpVal} HP</span>`);
+    if (nxVal) pills.push(`<span class="ar-pill nx">${nxVal > 0 ? "+" : ""}${nxVal} NX</span>`);
+    if (penVal > 0) pills.push(`<span class="ar-pill spec">Perfura ${Math.round(penVal * 100)}%</span>`);
+    else if (obj.pierce === true) pills.push(`<span class="ar-pill spec">🎯 Perfurante</span>`);
     if (obj.homing) pills.push(`<span class="ar-pill spec">🎯 Teleguiado</span>`);
     if (obj.healPct) pills.push(`<span class="ar-pill hp">💚 Cura ${Math.round(obj.healPct * 100)}%</span>`);
     if (obj.shieldPct) pills.push(`<span class="ar-pill def">🛡️ -${Math.round(obj.shieldPct * 100)}% Dano</span>`);
@@ -70,7 +76,23 @@ window.MVLife.Arsenal = (() => {
     if (obj.lifesteal) pills.push(`<span class="ar-pill neg">🩸 Roubo ${Math.round(obj.lifesteal * 100)}%</span>`);
     if (obj.nxRefund) pills.push(`<span class="ar-pill nx">+${obj.nxRefund} NX</span>`);
     if (obj.nxDrain) pills.push(`<span class="ar-pill spec">Drena ${obj.nxDrain} NX</span>`);
-    return pills.length ? `<div class="ar-pills">${pills.join("")}</div>` : "";
+    return pills.length ? `<div class="ar-pills" style="margin-top:4px;">${pills.join("")}</div>` : "";
+  }
+
+  function buildRpLineHtml(obj) {
+    if (!obj?.rpDesc) return "";
+    return `<div class="ar-rp" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;font-style:italic;line-height:1.35;">“${obj.rpDesc}”</div>`;
+  }
+
+  function buildSkillDetailsHtml(obj, fallbackDesc = "") {
+    if (!obj) return "";
+    const pills = buildStatPills(obj);
+    const rp = buildRpLineHtml(obj);
+    const fx = buildEffectLineHtml(obj);
+    if (!rp && !fx) {
+      return `${pills}<div style="margin-top:3px;font-size:11.5px;color:#94a3b8;line-height:1.35;">${obj.desc || fallbackDesc}</div>`;
+    }
+    return `${pills}${rp}${fx}`;
   }
 
   function buildEffectLineHtml(obj) {
@@ -97,6 +119,7 @@ window.MVLife.Arsenal = (() => {
         </div>
         ${it.universe ? `<div class="ar-sub">${it.universe}</div>` : ""}
         ${buildStatPills(it)}
+        ${buildRpLineHtml(it)}
         ${buildEffectLineHtml(it)}
         <div class="ar-tip">
           <b>${it.icon || "🎒"} ${it.name} (${it.rarity || it.rank || "B"})</b>
@@ -164,6 +187,7 @@ window.MVLife.Arsenal = (() => {
 
   return {
     mergePackD, rollOriginTrait, rollRegionalTech,
+    buildStatPills, buildSkillDetailsHtml,
     buildItemsSectionHtml, buildActivesSectionHtml, buildPassivesSectionHtml, buildOriginTraitHtml,
     getPackD: () => packD
   };

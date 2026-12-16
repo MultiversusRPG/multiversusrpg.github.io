@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.12 — Rework RP & Efeitos Únicos de Todo o Arsenal (81 Peças)",
+  "version": "Beta v2.10.13 — Visual Completo de RP/Efeitos/Atributos, Fix 'undefined NX' & Iniciais",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.13",
+      "date": "16/12/2026",
+      "title": "Visual Completo de RP/Efeitos/Atributos, Fix 'undefined NX' & Iniciais",
+      "changes": [
+        "Atualizados todos os 8 itens iniciais regionais (regionalStarters, incluindo Prisma de Fenda) com rpDesc, effectText e hooks.",
+        "Unificado buildStatPills em engine/arsenal.js para exibir ganhos de atributo (hpFlat, nexusFlat, pgBonus, defBonus, pierce), texto de RP em itálico e efeito exato diretamente nos cards.",
+        "Corrigida exibição de 'undefined NX' no painel lateral de Ativas e enriquecidos os blocos de Passivas e Ativas com buildSkillDetailsHtml."
+      ]
+    },
     {
       "id": "v2.10.12",
       "date": "16/12/2026",

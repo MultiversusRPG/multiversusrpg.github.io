@@ -730,7 +730,25 @@
         "nexusFlat": 12,
         "pgBonus": 4,
         "defBonus": 4,
-        "desc": "Relíquia italiana de linhagem (+10 HP, +12 NX, +4 PG/Def)."
+        "desc": "Relíquia italiana de linhagem (+10 HP, +12 NX, +4 PG/Def).",
+        "icon": "💍",
+        "tags": [
+          "seal",
+          "dragon"
+        ],
+        "rpDesc": "Brasão antigo passado entre linhagens da Itália: abre portas fechadas e impõe respeito em negociações tensas.",
+        "effectText": "Vida: +12% Amizade e +3 Unidades/ciclo • Combate: +4 NX ao Defender.",
+        "hooks": {
+          "life": {
+            "focusBonus": {
+              "amizade": 0.12
+            },
+            "cycleUnits": 3
+          },
+          "combat": {
+            "nxOnDefend": 4
+          }
+        }
       },
       "technique": {
         "id": "reg_it_diplomacia",
@@ -762,7 +780,22 @@
         "nexusFlat": 6,
         "pgBonus": 4,
         "defBonus": 5,
-        "desc": "Forjado nas ruínas gregas (+18 HP, +5 Def, +4 PG)."
+        "desc": "Forjado nas ruínas gregas (+18 HP, +5 Def, +4 PG).",
+        "icon": "🛡️",
+        "tags": [
+          "barrier",
+          "fisica"
+        ],
+        "rpDesc": "Bronze temperado nas ruínas da Grécia; suporta impactos secos sem trincar o pulso de quem o veste.",
+        "effectText": "Vida: -15% perda de Saúde • Combate: +3 Def fixa.",
+        "hooks": {
+          "life": {
+            "saudeProtect": 0.15
+          },
+          "combat": {
+            "defFlat": 3
+          }
+        }
       },
       "technique": {
         "id": "reg_gr_falange",
@@ -794,7 +827,24 @@
         "nexusFlat": 16,
         "pgBonus": 5,
         "defBonus": 3,
-        "desc": "Gadget da Cidade do Progresso (+16 NX, +5 PG, +8 HP)."
+        "desc": "Gadget da Cidade do Progresso (+16 NX, +5 PG, +8 HP).",
+        "icon": "⏱️",
+        "tags": [
+          "nexus",
+          "cpjaur"
+        ],
+        "rpDesc": "Engrenagens Hex-Tech da Cidade do Progresso que marcam o ritmo exato para disparar técnicas gastando menos energia.",
+        "effectText": "Vida: +12% Experiência • Combate: -2 custo de NX em Ativas.",
+        "hooks": {
+          "life": {
+            "focusBonus": {
+              "experiencia": 0.12
+            }
+          },
+          "combat": {
+            "costFlatDelta": -2
+          }
+        }
       },
       "technique": {
         "id": "reg_cp_engenharia",
@@ -826,7 +876,22 @@
         "nexusFlat": 8,
         "pgBonus": 4,
         "defBonus": 4,
-        "desc": "Proteção orgânica do Continente Negro (+22 HP, +4 PG/Def)."
+        "desc": "Proteção orgânica do Continente Negro (+22 HP, +4 PG/Def).",
+        "icon": "🌿",
+        "tags": [
+          "fisica",
+          "shadow"
+        ],
+        "rpDesc": "Talismã orgânico trançado no Continente Negro; pulsa em sincronia com o batimento cardíaco quando o corpo sangra.",
+        "effectText": "Vida: -15% perda de Saúde • Guerra: +15% regeneração no descanso.",
+        "hooks": {
+          "life": {
+            "saudeProtect": 0.15
+          },
+          "war": {
+            "regenMult": 1.15
+          }
+        }
       },
       "technique": {
         "id": "reg_cn_instinto",
@@ -858,7 +923,24 @@
         "nexusFlat": 20,
         "pgBonus": 6,
         "defBonus": 2,
-        "desc": "Cristal das Fissuras (+20 NX, +6 PG)."
+        "desc": "Cristal das Fissuras (+20 NX, +6 PG).",
+        "icon": "💎",
+        "tags": [
+          "fenda",
+          "nexus"
+        ],
+        "rpDesc": "Lasca cristalina colhida à beira das Fissuras: refrata Energia Nexus pura e acelera a sintonia arcana.",
+        "effectText": "Vida: +15% Arcanismo • Combate: -2 custo de NX em Ativas.",
+        "hooks": {
+          "life": {
+            "focusBonus": {
+              "arcanismo": 0.15
+            }
+          },
+          "combat": {
+            "costFlatDelta": -2
+          }
+        }
       },
       "technique": {
         "id": "reg_fis_eco",
@@ -890,7 +972,27 @@
         "nexusFlat": 8,
         "pgBonus": 6,
         "defBonus": 3,
-        "desc": "Aço equilibrado dos dojos de Kurushimu (+6 PG, +12 HP)."
+        "desc": "Aço equilibrado dos dojos de Kurushimu (+6 PG, +12 HP).",
+        "icon": "⚔️",
+        "tags": [
+          "blade",
+          "fisica"
+        ],
+        "rpDesc": "Aço equilibrado dos dojos de Kurushimu, feito para punir qualquer abertura deixada por rivais feridos.",
+        "effectText": "Vida: +12% Atletismo • Combate: +10% dano contra alvos abaixo de 35% HP.",
+        "hooks": {
+          "life": {
+            "focusBonus": {
+              "atletismo": 0.12
+            }
+          },
+          "combat": {
+            "dmgVsLowHp": {
+              "threshold": 0.35,
+              "pgPct": 0.1
+            }
+          }
+        }
       },
       "technique": {
         "id": "reg_kur_kiai",
@@ -922,7 +1024,20 @@
         "nexusFlat": 15,
         "pgBonus": 5,
         "defBonus": 4,
-        "desc": "Relíquia das sociedades secretas inglesas (+15 NX, +5 PG, +4 Def)."
+        "desc": "Relíquia das sociedades secretas inglesas (+15 NX, +5 PG, +4 Def).",
+        "icon": "🧐",
+        "tags": [
+          "stealth",
+          "magica"
+        ],
+        "rpDesc": "Lente ocultista das sociedades secretas inglesas — revela rastros arcanos invisíveis a olho nu.",
+        "effectText": "Guerra: +5% Info e -2% Exposição noturna.",
+        "hooks": {
+          "war": {
+            "infoGainBonus": 5,
+            "nightExposureMod": -2
+          }
+        }
       },
       "technique": {
         "id": "reg_ing_oculto",
@@ -954,7 +1069,22 @@
         "nexusFlat": 22,
         "pgBonus": 6,
         "defBonus": 3,
-        "desc": "Condutor arcano da Ilha dos Magos (+22 NX, +6 PG)."
+        "desc": "Condutor arcano da Ilha dos Magos (+22 NX, +6 PG).",
+        "icon": "🔮",
+        "tags": [
+          "magica",
+          "nexus"
+        ],
+        "rpDesc": "Condutor cristalino moldado na Ilha dos Magos de Eltoriel; canaliza feitiços com precisão cirúrgica.",
+        "effectText": "Guerra: +15% regeneração • Combate: -2 custo de NX em Ativas.",
+        "hooks": {
+          "war": {
+            "regenMult": 1.15
+          },
+          "combat": {
+            "costFlatDelta": -2
+          }
+        }
       },
       "technique": {
         "id": "reg_elt_runa",
