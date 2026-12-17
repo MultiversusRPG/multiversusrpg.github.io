@@ -436,7 +436,8 @@ window.MVLife.PvE = (() => {
       defStance = true;
       const recNx = Math.min(f.nexusMax - f.nexus, 10);
       f.nexus += recNx;
-      logs.push(`🛡️ Você assumiu guarda fechada (-45% dano recebido neste turno, +${recNx} NX).`);
+      window.MVLife?.CombatCore?.applyStatus?.(f, { id: "barrier", name: "Guarda Fechada", turns: 1, value: Math.round((f.hpMax || 120) * 0.12) });
+      logs.push(`🛡️ Você assumiu guarda fechada (-45% dano + Barreira temporária, +${recNx} NX).`);
     } else if (actionType === "active" && state.acquiredActives?.[activeIdx]) {
       const act = state.acquiredActives[activeIdx];
       const cost = act.cost || 10;
@@ -453,27 +454,44 @@ window.MVLife.PvE = (() => {
         }
         const isFullAoe = act.scale === "anti-exercito" || act.aoe;
         const isSplash = act.scale === "anti-fortaleza";
-        const baseDmg = Math.round(((f.pg || 45) + (act.bonusPg || 18)) * 0.62 + rnd(4, 14));
         const targets = (isFullAoe || isSplash) ? live : [chosenTarget].filter(Boolean);
+        const CC = window.MVLife?.CombatCore;
+        let totalDealt = 0;
 
         targets.forEach((en, idx) => {
-          const mult = isFullAoe ? 1.0 : (isSplash ? (idx === 0 ? 1.0 : 0.75) : 1.0);
-          const effDef = Math.round((en.def || 0) * (1 - (act.pierce || 0)));
-          const dmg = Math.max(8, Math.round(baseDmg * mult) - effDef);
-          en.hp = Math.max(0, en.hp - dmg);
-          if (en.hp <= 0) en.alive = false;
+          const mult = isFullAoe ? 0.92 : (isSplash ? (idx === 0 ? 1.0 : 0.72) : 1.0);
+          if (CC?.resolveUnifiedStrike) {
+            // Recompensa o NX pois resolveUnifiedStrike também gerencia NX quando chamado por alvo
+            const nxBefore = f.nexus;
+            const strike = CC.resolveUnifiedStrike({ attacker: f, defender: en, action: "ataque", activeSkill: act, scenario: state.currentZone || "aberto", mult, logs });
+            f.nexus = nxBefore;
+            totalDealt += strike.dmgReal || 0;
+          } else {
+            const effDef = Math.round((en.def || 0) * (1 - (act.pierce || 0)));
+            const dmg = Math.max(8, Math.round((((f.pg || 45) + (act.bonusPg || 18)) * 0.62 + rnd(4, 14)) * mult) - effDef);
+            en.hp = Math.max(0, en.hp - dmg);
+            if (en.hp <= 0) en.alive = false;
+            totalDealt += dmg;
+          }
         });
         if (act.nxRefund) f.nexus = Math.min(f.nexusMax, f.nexus + act.nxRefund);
-        logs.push(`⚡ ${act.name} ${targets.length > 1 ? `(ATAQUE EM ÁREA em ${targets.length} alvos!)` : `em ${chosenTarget.name}`} causou ~${baseDmg} de dano!`);
+        const avgDmg = Math.round(totalDealt / Math.max(1, targets.length));
+        logs.push(`⚡ ${act.name} ${targets.length > 1 ? `(ATAQUE EM ÁREA em ${targets.length} alvos!)` : `em ${chosenTarget.name}`} causou ~${avgDmg} de dano/alvo (Total: ${totalDealt})!`);
       }
     }
 
     if (actionType === "basic" && chosenTarget) {
-      f.nexus = Math.max(0, (f.nexus || 0) - 3);
-      const dmg = Math.max(8, Math.round((f.pg || 45) * 0.52 + rnd(2, 10)) - (chosenTarget.def || 0));
-      chosenTarget.hp = Math.max(0, chosenTarget.hp - dmg);
-      if (chosenTarget.hp <= 0) chosenTarget.alive = false;
-      logs.push(`⚔️ Ataque em ${chosenTarget.name} causou ${dmg} de dano${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
+      const CC = window.MVLife?.CombatCore;
+      if (CC?.resolveUnifiedStrike) {
+        const strike = CC.resolveUnifiedStrike({ attacker: f, defender: chosenTarget, action: "ataque", attackMode: "fisico", scenario: state.currentZone || "aberto", logs });
+        logs.push(`⚔️ Ataque unificado em ${chosenTarget.name} causou ${strike.dmgReal} de dano (PG ${strike.pg})${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
+      } else {
+        f.nexus = Math.max(0, (f.nexus || 0) - 3);
+        const dmg = Math.max(8, Math.round((f.pg || 45) * 0.52 + rnd(2, 10)) - (chosenTarget.def || 0));
+        chosenTarget.hp = Math.max(0, chosenTarget.hp - dmg);
+        if (chosenTarget.hp <= 0) chosenTarget.alive = false;
+        logs.push(`⚔️ Ataque em ${chosenTarget.name} causou ${dmg} de dano${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
+      }
     }
 
     // 3. Turno dos Aliados da Equipe (se houver combate coletivo)
@@ -646,6 +664,11 @@ window.MVLife.PvE = (() => {
       }
     });
 
+    const _ccEnd = window.MVLife?.CombatCore;
+    if (_ccEnd?.tickStatuses) {
+      _ccEnd.tickStatuses(f, logs);
+      stillAlive.forEach((en) => _ccEnd.tickStatuses(en, logs));
+    }
     cb.round += 1;
     cb.logs.unshift(...logs);
 

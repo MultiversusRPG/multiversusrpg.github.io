@@ -282,8 +282,188 @@ window.MVLife.CombatCore = (() => {
     }).join("");
   }
 
+
+  // =========================================================================
+  // COMBATE 3.0: PIPELINE DE HOOKS, STATUS TÁTICOS E RESOLVEDOR UNIFICADO
+  // =========================================================================
+  const HOOK_REGISTRY = {
+    onCombatStart: [],
+    onTurnStart: [],
+    onBeforeStrike: [],
+    onAfterStrike: [],
+    onTurnEnd: [],
+    onCombatEnd: []
+  };
+
+  function registerHook(eventName, id, fn) {
+    if (!HOOK_REGISTRY[eventName] || typeof fn !== "function") return false;
+    HOOK_REGISTRY[eventName] = HOOK_REGISTRY[eventName].filter((h) => h.id !== id);
+    HOOK_REGISTRY[eventName].push({ id, fn });
+    return true;
+  }
+
+  function runHooks(eventName, ctx) {
+    const list = HOOK_REGISTRY[eventName] || [];
+    for (const h of list) {
+      try { h.fn(ctx); } catch (err) {
+        if (ctx && Array.isArray(ctx.logs)) ctx.logs.push(`⚠️ [Hook ${h.id}] ${err.message}`);
+      }
+    }
+    return ctx;
+  }
+
+  function ensureStatuses(fighter) {
+    if (!fighter) return [];
+    if (!Array.isArray(fighter.statuses)) fighter.statuses = [];
+    return fighter.statuses;
+  }
+
+  function applyStatus(fighter, { id, name, turns = 2, value = 0, stackable = false }) {
+    if (!fighter || !id) return;
+    const list = ensureStatuses(fighter);
+    const existing = list.find((s) => s.id === id);
+    if (existing && !stackable) {
+      existing.turns = Math.max(existing.turns || 0, turns);
+      existing.value = Math.max(existing.value || 0, value);
+    } else {
+      list.push({ id, name: name || id, turns, value });
+    }
+  }
+
+  function hasStatus(fighter, id) {
+    return ensureStatuses(fighter).some((s) => s.id === id && (s.turns > 0 || s.value > 0));
+  }
+
+  function absorbWithBarrier(defender, rawDmg, logs = null) {
+    if (!defender || rawDmg <= 0) return rawDmg;
+    const list = ensureStatuses(defender);
+    const bar = list.find((s) => s.id === "barrier" && s.value > 0);
+    if (!bar) return rawDmg;
+    const absorbed = Math.min(bar.value, rawDmg);
+    bar.value -= absorbed;
+    const remaining = rawDmg - absorbed;
+    if (logs) logs.push(`🛡️ [Barreira] ${defender.name} absorveu ${absorbed} de dano${bar.value <= 0 ? " (Barreira rompida!)" : ` (restam ${bar.value})`}.`);
+    if (bar.value <= 0) defender.statuses = list.filter((s) => s !== bar);
+    return remaining;
+  }
+
+  function tickStatuses(fighter, logs = []) {
+    if (!fighter || fighter.hp <= 0) return;
+    const list = ensureStatuses(fighter);
+    const next = [];
+    for (const st of list) {
+      if (st.id === "bleed" && st.turns > 0) {
+        const dmg = Math.max(4, Math.round((fighter.hpMax || 100) * (st.value || 0.05)));
+        fighter.hp = Math.max(0, fighter.hp - dmg);
+        logs.push(`🩸 [Sangramento] ${fighter.name} perdeu -${dmg} HP!`);
+      }
+      st.turns = (st.turns || 1) - 1;
+      if (st.turns > 0 && (st.id !== "barrier" || st.value > 0)) next.push(st);
+    }
+    fighter.statuses = next;
+  }
+
+  // Hooks Nativos v3.0 (Execução <35% HP, Quebra-Guarda, Zona e Adaptação de Nêmesis)
+  registerHook("onBeforeStrike", "v3_execution", (ctx) => {
+    const def = ctx?.defender;
+    if (!def || !def.hpMax) return;
+    const ratio = (def.hp || 0) / Math.max(1, def.hpMax);
+    if (ratio > 0 && ratio <= 0.35) {
+      ctx.pgMult = (ctx.pgMult || 1) * 1.18;
+      ctx.notes?.push("💀 Execução (+18%)");
+    }
+  });
+
+  registerHook("onBeforeStrike", "v3_statuses", (ctx) => {
+    if (hasStatus(ctx?.attacker, "zone")) {
+      ctx.pgMult = (ctx.pgMult || 1) * 1.22;
+      ctx.extraPen = (ctx.extraPen || 0) + 0.20;
+      ctx.notes?.push("⚡ Zona (+22% PG • +20% Pen)");
+    }
+    if (hasStatus(ctx?.defender, "guard_break")) {
+      ctx.defMult = (ctx.defMult || 1) * 0.60;
+      ctx.notes?.push("🔨 Quebra-Guarda (-40% Def)");
+    }
+  });
+
+  registerHook("onBeforeStrike", "v3_nemesis_adapt", (ctx) => {
+    const traitId = ctx?.defender?.nemesisTrait?.id || ctx?.defender?.trait?.id || "";
+    if (!traitId) return;
+    if (traitId === "anti_arc" && (ctx.activeSkill || ctx.attackMode === "magico")) {
+      ctx.defMult = (ctx.defMult || 1) * 1.25;
+      ctx.notes?.push("🧬 Nêmesis: Pele Anti-Arcana");
+    } else if (traitId === "counter_brutal" && ctx.action === "ataque" && !ctx.activeSkill) {
+      ctx.defMult = (ctx.defMult || 1) * 1.20;
+      ctx.notes?.push("🧬 Nêmesis: Contra-Postura");
+    }
+  });
+
+  // Adaptador Universal: garante que qualquer NPC/Boss/Horda/Rival rode no motor canônico
+  function toCanonicalFighter(raw, fallbackName = "Combatente") {
+    const f = hydrateFighter(raw, fallbackName);
+    const pg = Number(raw?.pg || f.pg || 45);
+    const estAttr = Math.max(8, Math.min(85, Math.round((pg - 12) / 2.2)));
+    if (!raw?.attrs) {
+      f.attrs = { corpo: estAttr, coordenacao: estAttr, sentidos: estAttr, mente: estAttr, poder: estAttr };
+    }
+    if (raw?.def != null && !f.items.some((i) => i._npcDefAnchor)) {
+      f.items = [...(f.items || []), { _npcDefAnchor: true, name: "Armadura Natural", defBonus: Number(raw.def) || 0 }];
+    }
+    f.hp = Number(raw?.hp ?? f.hp);
+    f.hpMax = Math.max(f.hp, Number(raw?.hpMax ?? f.hpMax));
+    f.nexus = Number(raw?.nexus ?? f.nexus ?? 60);
+    f.nexusMax = Math.max(f.nexus, Number(raw?.nexusMax ?? f.nexusMax ?? 60));
+    return f;
+  }
+
+  // Resolvedor Unificado: usa Combat.computeStrike oficial para 1v1, Equipe, Hordas, Bosses e Quests
+  function resolveUnifiedStrike({ attacker, defender, action = "ataque", attackMode = "fisico", oppAction = "ataque", activeSkill = null, scenario = "aberto", mult = 1.0, logs = [] }) {
+    const atk = toCanonicalFighter(attacker, attacker?.name || "Atacante");
+    const def = toCanonicalFighter(defender, defender?.name || "Defensor");
+    const Combat = window.MVLife?.Combat;
+
+    let res;
+    if (Combat && typeof Combat.computeStrike === "function") {
+      res = Combat.computeStrike({
+        attacker: atk,
+        defender: def,
+        action,
+        attackMode,
+        oppAction,
+        activeSkill,
+        reactionMode: oppAction === "defesa" ? "recuar" : "frente",
+        scenario,
+        useWeakpoint: false,
+        spMode: "",
+        arrowMod: 0,
+        pgMult: mult,
+        defMult: 1
+      });
+    } else {
+      const dmg = Math.max(8, Math.round(((atk.pg || 45) * 0.58 * mult) - (Number(defender?.def || 0) * 0.6)));
+      res = { dmgReal: dmg, dmgPct: Number(((dmg / Math.max(1, def.hpMax)) * 100).toFixed(1)), pg: atk.pg || 45, summary: `⚔️ ${atk.name} atingiu ${def.name} (-${dmg} HP)` };
+    }
+
+    const finalDmg = absorbWithBarrier(defender, Math.max(1, Math.round(res.dmgReal || 0)), logs);
+    defender.hp = Math.max(0, Number(defender.hp || 0) - finalDmg);
+    if (defender.hp <= 0) defender.alive = false;
+
+    // Sincroniza NX gasto no atacante real (quando aplicável)
+    if (typeof attacker.nexus === "number") attacker.nexus = atk.nexus;
+
+    // Aplica status de habilidades que carregam bleed / guard_break / zone / barrier
+    if (activeSkill?.statusEffect) {
+      applyStatus(activeSkill.statusEffect.self ? attacker : defender, activeSkill.statusEffect);
+    }
+
+    runHooks("onAfterStrike", { attacker, defender, dmgReal: finalDmg, activeSkill, logs });
+    return { ...res, dmgReal: finalDmg };
+  }
+
   return {
     getSkillNxCost, hydrateFighter, hydrateCombatState, tickCooldowns,
-    registerBonusAction, getAvailableBonusActions, executeBonusAction, renderBonusActionsHtml
+    registerBonusAction, getAvailableBonusActions, executeBonusAction, renderBonusActionsHtml,
+    registerHook, runHooks, applyStatus, hasStatus, absorbWithBarrier, tickStatuses,
+    toCanonicalFighter, resolveUnifiedStrike
   };
 })();

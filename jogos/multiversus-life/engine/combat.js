@@ -225,7 +225,11 @@ window.MVLife.Combat = (() => {
       ? SE.resolveActiveSkillEffects(attacker, defender, activeSkill, null, { oppAction, reactionMode })
       : { notes: [], extraPen: 0, extraMult: 1 };
     if (activeFx.notes?.length) notes.push(...activeFx.notes);
-    let pen = (activeSkill?.penetration || 0) + (activeFx.extraPen || 0);
+    const _hookCtx = { attacker, defender, action, attackMode, oppAction, activeSkill, pgMult, defMult, extraPen: 0, notes };
+    if (window.MVLife?.CombatCore?.runHooks) window.MVLife.CombatCore.runHooks("onBeforeStrike", _hookCtx);
+    pgMult = _hookCtx.pgMult || pgMult;
+    defMult = _hookCtx.defMult || defMult;
+    let pen = (activeSkill?.penetration || 0) + (activeFx.extraPen || 0) + (_hookCtx.extraPen || 0);
     if (wpActive) { pen += 0.35; notes.push("🎯 Ponto Fraco"); }
 
     if (attacker?.matterForgedTurn != null) { totalArrows += 1; notes.push("🪨 Forja da Matéria (+25% • +1▲)"); }
@@ -259,7 +263,8 @@ window.MVLife.Combat = (() => {
     const defAtrib = (Math.max(defender.attrs.corpo, defender.attrs.coordenacao, defender.attrs.mente) * 0.45 + defender.attrs.poder * 0.25);
     const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0) * defMult);
 
-    const danoMin = Math.round(defender.hpMax * 0.03);
+    const danoMinPct = (oppAction === "defesa" || reactionMode === "recuar") ? 0.03 : 0.05;
+    const danoMin = Math.round(defender.hpMax * danoMinPct);
     const danoRealRaw = Math.max(danoMin, danoBruto - reducaoReal);
     const danoReal = Math.round(Math.min(defender.hpMax * 0.44, danoRealRaw));
     const dmgPct = Number(((danoReal / defender.hpMax) * 100).toFixed(1));
@@ -488,13 +493,24 @@ window.MVLife.Combat = (() => {
     });
 
     state.lastEnemyActionId = aiChoice;
-    e.hp = Math.max(0, e.hp - r1.dmgReal);
-    p.hp = Math.max(0, p.hp - r2.dmgReal);
+    const _cc = window.MVLife?.CombatCore;
+    const d1 = _cc?.absorbWithBarrier ? _cc.absorbWithBarrier(e, r1.dmgReal, log) : r1.dmgReal;
+    const d2 = _cc?.absorbWithBarrier ? _cc.absorbWithBarrier(p, r2.dmgReal, log) : r2.dmgReal;
+    e.hp = Math.max(0, e.hp - d1);
+    p.hp = Math.max(0, p.hp - d2);
     log.push(r1.summary, r2.summary);
-
+    if (_cc?.runHooks) {
+      _cc.runHooks("onAfterStrike", { attacker: p, defender: e, dmgReal: d1, activeSkill: playerChoice.activeSkill, logs: log });
+      _cc.runHooks("onAfterStrike", { attacker: e, defender: p, dmgReal: d2, activeSkill: aiChoice.activeSkill, logs: log });
+    }
     if (p.hp > 0 && e.hp > 0) {
       tickDurations(p, e, log);
       tickDurations(e, p, log);
+      if (_cc?.tickStatuses) {
+        _cc.tickStatuses(p, log);
+        _cc.tickStatuses(e, log);
+      }
+      if (_cc?.runHooks) _cc.runHooks("onTurnEnd", { state, player: p, enemy: e, logs: log });
     }
 
     p.infoKnown = clamp(p.infoKnown + 8, 0, 100);
@@ -731,6 +747,8 @@ window.MVLife.Combat = (() => {
   function resolveActiveSkillReaction(state, reactionMode, activeSkill = null) {
     const pending = state?.pendingEnemyActiveReaction;
     if (!pending) return { ok: false, msg: "Não há habilidade ativa aguardando reação." };
+    const _aliasMap = { defender: "recuar", defesa: "recuar", atacar: "frente", ataque: "frente" };
+    reactionMode = _aliasMap[String(reactionMode || "").toLowerCase()] || reactionMode;
     if (!["frente", "recuar", "ativa"].includes(reactionMode)) {
       return { ok: false, msg: "Resposta à habilidade ativa inválida." };
     }
@@ -991,7 +1009,7 @@ window.MVLife.Combat = (() => {
   return {
     runExpansionDiagnosticSuite, resolveTurn, pickAiAction, runBatchSimulation,
     runFullDiagnosticSuite, formatArrows, getMasterActionCost, executeFreeAction,
-    executeInstantSp, getTacticalHint, ensureEnemyIntent, preparePlayerTurn,
+    executeInstantSp, getTacticalHint, ensureEnemyIntent, preparePlayerTurn, computeStrike,
     resolveActiveSkillReaction, cancelActiveSkillReaction
   };
 })();
