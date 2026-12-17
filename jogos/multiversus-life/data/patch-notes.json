@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.27 — Base da Engine de Epílogo Jogável (Pós-Guerra)",
+  "version": "Beta v2.10.28 — Botão e Gatilho do Epílogo Jogável Conectados ao app.js",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.28",
+      "date": "16/12/2026",
+      "title": "Botão e Gatilho do Epílogo Jogável Conectados ao app.js",
+      "changes": [
+        "Conectado MVLife.Epilogue.syncEpilogueButton ao fluxo de renderização em app.js para exibir o botão 'Jogar Epílogo' assim que a Guerra encerrar com o jogador vivo (vitória ou recuo tático).",
+        "Reconhecimento explícito de playerSurrenderedWar em canEnterEpilogue para recompensar quem recua vivo."
+      ]
+    },
     {
       "id": "v2.10.27",
       "date": "16/12/2026",

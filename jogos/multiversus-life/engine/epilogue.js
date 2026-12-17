@@ -39,11 +39,12 @@
   function canEnterEpilogue(state) {
     if (!state || typeof state !== "object") return false;
     if (state.epilogue?.done) return false;
+    if (state.playerSurrenderedWar) return true;
     const outcome = String(state.warOutcome || state.endingType || state.result || "").toLowerCase();
     const died = Boolean(
       state.dead ||
       state.isDead ||
-      state.fighter?.hp <= 0 && outcome.includes("mort") ||
+      (state.fighter && Number(state.fighter.hp) <= 0 && !state.playerSurrenderedWar) ||
       outcome.includes("death") ||
       outcome.includes("morto") ||
       outcome.includes("morreu")
@@ -454,6 +455,50 @@
     render();
   }
 
+
+  function syncEpilogueButton(state, onAfterFinish) {
+    if (typeof document === "undefined") return;
+    let bar = document.getElementById("mv-epilogue-banner");
+    const isEnded = state && (state.phase === "ended" || state.phase === "epilogue");
+    if (!isEnded) {
+      if (bar) bar.remove();
+      return;
+    }
+
+    const canPlay = canEnterEpilogue(state);
+    const done = Boolean(state.epilogue?.done && state.epilogue?.finalEnding);
+    if (!canPlay && !done) {
+      if (bar) bar.remove();
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "mv-epilogue-banner";
+      bar.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9500;background:#131829;border:1px solid #f59e0b;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);display:flex;align-items:center;gap:12px;max-width:92vw;color:#eef2ff;font-family:system-ui,sans-serif;";
+      document.body.appendChild(bar);
+    }
+
+    if (done) {
+      bar.innerHTML =
+        '<div style="font-size:13px;"><strong style="color:#fcd34d;">✨ Final Canônico:</strong> ' + state.epilogue.finalEnding.title + '</div>' +
+        '<button id="mv-ep-reopen" style="padding:7px 12px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">Ver Resumo</button>';
+      bar.querySelector("#mv-ep-reopen").onclick = () => openUI(state, onAfterFinish);
+    } else {
+      const reasonTxt = state.playerSurrenderedWar ? "Você recuou vivo da Guerra!" : "Você sobreviveu à Guerra!";
+      bar.innerHTML =
+        '<div style="font-size:13px;"><strong style="color:#fcd34d;">🌅 ' + reasonTxt + '</strong> Viva seu Epílogo na Dimensão X.</div>' +
+        '<button id="mv-ep-start" style="padding:8px 14px;border:0;border-radius:8px;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer;font-size:13px;">Jogar Epílogo</button>';
+      bar.querySelector("#mv-ep-start").onclick = () => {
+        if (state.playerSurrenderedWar && !state.warOutcome) state.warOutcome = "rendicao_tatica";
+        openUI(state, () => {
+          syncEpilogueButton(state, onAfterFinish);
+          if (typeof onAfterFinish === "function") onAfterFinish();
+        });
+      };
+    }
+  }
+
   window.MVLife.Epilogue = {
     canEnterEpilogue,
     buildWorldSnapshot,
@@ -463,6 +508,7 @@
     applyChoice,
     finalizeEpilogue,
     registerExternalEvents,
-    openUI
+    openUI,
+    syncEpilogueButton
   };
 })();

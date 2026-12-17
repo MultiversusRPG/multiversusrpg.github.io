@@ -778,6 +778,7 @@
       }, 32);
     }
 
+    window.MVLife?.Epilogue?.syncEpilogueButton?.(state, () => { try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {} });
     if (isNewMessage && !state.pendingEvent && (state.phase === "adventure_day" || state.phase === "adventure_night")) {
       const featured = document.getElementById("run-featured");
       const bounds = featured?.getBoundingClientRect();
