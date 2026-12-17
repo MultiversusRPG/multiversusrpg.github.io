@@ -211,6 +211,11 @@ window.MVLife.Endgame = (() => {
         legacyTrait: null
       };
     }
+    if (!Array.isArray(state.endgame.corpses)) state.endgame.corpses = [];
+    if (!Array.isArray(state.endgame.jewelsOwned)) state.endgame.jewelsOwned = [];
+    if (!Number.isFinite(Number(state.endgame.bounty))) state.endgame.bounty = 0;
+    if (!Number.isFinite(Number(state.endgame.houndsFought))) state.endgame.houndsFought = 0;
+    if (!Number.isFinite(Number(state.endgame.dragonPts))) state.endgame.dragonPts = 0;
     return state.endgame;
   }
 
@@ -470,7 +475,7 @@ window.MVLife.Endgame = (() => {
   function registerCorpse(state, rival, killedByPlayer = false) {
     if (!state || !rival) return null;
     const eg = ensureEndgameState(state);
-    if (eg.corpses.some((c) => c.id === rival.id)) return eg.corpses.find((c) => c.id === rival.id);
+    if ((eg.corpses = Array.isArray(eg.corpses) ? eg.corpses : []).some((c) => c.id === rival.id)) return eg.corpses.find((c) => c.id === rival.id);
 
     const items = [];
     // Se o rival tinha itens próprios (incluindo Joias que ele pegou!), eles vão para o cadáver!

@@ -232,6 +232,8 @@ function runSingleSimulation(sandbox, packs, rules, runIdx) {
     combatSurrenders: 0,
     epilogueStarted: false,
     epilogueChapters: 0,
+    pveCombatsPlayed: 0,
+    shopPurchases: 0,
     finalEndingTitle: null,
     nemesisCount: 0,
     biographyEntries: 0,
@@ -273,7 +275,35 @@ function runSingleSimulation(sandbox, packs, rules, runIdx) {
 
   const foci = ["equilibrado", "treino_magico", "treino_fisico", "procurar_mestre", "descansar"];
 
+
+  function playActivePveIfAny() {
+    const PvE = sandbox.MVLife?.PvE;
+    if (!PvE || !state?.activePve) return;
+    let guard = 0;
+    while (state?.activePve && !state.activePve.finished && guard < 30) {
+      guard++;
+      try {
+        const hasAct = Array.isArray(state.acquiredActives) && state.acquiredActives.length > 0 && (state.fighter?.nexus || 0) >= (state.acquiredActives[0]?.cost || 12);
+        PvE.stepPveTurn(state, hasAct ? "active" : "basic", hasAct ? 0 : -1, 0);
+      } catch (err) {
+        telemetry.errors.push(`Turno PvE falhou: ${err.message}`);
+        break;
+      }
+    }
+    if (state?.activePve) {
+      telemetry.pveCombatsPlayed++;
+      const retP = state.activePve.returnPhase || (state.day ? "adventure_day" : "cycles");
+      if (state.activePve.finished && state.activePve.outcome !== "loss") {
+        state.activePve = null;
+        if (state.phase === "pve_combat") state.phase = retP;
+      } else if (!state.activePve.finished) {
+        PvE.stepPveTurn(state, "retreat");
+      }
+    }
+  }
+
   function playActiveCombatIfAny() {
+    playActivePveIfAny();
     let guard = 0;
     while (state?.activeCombat && !state.activeCombat.ended && guard < 45) {
       guard++;
@@ -359,6 +389,12 @@ function runSingleSimulation(sandbox, packs, rules, runIdx) {
     }
     if (state.phase && state.phase.startsWith("adventure")) {
       telemetry.lobbyEntered = true;
+      const PA = sandbox.MVLife?.PendingAffairs;
+      if (PA?.getPreLobbyShopCatalog && PA?.buyPreLobbyItem) {
+        const cat = PA.getPreLobbyShopCatalog(state);
+        const affordable = cat.find((x) => !x.soldOut && (state.stats?.unidades || 0) >= x.cost);
+        if (affordable && PA.buyPreLobbyItem(state, affordable.id).ok) telemetry.shopPurchases++;
+      }
     }
   } catch (err) {
     telemetry.errors.push(`enterAdventure falhou: ${err.message}`);
@@ -396,7 +432,7 @@ function runSingleSimulation(sandbox, packs, rules, runIdx) {
         playActiveCombatIfAny();
       }
     } catch (err) {
-      telemetry.errors.push(`Dia ${d + 1} falhou: ${err.message}`);
+      telemetry.errors.push(`Dia ${d + 1} falhou: ${(err.stack || err.message).split('\n').slice(0, 2).join(' @ ').trim()}`);
       break;
     }
   }
@@ -478,6 +514,7 @@ function main() {
   console.log(`Ambiente: ${loaded.length} scripts | ${Object.keys(packs).length} JSONs | ${RUNS_COUNT} runs | ${elapsedMs}ms`);
   console.log(`Ciclos: média ${avg((r) => r.cyclesCompleted)} | Mortes nos ciclos: ${sum((r) => r.diedInCycles ? 1 : 0)}/${RUNS_COUNT}`);
   console.log(`Lobby: entrou ${sum((r) => r.lobbyEntered ? 1 : 0)}/${RUNS_COUNT} | Dias simulados (média): ${avg((r) => r.daysSimulated)}`);
+  console.log(`PvE Unificado (Hordas/Quests): ${sum((r) => r.pveCombatsPlayed)} | Compras Loja Pré-Lobby: ${sum((r) => r.shopPurchases)}`);
   console.log(`Combates: ${sum((r) => r.combatsPlayed)} | Vitórias: ${sum((r) => r.combatWins)} | Derrotas: ${sum((r) => r.combatLosses)} | Rendição: ${sum((r) => r.combatSurrenders)} | Atingiu teto 45 turnos: ${sum((r) => r.combatHitCap)}`);
   console.log(`Turnos médios/luta: ${sum((r) => r.combatsPlayed) ? (sum((r) => r.combatTurnsTotal) / sum((r) => r.combatsPlayed)).toFixed(1) : "0.0"}`);
   console.log(`Mundo & Narrativa: ${sum((r) => r.nemesisCount)} Nêmesis | Média ${avg((r) => r.biographyEntries)} entradas no Diário`);
