@@ -412,7 +412,7 @@ window.MVLife.Run = (() => {
     }
 
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99, kitSlots: 3, memSlots: 2 };
-    const cap = potObj.maxPct;
+    const cap = Math.min(140, (potObj.maxPct || 99) + Math.max(0, (Number(state.lobbyLevel || 1) - 1) * 6));
     const addStat = (k, v) => { state.stats[k] = Math.min(cap, Math.max(0, (state.stats[k] || 0) + v)); };
     const applyFocusGain = (k, baseVal) => {
       const fb = window.MVLife?.SystemEffects?.getLifeFocusBonus ? window.MVLife.SystemEffects.getLifeFocusBonus(state, k) : 0;
@@ -429,7 +429,7 @@ window.MVLife.Run = (() => {
       const a3 = applyFocusGain("experiencia", rnd(3, 5));
       const a4 = applyFocusGain("vontade", rnd(2, 4));
       const a5 = applyFocusGain("amizade", rnd(2, 4));
-      addHealth(2);
+      addHealth(1);
       pushChron(state, `Manteve uma rotina equilibrada em ${locName}, evoluindo corpo, mente e vínculos de forma constante.`, [`Arc +${a1}`, `Atl +${a2}`, `Exp +${a3}`, `Von +${a4}`, `Ami +${a5}`]);
     } else if (focus === "treino_magico") {
       const gA = applyFocusGain("arcanismo", rnd(7, 12));
@@ -463,7 +463,7 @@ window.MVLife.Run = (() => {
       pushChron(state, `Estudou arquivos, táticas e segredos da Dimensão X em ${locName}.`, chips);
     } else if (focus === "social") {
       const gAm = rnd(7, 12);
-      addStat("amizade", gAm); addHealth(3);
+      addStat("amizade", gAm); addHealth(1);
       const npc = pickCycleNpc(state.locationId, namesData, liveSync, state);
       state.worldBonds = state.worldBonds || [];
       let wb = state.worldBonds.find((x) => x.name === npc.name);
@@ -658,7 +658,8 @@ window.MVLife.Run = (() => {
     const loc = rules.locations.find((l) => l.id === state.locationId) || rules.locations[0];
 
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 140 };
-    const capStat = (k) => { state.stats[k] = Math.min(potObj.maxPct, state.stats[k]); };
+    const lvlBonusCap = Math.max(0, (Number(state.lobbyLevel || 1) - 1) * 6);
+    const capStat = (k) => { state.stats[k] = Math.min(Math.min(140, (potObj.maxPct || 99) + lvlBonusCap), state.stats[k]); };
     if (state.cycle <= 6 && !state.prologue?.done) {
       state.pendingEvent = buildPrologueEvent(state, rules, expansionData);
       saveRun(state);
@@ -988,7 +989,7 @@ window.MVLife.Run = (() => {
       }
       if (ch.questAbort) {
         qs.activeId = null; qs.stage = 0;
-        qs.completed[ch.questAbort] = { route: "aborted", label: "Encerrada", endingId: null };
+        qs.completed[ch.questAbort] = { route: "aborted", aborted: true, label: "Encerrada", endingId: null };
       }
       if (ch.recruitKidnapped && window.MVLife?.Intel?.createKidnappedAlly) {
         state.kidnappedAlly = window.MVLife.Intel.createKidnappedAlly(state, rules, ch.recruitKidnapped.name, ch.recruitKidnapped.rel);

@@ -35,7 +35,7 @@ window.MVLife.Nemesis = (() => {
     const key = id || ("nem_" + String(name || "rival").toLowerCase().replace(/[^a-z0-9]+/g, "_"));
     let existing = list.find((n) => n.id === key || n.name === name);
     if (existing) {
-      existing.alive = true;
+      if (existing.alive === false) return existing; // Nêmesis derrotado ou em trégua não ressuscita
       existing.rankIdx = Math.min(RANKS.length - 1, (existing.rankIdx || 0) + 1);
       existing.pg = Math.round((existing.pg || basePg) * 1.15) + 4;
       existing.hp = Math.round((existing.hp || baseHp) * 1.15) + 15;
@@ -77,6 +77,8 @@ window.MVLife.Nemesis = (() => {
     if (state._nemesisPrologueSeeded) return;
     if (flags.pro_cpjaur_rebelde || flags.bg_rebelde_cpjaur) {
       state._nemesisPrologueSeeded = true;
+      // 45% de chance real (não 100% fixo em toda run rebelde)
+      if (Math.random() > 0.45) return;
       registerNemesis(state, {
         id: "nem_cpjaur_warden",
         name: "Comandante Kaelor (Nave CPJAUR)",

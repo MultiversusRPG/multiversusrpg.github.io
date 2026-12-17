@@ -260,12 +260,12 @@ window.MVLife.Endgame = (() => {
     const eg = ensureEndgameState(state);
     const bounty = Number(eg.bounty || 0);
     const tierOrder = [
-      { id: "ev_cpjaur_hunt_6_imperador", min: 500000000 },
-      { id: "ev_cpjaur_hunt_5_primarca", min: 100000000 },
-      { id: "ev_cpjaur_hunt_4_capitulo", min: 25000000 },
-      { id: "ev_cpjaur_hunt_3_caes", min: 5000000 },
-      { id: "ev_cpjaur_hunt_2_delta4", min: 1000000 },
-      { id: "ev_cpjaur_hunt_1_delta100", min: 50000 }
+      { id: "ev_cpjaur_hunt_6_imperador", min: 8000000 },
+      { id: "ev_cpjaur_hunt_5_primarca", min: 3000000 },
+      { id: "ev_cpjaur_hunt_4_capitulo", min: 1200000 },
+      { id: "ev_cpjaur_hunt_3_caes", min: 450000 },
+      { id: "ev_cpjaur_hunt_2_delta4", min: 150000 },
+      { id: "ev_cpjaur_hunt_1_delta100", min: 30000 }
     ];
 
     const catalog = window.MVLife?.EventDirector?.getCatalog?.() || [];
@@ -283,6 +283,8 @@ window.MVLife.Endgame = (() => {
     if (!picked) return null;
 
     eg.houndsFought = (eg.houndsFought || 0) + 1;
+    state.usedEventIds = Array.isArray(state.usedEventIds) ? state.usedEventIds : [];
+    if (!state.usedEventIds.includes(picked.id)) state.usedEventIds.push(picked.id);
     const locLabel = state?.locationName || state?.currentZone || state?.locationId || "sua região";
     const bountyLabel = formatBounty(bounty);
 

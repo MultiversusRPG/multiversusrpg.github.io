@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.26.0 — Epílogo Reativo (Middleware Completo) & Visual Editorial",
+  "version": "v3.0.0-alpha.1 — Fase 1: Saneamento de Quests, Nêmesis, Escalada CPJAUR & Level Up",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v3.0.0-alpha.1",
+      "date": "17/12/2026",
+      "title": "Fase 1 v3.0: Saneamento de Quests, Nêmesis, Escalada CPJAUR & Level Up",
+      "changes": [
+        "[run.js / epilogue.js / pending-affairs.js] Quests Teia canceladas/abortadas não vazam mais como concluídas no Lobby nem disparam Epílogos indevidos (como o da Alenys).",
+        "[nemesis.js] Nêmesis derrotados definitivamente não ressuscitam ao re-registrar, e Comandante Kaelor deixou de ser 100% fixo em toda run rebelde.",
+        "[endgame.js] Escalada de caçada da CPJAUR reequilibrada (Delta 100 -> Delta 4 -> Cães -> Líder de Capítulo -> Primarca -> Imperador) sem repetir o mesmo pelotão.",
+        "[pve.js / run.js] Level Up na Ficha agora funciona também durante os Ciclos e expande o teto de atributos acima do limite inicial do Potencial; cura passiva entre ciclos calibrada."
+      ]
+    },
     {
       "id": "v2.26.0",
       "date": "17/12/2026",

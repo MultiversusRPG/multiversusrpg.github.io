@@ -49,7 +49,10 @@
     if (Array.isArray(comp)) {
       comp.forEach((id) => { if (id) map[id] = { endingId: id, label: id }; });
     } else if (comp && typeof comp === "object") {
-      Object.entries(comp).forEach(([k, v]) => { map[k] = v || {}; });
+      Object.entries(comp).forEach(([k, v]) => {
+        if (!v || v.aborted || v.route === "aborted") return;
+        map[k] = v;
+      });
     }
     const states = state?.quests?.states || state?.questState?.states;
     if (states && typeof states === "object") {
@@ -182,7 +185,7 @@
         active: false,
         done: false,
         chapter: 1,
-        maxChapters: Math.min(10, Math.max(4, 3 + Object.keys(state?.questState?.completed || {}).length + ((state?.endgame?.bounty || 0) >= 250000 ? 1 : 0) + ((state?.endgame?.dragonPts || 0) >= 30 ? 1 : 0))),
+        maxChapters: Math.min(10, Math.max(4, 3 + Object.keys(getCompletedQuestsMap(state)).length + ((state?.endgame?.bounty || 0) >= 250000 ? 1 : 0) + ((state?.endgame?.dragonPts || 0) >= 30 ? 1 : 0))),
       unlockedEndings: [],
         world: buildWorldSnapshot(state),
         family: {
@@ -240,7 +243,7 @@
   }
 
   function buildPosthumousEnding(state) {
-    const qDone = Object.values(state?.questState?.completed || {});
+    const qDone = Object.values(getCompletedQuestsMap(state));
     const qNames = qDone.map((q) => q.label || q.route || "Arco Concluído").filter(Boolean);
     const cond = window.MVLife?.EventDirector?.evaluateCondenser?.(state)?.cpjaur_vs_dragon;
     const cause = state?.deathCause || "caiu antes do fim da jornada na Dimensão X";

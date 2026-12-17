@@ -203,7 +203,7 @@ window.MVLife.PvE = (() => {
     if (state.pendingEvent || (Array.isArray(state.pendingEventQueue) && state.pendingEventQueue.length)) {
       return { ok: false, msg: "Resolva os eventos pendentes antes de aplicar o Level Up." };
     }
-    if (!["adventure_day", "adventure_night"].includes(state.phase) || state.activeCombat || state.activePve) {
+    if (!["cycles", "adventure_day", "adventure_night"].includes(state.phase) || state.activeCombat || state.activePve) {
       return { ok: false, msg: "Conclua o combate e retorne à Guerra antes de aplicar o Level Up." };
     }
     return { ok: true, msg: "" };

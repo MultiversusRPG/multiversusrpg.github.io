@@ -197,7 +197,7 @@ window.MVLife.PendingAffairs = (() => {
     }
 
     // 5) Consequência de Quest Teia concluída (recompensa tática de Lobby)
-    const doneKeys = Object.keys(qDone);
+    const doneKeys = Object.keys(qDone).filter((k) => { const v = qDone[k]; return v && !v.aborted && v.route !== "aborted"; });
     if (doneKeys.length > 0 && !resolved.webquest_echo) {
       const firstId = doneKeys[0];
       const info = qDone[firstId] || {};
