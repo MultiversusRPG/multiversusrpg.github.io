@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.11.1 — Prólogo RPG (Origens + Triangulação + Tags), Fix CPJAUR & Joia da Matéria",
+  "version": "Beta v2.12.0 — Expansão Elenco da Run, Personalidades & Vínculos Reativos",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.12.0",
+      "date": "17/12/2026",
+      "title": "Expansão Elenco da Run, Personalidades & Vínculos Reativos",
+      "changes": [
+        "[npc-cast.js] Novo sistema de Elenco da Run: sorteia 3 NPCs reais da database (priorizando fotos) com 8 personalidades únicas e arco de 3 estágios (Amizade, Romance, Rivalidade ou Inimizade).",
+        "[run.js] NPCs do elenco com afinidade alta ou romance agora têm chance real (até 100% no romance) de entrar na Guerra do Lobby como Aliados.",
+        "[epilogue.js / endgame.js] Vínculos filtrados para personagens reais, casamento puxando o parceiro do elenco e novo bloco 'Destino do Elenco & Vínculos' no Fim da Run."
+      ]
+    },
     {
       "id": "v2.11.1",
       "date": "17/12/2026",

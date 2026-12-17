@@ -165,7 +165,12 @@
   }
 
   function getTopBond(state) {
-    const bonds = Array.isArray(state.worldBonds) ? state.worldBonds.slice() : [];
+    const isReal = window.MVLife?.NpcCast?.isRealCharacterName || (() => true);
+    const castRom = (Array.isArray(state.npcCast) ? state.npcCast : [])
+      .filter((m) => m && m.stage > 0 && (m.relation === "romance" || m.affinity >= 3))
+      .sort((a, b) => (b.relation === "romance" ? 1 : 0) - (a.relation === "romance" ? 1 : 0) || (b.affinity || 0) - (a.affinity || 0));
+    if (castRom[0]) return castRom[0];
+    const bonds = (Array.isArray(state.worldBonds) ? state.worldBonds : []).filter((b) => b && isReal(b.name));
     bonds.sort((a, b) => (b.affinity || 0) - (a.affinity || 0));
     return bonds[0] || null;
   }

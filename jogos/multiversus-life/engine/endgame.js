@@ -676,7 +676,9 @@ window.MVLife.Endgame = (() => {
     }).join("") : "";
 
     if (!questEpHtml && !jewelRows && !casRows) return "";
+    const castEpHtml = window.MVLife?.NpcCast?.buildCastEpilogueHtml ? window.MVLife.NpcCast.buildCastEpilogueHtml(state) : "";
     return `
+      ${castEpHtml}
       ${condenserHtml}
       ${questEpHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">

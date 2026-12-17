@@ -704,6 +704,21 @@ window.MVLife.Run = (() => {
       } catch (_) {}
     }
 
+    // Expansão Elenco da Run: 3 NPCs recorrentes com foto, personalidade e progressão de vínculo
+    if (window.MVLife?.NpcCast && state.cycle >= 7) {
+      window.MVLife.NpcCast.ensureCast(state, liveSync, namesData, loc);
+      if (state._lastNpcCastCycle !== state.cycle - 1 && Math.random() < 0.28) {
+        const castEv = window.MVLife.NpcCast.pickCastEvent(state, liveSync, namesData, loc);
+        if (castEv) {
+          state._lastNpcCastCycle = state.cycle;
+          state.hadEvent = true;
+          state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(castEv, state) : castEv;
+          saveRun(state);
+          return state;
+        }
+      }
+    }
+
     // Mega Pacote A: Quests Teia (ciclos 7+), Eventos Globais (ciclos 10+) e Momentos Icônicos Big 4
     if (window.MVLife?.Quests && state.cycle >= 7) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
@@ -797,6 +812,9 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
     state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
 
+    if (ch.npcCastAction && window.MVLife?.NpcCast?.applyChoice) {
+      window.MVLife.NpcCast.applyChoice(state, ch);
+    }
     if (ch.prologueAction && window.MVLife?.Prologue?.applyChoiceHook) {
       const granted = window.MVLife.Prologue.applyChoiceHook(state, ch);
       if (granted?.name) {
@@ -1292,6 +1310,7 @@ window.MVLife.Run = (() => {
     state.day = 1;
     state.totalDays = 14;
     state.phase = "adventure_day";
+    if (window.MVLife?.NpcCast?.maybeBringToLobby) window.MVLife.NpcCast.maybeBringToLobby(state);
     state.totalDays = 14;
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
     if (state.mapAreas && state.feastZones) state.mapAreas._feastZones = state.feastZones;
