@@ -824,6 +824,9 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
     state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
 
+    if (window.MVLife?.ReactiveMiddleware?.afterResolveChoice) {
+      window.MVLife.ReactiveMiddleware.afterResolveChoice(state, ch);
+    }
     if (window.MVLife?.Nemesis?.handleChoiceOutcome) {
       window.MVLife.Nemesis.handleChoiceOutcome(state, ch);
     }

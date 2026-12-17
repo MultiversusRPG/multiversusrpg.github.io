@@ -1,0 +1,362 @@
+window.MVLife = window.MVLife || {};
+
+window.MVLife.ReactiveMiddleware = (() => {
+  const pick = (arr) => (Array.isArray(arr) && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null);
+
+  function getFlags(state) {
+    return { ...(state?._flags || {}), ...(state?.eventDirector?.flags || {}) };
+  }
+
+  function ensureMemory(state) {
+    if (!state) return [];
+    state.narrativeMemory = Array.isArray(state.narrativeMemory) ? state.narrativeMemory : [];
+    return state.narrativeMemory;
+  }
+
+  function pushMemory(state, entry) {
+    const mem = ensureMemory(state);
+    mem.unshift({ cycle: Number(state.cycle || 0), ...entry });
+    if (mem.length > 8) mem.length = 8;
+  }
+
+  // Auto-Classificador de qualquer evento da base (sem precisar editar JSONs antigos)
+  function classifyEvent(ev) {
+    const raw = `${ev?.id || ""} ${ev?.npcName || ""} ${ev?.renderedText || ""} ${(ev?.choices || []).map((c) => c?.label || "").join(" ")}`.toLowerCase();
+    const themes = [];
+    if (/cpjaur|cartaz|patrulha|contencao|contenção|imperador|d.r.a.g.o.n|dragon/.test(raw)) themes.push("politica");
+    if (/fissura|arcano|portal|anomalia|mana|energia|espiritual|ilus[aã]o|nexus/.test(raw)) themes.push("arcano");
+    if (/combate|lutar|duelo|atacar|emboscada|esquadr[aã]o|ca[cç]ador|boss|monstro|drag[aã]o/.test(raw) || (ev?.choices || []).some((c) => c?.questCombat)) themes.push("combate");
+    if (/unidade|dinheiro|mercado|suborno|vender|tesouro|roubar|ouro|fortuna|negociar/.test(raw)) themes.push("lucro");
+    if (/salvar|inocente|ajudar|proteger|crian[cç]a|vila|sobrevivente|ferido|prisioneiro/.test(raw)) themes.push("inocentes");
+    if (!themes.length) themes.push("geral");
+
+    const isWebQuest = /^qd+_/.test(String(ev?.id || "")) || /quest teia/i.test(String(ev?.npcName || ""));
+    const tone = ev?.isNemesisEvent ? "nemesis"
+      : isWebQuest ? "webquest"
+      : ev?.isNpcCastEvent ? "bond"
+      : themes.includes("politica") ? "politica"
+      : themes.includes("arcano") ? "arcano"
+      : "padrao";
+
+    return { themes, isWebQuest, tone };
+  }
+
+  // Classifica a intenção moral/tática da escolha feita pelo jogador
+  function classifyChoice(ch) {
+    const tags = [];
+    const t = ch?.temp || {};
+    const fx = ch?.effects || {};
+    const lbl = String(ch?.label || "").toLowerCase();
+
+    if ((t.compaixao || 0) > 0 || (t.justica || 0) > 0 || /salvar|proteger|ajudar|defender|paz|redenção|redencao/.test(lbl)) tags.push("altruista");
+    if ((t.ambicao || 0) >= 2 || ch?.questAbort || /vender|roubar|suborno|mercado negro|trair|lucro/.test(lbl) || (Number(fx.unidades || 0) >= 25 && !(t.compaixao > 0))) tags.push("egoista");
+    if ((t.obsessao || 0) >= 2 || /fúria|furia|destruir|matar|romper|hostilidade|força bruta|forca bruta/.test(lbl)) tags.push("implacavel");
+    if (ch?._wqBypassMeta || /fugir|recuar|despistar|evitar|sem lutar|ignorar/.test(lbl)) tags.push("evasivo");
+    if (ch?.questCombat || /combate real|enfrentar|duelo/.test(lbl)) tags.push("corajoso");
+    if (ch?.endgameHook?.bountyAdd > 0 || /cpjaur|resistência|resistencia|dragon/.test(lbl)) tags.push("politico");
+    return tags;
+  }
+
+  // Matriz de Ideais das 8 Personalidades do Elenco (Colisão BG3)
+  const IDEALS = {
+    protetor:  { likes: ["altruista", "corajoso"], hates: ["egoista", "implacavel"], label: "Protetor" },
+    leal:      { likes: ["altruista", "corajoso"], hates: ["egoista", "evasivo"],    label: "Leal" },
+    estoico:   { likes: ["corajoso", "altruista"], hates: ["evasivo"],               label: "Estóico" },
+    orgulhoso: { likes: ["corajoso", "implacavel"], hates: ["evasivo"],              label: "Orgulhoso" },
+    ambicioso: { likes: ["egoista", "politico"],   hates: ["evasivo"],               label: "Ambicioso" },
+    caotico:   { likes: ["politico", "implacavel", "egoista"], hates: [],            label: "Caótico" },
+    ironico:   { likes: ["egoista", "politico"],   hates: ["implacavel"],            label: "Irônico" },
+    visionario:{ likes: ["politico", "altruista"], hates: ["implacavel"],            label: "Visionário" }
+  };
+
+  function buildInnerVoice(state, meta) {
+    const s = state?.stats || {};
+    const t = state?.temperament || {};
+    const topTemp = Object.entries(t).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+    const topStat = [
+      ["Arcanismo", Number(s.arcanismo || 0)],
+      ["Atletismo", Number(s.atletismo || 0)],
+      ["Experiência", Number(s.experiencia || 0)],
+      ["Vontade", Number(s.vontade || 0)],
+      ["Amizade", Number(s.amizade || 0)]
+    ].sort((a, b) => b[1] - a[1])[0];
+
+    if (topTemp && (topTemp[1] || 0) >= 4) {
+      const k = topTemp[0];
+      const lines = {
+        obsessao: meta.themes.includes("combate")
+          ? "Não recue. Cada luta evitada hoje cobra juros em sangue amanhã."
+          : "Há poder escondido nesta cena — arranque-o antes que outro perceba.",
+        ambicao: meta.themes.includes("lucro") || meta.themes.includes("politica")
+          ? "Tudo tem preço na Dimensão X. Descubra quem ganha mais se você virar o tabuleiro."
+          : "Use isso como degrau. Ninguém lembra de quem jogou seguro.",
+        justica: meta.themes.includes("politica") || meta.themes.includes("inocentes")
+          ? "Olhe bem quem está sendo esmagado aqui. A CPJAUR conta com o seu silêncio."
+          : "Mantenha a linha reta — seus princípios são a única bússola que resta.",
+        compaixao: meta.themes.includes("inocentes")
+          ? "Você sabe o peso de ser deixado para trás. Não repita o que fizeram na Colmeia."
+          : "Por trás de cada rosto armado existe alguém tentando sobreviver ao próximo ciclo."
+      };
+      const names = { obsessao: "🔥 Obsessão", ambicao: "👑 Ambição", justica: "⚖️ Justiça", compaixao: "🕊️ Compaixão" };
+      if (lines[k]) return { speaker: `${names[k]} • ${topTemp[1]}`, text: lines[k], color: "#c4b5fd" };
+    }
+
+    if (topStat && topStat[1] >= 40) {
+      const statLines = {
+        Arcanismo: "As correntes de energia ao redor vibram de forma irregular — há mais em jogo do que parece.",
+        Atletismo: "Seu corpo já mediu distâncias e ângulos de ataque antes mesmo da conversa terminar.",
+        Experiência: "Você já viu padrões parecidos antes. Leia as entrelinhas antes de assinar qualquer acordo.",
+        Vontade: "Sua postura não treme. Quem piscar primeiro aqui perde o controle da cena.",
+        Amizade: "Preste atenção no tom de voz — uma palavra certa abre portas que nenhuma lâmina força."
+      };
+      return { speaker: `🧠 ${topStat[0]} • ${topStat[1]}`, text: statLines[topStat[0]], color: "#93c5fd" };
+    }
+    return null;
+  }
+
+  function buildCastWhisper(state, meta) {
+    const cast = (Array.isArray(state?.npcCast) ? state.npcCast : []).filter((m) => m && m.stage >= 1 && m.relation !== "inimigo");
+    if (!cast.length) return null;
+    const member = cast.sort((a, b) => (b.affinity || 0) - (a.affinity || 0))[0];
+    if (!member) return null;
+
+    const pid = member.personality?.id || "leal";
+    let line = null;
+    if (meta.themes.includes("politica")) {
+      line = pid === "protetor" || pid === "leal"
+        ? "Cuidado com acordos da CPJAUR. Se você se queimar aqui, eu cubro sua saída."
+        : "Política da Dimensão X... se souber jogar, sai dessa mais forte.";
+    } else if (meta.themes.includes("combate")) {
+      line = pid === "orgulhoso" || pid === "estoico"
+        ? "Encare de frente. Fugir agora só vai manchar seu nome."
+        : "Não se arrisque à toa — ainda precisamos estar inteiros para o Lobby.";
+    } else if (meta.themes.includes("inocentes")) {
+      line = pid === "protetor" || pid === "leal"
+        ? "Faça a coisa certa aqui. Eu sei que você não é como eles."
+        : "Ajudar estranhos custa caro, mas às vezes rende aliados inesperados.";
+    } else if (meta.themes.includes("lucro")) {
+      line = pid === "ambicioso" || pid === "ironico"
+        ? "Se tem Unidades sobrando na mesa, não deixe na mão de idiota."
+        : "Dinheiro fácil na Dimensão X sempre vem com coleira.";
+    }
+    if (!line) return null;
+    return {
+      speaker: `${member.personality?.icon || "💬"} ${member.name} (${member.relation})`,
+      text: `"${line}"`,
+      color: "#67e8f9"
+    };
+  }
+
+  function buildDynamicFraming(state, ev, meta) {
+    if (ev?.isPrologue) return "";
+    const mem = ensureMemory(state);
+    const flags = getFlags(state);
+    const activeNems = window.MVLife?.Nemesis?.getActiveList?.(state) || [];
+
+    // Chegada reativa em Quests Teia (lê memória recente + Prólogo)
+    if (meta.isWebQuest) {
+      if (flags.bg_rebelde_cpjaur && meta.themes.includes("politica")) {
+        return "📡 <i>[Eco do seu passado]</i> Sua fama de ter peitado a Nave da CPJAUR já chegou antes de você nesta região.";
+      }
+      if (activeNems.length && meta.themes.includes("combate")) {
+        return `👁️ <i>[Pressão de Nêmesis]</i> Enquanto você avança, a sombra de <b>${activeNems[0].name}</b> ainda paira sobre seus rastros.`;
+      }
+      if (mem[0]?.summary) {
+        return `📜 <i>[Continuidade]</i> Ainda carregando os ecos de quando você <b>${mem[0].summary}</b>, um novo capítulo se abre diante de você.`;
+      }
+    }
+
+    // Eventos gerais: 45% de chance de framing leve conectando com memória recente ou background
+    if (!meta.isWebQuest && !ev?.isNpcCastEvent && !ev?.isNemesisEvent && mem[0]?.summary && Math.random() < 0.45) {
+      return `🧭 <i>[Eco da Jornada]</i> Os rumores de quando você <b>${mem[0].summary}</b> mudaram o clima ao seu redor.`;
+    }
+    return "";
+  }
+
+  function maybeInjectReactiveChoice(state, ev, meta) {
+    if (ev?.isPrologue || ev?.isNpcCastEvent || ev?.isNemesisEvent || meta.isWebQuest) return;
+    if (!Array.isArray(ev.choices) || ev.choices.length >= 5) return;
+    if (ev.choices.some((c) => c?._isReactiveInjected)) return;
+
+    const flags = getFlags(state);
+    let injected = null;
+
+    if (meta.themes.includes("politica") && (flags.bg_infiltrado_cpjaur || flags.bg_labia_cpjaur)) {
+      injected = {
+        label: "🕵️ [Tag: Infiltrado na Nave] Usar jargão interno da CPJAUR para virar a situação a seu favor (+Exp/+Uni)",
+        effects: { experiencia: 7, unidades: 14 }, temp: { ambicao: 1 },
+        _isReactiveInjected: true,
+        log: "Seus conhecimentos dos bastidores da CPJAUR abriram uma brecha que ninguém esperava."
+      };
+    } else if (meta.themes.includes("combate") && (flags.bg_alfa_colmeia || flags.bg_cacador_colmeia)) {
+      injected = {
+        label: "🩸 [Tag: Caçador da Colmeia] Impor sua presença de sobrevivente e intimidar o oponente (+Von/+Atl)",
+        effects: { vontade: 7, atletismo: 6 }, temp: { obsessao: 1 },
+        _isReactiveInjected: true,
+        log: "Sua aura forjada no Planeta Colmeia fez o outro lado recuar antes do primeiro golpe."
+      };
+    } else if (meta.themes.includes("inocentes") && flags.bg_salvador_colmeia) {
+      injected = {
+        label: "🕊️ [Tag: Salvador da Colmeia] Estender a mão sem cobrar nada em troca (+Ami/+Von)",
+        effects: { amizade: 8, vontade: 6 }, temp: { compaixao: 2 },
+        _isReactiveInjected: true,
+        log: "Mais uma vez você escolheu proteger quem precisava — seu nome ganha respeito genuíno."
+      };
+    } else if (meta.themes.includes("arcano") && (flags.bg_tocado_portal || flags.bg_centelha_divina)) {
+      injected = {
+        label: "⚡ [Tag: Tocado pelo Portal] Canalizar a ressonância do Portal Vermelho nesta anomalia (+Arc/+Exp)",
+        effects: { arcanismo: 8, experiencia: 6 }, temp: { obsessao: 1 },
+        _isReactiveInjected: true,
+        log: "A marca carmesim do Portal Vermelho respondeu imediatamente à energia local."
+      };
+    }
+
+    if (injected) ev.choices.push(injected);
+  }
+
+  // =========================================================================
+  // GANCHO 1: beforeRenderEvent — Enriquece qualquer evento antes do modal
+  // =========================================================================
+  function enrichEvent(state, ev) {
+    if (!state || !ev || ev._mwEnriched) return ev;
+    ev._mwEnriched = true;
+
+    const meta = classifyEvent(ev);
+    ev._mwTone = meta.tone;
+
+    // Injeta opção reativa de background em eventos gerais compatíveis
+    maybeInjectReactiveChoice(state, ev, meta);
+
+    // Anexa metadados leves em cada escolha para o gancho pós-escolha funcionar sem depender de estado externo
+    (ev.choices || []).forEach((c) => {
+      if (c && typeof c === "object") {
+        c._mwEventMeta = {
+          id: ev.id || "",
+          title: ev.npcName || "Evento",
+          themes: meta.themes,
+          isPrologue: Boolean(ev.isPrologue),
+          isWebQuest: meta.isWebQuest
+        };
+      }
+    });
+
+    // Framing contextual (abertura narrativa)
+    const framing = buildDynamicFraming(state, ev, meta);
+    ev._mwFramingHtml = framing
+      ? `<div style="margin:6px 0 10px;padding:7px 10px;border-left:3px solid #38bdf8;background:rgba(15,23,42,0.55);border-radius:0 8px 8px 0;font-size:12.5px;color:#cbd5e1;">${framing}</div>`
+      : "";
+
+    // Voz Interna + Sussurro do Elenco (não polui o Prólogo)
+    if (!ev.isPrologue) {
+      const boxes = [];
+      const voice = buildInnerVoice(state, meta);
+      if (voice) {
+        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(88,28,135,0.22);border:1px solid rgba(167,139,250,0.3);font-size:12px;color:#e2e8f0;"><b style="color:${voice.color};">${voice.speaker}:</b> <i>${voice.text}</i></div>`);
+      }
+      const whisper = buildCastWhisper(state, meta);
+      if (whisper && !ev.isNpcCastEvent) {
+        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(8,51,68,0.28);border:1px solid rgba(34,211,238,0.3);font-size:12px;color:#e2e8f0;"><b style="color:${whisper.color};">${whisper.speaker}:</b> ${whisper.text}</div>`);
+      }
+      ev._mwWhispersHtml = boxes.length
+        ? `<div style="display:flex;flex-direction:column;gap:6px;margin:0 0 12px;">${boxes.join("")}</div>`
+        : "";
+    } else {
+      ev._mwWhispersHtml = "";
+    }
+
+    return ev;
+  }
+
+  // =========================================================================
+  // GANCHO 2: afterResolveChoice — Matriz de Colisão (Elenco × Nêmesis × Memória)
+  // =========================================================================
+  function afterResolveChoice(state, ch) {
+    if (!state || !ch) return;
+    const evMeta = ch._mwEventMeta || {};
+    if (evMeta.isPrologue) return;
+
+    const intentTags = classifyChoice(ch);
+    if (!intentTags.length) return;
+
+    // 1) Gravar na Memória Narrativa de curto prazo
+    const summaryMap = {
+      altruista: "protegeu aliados mesmo sob risco",
+      egoista: "colocou lucro e vantagem acima de tudo",
+      implacavel: "agiu sem piedade diante de um conflito",
+      evasivo: "escapou de um confronto direto",
+      corajoso: "encarou o perigo de peito aberto",
+      politico: "mexeu no tabuleiro entre CPJAUR e D.R.A.G.O.N."
+    };
+    const primaryIntent = intentTags[0];
+    if (summaryMap[primaryIntent]) {
+      pushMemory(state, { intent: primaryIntent, summary: summaryMap[primaryIntent], eventId: evMeta.id });
+    }
+
+    // 2) Matriz de Colisão com o Elenco (Aprovação / Desaprovação estilo BG3)
+    const cast = Array.isArray(state.npcCast) ? state.npcCast.filter((m) => m && m.stage >= 1) : [];
+    const notices = [];
+    cast.forEach((member) => {
+      const ideal = IDEALS[member.personality?.id || "leal"];
+      if (!ideal) return;
+      const liked = intentTags.some((tg) => ideal.likes.includes(tg));
+      const hated = intentTags.some((tg) => ideal.hates.includes(tg));
+      if (!liked && !hated) return;
+
+      // 45% de chance por evento para não virar spam todo ciclo
+      if (Math.random() > 0.45) return;
+
+      const delta = hated ? -1 : 1;
+      member.affinity = Math.max(-5, Math.min(10, Number(member.affinity || 0) + delta));
+
+      // Sincroniza em worldBonds
+      if (Array.isArray(state.worldBonds)) {
+        const wb = state.worldBonds.find((b) => b && b.name === member.name);
+        if (wb) wb.affinity = member.affinity;
+      }
+
+      if (delta > 0) {
+        notices.push(`${member.personality?.icon || "✨"} ${member.name} aprovou sua escolha (+1 Afin.)`);
+      } else {
+        notices.push(`💢 ${member.name} (${ideal.label}) desaprovou sua escolha (-1 Afin.)`);
+      }
+
+      // Colisão extrema: se afinidade cair para <= -3, ex-aliado rompe e vira NÊMESIS!
+      if (member.affinity <= -3 && member.relation !== "inimigo") {
+        member.relation = "inimigo";
+        if (window.MVLife?.Nemesis?.registerNemesis) {
+          window.MVLife.Nemesis.registerNemesis(state, {
+            id: "nem_cast_" + member.id,
+            name: member.name,
+            icon: member.personality?.icon || "💢",
+            source: "cast_betrayal",
+            reason: `Suas escolhas colidiram frontalmente com os ideais de ${member.name} (${ideal.label}), transformando o vínculo em ódio.`,
+            basePg: 58, baseHp: 170, baseDef: 11
+          });
+        }
+        notices.push(`💀 RUPTURA! ${member.name} rompeu laços e agora é seu NÊMESIS!`);
+      }
+    });
+
+    // 3) Reação do Nêmesis a atos evasivos (fugir de lutas aumenta a ousadia dele)
+    if (intentTags.includes("evasivo") && window.MVLife?.Nemesis?.getActiveList) {
+      const activeNems = window.MVLife.Nemesis.getActiveList(state);
+      if (activeNems.length && Math.random() < 0.35) {
+        const n = pick(activeNems);
+        n.lastCycle = Math.max(0, Number(n.lastCycle || 0) - 1); // acelera próxima emboscada
+        notices.push(`👁️ ${n.name} farejou sua fuga e se aproximou do seu rastro...`);
+      }
+    }
+
+    if (notices.length) {
+      state.chronicle = state.chronicle || [];
+      state.chronicle.push({
+        cycle: state.cycle || 0,
+        text: `🎭 [Reação do Mundo] ${notices.join(" • ")}`,
+        chips: ["Reatividade"]
+      });
+      window.MVLife?.Epilogue?.showToast?.(notices[0], !notices[0].includes("💢") && !notices[0].includes("💀"));
+    }
+  }
+
+  return { enrichEvent, afterResolveChoice, classifyEvent, classifyChoice, ensureMemory };
+})();

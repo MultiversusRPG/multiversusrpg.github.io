@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.14.0 — Reatividade das Quests Teia (Prólogo & Combates Burlados) + Nemesis System",
+  "version": "Beta v2.15.0 — Middleware Reativo Global, Voz Interna & Matriz de Colisão",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.15.0",
+      "date": "17/12/2026",
+      "title": "Middleware Reativo Global, Voz Interna & Matriz de Colisão",
+      "changes": [
+        "[reactive-middleware.js] Novo Middleware Global que classifica automaticamente qualquer evento pronto da base e injeta Abertura Contextual (Memória Narrativa), Voz Interna (Disco Elysium), Comentário do Elenco (BG3) e Opções Reativas de Background.",
+        "[reactive-middleware.js / run.js] Matriz de Colisão ativa: escolhas em eventos comuns geram aprovação/desaprovação nos 3 NPCs do Elenco conforme a personalidade; rupturas (Afinidade <= -3) promovem o NPC a Nêmesis.",
+        "[app.js] Novo visual do modal destacando opções desbloqueadas por Tags do Prólogo e exibindo sussurros contextuais."
+      ]
+    },
     {
       "id": "v2.14.0",
       "date": "17/12/2026",

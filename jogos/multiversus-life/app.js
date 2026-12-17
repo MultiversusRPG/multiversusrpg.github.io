@@ -2145,6 +2145,9 @@ ${RUN.classId ? `<div class="skill-list-item">
 
     // Popup de Evento (com foto do NPC do Foundry se existir!)
     if (RUN.pendingEvent && popupEl && popupBody) {
+      if (!RUN.pendingEvent._mwEnriched && window.MVLife?.ReactiveMiddleware?.enrichEvent) {
+        window.MVLife.ReactiveMiddleware.enrichEvent(RUN, RUN.pendingEvent);
+      }
       const decisionEventKey = `${RUN.phase}:${RUN.pendingEvent.id || ""}:${RUN.pendingEvent.renderedText || ""}`;
       const isNewDecisionEvent = decisionEventKey !== renderedDecisionEventKey;
       const npcImgHtml = RUN.pendingEvent.npcImg
@@ -2183,10 +2186,12 @@ ${RUN.classId ? `<div class="skill-list-item">
         })() : ""}
         ${buildEventContextHtml(RUN)}
         ${npcImgHtml}
+        ${RUN.pendingEvent._mwFramingHtml || ""}
         <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin:10px 0 16px;">${RUN.pendingEvent.renderedText}</p>
+        ${RUN.pendingEvent._mwWhispersHtml || ""}
         <div>
           ${RUN.pendingEvent.choices.map((c, i) => `
-            <button type="button" class="mv-popup-choice" data-evch="${i}">
+            <button type="button" class="mv-popup-choice" data-evch="${i}" style="${c._isReactiveInjected || c._isPrologueBridge ? 'border-color:rgba(250,204,21,0.65);background:linear-gradient(135deg,rgba(234,179,8,0.16),rgba(15,23,42,0.9));' : ''}">
               <span class="mv-choice-num">${i + 1}</span>
               <span>${window.MVLife.Run.sanitizeChoiceLabel(c.label)}</span>
             </button>
