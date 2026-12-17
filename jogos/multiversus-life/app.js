@@ -3538,7 +3538,7 @@ ${RUN.classId ? `<div class="skill-list-item">
 
   document.getElementById("btn-sim-1run-v2")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");
-    if (out) { out.value = "⏳ Simulando 1 Run completa (Ciclos + Guerra v2)..."; out.value = await window.MVLife.BulkSim.runSingleFullRunDetailed({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }); }
+    if (out) { out.value = "⏳ Simulando 1 Run completa v3.0 (Ciclos + Loja Pré-Lobby + Guerra 14d)..."; out.value = await window.MVLife.BulkSim.runSingleFullRunDetailed({ rules, eventsData, namesData, liveSync: LIVE_SYNC, areasData, expansionData }); }
   });
   document.getElementById("btn-sim-7x7-v2")?.addEventListener("click", async () => {
     const out = document.getElementById("sim-report");

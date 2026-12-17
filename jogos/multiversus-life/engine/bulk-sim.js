@@ -55,6 +55,10 @@ window.MVLife.BulkSim = (() => {
       let totalItems = 0, totalActives = 0, totalPassives = 0, totalTechs = 0;
       let totalBounty = 0, totalDragon = 0, houndsCount = 0, devilsCount = 0, totalEvents = 0;
       let sumDevScore = 0, runsWithDevGear = 0, reactiveTriggered = 0;
+      let questAbortedCount = 0, totalLevelSum = 0, nemesisTotal = 0, nemesisDead = 0;
+      const clockSums = { cpjaur_siege: 0, dragon_offensive: 0, rift_instability: 0 };
+      const clockClimax = { cpjaur_siege: 0, dragon_offensive: 0, rift_instability: 0 };
+      const byOrigin = {};
 
       for (let i = 0; i < count; i++) {
         if (i % 20 === 0) {
@@ -96,7 +100,24 @@ window.MVLife.BulkSim = (() => {
         byPot[st.potential] = byPot[st.potential] || { n: 0, sumAvg: 0, sumUni: 0 };
         byPot[st.potential].n++; byPot[st.potential].sumAvg += avgStat; byPot[st.potential].sumUni += (s.unidades || 0);
 
-        Object.keys(st.questState?.completed || {}).forEach((q) => { questHits[q] = (questHits[q] || 0) + 1; });
+        while ((st.pendingLevelUps || 0) > 0 && window.MVLife?.PvE?.applyLevelUpChoice) {
+          window.MVLife.PvE.applyLevelUpChoice(st, "equilibrado", "active:0");
+        }
+        totalLevelSum += Number(st.lobbyLevel || 1);
+        Object.entries(st.questState?.completed || {}).forEach(([q, val]) => {
+          if (val && (val.aborted || val.route === "aborted")) { questAbortedCount++; return; }
+          questHits[q] = (questHits[q] || 0) + 1;
+        });
+        const nemList = Array.isArray(st.nemeses) ? st.nemeses : [];
+        nemesisTotal += nemList.length;
+        nemesisDead += nemList.filter((n) => n && n.alive === false).length;
+        ["cpjaur_siege", "dragon_offensive", "rift_instability"].forEach((ck) => {
+          const v = window.MVLife?.WorldPulse?.getClockValue ? window.MVLife.WorldPulse.getClockValue(st, ck) : Number(st.worldPulse?.clocks?.[ck]?.value || st.worldPulse?.clocks?.[ck] || 0);
+          clockSums[ck] += v;
+          if (v >= 6) clockClimax[ck]++;
+        });
+        byOrigin[ori.id] = byOrigin[ori.id] || { n: 0, sumAvg: 0, sumUni: 0 };
+        byOrigin[ori.id].n++; byOrigin[ori.id].sumAvg += avgStat; byOrigin[ori.id].sumUni += (s.unidades || 0);
         (st.questState?.globalsDone || []).forEach((g) => { globalHits[g] = (globalHits[g] || 0) + 1; });
         const syns = window.MVLife?.Endgame?.detectSynergies ? window.MVLife.Endgame.detectSynergies(st) : [];
         syns.forEach((sy) => { synHits[sy.name] = (synHits[sy.name] || 0) + 1; });
@@ -139,7 +160,7 @@ window.MVLife.BulkSim = (() => {
       if (!alerts.length) alerts.push(`✔ Curva geral de Vidas equilibrada!`);
 
       return [
-        `=== 📊 RELATÓRIO BRUTO DE VIDAS (${count} RUNS • ${ms}ms • 100% ISOLADO) ===`,
+        `=== 📊 RELATÓRIO BRUTO DE VIDAS v3.0 (${count} RUNS • ${ms}ms • 100% ISOLADO) ===`,
         `\n[1. PROGRESSÃO POR POTENCIAL]`, ...potLines,
         `\n[2. MÉDIAS POR VIDA (ATÉ O LOBBY)]`,
         `• Eventos resolvidos/vida: ${(totalEvents / count).toFixed(1)} | Mortes antes do Lobby: ${globalDeaths} (${pct(globalDeaths, count)})`,
@@ -147,7 +168,11 @@ window.MVLife.BulkSim = (() => {
         `• Desenvolvimento (Itens/Passivas): score médio ${(sumDevScore / count).toFixed(1)} | runs com gear de desenv.: ${pct(runsWithDevGear, count)} | eventos reativos: ${reactiveTriggered}`,
         `• Vínculos médios: ${(totalBonds / count).toFixed(1)}/vida (Camaradas: ${(comrades / count).toFixed(2)}, Amantes: ${(lovers / count).toFixed(2)}, Rivais/Inimigos: ${(rivals / count).toFixed(2)})`,
         `• CPJAUR/D.R.A.G.O.N.: Cartaz médio ${Math.round(totalBounty / count).toLocaleString("pt-BR")} U | Patente média ${Math.round(totalDragon / count)} pts | Cães de Caça: ${houndsCount}x | Dados & Diabos: ${devilsCount}x`,
-        `\n[3. QUESTS TEIA CONCLUÍDAS]`, ...(qLines.length ? qLines : ["  (nenhuma concluída)"]),
+        `\n[2B. SISTEMAS v3.0 (MUNDO VIVO, ORIGENS & NÊMESIS)]`,
+        `• Nível médio pré-Lobby: Nv.${(totalLevelSum / count).toFixed(2)} | Nêmesis: ${nemesisTotal} despertos (${nemesisDead} derrotados)`,
+        `• Relógios médios (Clímax 6/6): Cerco CPJAUR ${(clockSums.cpjaur_siege / count).toFixed(1)} (${clockClimax.cpjaur_siege}x) | D.R.A.G.O.N. ${(clockSums.dragon_offensive / count).toFixed(1)} (${clockClimax.dragon_offensive}x) | Fissuras ${(clockSums.rift_instability / count).toFixed(1)} (${clockClimax.rift_instability}x)`,
+        ...Object.entries(byOrigin).map(([oid, d]) => `  - Origem ${oid.padEnd(10)}: ${String(d.n).padStart(3)} runs | Média Stats: ${Math.round(d.sumAvg / d.n)} | Média Uni: ${Math.round(d.sumUni / d.n)}`),
+        `\n[3. QUESTS TEIA 3.0 (CONCLUÍDAS REAIS • ABORTADAS FILTRADAS: ${questAbortedCount})]`, ...(qLines.length ? qLines : ["  (nenhuma concluída)"]),
         `\n[4. EVENTOS GLOBAIS DISPARADOS]`, ...(gLines.length ? gLines : ["  (nenhum disparado)"]),
         `\n[5. TOP SINERGIAS DESPERTAS]`, ...(sLines.length ? sLines : ["  (nenhuma sinergia despertou antes do Lobby)"]),
         `\n[6. ALERTAS DE BALANCEAMENTO]`, ...alerts
@@ -173,6 +198,7 @@ window.MVLife.BulkSim = (() => {
       let twoJewelRuns = 0, threeJewelRuns = 0, fourJewelRuns = 0, conquerorEndings = 0;
       let totalNpcDeaths = 0, totalNpcSurrenders = 0, sumSurvivorsAtFeast = 0;
       let sumDevScoreWar = 0, devWinnerWins = 0, devWinnerTotal = 0, clashesSimulated = 0;
+      let shopBuysTotal = 0, shopInflatedRuns = 0, legendInjectedCount = 0, climaxWarRuns = 0;
 
       for (let i = 0; i < count; i++) {
         if (i % 10 === 0) {
@@ -196,6 +222,18 @@ window.MVLife.BulkSim = (() => {
 
         window.MVLife.Run.advanceToLobby(st, rules, eventsData, namesData, liveSync, areasData, expansionData);
         if (st.hasSystemDestroyer) destroyerSpawns++;
+        // v3.0: Loja Pré-Lobby no Dia 1 + Galeria de Lendas Ativa + Clímax 6/6
+        if (window.MVLife?.Meta?.maybeInjectLegendRival && window.MVLife.Meta.maybeInjectLegendRival(st)) legendInjectedCount++;
+        if (window.MVLife?.WorldPulse?.isClockClimax?.(st, "cpjaur_siege") || window.MVLife?.WorldPulse?.isClockClimax?.(st, "rift_instability") || window.MVLife?.WorldPulse?.isClockClimax?.(st, "dragon_offensive")) climaxWarRuns++;
+        if (window.MVLife?.PendingAffairs?.getPreLobbyShopCatalog && window.MVLife?.PendingAffairs?.buyPreLobbyItem) {
+          const shopCat = window.MVLife.PendingAffairs.getPreLobbyShopCatalog(st);
+          if (shopCat.some((x) => x.inflated)) shopInflatedRuns++;
+          for (const item of shopCat) {
+            if (!item.soldOut && (st.stats?.unidades || 0) >= item.cost) {
+              if (window.MVLife.PendingAffairs.buyPreLobbyItem(st, item.id).ok) shopBuysTotal++;
+            }
+          }
+        }
 
         const clsId = st.classId || "vanguarda";
         classStats[clsId] = classStats[clsId] || { n: 0, w: 0 }; classStats[clsId].n++;
@@ -357,8 +395,9 @@ window.MVLife.BulkSim = (() => {
       if (avgSurv < 1.8) alerts.push(`⚠ Poucos vivos chegando ao Feast (${avgSurv.toFixed(1)})`);
       if (!alerts.length) alerts.push(`✔ Classes, Origens, IA Tática e ritmo do Feast equilibrados!`);
 
+      const v3WarLine = `• v3.0 Pré-Lobby & Mundo: ${shopBuysTotal} compras na Loja (${(shopBuysTotal / count).toFixed(2)}/run, ${shopInflatedRuns}x com inflação CPJAUR) | Lendas no Lobby: ${legendInjectedCount} | Clímax 6/6 ativos: ${climaxWarRuns}`;
       return [
-        `=== ⚔️ RELATÓRIO BRUTO DE GUERRAS v2 (${count} GUERRAS • ${ms}ms • IA TÁTICA ATIVA) ===`,
+        `=== ⚔️ RELATÓRIO BRUTO DE GUERRA v3.0 (${count} GUERRAS • ${ms}ms • 100% ISOLADO) ===`,
         `\n[1. DESFECHO GERAL DO JOGADOR]`,
         `• Campeão do Feast: ${playerWins} (${pct(playerWins, count)}) | Mortes: ${playerDeaths} (${pct(playerDeaths, count)}) | Rendições: ${playerSurrenders} (${pct(playerSurrenders, count)})`,
         `• Média de vivos no Feast: ${avgSurv.toFixed(1)} | NPCs mortos/guerra: ${(totalNpcDeaths / count).toFixed(1)} | NPCs rendidos/guerra: ${(totalNpcSurrenders / count).toFixed(1)}`,
@@ -367,6 +406,7 @@ window.MVLife.BulkSim = (() => {
         `\n[4. ESTILOS DE IA QUE MAIS DERAM TRABALHO NO FEAST]`, ...(stLines.length ? stLines : ["  (nenhum derrotou o jogador)"]),
         `\n[5. PvE, DESTRUIDOR #8 & 4 JOIAS MULTIVERSAIS]`,
         `• Mini-Boss abatidos: ${miniBossKills} | Boss MV abatidos: ${bossKills} | Level Ups médios/guerra: ${(totalLevelUps / count).toFixed(2)}`,
+        v3WarLine,
         `• Destruidor de Sistemas (#8): invadiu ${destroyerSpawns} guerras (${pct(destroyerSpawns, count)}) | derrotado ${destroyerDefeated}x`,
         `• Destino das 4 Joias (${count * 4} totais): Jogador ${jewelPlayer} | NPCs ${jewelNpc} | Fugas de Colapso ${jewelEscapes} | Colapso ${jewelLost} | Despawn ${jewelDespawn}`,
         `• Coroa de Karsus & Final Canônico: 2+ Joias ${twoJewelRuns}x | 3+ Joias ${threeJewelRuns}x | 4/4 Joias ${fourJewelRuns}x | Conquistador de Sistemas (4/4 + Feast): ${conquerorEndings}x`,
@@ -395,10 +435,15 @@ window.MVLife.BulkSim = (() => {
     ok("Pacote I (CPJAUR, Sinergias, 4 Joias, Card PNG)", Boolean(window.MVLife?.Endgame && window.MVLife.Endgame.SYNERGY_DEFS?.length === 12), "12 sinergias + 4 joias");
     ok("Ajustes Finais (IA Tática + GM Expansível + Destruidores)", Boolean(window.MVLife?.AITactics && window.MVLife?.GMInspector && window.MVLife?.BulkSim), `${(window.MVLife._COMM_DESTROYERS || []).length} destruidores no JSON`);
 
+    ok("v3.0 Combate Unificado (CombatCore + Hooks + Status + AOE)", Boolean(window.MVLife?.CombatCore?.resolveUnifiedStrike && window.MVLife?.CombatCore?.registerHook && window.MVLife?.Combat?.computeStrike), "Hooks + Status + 1v1/Horda");
+    ok("v3.0 Mundo Vivo & Economia (8 Continentes + Clímax 6/6 + Loja)", Object.keys(window.MVLife?.WorldPulse?.CONTINENT_PERKS || {}).length >= 8 && Boolean(window.MVLife?.PendingAffairs?.buyPreLobbyItem && window.MVLife?.PendingAffairs?.registerShopItem), `${Object.keys(window.MVLife?.WorldPulse?.CONTINENT_PERKS || {}).length}/8 continentes + Loja Pré-Lobby`);
+    ok("v3.0 Legado Roguelike & Saves (Origens + Desafios + Schema v3)", Object.keys(window.MVLife?.Meta?.ORIGIN_GAMEPLAY || {}).length >= 4 && Boolean(window.MVLife?.Run?.CURRENT_SCHEMA_VERSION === 3 && window.MVLife?.Meta?.maybeInjectLegendRival), `schemaVersion=${window.MVLife?.Run?.CURRENT_SCHEMA_VERSION || "?"} + 4 origens + 3 desafios`);
+    ok("v3.0 Quests Extensíveis (Pool + Validador + Anti-Farm + Ciclos)", Boolean(window.MVLife?.Quests?.registerWebQuest && window.MVLife?.Quests?.canTriggerWebQuest && window.MVLife?.Quests?.getWebQuestPool), `${window.MVLife?.Quests?.getWebQuestPool?.().length || 0} quests na pool`);
+
     return [
-      "=== 🧪 AUDITORIA INTEGRADA DOS PACOTES (A → FINAL) ===",
+      "=== 🧪 AUDITORIA INTEGRADA COMPLETA (PACOTES A→I + FUNDAÇÃO v3.0) ===",
       ...checks,
-      `\nStatus: ${checks.every((c) => c.startsWith("✔")) ? "✔ TODOS OS SISTEMAS OPERACIONAIS PARA BETA!" : "⚠ VERIFIQUE OS ITENS COM ❌ ACIMA."}`
+      `\nStatus: ${checks.every((c) => c.startsWith("✔")) ? "✔ TODOS OS SISTEMAS v3.0 100% OPERACIONAIS!" : "⚠ VERIFIQUE OS ITENS COM ❌ ACIMA."}`
     ].join("\n");
   }
 
@@ -411,21 +456,43 @@ window.MVLife.BulkSim = (() => {
       const ori = pick(rules.origins);
       const loc = pick(rules.locations);
       const st = window.MVLife.Run.createNewRun({
-        name: "TesteHeroi", originId: ori.id, locationId: loc.id,
+        name: "TesteHeroi_v3", originId: ori.id, locationId: loc.id,
         rules, eventsData, namesData, liveSync, areasData, expansionData
       });
       st._isSim = true;
 
       for (let c = 0; c < 18 && st.phase === "cycles"; c++) {
-        const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "experiencia", "procurar_mestre", "procurar_itens"]);
+        const foc = pick(["equilibrado", "treino_magico", "treino_fisico", "trabalhar", "socializar", "procurar_mestre", "descansar"]);
         window.MVLife.Run.stepCycle(st, foc, rules, eventsData, namesData, liveSync, expansionData);
         if (st.pendingEvent) window.MVLife.Run.resolveCycleEvent(st, 0, rules, expansionData);
+        while ((st.pendingLevelUps || 0) > 0 && window.MVLife?.PvE?.applyLevelUpChoice) {
+          window.MVLife.PvE.applyLevelUpChoice(st, "equilibrado", "active:0");
+        }
       }
       if (st.phase !== "cycles") { st.phase = "cycles"; st.stats.saude = Math.max(50, st.stats.saude || 70); }
 
       window.MVLife.Run.advanceToLobby(st, rules, eventsData, namesData, liveSync, areasData, expansionData);
-      for (let d = 1; d <= (st.totalDays || 9); d++) {
+      const legendRival = window.MVLife?.Meta?.maybeInjectLegendRival ? window.MVLife.Meta.maybeInjectLegendRival(st) : null;
+
+      // Compras reais na Loja Pré-Lobby no Dia 1
+      const boughtNames = [];
+      let shopInflated = false;
+      if (window.MVLife?.PendingAffairs?.getPreLobbyShopCatalog && window.MVLife?.PendingAffairs?.buyPreLobbyItem) {
+        const cat = window.MVLife.PendingAffairs.getPreLobbyShopCatalog(st);
+        shopInflated = cat.some((x) => x.inflated);
+        for (const it of cat) {
+          if (!it.soldOut && (st.stats?.unidades || 0) >= it.cost) {
+            if (window.MVLife.PendingAffairs.buyPreLobbyItem(st, it.id).ok) boughtNames.push(`${it.name} (${it.cost} Uni)`);
+          }
+        }
+      }
+
+      const warDays = st.totalDays || 14;
+      for (let d = 1; d <= warDays; d++) {
         st.day = d;
+        while ((st.pendingLevelUps || 0) > 0 && window.MVLife?.PvE?.applyLevelUpChoice) {
+          window.MVLife.PvE.applyLevelUpChoice(st, "equilibrado", "active:0");
+        }
         window.MVLife?.AITactics?.runStrategicWarTurn?.(st);
         window.MVLife?.Endgame?.tickNpcJewelsAndDespawn?.(st);
         window.MVLife?.Endgame?.syncLostJewels?.(st);
@@ -436,18 +503,29 @@ window.MVLife.BulkSim = (() => {
       const aliveR = (st.rivals || []).filter((r) => r.alive && !r.surrendered);
       const deadR = (st.rivals || []).filter((r) => !r.alive && !r.surrendered);
       const surR = (st.rivals || []).filter((r) => r.surrendered);
+      const getClk = (id) => window.MVLife?.WorldPulse?.getClockValue ? window.MVLife.WorldPulse.getClockValue(st, id) : Number(st.worldPulse?.clocks?.[id]?.value || 0);
+      const qEntries = Object.entries(st.questState?.completed || {});
+      const qReal = qEntries.filter(([, v]) => v && !v.aborted && v.route !== "aborted").map(([k]) => k);
+      const qAborted = qEntries.filter(([, v]) => v && (v.aborted || v.route === "aborted")).map(([k]) => k);
+      const oriPerk = window.MVLife?.Meta?.ORIGIN_GAMEPLAY?.[ori.id]?.name || "Padrão";
+      const locPerk = window.MVLife?.WorldPulse?.CONTINENT_PERKS?.[loc.id]?.name || "Padrão";
+      const nemList = Array.isArray(st.nemeses) ? st.nemeses : [];
 
       return [
-        "=== 🎲 SIMULAÇÃO DETALHADA DE 1 RUN COMPLETA (v2) ===",
-        `• Personagem: ${st.name} | Origem: ${ori.name} (${st.originTrait?.name || "Padrão"}) | Classe: ${st.classId} | Potencial: ${st.potential}`,
-        `• Continente: ${loc.name} | Stats Finais: Arc ${st.stats.arcanismo} • Atl ${st.stats.atletismo} • Exp ${st.stats.experiencia} • Von ${st.stats.vontade} • Ami ${st.stats.amizade} • Uni ${st.stats.unidades}`,
+        "=== 🎲 SIMULAÇÃO DETALHADA DE 1 RUN COMPLETA (v3.0) ===",
+        `• Personagem: ${st.name} | Schema v${st.schemaVersion || 3} | Nível: Nv.${st.lobbyLevel || 1} | Classe: ${st.classId} | Potencial: ${st.potential}`,
+        `• Origem v3.0: ${ori.name} (${oriPerk}) | Continente v3.0: ${loc.name} (${locPerk})`,
+        `• Stats Finais: Arc ${st.stats.arcanismo} • Atl ${st.stats.atletismo} • Exp ${st.stats.experiencia} • Von ${st.stats.vontade} • Ami ${st.stats.amizade} • Uni ${st.stats.unidades}`,
         `• Arsenal: ${(st.acquiredItems || []).length} Itens | ${(st.acquiredActives || []).length} Ativas | ${(st.acquiredPassives || []).length} Passivas | ${(st.techniques || []).length} Técnicas`,
+        `• Loja Pré-Lobby: ${boughtNames.length ? boughtNames.join(", ") : "Sem compras (Unidades insuficientes)"}${shopInflated ? " [🚨 Inflação +40% Cerco CPJAUR]" : ""}`,
+        `• Relógios do Mundo: Cerco CPJAUR ${getClk("cpjaur_siege")}/6 | Ofensiva D.R.A.G.O.N. ${getClk("dragon_offensive")}/6 | Fissuras ${getClk("rift_instability")}/6`,
+        `• Quests Teia 3.0: Concluídas (${qReal.length}): ${qReal.join(", ") || "nenhuma"} | Abortadas filtradas (${qAborted.length})`,
+        `• Nêmesis: ${nemList.length} (${nemList.filter((n) => n.alive !== false).length} ativos, ${nemList.filter((n) => n.alive === false).length} derrotados) | Eco Lendário: ${legendRival ? legendRival.name : "Nenhum"}`,
         `• Sinergias Despertas: ${syns.length ? syns.map((s) => s.name).join(", ") : "Nenhuma"}`,
-        `• Recompensa CPJAUR: ${eg.bounty || 0} U | Patente D.R.A.G.O.N.: ${eg.dragonPts || 0} pts | Vínculos: ${(st.worldBonds || []).length}`,
-        `• Guerra v2 (Fim do Dia ${st.totalDays || 9}): Vivos no Feast: ${aliveR.length + 1} | Eliminados: ${deadR.length} | Rendidos: ${surR.length}`,
+        `• CPJAUR: ${(eg.bounty || 0).toLocaleString("pt-BR")} U | D.R.A.G.O.N.: ${eg.dragonPts || 0} pts | Vínculos: ${(st.worldBonds || []).length}`,
+        `• Guerra v3.0 (Fim do Dia ${warDays}): Vivos no Feast: ${aliveR.length + 1} | Eliminados: ${deadR.length} | Rendidos: ${surR.length}`,
         `• Destruidor de Sistemas (#8): ${st.hasSystemDestroyer ? "INVADIU A ARENA!" : "Não apareceu"} | Joias com Jogador: ${(eg.jewelsOwned || []).length}/4`,
-        `
-[ÚLTIMOS REGISTROS DA CRÔNICA]`,
+        `\n[ÚLTIMOS REGISTROS DA CRÔNICA]`,
         ...(st.chronicle || []).slice(0, 12).map((c) => `• [${c.meta}] ${c.text}`)
       ].join("\n");
     } finally {
