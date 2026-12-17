@@ -578,7 +578,42 @@ window.MVLife.Run = (() => {
     return Math.round(accel * (ageRate || 1));
   }
 
-  function createNewRun({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync, expansionData }) {
+  
+  // =========================================================================
+  // FASE 4 v3.0: MIGRAÇÃO SEGURA DE SAVE (schemaVersion: 3)
+  // =========================================================================
+  const CURRENT_SCHEMA_VERSION = 3;
+
+  function migrateRunState(state) {
+    if (!state || typeof state !== "object") return state;
+    state.schemaVersion = CURRENT_SCHEMA_VERSION;
+    if (!Array.isArray(state.log)) state.log = [];
+    if (!Array.isArray(state.chronicle)) state.chronicle = [];
+    if (!state.stats || typeof state.stats !== "object") state.stats = { saude: 80, unidades: 0 };
+    if (!state.preLobbyShopBought || typeof state.preLobbyShopBought !== "object") state.preLobbyShopBought = {};
+    if (typeof state.betrayalCount !== "number") state.betrayalCount = 0;
+    if (state.fighter && !Array.isArray(state.fighter.statuses)) state.fighter.statuses = [];
+    if (state.questState?.completed && typeof state.questState.completed === "object") {
+      Object.values(state.questState.completed).forEach((v) => {
+        if (v && v.route === "aborted") v.aborted = true;
+      });
+    }
+    window.MVLife?.Meta?.registerOriginCombatHooks?.(state);
+    window.MVLife?.WorldPulse?.syncActiveClocks?.(state);
+    return state;
+  }
+
+  function createNewRun(opts = {}) {
+    const st = _createNewRunBase(opts);
+    if (st && typeof st === "object") {
+      if (opts && opts.challengeMode) st.challengeMode = opts.challengeMode;
+      migrateRunState(st);
+      window.MVLife?.Meta?.applyRunStartModifiers?.(st);
+    }
+    return st;
+  }
+
+  function _createNewRunBase({ name, avatarUrl, originId, classId, potential, locationId, rules, eventsData, namesData, liveSync, expansionData }) {
     const ori = rules.origins.find((o) => o.id === originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === locationId) || rules.locations[0];
     const rollC = Math.random();
@@ -642,8 +677,16 @@ window.MVLife.Run = (() => {
   }
 
   function saveRun(state) {
+    if (state && typeof state === "object") state.schemaVersion = CURRENT_SCHEMA_VERSION;
+    return _saveRunBase(state);
+  }
+  function _saveRunBase(state) {
     if (window.MVLife._SIM_MODE || state?._isSim) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
   function loadRun() {
+    const st = _loadRunBase();
+    return st ? migrateRunState(st) : st;
+  }
+  function _loadRunBase() {
     try {
       const state = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
       if (state) ensureNightPosture(state);
@@ -743,14 +786,15 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Quests && state.cycle >= 7) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
       // 1) Se tem Quest Teia ativa, 45% de chance de avançar a próxima etapa
-      if (qs.activeId && qs._lastWebQuestCycle !== state.cycle - 1 && Math.random() < 0.30) {
+      const _canQ = !window.MVLife.Quests.canTriggerWebQuest || window.MVLife.Quests.canTriggerWebQuest(state);
+      if (_canQ && qs.activeId && Math.random() < 0.38) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
         if (qEv) { qs._lastWebQuestCycle = state.cycle; state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
       // 2) Se ainda não começou Quest Teia, 22% de chance de abrir uma
-      if (!qs.activeId && Object.keys(qs.completed || {}).length < 3 && Math.random() < 0.20) {
+      if (_canQ && !qs.activeId && Object.keys(qs.completed || {}).length < 2 && Math.random() < 0.22) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
-        if (qEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
+        if (qEv) { qs._lastWebQuestCycle = state.cycle; state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
       // 3) Entre ciclos 10 e 18, chance de disparar 1 Evento Global de Alto Risco (Baki / Ruína / Terra das Sombras)
       if (state.cycle >= 10 && qs.globalsDone.length < 1 && Math.random() < 0.22) {
@@ -1163,7 +1207,7 @@ window.MVLife.Run = (() => {
       }
     }
     window.MVLife?.EventDirector?.applyChoiceOutcome?.(state, ch, ev);
-    pushChron(state, ch.log.replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
+    pushChron(state, String(ch.log || "").replace(/\{NPC\}/g, ev.npcName), chips, ev.renderedText || "", sanitizeChoiceLabel(ch.label));
     state.pendingEvent = null;
 
     const ori = rules.origins.find((o) => o.id === state.originId) || rules.origins[0];
@@ -1231,7 +1275,7 @@ window.MVLife.Run = (() => {
 
   function advanceCycleCounter(state, ori) {
     state.cycle += 1;
-    window.MVLife?.WorldPulse?.applyCycleMechanics?.(state, focus);
+    window.MVLife?.WorldPulse?.applyCycleMechanics?.(state, (typeof focusId !== 'undefined' ? focusId : (state.currentFocus || state.focus || 'equilibrado')));
     state.age = calcAge(state.cycle, ori.ageRate);
     if (state.cycle > state.totalCycles) {
       state.phase = "lobby_transition";
@@ -1261,7 +1305,13 @@ window.MVLife.Run = (() => {
     return rules.classes.find((c) => c.id === bestId) || rules.classes[0];
   }
 
-  function enterAdventure(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {
+  function enterAdventure(...args) {
+    const res = _enterAdventureBase(...args);
+    const target = (res && typeof res === "object") ? res : args[0];
+    window.MVLife?.Meta?.maybeInjectLegendRival?.(target);
+    return res;
+  }
+  function _enterAdventureBase(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {
     const expansionData = window.MVLife._EXPANSION;
     const MapMod = window.MVLife?.Map;
     if (areasData && MapMod) {
@@ -2637,7 +2687,7 @@ window.MVLife.Run = (() => {
     canLootCorpse, consumeCorpseLootPeriod, setRunFocus,
     NIGHT_POSTURES, ensureNightPosture, setNightPosture,
 
-    simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, createNewRun, saveRun, loadRun, clearRun,
+    simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, CURRENT_SCHEMA_VERSION, migrateRunState, createNewRun, saveRun, loadRun, clearRun,
     stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,
     moveArea, doDayAction, resolveDayEvent, doNightAction,
     finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun

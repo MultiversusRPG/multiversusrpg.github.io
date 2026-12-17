@@ -562,3 +562,226 @@ if (typeof document !== "undefined" && !window._mvAchEventsBound) {
     }
   });
 }
+
+
+/* MVLIFE_V3_META_EXTENSION */
+(() => {
+  const M = window.MVLife && window.MVLife.Meta;
+  if (!M) return;
+
+  const CHALLENGE_MODES = {};
+  function registerChallengeMode(def) {
+    if (!def || !def.id) return false;
+    CHALLENGE_MODES[def.id] = def;
+    return true;
+  }
+
+  const ORIGIN_GAMEPLAY = {};
+  function registerOriginGameplay(originId, def) {
+    if (!originId || !def) return false;
+    ORIGIN_GAMEPLAY[originId] = def;
+    return true;
+  }
+
+  registerOriginGameplay("humano", {
+    name: "Versatilidade Adaptativa",
+    desc: "+15 Unidades iniciais e ritmo acelerado de evolução (+15% XP).",
+    onRunStart: (st) => {
+      st.stats.unidades = (st.stats.unidades || 0) + 15;
+      st.xpMult = (st.xpMult || 1) * 1.15;
+    }
+  });
+  registerOriginGameplay("mago", {
+    name: "Ressonância Arcana",
+    desc: "+20 NX Máx inicial e +12% de poder em Habilidades Ativas.",
+    onRunStart: (st) => {
+      st.stats.arcanismo = Math.min(140, (st.stats.arcanismo || 0) + 4);
+      if (st.fighter) {
+        st.fighter.nexusMax = (st.fighter.nexusMax || 60) + 20;
+        st.fighter.nexus = st.fighter.nexusMax;
+      }
+    },
+    onCombatBeforeStrike: (ctx) => {
+      if (ctx.activeSkill) {
+        ctx.pgMult = (ctx.pgMult || 1) * 1.12;
+        ctx.notes?.push("🔮 Origem Mago (+12% Ativa)");
+      }
+    }
+  });
+  registerOriginGameplay("monstro", {
+    name: "Predador Nato",
+    desc: "+25 HP Máx e +10% de dano físico, mas inicia com +15 Exposição.",
+    onRunStart: (st) => {
+      st.exposure = Math.min(100, (st.exposure || 0) + 15);
+      if (st.fighter) {
+        st.fighter.hpMax = (st.fighter.hpMax || 150) + 25;
+        st.fighter.hp = st.fighter.hpMax;
+      }
+    },
+    onCombatBeforeStrike: (ctx) => {
+      if (!ctx.activeSkill && ctx.action === "ataque") {
+        ctx.pgMult = (ctx.pgMult || 1) * 1.10;
+        ctx.notes?.push("👹 Origem Monstro (+10% Físico)");
+      }
+    }
+  });
+  registerOriginGameplay("divindade", {
+    name: "Centelha Primordial",
+    desc: "+1 Selo de Comando inicial e +12% PG contra alvos de alto escalão, mas atrai a CPJAUR.",
+    onRunStart: (st) => {
+      st.systemPoints = (st.systemPoints || 0) + 1;
+      if (st.fighter) st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+      st.endgame = st.endgame || {};
+      st.endgame.bounty = Math.max(Number(st.endgame.bounty || 0), 25000);
+    },
+    onCombatBeforeStrike: (ctx) => {
+      if ((ctx.defender?.hpMax || 0) >= 240) {
+        ctx.pgMult = (ctx.pgMult || 1) * 1.12;
+        ctx.notes?.push("✨ Origem Divindade (+12% vs Chefe)");
+      }
+    }
+  });
+
+  registerChallengeMode({
+    id: "hunted",
+    name: "Modo Caçado (CPJAUR)",
+    icon: "🚨",
+    unlockReq: "first_run",
+    desc: "Inicia com cartaz 120K e Cerco CPJAUR em 3/6. Recompensa: +25% XP e +30 Unidades.",
+    apply: (st) => {
+      st.endgame = st.endgame || {};
+      st.endgame.bounty = Math.max(Number(st.endgame.bounty || 0), 120000);
+      st.worldPulse = st.worldPulse || { clocks: {} };
+      st.worldPulse.clocks = st.worldPulse.clocks || {};
+      st.worldPulse.clocks.cpjaur_siege = { value: 3, triggered: false };
+      st.stats.unidades = (st.stats.unidades || 0) + 30;
+      st.xpMult = (st.xpMult || 1) * 1.25;
+    }
+  });
+  registerChallengeMode({
+    id: "rift_war",
+    name: "Guerra das Fissuras",
+    icon: "🌀",
+    unlockReq: "win_feast",
+    desc: "Instabilidade das Fissuras inicia em 4/6 e habilidades ativas ganham +15% de impacto.",
+    apply: (st) => {
+      st.worldPulse = st.worldPulse || { clocks: {} };
+      st.worldPulse.clocks = st.worldPulse.clocks || {};
+      st.worldPulse.clocks.rift_instability = { value: 4, triggered: false };
+      st.riftWarBonus = true;
+    }
+  });
+  registerChallengeMode({
+    id: "legend_echo",
+    name: "Eco das Lendas",
+    icon: "🏛️",
+    unlockReq: "has_saved_legend",
+    desc: "Garante a aparição de uma Lenda salva no Lobby e concede +1 Selo de Comando.",
+    apply: (st) => {
+      st.forceLegendInLobby = true;
+      st.systemPoints = (st.systemPoints || 0) + 1;
+      if (st.fighter) st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+    }
+  });
+
+  function getUnlockedChallenges() {
+    const achs = (typeof M.getUnlockedAchievements === "function" ? M.getUnlockedAchievements() : {}) || {};
+    const legends = (typeof M.getSavedRuns === "function" ? M.getSavedRuns() : []) || [];
+    return Object.values(CHALLENGE_MODES).map((m) => {
+      const unlocked = !m.unlockReq
+        || (m.unlockReq === "has_saved_legend" ? legends.length > 0 : Boolean(achs[m.unlockReq]));
+      return { ...m, unlocked };
+    });
+  }
+
+  function pickActiveLegend(state) {
+    const runs = (typeof M.getSavedRuns === "function" ? M.getSavedRuns() : []) || [];
+    if (!Array.isArray(runs) || !runs.length) return null;
+    const curName = String(state?.name || "").trim().toLowerCase();
+    const candidates = runs.filter((r) => r && r.name && String(r.name).trim().toLowerCase() !== curName);
+    if (!candidates.length) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function maybeInjectLegendRival(state) {
+    if (!state || !Array.isArray(state.rivals) || !state.rivals.length || state._legendInjected) return null;
+    const chance = state.forceLegendInLobby ? 1.0 : 0.45;
+    if (Math.random() > chance) return null;
+    const legend = pickActiveLegend(state);
+    if (!legend) return null;
+
+    const targetIdx = state.rivals.findIndex((r) => r && r.alive !== false && !r.isSystemDestroyer && !r.isLegendEcho);
+    if (targetIdx < 0) return null;
+
+    const base = state.rivals[targetIdx];
+    base.name = `${legend.name} (Eco Lendário)`;
+    base.isLegendEcho = true;
+    base.legendSource = { name: legend.name, potential: legend.potential || "S", ending: legend.ending || "" };
+    if (base.fighter) {
+      base.fighter.name = base.name;
+      base.fighter.pg = Math.round((base.fighter.pg || 55) * 1.12);
+      base.fighter.hpMax = Math.round((base.fighter.hpMax || 220) * 1.10);
+      base.fighter.hp = base.fighter.hpMax;
+    }
+    state._legendInjected = true;
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Dia ${state.day || 1} · Galeria de Lendas`,
+      text: `🏛️ [Eco de Lenda] ${legend.name} (Potencial ${legend.potential || "S"}) cruzou as linhas temporais e entrou no seu Lobby como Competidor Lendário!`,
+      chips: ["Galeria de Lendas", "Rival Lendário"]
+    });
+    return base;
+  }
+
+  function registerOriginCombatHooks(state) {
+    const CC = window.MVLife?.CombatCore;
+    if (!CC || typeof CC.registerHook !== "function") return;
+    const def = ORIGIN_GAMEPLAY[state?.originId];
+    CC.registerHook("onBeforeStrike", "v3_origin_gameplay", (ctx) => {
+      if (ctx?.attacker?.name === state?.name || ctx?.attacker === state?.fighter) {
+        if (def && typeof def.onCombatBeforeStrike === "function") def.onCombatBeforeStrike(ctx);
+        if (state?.riftWarBonus && ctx.activeSkill) {
+          ctx.pgMult = (ctx.pgMult || 1) * 1.15;
+          ctx.notes?.push("🌀 Guerra das Fissuras (+15% Ativa)");
+        }
+      }
+    });
+  }
+
+  function applyRunStartModifiers(state) {
+    if (!state || state._v3ModifiersApplied) return state;
+    state._v3ModifiersApplied = true;
+    state.stats = state.stats || {};
+    state.chronicle = state.chronicle || [];
+
+    const ori = ORIGIN_GAMEPLAY[state.originId];
+    if (ori && typeof ori.onRunStart === "function") {
+      ori.onRunStart(state);
+      state.chronicle.unshift({
+        meta: "Origem",
+        text: `🧬 [${ori.name}] ${ori.desc}`,
+        chips: ["Origem v3.0"]
+      });
+    }
+
+    if (state.challengeMode && CHALLENGE_MODES[state.challengeMode]) {
+      const ch = CHALLENGE_MODES[state.challengeMode];
+      if (typeof ch.apply === "function") ch.apply(state);
+      state.chronicle.unshift({
+        meta: "Desafio",
+        text: `${ch.icon || "🔥"} [Modo Ativo: ${ch.name}] ${ch.desc}`,
+        chips: ["Roguelike v3.0"]
+      });
+    }
+
+    registerOriginCombatHooks(state);
+    return state;
+  }
+
+  Object.assign(M, {
+    CHALLENGE_MODES, ORIGIN_GAMEPLAY,
+    registerChallengeMode, registerOriginGameplay,
+    getUnlockedChallenges, pickActiveLegend, maybeInjectLegendRival,
+    registerOriginCombatHooks, applyRunStartModifiers
+  });
+})();

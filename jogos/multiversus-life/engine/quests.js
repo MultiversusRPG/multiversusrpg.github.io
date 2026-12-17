@@ -1228,3 +1228,214 @@ Object.assign(window.MVLife.Quests.ENDING_TO_ACH, {
   g_ruin_ally:     "ach_gruin_ally",
   g_shadow_walker: "ach_gshadows_walker"
 });
+
+
+/* MVLIFE_V3_QUESTS_EXTENSION */
+(() => {
+  const Q = window.MVLife && window.MVLife.Quests;
+  if (!Q) return;
+
+  const _origGetNext = Q.getNextWebQuestEvent;
+  const CUSTOM_WEB_QUESTS = {};
+
+  const QUEST_LIMITS = {
+    maxWebQuestsPerRun: 2,
+    minStartCycle: 7,
+    maxNewStartCycle: 16,
+    maxActiveFinishCycle: 19,
+    minStageCooldown: 2,
+    maxStatGainPerStage: 16,
+    maxUnitsPerStage: 55
+  };
+
+  function validateQuestDef(def) {
+    if (!def || typeof def !== "object" || !def.id) {
+      return { ok: false, error: "Quest precisa de um id válido." };
+    }
+    if (!Array.isArray(def.stages) || def.stages.length === 0) {
+      return { ok: false, error: `Quest "${def.id}" precisa de ao menos 1 etapa em stages[].` };
+    }
+    for (let i = 0; i < def.stages.length; i++) {
+      const st = def.stages[i];
+      if (!st || !Array.isArray(st.choices) || st.choices.length === 0) {
+        return { ok: false, error: `Quest "${def.id}" etapa ${i + 1} sem choices[].` };
+      }
+    }
+    return { ok: true };
+  }
+
+  function registerWebQuest(def) {
+    const check = validateQuestDef(def);
+    if (!check.ok) {
+      console.warn("[Quests 3.0]", check.error);
+      return check;
+    }
+    CUSTOM_WEB_QUESTS[def.id] = {
+      id: def.id,
+      title: def.title || def.id,
+      preferredLocations: Array.isArray(def.preferredLocations) ? def.preferredLocations : [],
+      minCycle: Number(def.minCycle || QUEST_LIMITS.minStartCycle),
+      maxCycle: Number(def.maxCycle || QUEST_LIMITS.maxNewStartCycle),
+      weight: Math.max(1, Number(def.weight || 10)),
+      when: typeof def.when === "function" ? def.when : null,
+      stages: def.stages
+    };
+    return { ok: true, id: def.id };
+  }
+
+  function sanitizeQuestEvent(ev, qId, stage) {
+    if (!ev || typeof ev !== "object") return ev;
+    const clone = JSON.parse(JSON.stringify(ev));
+    clone._questId = qId;
+    clone._questStage = stage;
+    clone._stageKey = `${qId}:s${stage}`;
+    if (Array.isArray(clone.choices)) {
+      clone.choices.forEach((ch) => {
+        if (ch && ch.effects && typeof ch.effects === "object") {
+          Object.keys(ch.effects).forEach((k) => {
+            const v = Number(ch.effects[k]);
+            if (!Number.isFinite(v)) return;
+            if (k === "unidades") {
+              ch.effects[k] = Math.min(QUEST_LIMITS.maxUnitsPerStage, Math.max(-60, v));
+            } else if (k !== "saude") {
+              ch.effects[k] = Math.min(QUEST_LIMITS.maxStatGainPerStage, Math.max(-20, v));
+            }
+          });
+        }
+      });
+    }
+    return clone;
+  }
+
+  function getWebQuestPool(state) {
+    const builtIns = [
+      { id: "q1_viego", preferredLocations: ["fissuras", "eltoriel"], weight: 10 },
+      { id: "q2_dragon", preferredLocations: ["grecia"], weight: 10 },
+      { id: "q3_fenrir", preferredLocations: ["grecia", "inglaterra"], weight: 10 },
+      { id: "q4_maestro", preferredLocations: ["continente_negro", "italia"], weight: 10 },
+      { id: "q5_infernalis", preferredLocations: ["cidade_progresso"], weight: 10 },
+      { id: "q6_kidnapped", preferredLocations: ["kurushimu", "fissuras"], weight: 10 },
+      { id: "q7_luta_digna", preferredLocations: ["continente_negro", "kurushimu"], weight: 10 }
+    ];
+    const packA = Object.keys(window.MVLife?._PACK_A?.deepQuests || {})
+      .filter((id) => !builtIns.some((b) => b.id === id))
+      .map((id) => ({ id, preferredLocations: [], weight: 10 }));
+    const custom = Object.values(CUSTOM_WEB_QUESTS);
+
+    const byId = new Map();
+    [...builtIns, ...packA, ...custom].forEach((entry) => byId.set(entry.id, entry));
+    return Array.from(byId.values()).filter((entry) => {
+      if (entry.when && state) {
+        try { if (!entry.when(state)) return false; } catch (_) { return false; }
+      }
+      return true;
+    });
+  }
+
+  function canTriggerWebQuest(state) {
+    if (!state) return false;
+    const qs = Q.ensureQuestState(state);
+    const cycle = Number(state.cycle || 0);
+    if (cycle < QUEST_LIMITS.minStartCycle) return false;
+
+    // Cooldown anti-spam entre etapas (mínimo 2 ciclos)
+    const lastC = Number(qs._lastWebQuestCycle || 0);
+    if (lastC > 0 && (cycle - lastC) < QUEST_LIMITS.minStageCooldown) return false;
+
+    if (qs.activeId) {
+      // Se passou do ciclo máximo permitido para fechar quest ativa, encerra limpo sem esticar a run
+      if (cycle > QUEST_LIMITS.maxActiveFinishCycle) {
+        qs.completed = qs.completed || {};
+        qs.completed[qs.activeId] = { route: "aborted", aborted: true, label: "Expirada antes do Lobby", endingId: null };
+        qs.activeId = null;
+        qs.stage = 0;
+        return false;
+      }
+      return true;
+    }
+
+    // Nova quest: respeita teto por run (máx 2) e janela de abertura (até ciclo 16)
+    const totalAttempted = Object.keys(qs.completed || {}).length;
+    if (totalAttempted >= QUEST_LIMITS.maxWebQuestsPerRun) return false;
+    if (cycle > QUEST_LIMITS.maxNewStartCycle) return false;
+    return true;
+  }
+
+  function pickWeightedQuest(state, candidates) {
+    const loc = state?.locationId || "";
+    const weighted = candidates.map((c) => {
+      let w = Number(c.weight || 10);
+      if (Array.isArray(c.preferredLocations) && c.preferredLocations.includes(loc)) w *= 2.4;
+      return { item: c, w };
+    });
+    const total = weighted.reduce((acc, x) => acc + x.w, 0);
+    let roll = Math.random() * total;
+    for (const x of weighted) {
+      roll -= x.w;
+      if (roll <= 0) return x.item;
+    }
+    return weighted[weighted.length - 1]?.item || null;
+  }
+
+  function buildCustomOrOriginal(state, qId, stage) {
+    const customDef = CUSTOM_WEB_QUESTS[qId];
+    let rawEv = null;
+    if (customDef) {
+      const idx = Math.max(0, Math.floor(Number(stage || 1)) - 1);
+      rawEv = customDef.stages[idx] ? JSON.parse(JSON.stringify(customDef.stages[idx])) : null;
+      if (rawEv && window.MVLife?.Nemesis?.enrichWebQuestEvent) {
+        rawEv = window.MVLife.Nemesis.enrichWebQuestEvent(state, rawEv, qId, stage);
+      }
+    } else if (typeof _origGetNext === "function") {
+      rawEv = _origGetNext(state);
+    }
+    return sanitizeQuestEvent(rawEv, qId, stage);
+  }
+
+  function getNextWebQuestEventV3(state) {
+    const qs = Q.ensureQuestState(state);
+    qs.paidStages = qs.paidStages || {};
+
+    if (!canTriggerWebQuest(state)) return null;
+
+    if (qs.activeId) {
+      const stKey = `${qs.activeId}:s${qs.stage || 1}`;
+      if (qs.paidStages[stKey]) {
+        // Trava anti-farm: etapa já foi paga nesta run, não dispara novamente
+        qs.activeId = null;
+        qs.stage = 0;
+        return null;
+      }
+      qs.paidStages[stKey] = Number(state.cycle || 1);
+      return buildCustomOrOriginal(state, qs.activeId, qs.stage || 1);
+    }
+
+    const cycle = Number(state.cycle || 0);
+    const pool = getWebQuestPool(state).filter((q) => {
+      if (qs.completed && qs.completed[q.id]) return false;
+      if (q.minCycle && cycle < q.minCycle) return false;
+      if (q.maxCycle && cycle > q.maxCycle) return false;
+      return true;
+    });
+    if (!pool.length) return null;
+
+    const chosen = pickWeightedQuest(state, pool);
+    if (!chosen) return null;
+
+    qs.activeId = chosen.id;
+    qs.stage = 1;
+    qs.paidStages[`${chosen.id}:s1`] = cycle;
+    return buildCustomOrOriginal(state, chosen.id, 1);
+  }
+
+  Object.assign(Q, {
+    QUEST_LIMITS,
+    CUSTOM_WEB_QUESTS,
+    validateQuestDef,
+    registerWebQuest,
+    sanitizeQuestEvent,
+    getWebQuestPool,
+    canTriggerWebQuest,
+    getNextWebQuestEvent: getNextWebQuestEventV3
+  });
+})();

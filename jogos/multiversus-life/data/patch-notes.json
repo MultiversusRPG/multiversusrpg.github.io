@@ -1,7 +1,19 @@
 {
-  "version": "v3.0.0-alpha.3 — Fase 3: Mundo Vivo Mecânico, Loja Pré-Lobby & Política de Traição",
+  "version": "v3.0.0 — Fundação Definitiva & Extensível (Combate 3.0, Mundo Vivo Mecânico & Legado Roguelike)",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v3.0.0",
+      "date": "17/12/2026",
+      "title": "Multiversus Life v3.0.0 — Base Definitiva & Extensível",
+      "changes": [
+        "[Fase 1 — Saneamento] Quests Teia abortadas não vazam para Lobby/Epílogo, Nêmesis derrotados não ressuscitam, escalada CPJAUR até Primarca/Imperador calibrada e Level Up liberado nos Ciclos acima do teto inicial.",
+        "[Fase 2 — Combate 3.0 Unificado] Pipeline de Hooks plug-and-play (CombatCore.registerHook), Status táticos reais (Sangramento, Barreira, Quebra-Guarda, Zona), Execução (<35% HP), blindagem contra HP congelado e unificação do motor canônico para Hordas, Equipe, AOE, Bosses e Quests.",
+        "[Fase 3 — Mundo Vivo & Economia] Identidade mecânica extensível para os 8 Continentes, Clímax 6/6 dos Relógios afetando ciclos/combate/preços, Loja Pré-Lobby para Unidades acumuladas e Política Real de Traição no Lobby.",
+        "[Fase 4 — Legado Roguelike & Saves v3] Galeria de Lendas Ativa (ex-personagens entram como Rivais Lendários), Modos de Desafio desbloqueáveis (Modo Caçado, Guerra das Fissuras, Eco das Lendas), 4 Origens com gameplay distinta e migração segura de saves (schemaVersion: 3).",
+        "[Fase 5 — Quests 3.0 Extensíveis] Nova API Quests.registerWebQuest com validador automático, teto justo de recompensas por etapa, trava anti-farm (paidStages), cooldown de 2 ciclos, limite de 2 Quests Teia por run e janela de ciclos respeitada (7–16 para abertura)."
+      ]
+    },
     {
       "id": "v3.0.0-alpha.3",
       "date": "17/12/2026",
