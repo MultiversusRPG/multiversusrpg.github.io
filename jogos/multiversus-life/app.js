@@ -2992,19 +2992,19 @@ ${RUN.classId ? `<div class="skill-list-item">
         const result = window.MVLife.Epilogue.applyChoice(RUN, Number(epChoice.dataset.mvEpChoice));
         if (result?.done) RUN.phase = "ended";
         window.MVLife.Run.saveRun(RUN);
-        renderRun();
+        if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();;
         return;
       }
       if (e.target.closest("#mv-ep-finish-now")) {
         window.MVLife.Epilogue.finalizeEpilogue(RUN);
         window.MVLife.Run.saveRun(RUN);
-        renderRun();
+        if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();;
         return;
       }
     }
     if (e.target.closest("#btn-play-epilogue") && RUN) {
       if (window.MVLife?.Epilogue?.canEnterEpilogue?.(RUN)) {
-        window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); renderRun(); } catch (_) {} });
+        window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();; } catch (_) {} });
         return;
       }
       RUN.phase = "ended";
