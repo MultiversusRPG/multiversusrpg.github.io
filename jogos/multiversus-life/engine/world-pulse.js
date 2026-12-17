@@ -293,8 +293,208 @@ window.MVLife.WorldPulse = (() => {
     </div>`;
   }
 
+  
+  // =========================================================================
+  // FASE 3 v3.0: BASE EXTENSÍVEL DE CONTINENTES & CLÍMAX 6/6 DOS RELÓGIOS
+  // =========================================================================
+  function getClockValue(state, id) {
+    const raw = state?.worldPulse?.clocks?.[id];
+    if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+    if (raw && typeof raw === "object" && Number.isFinite(Number(raw.value))) return Number(raw.value);
+    return 0;
+  }
+
+  function isClockClimax(state, id, threshold = 6) {
+    return getClockValue(state, id) >= threshold;
+  }
+
+  const CONTINENT_PERKS = {};
+  function registerContinentPerk(id, def) {
+    if (!id || !def) return false;
+    CONTINENT_PERKS[id] = def;
+    return true;
+  }
+
+  const CLOCK_CLIMAX_REGISTRY = {};
+  function registerClockClimax(clockId, def) {
+    if (!clockId || !def) return false;
+    CLOCK_CLIMAX_REGISTRY[clockId] = { threshold: 6, ...def };
+    return true;
+  }
+
+  // Registro dos 8 Continentes base (extensível via registerContinentPerk)
+  registerContinentPerk("kurushimu", {
+    name: "Duelos Clandestinos",
+    desc: "Treinos físicos/equilibrados concedem +3 Atletismo e +15 XP extra.",
+    apply: (st, focus) => {
+      if (["treino_fisico", "equilibrado", "procurar_mestre"].includes(focus)) {
+        st.stats.atletismo = Math.min(140, (st.stats.atletismo || 0) + 3);
+        window.MVLife?.CharacterSheet?.awardRunXp?.(st, 15, "Duelo clandestino em Kurushimu");
+        return "⚔️ [Kurushimu] Duelo clandestino rendeu +3 Atletismo e +15 XP.";
+      }
+      return null;
+    }
+  });
+  registerContinentPerk("cidade_progresso", {
+    name: "Mercado Negro & Hack",
+    desc: "Trabalhar/Socializar rende +12 Unidades extras e +2 Experiência.",
+    apply: (st, focus) => {
+      if (["trabalhar", "socializar", "equilibrado"].includes(focus)) {
+        st.stats.unidades = (st.stats.unidades || 0) + 12;
+        st.stats.experiencia = Math.min(140, (st.stats.experiencia || 0) + 2);
+        return "💻 [Cidade do Progresso] Rede do mercado negro rendeu +12 Unidades e +2 Experiência.";
+      }
+      return null;
+    }
+  });
+  registerContinentPerk("eltoriel", {
+    name: "Rituais de Purificação",
+    desc: "Treino mágico/Descanso concedem +3 Arcanismo e +4 Saúde.",
+    apply: (st, focus) => {
+      if (["treino_magico", "descansar", "procurar_mestre"].includes(focus)) {
+        st.stats.arcanismo = Math.min(140, (st.stats.arcanismo || 0) + 3);
+        st.stats.saude = Math.min(100, (st.stats.saude || 50) + 4);
+        return "✨ [Eltoriel] Ritual arcano de purificação concedeu +3 Arcanismo e +4 Saúde.";
+      }
+      return null;
+    }
+  });
+  registerContinentPerk("fissuras", {
+    name: "Ecos Dimensionais",
+    desc: "Concede +18 XP por ciclo ao absorver energia instável (-2 Saúde).",
+    apply: (st) => {
+      window.MVLife?.CharacterSheet?.awardRunXp?.(st, 18, "Eco dimensional nas Fissuras");
+      st.stats.saude = Math.max(5, (st.stats.saude || 50) - 2);
+      return "🌀 [Fissuras] Radiação dimensional acelerou sua evolução (+18 XP, -2 Saúde).";
+    }
+  });
+  registerContinentPerk("italia", {
+    name: "Círculo de Influência",
+    desc: "Socializar/Trabalhar rende +3 Amizade e +10 Unidades de patrocínio.",
+    apply: (st, focus) => {
+      if (["socializar", "trabalhar", "equilibrado"].includes(focus)) {
+        st.stats.amizade = Math.min(140, (st.stats.amizade || 0) + 3);
+        st.stats.unidades = (st.stats.unidades || 0) + 10;
+        return "🍷 [Itália] Contatos locais renderam +3 Amizade e +10 Unidades.";
+      }
+      return null;
+    }
+  });
+  registerContinentPerk("grecia", {
+    name: "Provação Heroica",
+    desc: "Treinos concedem +3 Vontade e +2 Atletismo sob o peso das arenas antigas.",
+    apply: (st, focus) => {
+      if (["treino_fisico", "treino_magico", "equilibrado"].includes(focus)) {
+        st.stats.vontade = Math.min(140, (st.stats.vontade || 0) + 3);
+        st.stats.atletismo = Math.min(140, (st.stats.atletismo || 0) + 2);
+        return "🏛️ [Grécia] Provação heroica fortaleceu +3 Vontade e +2 Atletismo.";
+      }
+      return null;
+    }
+  });
+  registerContinentPerk("continente_negro", {
+    name: "Sobrevivência Extrema",
+    desc: "Cada ciclo hostil rende +4 Experiência e +2 Atletismo.",
+    apply: (st) => {
+      st.stats.experiencia = Math.min(140, (st.stats.experiencia || 0) + 4);
+      st.stats.atletismo = Math.min(140, (st.stats.atletismo || 0) + 2);
+      return "🌋 [Continente Negro] Sobreviver à fronteira hostil rendeu +4 Experiência e +2 Atletismo.";
+    }
+  });
+  registerContinentPerk("inglaterra", {
+    name: "Rede de Inteligência",
+    desc: "Concede +3 Experiência e reduz a exposição da CPJAUR.",
+    apply: (st) => {
+      st.stats.experiencia = Math.min(140, (st.stats.experiencia || 0) + 3);
+      st.exposure = Math.max(0, (st.exposure || 0) - 5);
+      return "🕵️ [Inglaterra] Rede de contrainteligência rendeu +3 Experiência e -5 Exposição.";
+    }
+  });
+
+  // Registro dos 3 Clímax de Relógio base (extensível via registerClockClimax)
+  registerClockClimax("cpjaur_siege", {
+    threshold: 6,
+    onCycle: (st, focus) => {
+      if (!["trabalhar", "socializar"].includes(focus)) return null;
+      st.stats.saude = Math.max(5, (st.stats.saude || 50) - 6);
+      st.exposure = Math.min(100, (st.exposure || 0) + 10);
+      const fine = Math.min(st.stats.unidades || 0, 15);
+      st.stats.unidades = Math.max(0, (st.stats.unidades || 0) - fine);
+      return `🚨 [Clímax: Cerco CPJAUR 6/6] Patrulhas interceptaram sua atividade! (-6 Saúde, -${fine} Uni, +10 Exposição).`;
+    }
+  });
+  registerClockClimax("rift_instability", {
+    threshold: 6,
+    onCombatBeforeStrike: (ctx) => {
+      if (ctx.activeSkill || ctx.attackMode === "magico") {
+        ctx.pgMult = (ctx.pgMult || 1) * 1.20;
+        ctx.notes?.push("🌀 Clímax Fissuras (+20% Ativa/Mágico)");
+      }
+    }
+  });
+  registerClockClimax("dragon_offensive", {
+    threshold: 6,
+    onCombatBeforeStrike: (ctx) => {
+      if (!ctx.activeSkill) {
+        ctx.pgMult = (ctx.pgMult || 1) * 1.15;
+        ctx.defMult = (ctx.defMult || 1) * 0.85;
+        ctx.notes?.push("🐉 Clímax D.R.A.G.O.N. (+15% PG / -15% Def)");
+      }
+    }
+  });
+
+  function syncActiveClocks(state) {
+    if (!state) return;
+    const snap = {};
+    const clocksObj = state?.worldPulse?.clocks || {};
+    Object.keys({ ...CLOCK_CLIMAX_REGISTRY, ...clocksObj }).forEach((k) => {
+      snap[k] = getClockValue(state, k);
+    });
+    window.MVLife._ACTIVE_CLOCKS = snap;
+    registerClimaxCombatHooks();
+  }
+
+  function registerClimaxCombatHooks() {
+    const CC = window.MVLife?.CombatCore;
+    if (!CC || typeof CC.registerHook !== "function") return;
+    CC.registerHook("onBeforeStrike", "v3_world_clocks_climax", (ctx) => {
+      const cl = window.MVLife?._ACTIVE_CLOCKS || {};
+      Object.entries(CLOCK_CLIMAX_REGISTRY).forEach(([clockId, def]) => {
+        if ((cl[clockId] || 0) >= (def.threshold || 6) && typeof def.onCombatBeforeStrike === "function") {
+          def.onCombatBeforeStrike(ctx);
+        }
+      });
+    });
+  }
+
+  function applyCycleMechanics(state, focus) {
+    if (!state || !state.stats) return [];
+    const logs = [];
+    syncActiveClocks(state);
+
+    const perk = CONTINENT_PERKS[state.locationId];
+    if (perk && typeof perk.apply === "function") {
+      const msg = perk.apply(state, focus);
+      if (msg) logs.push(msg);
+    }
+
+    Object.entries(CLOCK_CLIMAX_REGISTRY).forEach(([clockId, def]) => {
+      if (isClockClimax(state, clockId, def.threshold || 6) && typeof def.onCycle === "function") {
+        const msg = def.onCycle(state, focus);
+        if (msg) logs.push(msg);
+      }
+    });
+
+    if (logs.length) {
+      state.chronicle = state.chronicle || [];
+      logs.forEach((txt) => state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: txt, chips: ["Mundo Vivo v3.0"] }));
+    }
+    return logs;
+  }
+
   return {
     EPITHET_DEFS, CLOCK_DEFS, ensureState, grantEpithet, advanceClock,
-    onChoiceResolved, maybeInjectEpithetChoice, buildHudStripHtml, buildEpilogueHtml
+    onChoiceResolved, maybeInjectEpithetChoice, buildHudStripHtml, buildEpilogueHtml,
+    getClockValue, isClockClimax, CONTINENT_PERKS, registerContinentPerk, registerClockClimax, syncActiveClocks, registerClimaxCombatHooks, applyCycleMechanics
   };
 })();

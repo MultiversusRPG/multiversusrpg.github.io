@@ -391,6 +391,25 @@ window.MVLife.PendingAffairs = (() => {
     modal.id = "mv-pending-affairs-modal";
     modal.style.cssText = "position:fixed;inset:0;z-index:10060;background:rgba(8,10,18,0.88);display:flex;align-items:center;justify-content:center;padding:16px;";
 
+    const shopCatalog = getPreLobbyShopCatalog(state);
+    const uniNow = Number(state?.stats?.unidades || 0);
+    const siegeActive = shopCatalog.some((s) => s.inflated);
+    const shopHtml = `
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #334155;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:#38bdf8;font-size:14px;">🛒 Mercado Clandestino Pré-Lobby</strong>
+          <span style="font-size:12px;color:#facc15;font-weight:700;">💰 ${uniNow} Unidades${siegeActive ? " • 🚨 Cerco CPJAUR (+40% preço)" : ""}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;">
+          ${shopCatalog.map((it) => {
+            const dis = it.soldOut || uniNow < it.cost;
+            return `<button type="button" class="btn" data-shop-item="${it.id}" ${dis ? "disabled" : ""} style="text-align:left;padding:10px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:10px;white-space:normal;">
+              <div style="display:flex;justify-content:space-between;font-weight:700;color:#f8fafc;"><span>${it.icon} ${it.name}</span><span style="color:${it.soldOut ? '#94a3b8' : '#facc15'};">${it.soldOut ? 'ESGOTADO' : it.cost + ' Uni'}</span></div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">${it.desc}</div>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>`;
     const cardsHtml = list.length
       ? list.map((a) => `
           <div style="background:#151c31;border:1px solid rgba(250,204,21,0.35);border-radius:12px;padding:14px;margin-bottom:12px;">
@@ -414,12 +433,22 @@ window.MVLife.PendingAffairs = (() => {
           <button type="button" id="btn-close-pa-modal" class="btn" style="padding:6px 12px;">Fechar ✕</button>
         </div>
         ${cardsHtml}
+        ${shopHtml}
       </div>`;
 
     document.body.appendChild(modal);
     modal.querySelector("#btn-close-pa-modal")?.addEventListener("click", () => modal.remove());
     modal.addEventListener("click", (ev) => {
       if (ev.target === modal) modal.remove();
+      const shopBtn = ev.target.closest("[data-shop-item]");
+      if (shopBtn) {
+        const res = buyPreLobbyItem(state, shopBtn.dataset.shopItem);
+        window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
+        modal.remove();
+        if (typeof onUpdate === "function") onUpdate();
+        openModal(state, onUpdate);
+        return;
+      }
       const btn = ev.target.closest("[data-pa-id]");
       if (!btn) return;
       const res = resolveAffair(state, btn.dataset.paId, btn.dataset.paCh);
@@ -430,5 +459,103 @@ window.MVLife.PendingAffairs = (() => {
     });
   }
 
-  return { getPendingList, resolveAffair, openModal };
+
+  // =========================================================================
+  // LOJA PRÉ-LOBBY (MERCADO CLANDESTINO — DESTINO DAS UNIDADES ACUMULADAS)
+  // =========================================================================
+  const PRE_LOBBY_SHOP_BASE = [
+    { id: "shop_seal", icon: "⚡", name: "Selo de Comando Clandestino", baseCost: 120, maxBuys: 2, desc: "+1 Selo de Comando para virar lutas decisivas.", apply: (st) => {
+      st.systemPoints = (st.systemPoints || 0) + 1;
+      if (st.fighter) st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+      return "Você adquiriu +1 Selo de Comando no mercado clandestino!";
+    }},
+    { id: "shop_blade", icon: "🗡️", name: "Lâmina de Fissura (Rank A)", baseCost: 140, maxBuys: 1, desc: "Item Rank A permanente: +18 PG e +10% penetração.", apply: (st) => {
+      st.acquiredItems = st.acquiredItems || [];
+      const it = { id: "it_shop_blade", name: "Lâmina de Fissura", icon: "🗡️", rarity: "A", pg: 18, pgBonus: 18, desc: "+18 PG (Loja Pré-Lobby)" };
+      st.acquiredItems.push(it);
+      if (st.fighter) { st.fighter.pg = (st.fighter.pg || 50) + 18; st.fighter.items = [...(st.fighter.items || []), it]; }
+      return "Lâmina de Fissura equipada (+18 PG)!";
+    }},
+    { id: "shop_aegis", icon: "🛡️", name: "Manto de Égide (Rank A)", baseCost: 130, maxBuys: 1, desc: "Item Rank A permanente: +14 Def e +45 HP Máx.", apply: (st) => {
+      st.acquiredItems = st.acquiredItems || [];
+      const it = { id: "it_shop_aegis", name: "Manto de Égide", icon: "🛡️", rarity: "A", def: 14, defBonus: 14, hp: 45, desc: "+14 Def, +45 HP Máx (Loja Pré-Lobby)" };
+      st.acquiredItems.push(it);
+      if (st.fighter) {
+        st.fighter.defense = (st.fighter.defense || 0) + 14;
+        st.fighter.hpMax = (st.fighter.hpMax || 150) + 45;
+        st.fighter.hp = Math.min(st.fighter.hpMax, (st.fighter.hp || 100) + 45);
+        st.fighter.items = [...(st.fighter.items || []), it];
+      }
+      return "Manto de Égide equipado (+14 Def, +45 HP Máx)!";
+    }},
+    { id: "shop_nexus_core", icon: "🔷", name: "Núcleo Nexus Estabilizado", baseCost: 90, maxBuys: 2, desc: "+30 NX Máx permanente e restaura 100% do Nexus.", apply: (st) => {
+      if (st.fighter) {
+        st.fighter.nexusMax = (st.fighter.nexusMax || 60) + 30;
+        st.fighter.nexus = st.fighter.nexusMax;
+      }
+      return "Núcleo Nexus instalado (+30 NX Máx e Nexus restaurado)!";
+    }},
+    { id: "shop_elixir", icon: "🧪", name: "Soro de Vitalidade Plena", baseCost: 75, maxBuys: 2, desc: "+35 HP Máx permanente e cura completa antes da Guerra.", apply: (st) => {
+      if (st.fighter) {
+        st.fighter.hpMax = (st.fighter.hpMax || 150) + 35;
+        st.fighter.hp = st.fighter.hpMax;
+      }
+      st.stats.saude = 100;
+      return "Soro aplicado (+35 HP Máx e vitalidade restaurada)!";
+    }},
+    { id: "shop_dossier", icon: "📂", name: "Dossiê Completo do Lobby", baseCost: 80, maxBuys: 1, desc: "+35% de Informação sobre todos os competidores vivos.", apply: (st) => {
+      (st.rivals || []).filter((r) => r && r.alive !== false).forEach((r) => {
+        r.info = Math.min(100, (r.info || 0) + 35);
+      });
+      return "Dossiê comprado! +35% de Informação sobre todos os rivais vivos.";
+    }}
+  ];
+
+  function registerShopItem(itemDef) {
+    if (!itemDef || !itemDef.id || typeof itemDef.apply !== "function") return false;
+    const idx = PRE_LOBBY_SHOP_BASE.findIndex((x) => x.id === itemDef.id);
+    if (idx >= 0) PRE_LOBBY_SHOP_BASE[idx] = itemDef;
+    else PRE_LOBBY_SHOP_BASE.push(itemDef);
+    return true;
+  }
+
+  function getPreLobbyShopCatalog(state) {
+    const siege = window.MVLife?.WorldPulse?.isClockClimax?.(state, "cpjaur_siege") || false;
+    const priceMult = siege ? 1.40 : 1.0;
+    const bought = state?.preLobbyShopBought || {};
+    return PRE_LOBBY_SHOP_BASE.map((it) => {
+      const count = Number(bought[it.id] || 0);
+      return {
+        ...it,
+        cost: Math.round(it.baseCost * priceMult),
+        inflated: siege,
+        boughtCount: count,
+        soldOut: count >= it.maxBuys
+      };
+    });
+  }
+
+  function buyPreLobbyItem(state, itemId) {
+    if (!state || !state.stats) return { ok: false, msg: "Run indisponível." };
+    const catalog = getPreLobbyShopCatalog(state);
+    const item = catalog.find((x) => x.id === itemId);
+    if (!item) return { ok: false, msg: "Item não encontrado na Loja Pré-Lobby." };
+    if (item.soldOut) return { ok: false, msg: `${item.name} já atingiu o limite de compra.` };
+    const uni = Number(state.stats.unidades || 0);
+    if (uni < item.cost) return { ok: false, msg: `Unidades insuficientes (precisa de ${item.cost} Uni, você tem ${uni}).` };
+
+    state.stats.unidades = uni - item.cost;
+    state.preLobbyShopBought = state.preLobbyShopBought || {};
+    state.preLobbyShopBought[item.id] = (state.preLobbyShopBought[item.id] || 0) + 1;
+    const msg = item.apply(state);
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Dia ${state.day || 1} · Pré-Lobby`,
+      text: `🛒 [Loja Pré-Lobby] ${item.icon} ${item.name} (-${item.cost} Uni): ${msg}`,
+      chips: [`-${item.cost} Uni`, "Mercado Clandestino"]
+    });
+    return { ok: true, msg, remainingUnits: state.stats.unidades };
+  }
+
+  return { getPendingList, resolveAffair, openModal, getPreLobbyShopCatalog, buyPreLobbyItem, registerShopItem };
 })();

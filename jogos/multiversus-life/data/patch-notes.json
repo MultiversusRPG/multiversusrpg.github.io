@@ -1,7 +1,18 @@
 {
-  "version": "v3.0.0-alpha.2 — Fase 2: Combate 3.0 Unificado, Hooks & Status Táticos",
+  "version": "v3.0.0-alpha.3 — Fase 3: Mundo Vivo Mecânico, Loja Pré-Lobby & Política de Traição",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v3.0.0-alpha.3",
+      "date": "17/12/2026",
+      "title": "Fase 3 v3.0: Identidade dos 8 Continentes, Clímax 6/6, Loja Pré-Lobby & Traição Política",
+      "changes": [
+        "[world-pulse.js / run.js] Todos os 8 continentes agora possuem vantagem mecânica real nos ciclos (Kurushimu, Cidade do Progresso, Eltoriel, Fissuras, Itália, Grécia, Continente Negro e Inglaterra).",
+        "[world-pulse.js / combat-core.js] Clímax 6/6 dos Relógios agora altera a gameplay: Cerco CPJAUR (+40% preços e batidas em Trabalhar/Socializar), Instabilidade das Fissuras (+20% dano em ativas/mágico) e Ofensiva D.R.A.G.O.N. (+15% PG / -15% Def).",
+        "[pending-affairs.js] Nova Loja Pré-Lobby integrada ao painel Pré-Guerra para gastar Unidades acumuladas em Selos de Comando, Itens Rank A, Núcleo Nexus, Soro de HP e Dossiês.",
+        "[run.js] Trair um aliado no Lobby derruba a confiança de todos os outros competidores vivos (peso dobrado em Honrados/Paranoicos) e dificulta novos pactos."
+      ]
+    },
     {
       "id": "v3.0.0-alpha.2",
       "date": "17/12/2026",

@@ -437,7 +437,7 @@
         log: "O brilho das Joias Multiversais silenciou qualquer objeção — o mundo se dobrou à sua vontade neste capítulo."
       };
     }
-    if ((clocks.dragon_offensive || 0) >= 5 && flags.bg_rebelde_cpjaur) {
+    if (((typeof clocks.dragon_offensive === 'object' ? clocks.dragon_offensive?.value : clocks.dragon_offensive) || 0) >= 5 && flags.bg_rebelde_cpjaur) {
       return {
         label: "🦅 [Eco: Rebelde da D.R.A.G.O.N.] Convocar a resistência para selar uma nova ordem",
         scoreDelta: { legado: 3, poder: 1 },
@@ -445,7 +445,7 @@
         log: "Desde a nave da CPJAUR no Prólogo até aqui, a resistência marchou ao seu chamado e mudou o destino do continente."
       };
     }
-    if ((clocks.cpjaur_clamp || 0) >= 5) {
+    if (((typeof clocks.cpjaur_siege === 'object' ? clocks.cpjaur_siege?.value : (clocks.cpjaur_siege || clocks.cpjaur_clamp)) || 0) >= 5) {
       return {
         label: "🚨 [Sob o Cerco da CPJAUR] Usar sua fama como escudo e impor respeito pela força",
         scoreDelta: { poder: 2, legado: 2 },

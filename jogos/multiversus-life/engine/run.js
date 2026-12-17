@@ -1231,6 +1231,7 @@ window.MVLife.Run = (() => {
 
   function advanceCycleCounter(state, ori) {
     state.cycle += 1;
+    window.MVLife?.WorldPulse?.applyCycleMechanics?.(state, focus);
     state.age = calcAge(state.cycle, ori.ageRate);
     if (state.cycle > state.totalCycles) {
       state.phase = "lobby_transition";
@@ -2496,7 +2497,7 @@ window.MVLife.Run = (() => {
     const p = window.MVLife?.Bonds?.getPersonality ? window.MVLife.Bonds.getPersonality(rv.personalityId) : { name: "Estrategista", icon: "🎭", barks: { ally: ["Aceito o pacto."] } };
     const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(rv) : rv.name;
 
-    if (rv.isSystemDestroyer || rv.betrayed || rv.relationType === "inimigo") {
+    if (rv.isSystemDestroyer || rv.betrayed || rv.distrustsPlayer || rv.relationType === "inimigo" || (state.betrayalCount || 0) >= 2) {
       pushChron(state, `❌ ${lbl} recusou qualquer pacto com desprezo!`, ["Aliança Recusada"]);
       saveRun(state);
       return state;
@@ -2520,6 +2521,21 @@ window.MVLife.Run = (() => {
     if (!rv) return state;
     rv.allied = false;
     rv.betrayed = true;
+    state.betrayalCount = (state.betrayalCount || 0) + 1;
+    let affectedCount = 0;
+    (state.rivals || []).forEach((other) => {
+      if (!other || other.id === rivalId || other.alive === false) return;
+      const persObj = window.MVLife?.Bonds?.getPersonality ? window.MVLife.Bonds.getPersonality(other.personalityId) : null;
+      const pTag = String(other.personalityId || persObj?.name || "").toLowerCase();
+      const isStrict = /honr|protet|leal|paranoi|cautel|just/.test(pTag);
+      const penalty = isStrict ? 4 : 2;
+      other.affinity = Math.max(-10, Number(other.affinity || 0) - penalty);
+      if (isStrict) other.distrustsPlayer = true;
+      affectedCount++;
+    });
+    if (affectedCount > 0) {
+      pushChron(state, `👁️ [Reputação de Traidor] A traição ecoou pelo Lobby: ${affectedCount} competidores vivos perderam confiança em você (Honrados/Paranoicos -4).`, ["Política do Lobby", "Desconfiança"]);
+    }
     rv.relationType = "inimigo";
     rv.affinity = -5;
     state.temperament.ambicao = (state.temperament.ambicao || 0) + 3;
