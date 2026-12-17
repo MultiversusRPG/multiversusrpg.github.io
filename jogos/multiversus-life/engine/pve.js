@@ -524,6 +524,26 @@ window.MVLife.PvE = (() => {
       }
 
       if (cb.kind === "quest_combat" && cb.questOnWin) {
+      if (!cb._questCombatPostHeal) {
+        cb._questCombatPostHeal = true;
+        if (state.fighter) {
+          const hpMax = Math.max(1, Number(state.fighter.hpMax || 100));
+          const nxMax = Math.max(1, Number(state.fighter.nexusMax || 50));
+          const recHp = Math.round(hpMax * 0.20);
+          const recNx = Math.round(nxMax * 0.25);
+          state.fighter.hp = Math.min(hpMax, Math.round(state.fighter.hp ?? hpMax) + recHp);
+          state.fighter.nexus = Math.min(nxMax, Math.round(state.fighter.nexus ?? nxMax) + recNx);
+        }
+        if (state.stats) {
+          state.stats.saude = Math.min(100, Math.round(state.stats.saude ?? 80) + 8);
+        }
+        state.chronicle = state.chronicle || [];
+        state.chronicle.unshift({
+          meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
+          text: "🩹 [Recuperação Pós-Luta] Após vencer o confronto, você retomou o fôlego (+20% HP, +25% NX, +8 Saúde).",
+          chips: ["Recuperação"]
+        });
+      }
         const ow = cb.questOnWin;
         const qs = window.MVLife?.Quests?.ensureQuestState ? window.MVLife.Quests.ensureQuestState(state) : null;
         if (ow.questAdvance && qs) { qs.activeId = ow.questAdvance.qId; qs.stage = ow.questAdvance.nextStage; rewards.push(`Quest ${qs.stage}/3`); }
