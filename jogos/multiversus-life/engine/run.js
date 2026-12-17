@@ -403,6 +403,13 @@ window.MVLife.Run = (() => {
     const legacyMap = { arcanismo: "treino_magico", atletismo: "treino_fisico", tecnica: "procurar_mestre", procurar: "procurar_itens" };
     const focus = legacyMap[rawFocus] || rawFocus || "equilibrado";
     state.currentFocus = focus;
+    if (window.MVLife?.CharacterSheet?.recoverBetweenCycles) {
+      window.MVLife.CharacterSheet.recoverBetweenCycles(state, focus);
+    }
+    if (window.MVLife?.CharacterSheet?.awardRunXp) {
+      const yrXp = focus === "treino_fisico" || focus === "treino_magico" ? 32 : (focus === "procurar_mestre" ? 28 : 22);
+      window.MVLife.CharacterSheet.awardRunXp(state, yrXp, "Evolução anual");
+    }
 
     const potObj = rules.potentials.find((p) => p.code === state.potential) || { maxPct: 99, kitSlots: 3, memSlots: 2 };
     const cap = potObj.maxPct;
@@ -826,6 +833,9 @@ window.MVLife.Run = (() => {
 
     if (window.MVLife?.LobbyDrama?.applyLobbyRivalChoice) {
       window.MVLife.LobbyDrama.applyLobbyRivalChoice(state, ch);
+    }
+    if (window.MVLife?.CharacterSheet?.awardRunXp && !ch?._mwEventMeta?.isPrologue) {
+      window.MVLife.CharacterSheet.awardRunXp(state, 18, "Experiência em jornada");
     }
     if (window.MVLife?.ReactiveMiddleware?.afterResolveChoice) {
       window.MVLife.ReactiveMiddleware.afterResolveChoice(state, ch);

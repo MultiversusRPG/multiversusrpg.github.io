@@ -331,6 +331,50 @@ window.MVLife.LivingWorld = (() => {
   }
 
   // Modal do Diário — Full Interpretativo (leitura corrida de livro, sem números nem tags)
+  function buildDiaryInnerHtml(state) {
+    if (!state) return "";
+    const lw = ensureState(state);
+    const cm = getContinentMoodLabel(state);
+    const bioChron = lw.biography.slice().reverse();
+    const cast = (Array.isArray(state.npcCast) ? state.npcCast : []).filter((m) => m && m.stage > 0);
+    const nems = (Array.isArray(state.nemeses) ? state.nemeses : []);
+    const eps = state?.worldPulse?.epithets || [];
+
+    const chaptersHtml = bioChron.length
+      ? bioChron.map((b, i) => `
+          <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.12);">
+            <div style="font-size:11.5px;letter-spacing:.05em;color:#93c5fd;margin-bottom:4px;">CAPÍTULO ${i + 1} • AOS ${b.age} ANOS EM ${String(b.loc || "DIMENSÃO X").toUpperCase()}</div>
+            <p style="margin:0;font-size:14px;line-height:1.7;color:#e2e8f0;font-family:Georgia,serif;">Naquele ano, passei os meses ${b.focusProse}. ${b.text}</p>
+          </div>`).join("")
+      : '<p style="font-size:14px;line-height:1.7;color:#94a3b8;font-family:Georgia,serif;font-style:italic;">As primeiras páginas ainda estão frescas. Os próximos anos na Dimensão X logo preencherão este caderno.</p>';
+
+    const peopleLines = [];
+    cast.forEach((m) => {
+      const relMap = { romance: "tornou-se alguém por quem vale a pena atravessar qualquer guerra", amigo: "provou ser um laço raro e leal em um mundo hostil", rival: "acendeu uma rivalidade que me empurra para mais longe", inimigo: "virou uma ferida aberta que dificilmente vai cicatrizar" };
+      peopleLines.push(`<p style="margin:0 0 8px;font-size:13.5px;line-height:1.65;color:#e2e8f0;font-family:Georgia,serif;"><b>${m.name}</b> — ${relMap[m.relation] || "cruzou meu caminho e deixou uma marca silenciosa"}.</p>`);
+    });
+    nems.forEach((n) => {
+      const st = n.truced ? "acabou selando uma trégua improvável comigo" : (!n.alive ? "ficou para trás quando encerrei nossa dívida de sangue" : "ainda me caça pelas sombras com rancor");
+      peopleLines.push(`<p style="margin:0 0 8px;font-size:13.5px;line-height:1.65;color:#fecaca;font-family:Georgia,serif;"><b>${n.name}</b> — ${st}.</p>`);
+    });
+
+    const epText = eps.length ? `Por onde passo, já começam a me chamar de <i>${eps.map((e) => e.title).join(", ")}</i>.` : "";
+    const rumText = lw.rumors.length ? `Pelas ruas de ${cm.locName}, ainda sussurram que "${lw.rumors[0].text}".` : "";
+
+    return `
+      <div style="margin-bottom:18px;">
+        <div style="font-size:11.5px;letter-spacing:.08em;color:#a5b4fc;font-weight:700;margin-bottom:6px;">PRÓLOGO — A TRAVESSIA</div>
+        <p style="margin:0;font-size:14px;line-height:1.75;color:#cbd5e1;font-family:Georgia,serif;">${buildPrologueProse(state)}</p>
+      </div>
+      <div style="margin-bottom:18px;">
+        <div style="font-size:11.5px;letter-spacing:.08em;color:#a5b4fc;font-weight:700;margin-bottom:8px;">CRÔNICA DOS ANOS</div>
+        ${chaptersHtml}
+      </div>
+      ${peopleLines.length ? `<div style="margin-bottom:16px;"><div style="font-size:11.5px;letter-spacing:.08em;color:#67e8f9;font-weight:700;margin-bottom:6px;">ROSTOS NO CAMINHO</div>${peopleLines.join("")}</div>` : ""}
+      ${(epText || rumText) ? `<div style="padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);font-size:13.5px;line-height:1.65;color:#fde68a;font-family:Georgia,serif;">${epText} ${rumText}</div>` : ""}
+    `;
+  }
+
   function openDiaryModal(state) {
     if (!state) return;
     const old = document.getElementById("mv-diary-modal");
@@ -430,9 +474,10 @@ window.MVLife.LivingWorld = (() => {
       btn.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:9900;padding:8px 14px;border-radius:999px;border:1px solid rgba(250,204,21,0.45);background:rgba(15,23,42,0.92);color:#fef08a;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.45);backdrop-filter:blur(6px);";
       document.body.appendChild(btn);
     }
-    const count = (state?.livingWorld?.biography || []).length;
-    btn.textContent = count > 0 ? `📖 Diário (${count})` : "📖 Diário";
-    btn.onclick = () => openDiaryModal(state);
+    const pendLvl = Number(state?.pendingLevelUps || 0);
+    btn.textContent = pendLvl > 0 ? `🌟 Ficha & Diário (+${pendLvl} Nv!)` : `📜 Ficha & Diário (Nv.${state?.lobbyLevel || 1})`;
+    btn.style.borderColor = pendLvl > 0 ? "#4ade80" : "rgba(250,204,21,0.45)";
+    btn.onclick = () => window.MVLife?.CharacterSheet?.openSheetModal ? window.MVLife.CharacterSheet.openSheetModal(state, "sheet") : openDiaryModal(state);
   }
 
   function buildBiographyEpilogueHtml(state) {
@@ -467,7 +512,7 @@ window.MVLife.LivingWorld = (() => {
 
   return {
     ensureState, getFocusMeta, getContinentMoodLabel, buildYearRecapLine,
-    maybeInjectRumorChoice, recordBeatAndWorld, openDiaryModal, syncDiaryButton,
+    maybeInjectRumorChoice, recordBeatAndWorld, buildDiaryInnerHtml, openDiaryModal, syncDiaryButton,
     buildBiographyEpilogueHtml
   };
 })();

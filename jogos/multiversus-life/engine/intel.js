@@ -525,48 +525,80 @@ window.MVLife.Intel = (() => {
       </button>`;
     };
 
+    const depthLabel = info >= 90 ? "Dossiê Completo" : (info >= 65 ? "Leitura Profunda" : (info >= 35 ? "Perfil Mapeado" : "Impressão Inicial"));
+    const portrait = rv.img || rv.avatarImg || rv.avatarUrl || "";
+    const compTrait = rv.compositeLabel || `${p.icon} ${p.name}`;
+    const relTag = rv.isNemesis ? "💀 Arqui-Inimigo" : (rv.allied ? "🤝 Aliado" : (rv.betrayed ? "🗡️ Traído" : ((rv.affinity || 0) >= 3 ? "✨ Próximo" : ((rv.affinity || 0) <= -2 ? "💢 Hostil" : "🧭 Neutro"))));
+    const rf = rv.fighter || {};
+    const hpC = Math.round(rf.hp ?? rf.hpMax ?? 0);
+    const hpM = Math.max(1, Math.round(rf.hpMax ?? 100));
+    const nxC = Math.round(rf.nexus ?? rf.nexusMax ?? 0);
+    const nxM = Math.max(1, Math.round(rf.nexusMax ?? 50));
+    const rvActives = Array.isArray(rf.actives) ? rf.actives : [];
+    const rvPassives = Array.isArray(rf.passives) ? rf.passives : [];
+    const desireText = rv.hiddenDesire?.label || rv.desire || "Sobreviver ao Lobby e impor sua vontade.";
+    const histText = rv.backstory || rv.originNote || "Sua história antes do Lobby ainda permanece envolta em segredo.";
+
     return `
-      <span class="beta-badge">DOSSIÊ DE INTELIGÊNCIA • ${info}% DESBLOQUEADO</span>
-      <div style="display:flex;align-items:center;gap:12px;margin:8px 0 6px;">
-        ${info >= 25 && (rv.avatarImg || rv.avatarUrl) ? `<img src="${rv.avatarImg || rv.avatarUrl}" style="width:62px;height:62px;border-radius:12px;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;" onerror="this.remove()" />` : ""}
-        <div><h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:0 0 3px;">${lbl} ${rv.surrendered ? "(🏳️ RENDIDO)" : (!rv.alive ? "(💀 ELIMINADO)" : "")}</h3>
-      <div style="font-size:11.5px;color:var(--tech);margin-bottom:10px;">Exposição sua diante dele: <b style="color:${(rv.exposureOnPlayer || 0) >= 60 ? "#fb7185" : "#86efac"};">${rv.exposureOnPlayer || 0}%</b></div></div></div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;">
-        <div class="ca-box"><small style="color:#94a3b8;">Personalidade (25%+)</small><strong>${info >= 25 ? `${p.icon} ${p.name}` : "🔒 Desconhecida"}</strong></div>
-        <div class="ca-box"><small style="color:#94a3b8;">Origem &amp; Classe (50%+)</small><strong>${info >= 50 ? `${String(rv.origin?.name || rv.originId || '?').toUpperCase()} / ${String(rv.cls?.name || rv.classId || '?').toUpperCase()}` : "🔒 Bloqueado"}</strong></div>
-        <div class="ca-box"><small style="color:#94a3b8;">Potencial &amp; Rendição (75%+)</small><strong>${info >= 75 ? `Potencial ${typeof rv.potential === 'object' ? rv.potential.code : (rv.potential || '?')} • ${surrenderLbl}` : "🔒 Bloqueado"}</strong></div>
-        <div class="ca-box"><small style="color:#94a3b8;">Base / Esconderijo (50%+)</small><strong>${info >= 50 || rv.base?.discovered ? `🏕️ ${rv.base?.zone || rv.zone} (Fort Nv.${rv.base?.fort ?? 1})` : "🔒 Não localizado"}</strong></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="beta-badge" style="letter-spacing:.06em;">📂 ARQUIVO CONFIDENCIAL • ${depthLabel.toUpperCase()}</span>
+        <span style="font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.3);color:#e2e8f0;">${relTag}</span>
       </div>
 
-      <div class="ca-box" style="margin-bottom:10px;">
-        <small style="color:var(--gold);">Histórico &amp; Origem (50%+)</small>
-        <p>${info >= 50 ? rv.historyBg : "🔒 Continue investigando este competidor para reconstruir seu passado antes do Lobby."}</p>
-        <small style="color:#7dd3fc;margin-top:4px;">Desejo Declarado (75%+)</small>
-        <p>${info >= 75 || rv.wishRevealed ? `✨ "${(typeof rv.wish === 'string' ? rv.wish : (rv.wish?.label || 'Oculto'))}" — ${(typeof rv.wish === 'string' ? '' : (rv.wish?.desc || ''))}` : "🔒 Desejo ainda oculto. Converse com ele no Lobby ou chegue a 75% de Info."}</p>
-      </div>
-
-      <div class="ca-box" style="margin-bottom:10px;">
-        <small style="color:#86efac;">Ficha Real de Combate (95%+ ou Observação em Luta)</small>
-        ${info >= 95 ? `<div class="ar-pills" style="margin-top:4px;"><span class="ar-pill hp">HP ${f.hp}/${f.hpMax}</span><span class="ar-pill nx">NX ${f.nexus}/${f.nexusMax}</span><span class="ar-pill pg">PG ${f.pg}</span><span class="ar-pill def">Def ${f.defense || 0}</span></div>` : `<p>🔒 Chegue a 95% de Info para ler os números completos da ficha.</p>`}
-        <div class="ar-pills" style="margin-top:6px;">
-          ${confirmedSkills.join("")}${hintedSkills.join("")}
-          ${info >= 95 ? (f.actives || []).slice(0, 3).map((a) => `<span class="ar-pill pg">⚡ ${a.name}</span>`).join("") : ""}
-          ${info >= 95 ? (f.passives || []).slice(0, 3).map((pa) => `<span class="ar-pill def">✨ ${pa.name}</span>`).join("") : ""}
-          ${!confirmedSkills.length && !hintedSkills.length && info < 95 ? `<small style="color:#64748b;">Nenhuma skill catalogada em combate ainda.</small>` : ""}
+      <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(30,41,59,0.75),rgba(15,23,42,0.92));border:1px solid rgba(250,204,21,0.3);margin-bottom:12px;">
+        ${info >= 20 && portrait ? `<img src="${portrait}" style="width:74px;height:88px;border-radius:10px;object-fit:cover;object-position:top center;border:2px solid rgba(250,204,21,0.65);flex-shrink:0;" onerror="this.remove()" />` : `<div style="width:74px;height:88px;border-radius:10px;background:#0f172a;border:1px dashed rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">👤</div>`}
+        <div style="flex:1;">
+          <h3 style="font-family:Orbitron,sans-serif;color:#fef3c7;margin:0 0 4px;font-size:17px;">${lbl} ${rv.surrendered ? "<small style='color:#94a3b8;'>(🏳️ Rendido)</small>" : (!rv.alive ? "<small style='color:#f87171;'>(💀 Eliminado)</small>" : "")}</h3>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">${info >= 25 ? compTrait : "Perfil comportamental ainda obscuro"}</div>
+          <div style="font-size:11.5px;color:#94a3b8;">Seu rastro diante deste competidor: <b style="color:${(rv.exposureOnPlayer || 0) >= 60 ? "#fb7185" : "#86efac"};">${(rv.exposureOnPlayer || 0) >= 60 ? "Alto risco de emboscada" : ((rv.exposureOnPlayer || 0) >= 30 ? "Sob observação" : "Discreto")}</b></div>
         </div>
       </div>
 
-      ${rv.alive && !rv.surrendered ? `
-        <div class="dossier-actions">
-          ${hasBaseIntel ? `
-            ${baseActionButton("spy", "👁️", "Espionar Base", "Consome o período; ganha Info e aumenta exposição.")}
-            ${baseActionButton("attack", "💥", "Atacar Base", "Consome o período; fere a base e o rival; custa 9% do HP máximo.", "dossier-action-attack")}
-            ${baseActionButton("hire", "💰", "Mercenários", "Consome o período; custa 25 Uni; uma contratação por dia.", "dossier-action-hire")}
-          ` : ""}
-          ${state.kidnappedAlly?.alive ? `<button type="button" class="btn btn-green" data-send-kidnapped="${rv.id}">🫂 Enviar ${state.kidnappedAlly.name} (${state.kidnappedAlly.potential})</button>` : ""}
-        </div>` : ""}
-      <button type="button" id="btn-close-dossier" class="btn" style="width:100%;">Fechar Dossiê</button>`;
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;">
+        <div class="ca-box"><small style="color:#94a3b8;">Origem &amp; Estilo</small><strong>${info >= 45 ? `${String(rv.origin?.name || rv.originId || '?').toUpperCase()} • ${String(rv.cls?.name || rv.classId || '?').toUpperCase()}` : "Ainda não identificado"}</strong></div>
+        <div class="ca-box"><small style="color:#94a3b8;">Refúgio Conhecido</small><strong>${info >= 45 || rv.base?.discovered ? `🏕️ ${rv.base?.zone || rv.zone} (Fortificação Nv.${rv.base?.fort ?? 1})` : "Localização desconhecida"}</strong></div>
+        <div class="ca-box"><small style="color:#94a3b8;">Potencial &amp; Postura</small><strong>${info >= 70 ? `Potencial ${typeof rv.potential === 'object' ? rv.potential.code : (rv.potential || '?')} • ${surrenderLbl}` : "Avaliação incompleta"}</strong></div>
+        <div class="ca-box"><small style="color:#94a3b8;">Temperamento em Luta</small><strong>${info >= 35 ? (rv.compositeTrait?.desc || p.name) : "Sem registro em combate"}</strong></div>
+      </div>
+
+      <div class="ca-box" style="margin-bottom:10px;font-size:12.5px;line-height:1.55;">
+        <div style="color:#fde68a;font-weight:700;margin-bottom:4px;">📜 Perfil &amp; Motivação</div>
+        <div style="color:#cbd5e1;margin-bottom:6px;">${info >= 45 ? histText : "Colete mais pistas ou converse durante o dia para revelar o passado deste competidor."}</div>
+        <div style="color:#7dd3fc;"><b>Motivação na Guerra:</b> ${info >= 70 ? `"${desireText}"` : "Objetivo oculto"}</div>
+      </div>
+
+      <div class="ca-box" style="margin-bottom:12px;">
+        <div style="color:#86efac;font-weight:700;font-size:12.5px;margin-bottom:8px;">⚔️ Leitura de Combate</div>
+        ${info >= 85 || rv.observedInCombat ? `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span style="color:#86efac;">HP</span><b>${hpC}/${hpM}</b></div>
+              <div style="height:6px;background:rgba(15,23,42,0.9);border-radius:999px;overflow:hidden;"><div style="width:${Math.min(100, Math.round((hpC/hpM)*100))}%;height:100%;background:#22c55e;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span style="color:#7dd3fc;">NX</span><b>${nxC}/${nxM}</b></div>
+              <div style="height:6px;background:rgba(15,23,42,0.9);border-radius:999px;overflow:hidden;"><div style="width:${Math.min(100, Math.round((nxC/nxM)*100))}%;height:100%;background:#38bdf8;"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:11.5px;">
+            <span style="padding:2px 8px;border-radius:6px;background:rgba(250,204,21,0.16);color:#fde68a;">PG ${Math.round(rf.pg || rv.pg || 50)}</span>
+            <span style="padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.16);color:#7dd3fc;">Def ${Math.round(rf.def || 0)}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${rvActives.map((a) => `<span style="font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;">⚡ ${a.name}</span>`).join("")}
+            ${rvPassives.map((ps) => `<span style="font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.35);color:#e9d5ff;">✨ ${ps.name}</span>`).join("")}
+          </div>
+        ` : '<div style="font-size:12px;color:#94a3b8;">Observe o alvo em luta ou aprofunde sua investigação para revelar técnicas e vigor real.</div>'}
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        ${actionBtn("spy", "👁️", "Espionar Base", "Mapeia defesas e eleva leitura", "")}
+        ${actionBtn("raid", "💥", "Atacar Base", "Invade o refúgio para enfraquecer", "btn-danger")}
+        ${actionBtn("mercs", "🪙", "Mercenários", "Contrata pressão indireta sobre a base", "")}
+      </div>
+
+      <button type="button" class="btn" id="btn-close-dossier" style="width:100%;">Fechar Dossiê</button>
+    `;
   }
 
   // Painel de Inteligência, Barra de Exposição, Gerenciamento de Base e Meu Sequestrado (exibido na Guerra)

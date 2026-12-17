@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.20.0 — Combat Engine 2.0: Fix de Crash, Ações Bônus Dinâmicas & Normalização de Ativas",
+  "version": "Beta v2.21.0 — Ficha Completa com Foto de Corpo Inteiro, Rework do Dossiê & XP fora do Lobby",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.21.0",
+      "date": "17/12/2026",
+      "title": "Ficha Completa com Foto de Corpo Inteiro, Rework do Dossiê & XP fora do Lobby",
+      "changes": [
+        "[character-sheet.js / living-world.js] Nova Ficha do Personagem unificada com o Diário: retrato de corpo inteiro (URL ou upload local), barras de Vida, Mana (NX) e XP/Nível no topo, atributos, temperamentos, itens e habilidades organizados em 3 colunas.",
+        "[character-sheet.js / run.js] Sistema real de XP e Level Up funcionando também fora do Lobby (ciclos, treinos e eventos), com recuperação gradual de Saúde/HP/NX entre os anos.",
+        "[intel.js] Rework completo do Dossiê de Competidores: removidos rótulos de meta-jogo, adicionados retrato, Personalidade Composta, relação atual e barras visuais de combate."
+      ]
+    },
     {
       "id": "v2.20.0",
       "date": "17/12/2026",
