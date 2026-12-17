@@ -1323,6 +1323,185 @@
           "log": "Kaiba riu da sua audácia e assinou o cheque sem piscar."
         }
       ]
+    },
+    {
+      "id": "ep_cpjaur_empate_imperador",
+      "focus": "fenda",
+      "priority": 105,
+      "title": "👑 [Final Otimista Canônico] O Desejo Todo-Poderoso Contra o Imperador",
+      "when": {
+        "jewelsMin": 4,
+        "wonWar": true
+      },
+      "text": "Com as 4 Joias da Coroa de Karsus reunidas, surge um caminho ainda mais ousado que quebrar o Lobby: usar o desejo supremo para se tornar todo-poderoso e marchar diretamente contra o Imperador da Humanidade no Trono de Ouro — mesmo sabendo que nem a onipotência das 4 Joias garante sair vivo contra quem rege 3 Joias do Desejo.",
+      "choices": [
+        {
+          "label": "⚡ Desejar poder absoluto, desafiar o Imperador e conjurar o feitiço de sacrifício mútuo (Empate Canônico)",
+          "scoreDelta": {
+            "fenda": 5,
+            "legado": 5
+          },
+          "specialEnding": {
+            "id": "cpjaur_empate_otimista_canon",
+            "title": "O Empate do Trono de Ouro (Final Otimista Canônico)",
+            "desc": "Você abriu mão da própria sobrevivência, usou as 4 Joias para alcançar o auge absoluto e enfrentou o Imperador da Humanidade face a face. No clímax, selou o feitiço proibido que tirou a vida de ambos ao mesmo tempo — o melhor desfecho otimista possível: um empate cósmico que encerrou a tirania do Trono de Ouro e libertou o Multiverso."
+          },
+          "log": "Em uma explosão de luz branca e dourada, você e o Imperador caíram juntos — um empate impossível que salvou incontáveis mundos."
+        },
+        {
+          "label": "Recuar do suicídio cósmico e seguir os outros caminhos das 4 Joias",
+          "scoreDelta": {
+            "fenda": 2,
+            "legado": 2
+          },
+          "log": "Você guardou o poder das Joias sem marchar para o sacrifício direto."
+        }
+      ]
+    },
+    {
+      "id": "ep_cpjaur_morte_imperador_1b",
+      "focus": "ordem",
+      "priority": 102,
+      "title": "☠️ [1 Bilhão de Recompensa] A Sentença Final do Imperador",
+      "when": {
+        "bountyMin": 1000000000,
+        "jewelsMax": 3
+      },
+      "text": "Você sobreviveu ao Lobby, mas fechou sua jornada com a recompensa máxima de 1.000.000.000 de Unidades na CPJAUR — sem as 4 Joias para rivalizar com o Trono de Ouro. Numa madrugada silenciosa na Dimensão X, o céu se abre em ouro puro e o próprio Imperador da Humanidade aparece para cobrar pessoalmente a sua cabeça.",
+      "choices": [
+        {
+          "label": "Encarar o Imperador de pé até o último segundo (Morte Canônica pelo Trono de Ouro)",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 3
+          },
+          "specialEnding": {
+            "id": "cpjaur_morto_pelo_imperador",
+            "title": "Sentenciado pelo Trono de Ouro (1 Bilhão)",
+            "desc": "Nenhuma força comum da CPJAUR conseguiu deter você — foram necessários o teto de 1 Bilhão de Unidades e a intervenção direta do Imperador da Humanidade para encerrar sua lenda na Dimensão X."
+          },
+          "log": "Você caiu lutando de pé diante do Imperador — o único procurado de 1 Bilhão que jamais se ajoelhou."
+        },
+        {
+          "label": "Tentar uma última fuga impossível enquanto o céu dourado se fecha",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "cpjaur_morto_pelo_imperador",
+            "title": "Sentenciado pelo Trono de Ouro (1 Bilhão)",
+            "desc": "Nem as fendas mais fundas esconderam você do olhar do Trono de Ouro. Sua cabeça de 1 Bilhão foi enfim cobrada pelo próprio Imperador."
+          },
+          "log": "A luz dourada alcançou você antes do portal se fechar."
+        }
+      ]
+    },
+    {
+      "id": "ep_cpjaur_carreira_omega",
+      "focus": "ordem",
+      "priority": 92,
+      "title": "[CPJAUR] A Mão do Trono (Alta Casta)",
+      "when": {
+        "hasAnyFlag": [
+          "cpjaur_casta_omega",
+          "cpjaur_casta_alpha",
+          "cpjaur_oficial_elite"
+        ]
+      },
+      "text": "Você sobreviveu às provações mais letais da CPJAUR e atravessou a Guerra como oficial de alta casta. Agora a Dimensão X inteira responde às suas ordens — e você decide como a máquina da CPJAUR vai operar na nova era.",
+      "choices": [
+        {
+          "label": "👑 Servir no topo da Divisão Ômega como braço absoluto da Ordem",
+          "scoreDelta": {
+            "ordem": 4,
+            "fenda": 2
+          },
+          "specialEnding": {
+            "id": "cpjaur_mao_trono",
+            "title": "Arconte da Divisão Ômega (CPJAUR)",
+            "desc": "Você subiu da base até a casta mais temida da CPJAUR. Portando relíquias restritas e autoridade sobre a Dimensão X, garantiu que nenhuma anomalia tocasse a Realidade Verdadeira."
+          },
+          "log": "Seu nome virou sinônimo de ordem implacável em todos os setores do Nexus."
+        },
+        {
+          "label": "Usar seu cargo no topo para reformar a CPJAUR por dentro e reduzir abusos",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 3
+          },
+          "log": "Sem trair o juramento de proteger a Realidade, você tornou a agência mais justa com civis e transcritos."
+        }
+      ]
+    },
+    {
+      "id": "ep_cpjaur_policia_global",
+      "focus": "ordem",
+      "priority": 80,
+      "title": "[CPJAUR] Guardião da Ordem & da Unidade",
+      "when": {
+        "hasAnyFlag": [
+          "cpjaur_oficial_civil",
+          "cpjaur_simpatizante"
+        ],
+        "notFlags": [
+          "cpjaur_casta_omega",
+          "cpjaur_hostil"
+        ]
+      },
+      "text": "Mesmo longe dos jogos sombrios da cúpula, seu trabalho junto à Polícia Global e às rotas da Unidade manteve cidades abastecidas e bairros seguros após o fim da Guerra.",
+      "choices": [
+        {
+          "label": "Continuar administrando a segurança civil e o comércio de {LOCAL}",
+          "scoreDelta": {
+            "ordem": 3,
+            "familia": 2
+          },
+          "log": "Comerciantes e famílias dormem tranquilos sabendo que você ainda patrulha o setor."
+        },
+        {
+          "label": "Aposentar o distintivo com honra e viver como cidadão respeitado",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Você cumpriu seu dever e conquistou o direito ao descanso."
+        }
+      ]
+    },
+    {
+      "id": "ep_cpjaur_cacado_fugitivo",
+      "focus": "legado",
+      "priority": 86,
+      "title": "[CPJAUR] Procurado Global: Sobrevivendo aos Caçadores",
+      "when": {
+        "bountyMin": 500000,
+        "bountyMax": 999999999
+      },
+      "text": "Com milhões de Unidades pela sua cabeça, seu rosto estampa cada terminal da Divisão Gama. Esquadrões Delta e Cães de Caça ainda vasculham as fronteiras atrás de você — mas ninguém conseguiu derrubá-lo.",
+      "choices": [
+        {
+          "label": "Viver como fora-da-lei lendário, sempre um passo à frente da CPJAUR",
+          "scoreDelta": {
+            "legado": 4,
+            "ordem": 1
+          },
+          "specialEnding": {
+            "id": "cpjaur_fugitivo_lendario",
+            "title": "O Procurado Intocável da Dimensão X",
+            "desc": "Você enfrentou pelotões Delta e Cães de Caça e continuou livre. Seu cartaz milionário virou símbolo de que a CPJAUR não controla tudo."
+          },
+          "log": "Cada vez que um cartaz novo é impresso, você já está em outro continente."
+        },
+        {
+          "label": "Forjar a própria morte com ajuda de aliados e desaparecer em paz",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Nos arquivos da Gama, seu caso foi arquivado como encerrado — enquanto você sorri longe de todos os radares."
+        }
+      ]
     }
   ]
 }

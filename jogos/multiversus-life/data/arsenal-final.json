@@ -410,6 +410,122 @@
           }
         }
       }
+    },
+    {
+      "id": "it_cpjaur_relogio_tempo",
+      "name": "Relógio do Retorno Temporal (CPJAUR)",
+      "icon": "⏱️",
+      "rarity": "S",
+      "universe": "CPJAUR • Divisão Ômega",
+      "def": 12,
+      "hp": 26,
+      "nx": 22,
+      "healPct": 0.14,
+      "rpText": "Dispositivo restrito capaz de retroceder um local 1 dia no tempo; em combate, reverte parte do dano recém-recebido no seu corpo.",
+      "rpDesc": "Dispositivo restrito capaz de retroceder um local 1 dia no tempo; em combate, reverte parte do dano recém-recebido no seu corpo.",
+      "effectText": "✨ Reverte dano recebido (+6 Def, +1▲ abaixo de 45% HP), +25% regen no Lobby e -20% dano em eventos de ciclo.",
+      "desc": "Artefato temporal da CPJAUR que reverte ferimentos (+12 Def, +26 HP, +22 NX, Cura 14%).",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2
+        },
+        "war": {
+          "regenMult": 1.25
+        },
+        "combat": {
+          "defFlat": 6,
+          "onLowHp": {
+            "threshold": 0.45,
+            "arrow": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "it_cpjaur_guarda_chuva",
+      "name": "Guarda-Chuva Tático Kingsman (CPJAUR)",
+      "icon": "☂️",
+      "rarity": "A",
+      "universe": "CPJAUR • Equipamento de Elite",
+      "pg": 14,
+      "def": 12,
+      "shieldPct": 0.18,
+      "rpText": "Elegância letal dos agentes de elite: projeta blindagem balística mística enquanto dispara rajadas concentradas pelo cabo.",
+      "rpDesc": "Elegância letal dos agentes de elite: projeta blindagem balística mística enquanto dispara rajadas concentradas pelo cabo.",
+      "effectText": "✨ Blindagem ativa (+6 Def fixa e +6 NX ao Defender em combate) + poder de disparo (+14 PG).",
+      "desc": "Arma-escudo multifuncional da CPJAUR (+14 PG, +12 Def, -18% Dano).",
+      "hooks": {
+        "combat": {
+          "defFlat": 6,
+          "nxOnDefend": 6
+        }
+      }
+    },
+    {
+      "id": "it_cpjaur_botao_emergencia",
+      "name": "Botão de Emergência (Extração CPJAUR)",
+      "icon": "🚨",
+      "rarity": "A",
+      "universe": "CPJAUR • Divisão Épsilon",
+      "nx": 18,
+      "def": 6,
+      "rpText": "Transponder descartável de extração imediata da Divisão Épsilon — um aperto e você desaparece antes do golpe fatal.",
+      "rpDesc": "Transponder descartável de extração imediata da Divisão Épsilon — um aperto e você desaparece antes do golpe fatal.",
+      "effectText": "✨ -20% Exposição noturna no Lobby e libera Fuga Tranquila garantida em emboscadas da CPJAUR (até contra o Imperador).",
+      "desc": "Dispositivo de fuga instantânea (+18 NX, +6 Def).",
+      "hooks": {
+        "war": {
+          "nightExposureMod": -0.2,
+          "infoGainBonus": 0.1
+        }
+      }
+    },
+    {
+      "id": "it_cpjaur_lamina_serra",
+      "name": "Lâmina de Serra da Divisão Delta",
+      "icon": "🪚",
+      "rarity": "A+",
+      "universe": "CPJAUR • Divisão Delta",
+      "pg": 17,
+      "pierce": 0.14,
+      "dotPct": 0.08,
+      "rpText": "Espada motorizada de dentes de aço-Nexus usada pelos pelotões Delta para rasgar regeneração de monstros e transcritos.",
+      "rpDesc": "Espada motorizada de dentes de aço-Nexus usada pelos pelotões Delta para rasgar regeneração de monstros e transcritos.",
+      "effectText": "✨ Aplica Sangramento contínuo (8% DoT por turno) e +12% PG contra alvos feridos (<50% HP).",
+      "desc": "Arma de dilaceração pesada da Delta (+17 PG, Perfura 14%, DoT 8%).",
+      "hooks": {
+        "combat": {
+          "dmgVsLowHp": {
+            "threshold": 0.5,
+            "pgPct": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "it_cpjaur_capacete_abyss",
+      "name": "Capacete Abyss (Recuperação CPJAUR)",
+      "icon": "🪖",
+      "rarity": "A",
+      "universe": "CPJAUR • Protocolo Hell",
+      "hp": 30,
+      "def": 10,
+      "nx": 14,
+      "rpText": "Elmo selado de pressão abissal com injetores automáticos de soro Nexus — mantém agentes operacionais onde outros desabam.",
+      "rpDesc": "Elmo selado de pressão abissal com injetores automáticos de soro Nexus — mantém agentes operacionais onde outros desabam.",
+      "effectText": "✨ +35% regeneração de HP/NX no Lobby, -25% dano em eventos de ciclo e +4 Def fixa em combate.",
+      "desc": "Elmo de sobrevivência e recuperação extrema (+30 HP, +10 Def, +14 NX).",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.25
+        },
+        "war": {
+          "regenMult": 1.35
+        },
+        "combat": {
+          "defFlat": 4
+        }
+      }
     }
   ],
   "passives": [
@@ -623,6 +739,78 @@
           "pgPct": 0.16,
           "onLowHp": {
             "threshold": 0.5,
+            "arrow": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "pas_cpjaur_policia_global",
+      "name": "Distintivo da Polícia Global (CPJAUR)",
+      "icon": "🛡️",
+      "rank": "A",
+      "universe": "CPJAUR • Ordem Global",
+      "def": 6,
+      "nx": 14,
+      "tag": "tatico",
+      "rpText": "Credencial oficial da instituição que administra a Unidade, as rotas comerciais e a segurança contra anomalias.",
+      "rpDesc": "Credencial oficial da instituição que administra a Unidade, as rotas comerciais e a segurança contra anomalias.",
+      "effectText": "✨ +5 Unidades por ciclo, +15% Info no Lobby e +4 Def fixa em combate.",
+      "desc": "Autoridade administrativa e tática da CPJAUR (+6 Def, +14 NX).",
+      "hooks": {
+        "life": {
+          "cycleUnits": 5
+        },
+        "war": {
+          "infoGainBonus": 0.15
+        },
+        "combat": {
+          "defFlat": 4
+        }
+      }
+    },
+    {
+      "id": "pas_cpjaur_transhumano",
+      "name": "Fisiologia Transhumana (Casta Alpha/Ômega)",
+      "icon": "⚔️",
+      "rank": "S",
+      "universe": "CPJAUR • Alta Casta",
+      "pg": 14,
+      "hp": 26,
+      "def": 8,
+      "tag": "ofensivo",
+      "rpText": "Aprimoramento reservado aos oficiais que sobreviveram às provações da Alpha e da Ômega.",
+      "rpDesc": "Aprimoramento reservado aos oficiais que sobreviveram às provações da Alpha e da Ômega.",
+      "effectText": "✨ +10% PG, +5 Def fixa em combate e +20% regen no Lobby.",
+      "desc": "Corpo condicionado ao padrão dos Líderes de Capítulo (+14 PG, +26 HP, +8 Def).",
+      "hooks": {
+        "war": {
+          "regenMult": 1.2
+        },
+        "combat": {
+          "pgPct": 0.1,
+          "defFlat": 5
+        }
+      }
+    },
+    {
+      "id": "pas_cpjaur_inimigo_trono",
+      "name": "Inimigo do Trono de Ouro",
+      "icon": "👑",
+      "rank": "S",
+      "universe": "CPJAUR • Procurado Global",
+      "pg": 16,
+      "pierce": 0.14,
+      "tag": "ofensivo",
+      "rpText": "Seu cartaz na CPJAUR já passou da casa dos milhões. Sobreviver a cada caçada transformou você em uma arma viva.",
+      "rpDesc": "Seu cartaz na CPJAUR já passou da casa dos milhões. Sobreviver a cada caçada transformou você em uma arma viva.",
+      "effectText": "✨ +12% PG em combate e +1▲ de postura quando seu HP cair abaixo de 45%.",
+      "desc": "Sobrevivência extrema sob caçada implacável (+16 PG, Perfura 14%).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12,
+          "onLowHp": {
+            "threshold": 0.45,
             "arrow": 1
           }
         }
@@ -883,6 +1071,69 @@
           "breakGuard": true,
           "executeThreshold": 0.35,
           "executeBonus": 0.22,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "act_cpjaur_disparo_kingsman",
+      "name": "Rajada do Guarda-Chuva Blindado",
+      "icon": "☂️",
+      "rank": "A",
+      "universe": "CPJAUR • Kingsman",
+      "cost": 13,
+      "mult": 1.32,
+      "shieldPct": 0.24,
+      "rpText": "Abre o escudo balístico místico e dispara um feixe de energia concentrada pelo centro da arma.",
+      "rpDesc": "Abre o escudo balístico místico e dispara um feixe de energia concentrada pelo centro da arma.",
+      "effectText": "✨ Causa dano preciso enquanto reduz em 24% o dano recebido nesta rodada (CD 2).",
+      "desc": "Ataque defensivo padrão de agentes de elite da CPJAUR.",
+      "hooks": {
+        "active": {
+          "shieldPct": 0.24,
+          "cooldown": 2
+        }
+      }
+    },
+    {
+      "id": "act_cpjaur_serra_hemorragica",
+      "name": "Rasgo Serrilhado (Sangramento Delta)",
+      "icon": "🪚",
+      "rank": "A+",
+      "universe": "CPJAUR • Divisão Delta",
+      "cost": 15,
+      "mult": 1.4,
+      "dotPct": 0.1,
+      "rpText": "Acelera a serra de aço-Nexus no ponto vital do inimigo, abrindo uma hemorragia que drena a luta inteira.",
+      "rpDesc": "Acelera a serra de aço-Nexus no ponto vital do inimigo, abrindo uma hemorragia que drena a luta inteira.",
+      "effectText": "✨ Quebra guarda, aplica 10% DoT de sangramento e -1▼ no rival (CD 3).",
+      "desc": "Execução brutal de contenção da Divisão Delta.",
+      "hooks": {
+        "active": {
+          "breakGuard": true,
+          "applyDebuffArrow": -1,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "act_cpjaur_reversao_temporal",
+      "name": "Reversão do Relógio (Protocolo Ômega)",
+      "icon": "⏱️",
+      "rank": "S",
+      "universe": "CPJAUR • Divisão Ômega",
+      "cost": 18,
+      "mult": 1.35,
+      "healPct": 0.22,
+      "shieldPct": 0.2,
+      "rpText": "Volta seu estado físico segundos antes do impacto enquanto golpeia o alvo fora de sincronia temporal.",
+      "rpDesc": "Volta seu estado físico segundos antes do impacto enquanto golpeia o alvo fora de sincronia temporal.",
+      "effectText": "✨ Reverte dano (cura 22% HP), concede 20% de escudo e devolve +6 NX (CD 3).",
+      "desc": "Manobra temporal restrita da alta cúpula da CPJAUR.",
+      "hooks": {
+        "active": {
+          "shieldPct": 0.2,
+          "nxRefund": 6,
           "cooldown": 3
         }
       }

@@ -206,6 +206,9 @@
     const jewels = getJewelsCount(state);
 
     if (when.jewelsMin != null && jewels < when.jewelsMin) return false;
+    const curBounty = Number(state?.endgame?.bounty || 0);
+    if (when.bountyMin != null && curBounty < when.bountyMin) return false;
+    if (when.bountyMax != null && curBounty > when.bountyMax) return false;
     if (when.jewelsMax != null && jewels > when.jewelsMax) return false;
     if (when.married === true && !ep.family.married) return false;
     if (when.notMarried === true && ep.family.married) return false;

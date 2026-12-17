@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.10.36 — Expansão #2: Cyberpunk (Cromo, Netrunning, Cyberpsicose & Torre Akatsuki)",
+  "version": "Beta v2.10.37 — Expansão #3: CPJAUR (Castas Zeta→Ômega, Recompensa até 1 Bilhão & Trono de Ouro)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.37",
+      "date": "16/12/2026",
+      "title": "Expansão #3: CPJAUR (Castas Zeta→Ômega, Recompensa até 1 Bilhão & Trono de Ouro)",
+      "changes": [
+        "Adicionada Rota de Carreira CPJAUR em 6 castas progressivamente letais (Zeta/Épsilon -> Delta -> Gama -> Beta -> Alpha -> Ômega) + 5 eventos cotidianos de Polícia Global, Unidade e comércio (em todas as regiões exceto Continente Negro, com opções exclusivas de Raça).",
+        "Escalonado o sistema de recompensa até o teto de 1 Bilhão (1.000.000.000 U) com 6 ataques presetados da CPJAUR: Delta 100, Esquadrão Delta 4, Cães de Caça, Líder de Capítulo, Primarca e o Avatar Psíquico Invencível do Imperador.",
+        "Adicionados os 5 itens marcantes da CPJAUR (Relógio do Retorno Temporal, Guarda-Chuva Kingsman, Botão de Emergência, Lâmina de Serra Delta e Capacete Abyss), 3 Ativas e 3 Passivas em arsenal-final.json.",
+        "Adicionados 5 Epílogos da CPJAUR em epilogue-pack.json, incluindo a morte inevitável para o Imperador ao fechar 1 Bilhão sem 4 Joias e o Final Otimista Canônico (Empate com o Imperador usando 4/4 Joias)."
+      ]
+    },
     {
       "id": "v2.10.36",
       "date": "16/12/2026",

@@ -1,4 +1,5 @@
 window.MVLife = window.MVLife || {};
+  const MAX_CPJAUR_BOUNTY = 1000000000;
 
 window.MVLife.Endgame = (() => {
   const LS_LEGACY_RELICS = "mv_life_legacy_relics_v1";

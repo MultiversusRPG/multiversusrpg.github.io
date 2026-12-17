@@ -4267,6 +4267,1418 @@
           "log": "Sob holofotes e chuva ácida, o duelo final contra Smash-09 começa!"
         }
       ]
+    },
+    {
+      "id": "ev_cpjaur_dia_policia",
+      "category": "regional",
+      "title": "[CPJAUR] Posto da Polícia Global em {LOCAL}",
+      "npcName": "Oficial da Divisão Gama",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "cycleMin": 1,
+        "cycleMax": 14
+      },
+      "text": "Na praça central de {LOCAL}, agentes da CPJAUR distribuem rações da Unidade, regulam preços de Cristais Nexus e contêm uma briga de gangues antes que vire massacre. Para muitos civis ali, eles são a única coisa impedindo o caos total.",
+      "choices": [
+        {
+          "label": "Ajudar os agentes na triagem civil e no controle da multidão",
+          "effects": {
+            "amizade": 6,
+            "unidades": 10,
+            "vontade": 4
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "setFlags": [
+            "cpjaur_simpatizante"
+          ],
+          "log": "O oficial agradeceu sua ajuda e registrou um ponto positivo no seu cadastro civil."
+        },
+        {
+          "label": "[Humano] Conversar com os comerciantes sobre como a Unidade mantém o bairro de pé",
+          "when": {
+            "origins": [
+              "humano"
+            ]
+          },
+          "effects": {
+            "experiencia": 6,
+            "amizade": 6,
+            "unidades": 8
+          },
+          "temp": {
+            "justica": 1
+          },
+          "log": "Você entendeu na prática por que tantos humanos comuns apoiam a CPJAUR."
+        },
+        {
+          "label": "[Monstro] Manter distância — mesmo protegendo civis, os sensores deles travam na sua raça",
+          "when": {
+            "origins": [
+              "monstro"
+            ]
+          },
+          "effects": {
+            "experiencia": 6,
+            "vontade": 5
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "Você observou a rotina dos postos sem dar pretexto para uma abordagem hostil."
+        },
+        {
+          "label": "Sabotar discretamente um terminal de registro da CPJAUR (+80.000 Recompensa)",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "questRewards": {
+            "bountyAdd": 80000
+          },
+          "setFlags": [
+            "cpjaur_hostil"
+          ],
+          "log": "Você fritou o leitor de fichas e embolsou créditos soltos — seu nome acabou de entrar no radar da Delta 100 (+80.000 Cartaz)!"
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_dia_comercio",
+      "category": "regional",
+      "title": "[CPJAUR] Alfândega da Unidade & Rotas Comerciais",
+      "npcName": "Auditor da Divisão Épsilon",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 15
+      },
+      "text": "No porto/estação de {LOCAL}, a Divisão Épsilon coordena o fluxo da Unidade — o sistema global de recursos que evita colapsos de abastecimento. Um auditor pede apoio para inspecionar uma carga anômala que pode contaminar o mercado local.",
+      "choices": [
+        {
+          "label": "Ajudar na inspeção e impedir que veneno anômalo chegue às lojas",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 12,
+            "amizade": 4
+          },
+          "temp": {
+            "justica": 2
+          },
+          "log": "A carga tóxica foi selada a tempo e a Épsilon pagou sua diária em Unidades."
+        },
+        {
+          "label": "[Mago] Analisar a assinatura arcana dos contêineres em segundos",
+          "when": {
+            "origins": [
+              "mago"
+            ]
+          },
+          "effects": {
+            "arcanismo": 7,
+            "unidades": 14
+          },
+          "temp": {
+            "justica": 1
+          },
+          "log": "Sua leitura arcana poupou horas de auditoria e rendeu bônus imediato."
+        },
+        {
+          "label": "[Divindade] Exigir isenção de taxas usando sua presença celeste",
+          "when": {
+            "origins": [
+              "divindade"
+            ]
+          },
+          "effects": {
+            "vontade": 6,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "O auditor suou frio diante da sua aura e liberou sua passagem VIP."
+        },
+        {
+          "label": "Assaltar o comboio da Épsilon e levar os suprimentos (+450.000 Recompensa)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 24,
+            "saude": -6
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "questRewards": {
+            "bountyAdd": 450000
+          },
+          "setFlags": [
+            "cpjaur_hostil"
+          ],
+          "log": "Você rompeu a escolta e saqueou a carga da Épsilon! Seu cartaz disparou (+450.000 U)!"
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_dia_anomalia",
+      "category": "regional",
+      "title": "[CPJAUR] Contenção de Fissura Urbana",
+      "npcName": "Sargento Delta-20",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "cycleMin": 3,
+        "cycleMax": 15
+      },
+      "text": "Uma microfenda rasga o asfalto em {LOCAL} cuspindo parasitas do Nexus! Um pelotão Delta-20 da CPJAUR forma barreira humana na frente de uma escola primária, segurando o avanço enquanto aguarda reforço.",
+      "choices": [
+        {
+          "label": "Lutar lado a lado com o Pelotão Delta-20 para salvar as crianças (-6 Saúde)",
+          "effects": {
+            "atletismo": 6,
+            "amizade": 7,
+            "vontade": 5,
+            "saude": -6
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 2
+          },
+          "setFlags": [
+            "cpjaur_simpatizante"
+          ],
+          "log": "Os soldados da Delta-20 prestaram continência a você entre os escombros — nem toda ordem da CPJAUR é tirania."
+        },
+        {
+          "label": "Recolher o Botão de Emergência caído de um agente ferido e recuar",
+          "effects": {
+            "experiencia": 5,
+            "unidades": 6
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "grantItem": "it_cpjaur_botao_emergencia",
+          "log": "Você guardou um Botão de Emergência da Épsilon no bolso — pode salvar sua pele no dia errado."
+        },
+        {
+          "label": "Atacar o pelotão pelas costas e saquear o armamento (+600.000 Recompensa)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 16,
+            "saude": -6
+          },
+          "temp": {
+            "ambicao": 3,
+            "obsessao": 1
+          },
+          "grantItem": "it_cpjaur_lamina_serra",
+          "questRewards": {
+            "bountyAdd": 600000
+          },
+          "setFlags": [
+            "cpjaur_hostil"
+          ],
+          "log": "Você derrubou o sargento e tomou a Lâmina de Serra Delta — a CPJAUR marcou sua cabeça como prioridade (+600.000 U)!"
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_dia_licitacao",
+      "category": "regional",
+      "title": "[CPJAUR] Arsenal Apreendido & Leilão Oficial",
+      "npcName": "Intendente da CPJAUR",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "cycleMin": 4,
+        "cycleMax": 15
+      },
+      "text": "Para financiar obras de contenção em {LOCAL}, a CPJAUR abre um posto de credenciamento e venda controlada de equipamentos táticos para civis com ficha limpa.",
+      "choices": [
+        {
+          "label": "Comprar um Capacete Abyss de recuperação certificada (-14 Uni)",
+          "effects": {
+            "vontade": 4,
+            "unidades": -14
+          },
+          "grantItem": "it_cpjaur_capacete_abyss",
+          "log": "O Capacete Abyss selou perfeitamente — seu vigor e recuperação subiram outro patamar."
+        },
+        {
+          "label": "Comprar um Botão de Emergência de extração rápida (-10 Uni)",
+          "effects": {
+            "experiencia": 4,
+            "unidades": -10
+          },
+          "grantItem": "it_cpjaur_botao_emergencia",
+          "log": "Transponder de extração preso ao cinto: uma rota de fuga garantida."
+        },
+        {
+          "label": "Invadir o depósito à noite e roubar equipamento pesado (+4.500.000 Recompensa)",
+          "effects": {
+            "experiencia": 6,
+            "atletismo": 5,
+            "saude": -6
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "grantItem": "it_cpjaur_guarda_chuva",
+          "questRewards": {
+            "bountyAdd": 4500000
+          },
+          "setFlags": [
+            "cpjaur_hostil"
+          ],
+          "log": "Você roubou um Guarda-Chuva Tático Kingsman debaixo do nariz da Gama! Cartaz elevado em +4.500.000 U!"
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_escalada_trono",
+      "category": "regional",
+      "title": "[CPJAUR] Transmissão Global: Desafiar o Trono de Ouro",
+      "npcName": "Sinal Pirata Global",
+      "weight": 18,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 5000000,
+        "cycleMin": 6,
+        "cycleMax": 16,
+        "notFlags": [
+          "cpjaur_desafiou_trono"
+        ]
+      },
+      "text": "Seu nome já domina os cartazes de procurado da CPJAUR na casa dos milhões. Um grupo insurgente oferece invadir o satélite principal de {LOCAL} para atacar diretamente os cofres da Alpha — ou até lançar um desafio aberto ao próprio Imperador da Humanidade.",
+      "choices": [
+        {
+          "label": "💣 Explodir um complexo da Divisão Alpha (+45.000.000 Recompensa, ganha Passiva Inimigo do Trono)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 6,
+            "unidades": 24,
+            "saude": -8
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "grantPassive": "pas_cpjaur_inimigo_trono",
+          "questRewards": {
+            "bountyAdd": 45000000
+          },
+          "setFlags": [
+            "cpjaur_desafiou_trono"
+          ],
+          "log": "O complexo Alpha virou cinzas! Seu cartaz rompeu dezenas de milhões — Líderes de Capítulo foram mobilizados!"
+        },
+        {
+          "label": "👑 Transmitir insulto direto ao Trono de Ouro e queimar 3 selos Ômega (ELEVA CARTAZ A 1 BILHÃO!)",
+          "effects": {
+            "vontade": 10,
+            "arcanismo": 7,
+            "unidades": 30,
+            "saude": -10
+          },
+          "temp": {
+            "ambicao": 4,
+            "obsessao": 3
+          },
+          "grantPassive": "pas_cpjaur_inimigo_trono",
+          "questRewards": {
+            "bountyAdd": 1000000000
+          },
+          "setFlags": [
+            "cpjaur_desafiou_trono",
+            "cpjaur_bounty_max"
+          ],
+          "log": "LOUCURA ABSOLUTA! Sua recompensa atingiu o TETO DE 1 BILHÃO DE UNIDADES! O próprio Trono de Ouro virou os olhos para você!"
+        },
+        {
+          "label": "Recusar o suicídio e manter perfil baixo com o cartaz atual",
+          "effects": {
+            "experiencia": 6,
+            "saude": 6
+          },
+          "setFlags": [
+            "cpjaur_desafiou_trono"
+          ],
+          "log": "Você já tem caçadores demais no seu encalço para cutucar o Imperador."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_1_zeta",
+      "category": "regional",
+      "title": "[Carreira CPJAUR 1/6] Recrutamento: Castas Zeta & Épsilon",
+      "npcName": "Recrutador da CPJAUR",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "cpjaur_carreira_ativa",
+          "cpjaur_carreira_fim",
+          "cpjaur_hostil"
+        ]
+      },
+      "text": "Um recrutador impecável de terno cinza aborda você em {LOCAL}: 'A CPJAUR precisa de agentes que realmente aguentem a pressão do Nexus. Todos começam por baixo — coleta na Zeta e logística na Épsilon — e só os raros sobrevivem até a Ômega. Vai assinar o termo?'",
+      "choices": [
+        {
+          "label": "🛡️ Assinar com a CPJAUR e iniciar na Casta Zeta/Épsilon (ganha Distintivo da Polícia Global)",
+          "effects": {
+            "experiencia": 5,
+            "vontade": 5,
+            "unidades": 12
+          },
+          "temp": {
+            "justica": 1,
+            "ambicao": 1
+          },
+          "grantPassive": "pas_cpjaur_policia_global",
+          "setFlags": [
+            "cpjaur_carreira_ativa",
+            "cpjaur_casta_zeta"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cpjaur_casta_2_delta",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Você recebeu seu distintivo da Zeta/Épsilon. A subida pelas castas da CPJAUR começou."
+        },
+        {
+          "label": "[Humano] Usar sua ficha limpa e adaptação para entrar com recomendação direta",
+          "when": {
+            "origins": [
+              "humano"
+            ]
+          },
+          "effects": {
+            "experiencia": 6,
+            "amizade": 5,
+            "unidades": 15
+          },
+          "grantPassive": "pas_cpjaur_policia_global",
+          "setFlags": [
+            "cpjaur_carreira_ativa",
+            "cpjaur_casta_zeta"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cpjaur_casta_2_delta",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "A CPJAUR confia em humanos disciplinados — você entrou com bônus de contratação."
+        },
+        {
+          "label": "[Monstro] Assinar sob coleira de contenção para provar seu valor como arma",
+          "when": {
+            "origins": [
+              "monstro"
+            ]
+          },
+          "effects": {
+            "atletismo": 6,
+            "vontade": 6,
+            "unidades": 10
+          },
+          "grantPassive": "pas_cpjaur_policia_global",
+          "setFlags": [
+            "cpjaur_carreira_ativa",
+            "cpjaur_casta_zeta"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cpjaur_casta_2_delta",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Mesmo sob desconfiança constante, você garantiu um lugar nas fileiras da CPJAUR."
+        },
+        {
+          "label": "Recusar o distintivo — prefiro não servir ao Trono de Ouro",
+          "effects": {
+            "vontade": 4,
+            "amizade": 3
+          },
+          "setFlags": [
+            "cpjaur_carreira_fim"
+          ],
+          "log": "O recrutador recolheu o dossiê com um sorriso frio e sumiu na multidão."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_2_delta",
+      "category": "continuation",
+      "title": "[Carreira CPJAUR 2/6] Prova de Fogo: Divisão Delta",
+      "npcName": "Instrutor Delta-4",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cpjaur_casta_zeta"
+        ],
+        "notFlags": [
+          "cpjaur_carreira_fim"
+        ]
+      },
+      "text": "Para sair da logística Épsilon e entrar no braço de combate da Divisão Delta, não basta burocracia: o instrutor libera um exercício com munição real contra uma anomalia de contenção!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar a Anomalia de Teste da Divisão Delta em combate real! (+Lâmina de Serra)",
+          "questCombat": {
+            "enemy": {
+              "name": "Anomalia de Teste (Protocolo Delta)",
+              "icon": "🩸",
+              "hp": 175,
+              "pg": 54,
+              "def": 10,
+              "xp": 105,
+              "uni": 22,
+              "skills": [
+                {
+                  "name": "Investida de Contenção",
+                  "mult": 1.38,
+                  "aoe": false,
+                  "log": "A criatura rompe as correntes da arena de treino!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 6,
+                "vontade": 5,
+                "unidades": 16
+              },
+              "grantItem": "it_cpjaur_lamina_serra",
+              "grantActive": "act_cpjaur_serra_hemorragica",
+              "setFlags": [
+                "cpjaur_casta_delta"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cpjaur_casta_3_gama",
+                "phase": "life",
+                "delayMin": 2,
+                "delayMax": 3
+              },
+              "log": "Aprovado na Divisão Delta! Você recebeu a Lâmina de Serra Delta e autorização para operações de choque."
+            }
+          },
+          "log": "Sirenes tocam no pátio — prova real da Divisão Delta!"
+        },
+        {
+          "label": "Permanecer na logística Épsilon com segurança e salário estável",
+          "effects": {
+            "unidades": 14,
+            "saude": 8
+          },
+          "setFlags": [
+            "cpjaur_oficial_civil",
+            "cpjaur_carreira_fim"
+          ],
+          "log": "Você escolheu continuar vivo cuidando das rotas e da Polícia Global."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_3_gama",
+      "category": "continuation",
+      "title": "[Carreira CPJAUR 3/6] Frieza Institucional: Divisão Gama",
+      "npcName": "Diretor da Divisão Gama",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cpjaur_casta_delta"
+        ],
+        "notFlags": [
+          "cpjaur_carreira_fim"
+        ]
+      },
+      "text": "A Divisão Gama — que coordena a Dimensão X apenas por dados, sem emoção — avalia sua promoção. O teste é impiedoso: um vilarejo inteiro foi exposto a dados vazados do Lobby. Para subir à Gama, você precisa aprovar a 'Correção de Fluxo' ou provar genialidade estratégica para conter o vazamento sem falhas.",
+      "choices": [
+        {
+          "label": "🧠 Resolver a crise com cirurgia tática de inteligência (Teste Experiência 58 — falha custa saúde e trava promoção)",
+          "statCheck": {
+            "stat": "experiencia",
+            "target": 58,
+            "onFail": {
+              "effects": {
+                "experiencia": 4,
+                "saude": -14
+              },
+              "setFlags": [
+                "cpjaur_oficial_civil",
+                "cpjaur_carreira_fim"
+              ],
+              "log": "Seu plano falhou sob pressão (-14 Saúde). A Gama rejeitou sua promoção e manteve você na Delta."
+            }
+          },
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 5,
+            "unidades": 18
+          },
+          "grantItem": "it_cpjaur_guarda_chuva",
+          "grantActive": "act_cpjaur_disparo_kingsman",
+          "setFlags": [
+            "cpjaur_casta_gama"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cpjaur_casta_4_beta",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Impecável! Você entrou na Divisão Gama e recebeu um Guarda-Chuva Tático Kingsman."
+        },
+        {
+          "label": "Assinar a Correção de Fluxo friamente — dados acima de vínculos (-Amizade, sobe à Gama)",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 6,
+            "amizade": -8,
+            "unidades": 20
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 2
+          },
+          "grantItem": "it_cpjaur_guarda_chuva",
+          "setFlags": [
+            "cpjaur_casta_gama"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cpjaur_casta_4_beta",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "A Gama aprovou sua frieza absoluta. Você subiu de casta carregando o peso da assinatura."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_4_beta",
+      "category": "continuation",
+      "title": "[Carreira CPJAUR 4/6] Evolução por Atrito: Divisão Beta",
+      "npcName": "Peter Dordan (Avaliador Beta)",
+      "weight": 30,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cpjaur_casta_gama"
+        ],
+        "notFlags": [
+          "cpjaur_carreira_fim"
+        ]
+      },
+      "text": "A Divisão Beta existe para levar agentes ao limite antes da aniquilação. O ancião Peter Dordan lê toda a sua ficha em voz alta e envia uma dupla de clones preparados com contramedidas perfeitas contra sua origem!",
+      "choices": [
+        {
+          "label": "⚔️ Superar o Teste de Atrito de Peter Dordan em combate real! (Risco alto)",
+          "questCombat": {
+            "enemy": {
+              "name": "Esquadrão Preparado de Peter Dordan (Beta)",
+              "icon": "🧠",
+              "hp": 215,
+              "pg": 62,
+              "def": 13,
+              "xp": 145,
+              "uni": 30,
+              "skills": [
+                {
+                  "name": "Leitura de Origem & Contramedida",
+                  "mult": 1.44,
+                  "aoe": false,
+                  "log": "Peter Dordan recita sua fraqueza exata e ataca!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 7,
+                "experiencia": 7,
+                "unidades": 24
+              },
+              "grantItem": "it_cpjaur_capacete_abyss",
+              "setFlags": [
+                "cpjaur_casta_beta"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cpjaur_casta_5_alpha",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "Você quebrou o preparo de Peter Dordan! Promovido à Divisão Beta com Capacete Abyss."
+            }
+          },
+          "log": "Peter Dordan fecha o dossiê: 'Mostre que merece a Divisão Beta!'"
+        },
+        {
+          "label": "Recuar do teste — continuar como coordenador na Divisão Gama",
+          "effects": {
+            "unidades": 14,
+            "saude": 6
+          },
+          "setFlags": [
+            "cpjaur_oficial_civil",
+            "cpjaur_carreira_fim"
+          ],
+          "log": "Sabedoria também é saber onde parar na escada da CPJAUR."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_5_alpha",
+      "category": "continuation",
+      "title": "[Carreira CPJAUR 5/6] Câmara de Extermínio: Divisão Alpha",
+      "npcName": "Comandante da Alpha",
+      "weight": 32,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cpjaur_casta_beta"
+        ],
+        "notFlags": [
+          "cpjaur_carreira_fim"
+        ]
+      },
+      "text": "Pouquíssimos chegam aos portões negros da Divisão Alpha — a central de extermínio multiversal. Para conquistar o selo Alpha e a Fisiologia Transhumana, você precisa sobreviver ao duelo contra um Ativo Selado de grau catastrófico!",
+      "choices": [
+        {
+          "label": "⚔️ Entrar na Câmara Alpha e abater o Ativo Selado! (Combate Brutal)",
+          "questCombat": {
+            "enemy": {
+              "name": "Ativo Selado Classe-Alpha",
+              "icon": "☠️",
+              "hp": 255,
+              "pg": 68,
+              "def": 14,
+              "xp": 180,
+              "uni": 42,
+              "skills": [
+                {
+                  "name": "Expurgo Multiversal",
+                  "mult": 1.48,
+                  "aoe": true,
+                  "log": "Energia de extermínio varre a câmara blindada!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 8,
+                "unidades": 34
+              },
+              "grantPassive": "pas_cpjaur_transhumano",
+              "setFlags": [
+                "cpjaur_casta_alpha"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cpjaur_casta_6_omega",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "LENDÁRIO! Você sobreviveu à Câmara Alpha e recebeu a Fisiologia Transhumana!"
+            }
+          },
+          "log": "As portas de titânio se trancam atrás de você — provação da Divisão Alpha!"
+        },
+        {
+          "label": "Recusar a Câmara Alpha e manter sua patente de elite na Beta",
+          "effects": {
+            "vontade": 5,
+            "unidades": 16
+          },
+          "setFlags": [
+            "cpjaur_oficial_elite",
+            "cpjaur_carreira_fim"
+          ],
+          "log": "Você sobreviveu com prestígio na Divisão Beta sem apostar a vida na Câmara Alpha."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_casta_6_omega",
+      "category": "continuation",
+      "title": "[Carreira CPJAUR 6/6] O Juramento da Divisão Ômega",
+      "npcName": "Capitão da Divisão Ômega",
+      "weight": 35,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cpjaur_casta_alpha"
+        ],
+        "notFlags": [
+          "cpjaur_carreira_fim"
+        ]
+      },
+      "text": "O último degrau antes do Trono de Ouro: a Divisão Ômega, guardiã da Realidade Verdadeira. Um Capitão Ômega em armadura dourada testa sua vontade e sua lâmina: 'A Realidade não pode ser tocada. Prove que é digno de portar o Relógio Temporal!'",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar o Capitão da Divisão Ômega pelo posto supremo! (+Relógio do Retorno Temporal)",
+          "questCombat": {
+            "enemy": {
+              "name": "Capitão da Divisão Ômega",
+              "icon": "👑",
+              "hp": 290,
+              "pg": 74,
+              "def": 16,
+              "xp": 220,
+              "uni": 60,
+              "skills": [
+                {
+                  "name": "Sentença da Realidade Verdadeira",
+                  "mult": 1.52,
+                  "aoe": true,
+                  "log": "A luz dourada da Ômega comprime o espaço inteiro!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "vontade": 10,
+                "arcanismo": 8,
+                "unidades": 50
+              },
+              "grantItem": "it_cpjaur_relogio_tempo",
+              "grantActive": "act_cpjaur_reversao_temporal",
+              "setFlags": [
+                "cpjaur_casta_omega",
+                "cpjaur_carreira_fim"
+              ],
+              "log": "HISTÓRICO! Você atravessou TODAS as castas da CPJAUR e ingressou na Divisão Ômega com o Relógio do Retorno Temporal!"
+            }
+          },
+          "log": "O Capitão Ômega ergue a alabarda dourada — o teste final da CPJAUR!"
+        },
+        {
+          "label": "Curvar-se com honra e consolidar seu comando na Divisão Alpha",
+          "effects": {
+            "vontade": 6,
+            "unidades": 24
+          },
+          "setFlags": [
+            "cpjaur_oficial_elite",
+            "cpjaur_carreira_fim"
+          ],
+          "log": "Você permaneceu vivo como comandante temido da Divisão Alpha."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_1_delta100",
+      "category": "faction",
+      "title": "🚨 [Caçada CPJAUR • Nível 1] Emboscada da Delta 100",
+      "npcName": "Pelotão Delta 100",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 50000,
+        "notFlags": [
+          "hunt_delta100_done"
+        ]
+      },
+      "text": "Seu cartaz passou de 50.000 Unidades! Um pelotão inteiro da Delta 100 — soldados clonados de Peter Dordan com rifles e drones — cerca o quarteirão em {LOCAL}!",
+      "choices": [
+        {
+          "label": "⚔️ Romper o cerco do Pelotão Delta 100! (+250.000 Recompensa)",
+          "questCombat": {
+            "enemy": {
+              "name": "Pelotão Delta 100 (Clones)",
+              "icon": "🪖",
+              "hp": 165,
+              "pg": 50,
+              "def": 10,
+              "xp": 95,
+              "uni": 22,
+              "skills": [
+                {
+                  "name": "Fogo Cruzado Delta 100",
+                  "mult": 1.34,
+                  "aoe": true,
+                  "log": "Dezenas de clones fecham todos os ângulos!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 5,
+                "experiencia": 5,
+                "unidades": 16
+              },
+              "questRewards": {
+                "bountyAdd": 250000
+              },
+              "setFlags": [
+                "hunt_delta100_done"
+              ],
+              "log": "Você varreu a Delta 100! Seu cartaz subiu +250.000 U — a CPJAUR acionou o Esquadrão Delta 4!"
+            }
+          },
+          "log": "Os clones da Delta 100 abrem fogo — combate de rua!"
+        },
+        {
+          "label": "🚨 Apertar o Botão de Emergência e sumir do local tranquilamente",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "experiencia": 5
+          },
+          "setFlags": [
+            "hunt_delta100_done"
+          ],
+          "log": "Flash azul! O Botão de Emergência tirou você do cerco sem um arranhão."
+        },
+        {
+          "label": "Fugir pelos telhados pagando com esforço físico (-8 Saúde)",
+          "effects": {
+            "saude": -8,
+            "experiencia": 4
+          },
+          "setFlags": [
+            "hunt_delta100_done"
+          ],
+          "log": "Você escapou por pouco sob saraivada de disparos (-8 Saúde)."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_2_delta4",
+      "category": "faction",
+      "title": "🚨 [Caçada CPJAUR • Nível 2] Supressão do Esquadrão Delta 4",
+      "npcName": "Esquadrão Delta 4",
+      "weight": 24,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 500000,
+        "notFlags": [
+          "hunt_delta4_done"
+        ]
+      },
+      "text": "Com mais de 500.000 Unidades pela sua cabeça, a CPJAUR parou de brincar: o letal Esquadrão Delta 4 aterrissa em silêncio absoluto pronto para supressão imediata!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar o Esquadrão Delta 4! (+2.500.000 Recompensa)",
+          "questCombat": {
+            "enemy": {
+              "name": "Esquadrão Delta 4 (Supressão)",
+              "icon": "🎯",
+              "hp": 195,
+              "pg": 58,
+              "def": 12,
+              "xp": 125,
+              "uni": 28,
+              "skills": [
+                {
+                  "name": "Execução Coordenada D4",
+                  "mult": 1.4,
+                  "aoe": false,
+                  "log": "Quatro operadores golpeiam seu ponto cego ao mesmo tempo!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 6,
+                "vontade": 6,
+                "unidades": 22
+              },
+              "questRewards": {
+                "bountyAdd": 2500000
+              },
+              "setFlags": [
+                "hunt_delta4_done"
+              ],
+              "log": "O Esquadrão Delta 4 caiu! Sua cabeça agora vale milhões (+2.500.000 U) — Cães de Caça foram soltos!"
+            }
+          },
+          "log": "Granadas de atordoamento explodem — combate contra o Esquadrão Delta 4!"
+        },
+        {
+          "label": "🚨 Acionar o Botão de Emergência e evacuar com segurança",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "experiencia": 6
+          },
+          "setFlags": [
+            "hunt_delta4_done"
+          ],
+          "log": "O Botão de Emergência cortou o cerco da Delta 4 no último segundo!"
+        },
+        {
+          "label": "Forçar fuga desesperada (-12 Saúde)",
+          "effects": {
+            "saude": -12,
+            "experiencia": 5
+          },
+          "setFlags": [
+            "hunt_delta4_done"
+          ],
+          "log": "Você escapou sangrando (-12 Saúde), mas continua livre."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_3_caes",
+      "category": "faction",
+      "title": "🚨 [Caçada CPJAUR • Nível 3] Os Cães de Caça da CPJAUR",
+      "npcName": "MidNight (Cão de Caça)",
+      "weight": 26,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 5000000,
+        "notFlags": [
+          "hunt_caes_done"
+        ]
+      },
+      "text": "Sua recompensa passou dos 5 Milhões! A célebre Cão de Caça MidNight intercepta sua rota em {LOCAL}: 'Pelotões Delta não dão conta de gente do seu nível. Por isso eu vim pessoalmente.'",
+      "choices": [
+        {
+          "label": "⚔️ Duelar contra o Cão de Caça da CPJAUR! (+25.000.000 Recompensa)",
+          "questCombat": {
+            "enemy": {
+              "name": "MidNight — Cão de Caça da CPJAUR",
+              "icon": "🐺",
+              "hp": 230,
+              "pg": 65,
+              "def": 13,
+              "xp": 165,
+              "uni": 38,
+              "skills": [
+                {
+                  "name": "Presa do Cão de Caça",
+                  "mult": 1.45,
+                  "aoe": false,
+                  "log": "Um corte supersônico rasga a rua inteira!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 7,
+                "vontade": 7,
+                "unidades": 30
+              },
+              "questRewards": {
+                "bountyAdd": 25000000
+              },
+              "setFlags": [
+                "hunt_caes_done"
+              ],
+              "log": "VOCÊ DERRUBOU UM CÃO DE CAÇA! Seu cartaz explodiu (+25.000.000 U) — um Líder de Capítulo foi convocado!"
+            }
+          },
+          "log": "MidNight saca as lâminas de contenção — duelo de alto risco!"
+        },
+        {
+          "label": "🚨 Acionar o Botão de Emergência e desaparecer antes do bote",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "experiencia": 6
+          },
+          "setFlags": [
+            "hunt_caes_done"
+          ],
+          "log": "MidNight cortou apenas o ar vazio onde você estava!"
+        },
+        {
+          "label": "Sacrificar recursos e fugir ferido (-15 Saúde, -10 Uni)",
+          "effects": {
+            "saude": -15,
+            "unidades": -10
+          },
+          "setFlags": [
+            "hunt_caes_done"
+          ],
+          "log": "Você escapou por um triz deixando sangue e suprimentos para trás."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_4_capitulo",
+      "category": "faction",
+      "title": "🚨 [Caçada CPJAUR • Nível 4] O Líder de Capítulo",
+      "npcName": "Líder de Capítulo Alpha",
+      "weight": 28,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 50000000,
+        "notFlags": [
+          "hunt_capitulo_done"
+        ]
+      },
+      "text": "Mais de 50 Milhões pela sua cabeça! Uma cápsula orbital cai rasgando o céu de {LOCAL}: dela emerge um Líder de Capítulo em armadura energética colossal, empunhando selos da Divisão Alpha!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar o Líder de Capítulo! (+200.000.000 Recompensa)",
+          "questCombat": {
+            "enemy": {
+              "name": "Líder de Capítulo da CPJAUR",
+              "icon": "🛡️",
+              "hp": 275,
+              "pg": 72,
+              "def": 15,
+              "xp": 210,
+              "uni": 50,
+              "skills": [
+                {
+                  "name": "Martelo do Capítulo",
+                  "mult": 1.5,
+                  "aoe": true,
+                  "log": "A onda de choque parte o quarteirão ao meio!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 8,
+                "unidades": 42
+              },
+              "questRewards": {
+                "bountyAdd": 200000000
+              },
+              "setFlags": [
+                "hunt_capitulo_done"
+              ],
+              "log": "INACREDITÁVEL! O Líder de Capítulo caiu! Seu cartaz subiu +200.000.000 U — um PRIMARCA está a caminho!"
+            }
+          },
+          "log": "A armadura colossal avança — batalha contra o Líder de Capítulo!"
+        },
+        {
+          "label": "🚨 Acionar o Botão de Emergência e escapar da zona orbital",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "experiencia": 7
+          },
+          "setFlags": [
+            "hunt_capitulo_done"
+          ],
+          "log": "Você teletransportou para fora do perímetro antes que o impacto fechasse a rua!"
+        },
+        {
+          "label": "Recuar sob bombardeio pesado (-18 Saúde)",
+          "effects": {
+            "saude": -18
+          },
+          "setFlags": [
+            "hunt_capitulo_done"
+          ],
+          "log": "Você sobreviveu ao bombardeio orbital por puro milagre (-18 Saúde)."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_5_primarca",
+      "category": "faction",
+      "title": "🚨 [Caçada CPJAUR • Nível 5] A Chegada de um Primarca",
+      "npcName": "Primarca da CPJAUR",
+      "weight": 30,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 250000000,
+        "notFlags": [
+          "hunt_primarca_done"
+        ]
+      },
+      "text": "Com mais de 250 Milhões no cartaz, a própria realidade pesa em {LOCAL}. Um Primarca — semideus bélico forjado pelo Trono de Ouro — caminha em sua direção desintegrando o concreto a cada passo!",
+      "choices": [
+        {
+          "label": "⚔️ Desafiar o Primarca da CPJAUR! (Vencer leva seu cartaz a 1 BILHÃO!)",
+          "questCombat": {
+            "enemy": {
+              "name": "Primarca da CPJAUR",
+              "icon": "⚡",
+              "hp": 330,
+              "pg": 82,
+              "def": 17,
+              "xp": 280,
+              "uni": 75,
+              "skills": [
+                {
+                  "name": "Fúria do Primarca",
+                  "mult": 1.56,
+                  "aoe": true,
+                  "log": "Uma tempestade dourada reduz o horizonte a cinzas!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 10,
+                "vontade": 10,
+                "arcanismo": 8,
+                "unidades": 60
+              },
+              "questRewards": {
+                "bountyAdd": 1000000000
+              },
+              "setFlags": [
+                "hunt_primarca_done",
+                "cpjaur_bounty_max"
+              ],
+              "log": "MITO VIVO! Você derrotou um Primarca da CPJAUR! Sua recompensa atingiu o TETO MÁXIMO DE 1 BILHÃO DE UNIDADES!"
+            }
+          },
+          "log": "O céu racha em trovões dourados — combate contra um Primarca!"
+        },
+        {
+          "label": "🚨 Acionar o Botão de Emergência e fugir enquanto ainda respira",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "experiencia": 8
+          },
+          "setFlags": [
+            "hunt_primarca_done"
+          ],
+          "log": "O Botão de Emergência salvou sua vida no último instante diante de um Primarca!"
+        },
+        {
+          "label": "Abandonar tudo e escapar quase morto (-24 Saúde)",
+          "effects": {
+            "saude": -24
+          },
+          "setFlags": [
+            "hunt_primarca_done"
+          ],
+          "log": "Você escapou por uma fresta espacial quase sem forças (-24 Saúde)."
+        }
+      ]
+    },
+    {
+      "id": "ev_cpjaur_hunt_6_imperador",
+      "category": "faction",
+      "title": "👑 [1 BILHÃO DE RECOMPENSA] Avatar Psíquico do Imperador da Humanidade",
+      "npcName": "Avatar Psíquico do Imperador",
+      "weight": 40,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "fissuras",
+          "italia",
+          "cidade_progresso",
+          "grecia",
+          "kurushimu",
+          "inglaterra",
+          "eltoriel"
+        ],
+        "bountyMin": 1000000000,
+        "notFlags": [
+          "hunt_imperador_done"
+        ]
+      },
+      "text": "1.000.000.000 DE UNIDADES. O céu inteiro de {LOCAL} vira ouro cegante. O tempo para. O Avatar Psíquico do Imperador da Humanidade desce diante de você — uma projeção divina que NÃO TOMA DANO e esmaga mentes mortais apenas por existir.",
+      "choices": [
+        {
+          "label": "🚨 APERTAR O BOTÃO DE EMERGÊNCIA AGORA! (Única fuga tranquila sem sofrer dano)",
+          "when": {
+            "hasItem": "it_cpjaur_botao_emergencia"
+          },
+          "effects": {
+            "vontade": 8,
+            "experiencia": 8
+          },
+          "setFlags": [
+            "hunt_imperador_done",
+            "cpjaur_bounty_max"
+          ],
+          "log": "O Botão de Emergência queimou em suas mãos ao rasgar o campo psíquico do Imperador — você escapou vivo de um deus!"
+        },
+        {
+          "label": "⚔️ Tentar enfrentar o Avatar Psíquico do Imperador (INVENCÍVEL — não sofre dano!)",
+          "questCombat": {
+            "enemy": {
+              "name": "Avatar Psíquico do Imperador (INVENCÍVEL)",
+              "icon": "👑",
+              "hp": 999999,
+              "pg": 140,
+              "def": 9999,
+              "invulnerable": true,
+              "xp": 0,
+              "uni": 0,
+              "skills": [
+                {
+                  "name": "Vontade do Trono de Ouro",
+                  "mult": 1.85,
+                  "aoe": true,
+                  "log": "A luz dourada do Imperador apaga sua defesa como se fosse papel!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "vontade": 10
+              },
+              "setFlags": [
+                "hunt_imperador_done",
+                "cpjaur_bounty_max"
+              ],
+              "log": "De algum modo impossível, você resistiu à projeção psíquica!"
+            }
+          },
+          "log": "Você ergue sua arma contra o próprio Trono de Ouro — o Avatar Psíquico é invencível!"
+        },
+        {
+          "label": "Ajoelhar-se e suportar a pressão psíquica para não ser obliterado (-32 Saúde)",
+          "effects": {
+            "saude": -32,
+            "vontade": 6
+          },
+          "setFlags": [
+            "hunt_imperador_done",
+            "cpjaur_bounty_max"
+          ],
+          "log": "Seu corpo quase cedeu sob a pressão dourada (-32 Saúde). O Avatar desapareceu deixando uma sentença: 'Nos veremos no fim.'"
+        }
+      ]
     }
   ]
 }
