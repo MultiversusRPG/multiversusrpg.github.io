@@ -2342,6 +2342,44 @@ ${RUN.classId ? `<div class="skill-list-item">
       renderRunStage();
     }));
 
+    // Ações Bônus do CombatCore (dinâmicas, máx. 1 por rodada)
+    runStage.querySelectorAll("[data-core-bonus]").forEach((b) => b.addEventListener("click", () => {
+      if (!RUN?.activeCombat) return;
+      const res = window.MVLife?.CombatCore?.executeBonusAction?.(RUN.activeCombat, RUN, b.dataset.coreBonus);
+      if (res) {
+        if (window.MVLife?.Epilogue?.showToast) window.MVLife.Epilogue.showToast(res.msg, Boolean(res.ok));
+        else if (!res.ok) alert(res.msg);
+      }
+      window.MVLife.Run.saveRun(RUN);
+      renderRunStage();
+    }));
+
+    // Ações Livres de Joias Multiversais em Combate (Joia da Matéria / Realidade)
+    runStage.querySelectorAll("[data-jewel-combat]").forEach((b) => b.addEventListener("click", () => {
+      if (!RUN?.activeCombat) return;
+      const actId = b.dataset.jewelCombat;
+      const c = RUN.activeCombat;
+      const EG = window.MVLife?.Endgame;
+      if (!EG) return;
+      if (c.player && Array.isArray(RUN.acquiredItems)) {
+        c.player.items = c.player.items || RUN.acquiredItems;
+      }
+      let res = null;
+      if (actId === "jewel_matter_forge") {
+        res = EG.useMatterCombatForge(c);
+        if (res?.ok) c.usedMatterForgeTurn = c.turn;
+      } else if (actId === "jewel_reality_shift") {
+        res = EG.useRealityShift(c);
+        if (res?.ok) c.usedRealityShiftTurn = c.turn;
+      }
+      if (res) {
+        if (window.MVLife?.Epilogue?.showToast) window.MVLife.Epilogue.showToast(res.msg, Boolean(res.ok));
+        else if (!res.ok) alert(res.msg);
+        window.MVLife.Run.saveRun(RUN);
+        renderRunStage();
+      }
+    }));
+
     // Selo de Comando como ação instantânea; Voltar encerra o combate.
     runStage.querySelectorAll("[data-sp-now]").forEach((b) => b.addEventListener("click", () => {
       const result = window.MVLife.Combat.executeInstantSp(RUN.activeCombat, b.dataset.spNow);
@@ -3874,41 +3912,3 @@ ${RUN.classId ? `<div class="skill-list-item">
 window.addEventListener("mv:system-effect-applied", () => {
   try { if (typeof renderRunStage === "function") renderRunStage(); } catch (_) {}
 });
-
-
-document.addEventListener("click", (e) => {
-  const cbBonusBtn = e.target.closest("[data-core-bonus]");
-  if (cbBonusBtn && typeof RUN !== "undefined" && RUN?.activeCombat) {
-    const res = window.MVLife?.CombatCore?.executeBonusAction?.(RUN.activeCombat, RUN, cbBonusBtn.dataset.coreBonus);
-    if (res) {
-      window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
-      try { window.MVLife?.Run?.saveRun?.(RUN); } catch (_) {}
-      if (typeof renderRunStage === "function") renderRunStage();
-    }
-    return;
-  }
-  const jcBtn = e.target.closest("[data-jewel-combat]");
-  if (!jcBtn || typeof RUN === "undefined" || !RUN?.activeCombat) return;
-  const actId = jcBtn.dataset.jewelCombat;
-  const c = RUN.activeCombat;
-  const EG = window.MVLife?.Endgame;
-  if (!EG) return;
-  // Garante que combat.player enxergue as joias do RUN
-  if (c.player && Array.isArray(RUN.acquiredItems)) {
-    c.player.items = c.player.items || RUN.acquiredItems;
-  }
-  let res = null;
-  if (actId === "jewel_matter_forge") {
-    res = EG.useMatterCombatForge(c);
-    if (res?.ok) c.usedMatterForgeTurn = c.turn;
-  } else if (actId === "jewel_reality_shift") {
-    res = EG.useRealityShift(c);
-    if (res?.ok) c.usedRealityShiftTurn = c.turn;
-  }
-  if (res) {
-        window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
-        if (res.ok && Array.isArray(c.log) && !c.log[c.log.length - 1]?.includes(res.msg)) c.log.push("💎 " + res.msg);
-        try { window.MVLife?.Run?.saveRun?.(RUN); } catch (_) {}
-        if (typeof renderRunStage === "function") renderRunStage();
-      }
-    });

@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.22.0 — Fix Joia da Matéria, Filtro de Tags, Pré-Guerra Dia 1 & Recuperação Pós-Luta",
+  "version": "Beta v2.23.0 — Fix Definitivo de Combate (rank.bonusPct + Cliques de Ações Bônus & Joias)",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.23.0",
+      "date": "17/12/2026",
+      "title": "Fix Definitivo de Combate (rank.bonusPct + Cliques de Ações Bônus & Joias)",
+      "changes": [
+        "[combat-core.js / combat.js] Hidratador completo agora garante rank.bonusPct, cls e origin em inimigos de Nêmesis, Quests Teia e eventos — eliminando o crash em computeStrike.",
+        "[app.js] Listeners de Ações Bônus ([data-core-bonus]) e Joias em Combate ([data-jewel-combat]) movidos para o escopo ativo de renderRunStage(), restaurando cliques em Segundo Fôlego, Leitura de Combate, Forjar Poder e Mudança de Realidade."
+      ]
+    },
     {
       "id": "v2.22.0",
       "date": "17/12/2026",

@@ -53,6 +53,21 @@ window.MVLife.CombatCore = (() => {
       }
     });
 
+    if (!f.rank || typeof f.rank !== "object") {
+      const rCode = String(f.rank || f.potential || (basePg >= 90 ? "S" : basePg >= 70 ? "A" : basePg >= 50 ? "B" : "C")).toUpperCase();
+      const pctMap = { C: 0.05, B: 0.12, A: 0.22, S: 0.35, SS: 0.48, MV: 0.65 };
+      f.rank = { code: rCode, bonusPct: pctMap[rCode] ?? 0.12 };
+    } else if (!Number.isFinite(Number(f.rank.bonusPct))) {
+      f.rank.bonusPct = 0.12;
+    }
+    if (!f.cls || typeof f.cls !== "object") {
+      f.cls = { id: String(f.classId || ""), name: String(f.classId || "Combatente"), focus: "corpo" };
+    }
+    if (!f.origin || typeof f.origin !== "object") {
+      f.origin = { id: String(f.originId || "humano"), name: String(f.originId || "Humano"), mods: {} };
+    } else if (!f.origin.mods) {
+      f.origin.mods = {};
+    }
     if (!Array.isArray(f.passives)) f.passives = [];
     if (!Array.isArray(f.items)) f.items = [];
     if (!Array.isArray(f.buffs)) f.buffs = [];

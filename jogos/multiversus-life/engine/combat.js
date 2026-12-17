@@ -228,6 +228,7 @@ window.MVLife.Combat = (() => {
     let pen = (activeSkill?.penetration || 0) + (activeFx.extraPen || 0);
     if (wpActive) { pen += 0.35; notes.push("🎯 Ponto Fraco"); }
 
+    if (attacker?.matterForgedTurn != null) { totalArrows += 1; notes.push("🪨 Forja da Matéria (+25% • +1▲)"); }
     const clampedArrows = clamp(totalArrows, -3, 3);
     const arrowMult = 1 + clampedArrows * ARROW_STEP;
     if (clampedArrows !== 0) notes.push(`Buff ${formatArrows(clampedArrows)}`);
@@ -237,12 +238,11 @@ window.MVLife.Combat = (() => {
     const seAtkMods = window.MVLife?.SystemEffects?.getCombatModifiers
       ? window.MVLife.SystemEffects.getCombatModifiers(attacker, defender)
       : (window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(attacker) : { pgMult: 1, defFlat: 0, arrowBonus: 0 });
-    const _matterMult = (attacker?.matterForgedTurn != null && attacker.matterForgedTurn === (arguments[0]?.turn ?? attacker.matterForgedTurn)) ? 1.25 : 1.0;
-    if (_matterMult > 1) { totalArrows += 1; notes.push("🪨 Forja da Matéria (+25%)"); }
+    const _matterMult = (attacker?.matterForgedTurn != null) ? 1.25 : 1.0;
     const karsusAtkMult = (seAtkMods.pgMult || 1) * _matterMult;
     const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg + itemPgBonus;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
-    const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
+    const rankMult = 1 + (attacker?.rank?.bonusPct || 0) * 0.32;
     const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
     const pg = base * fatorAtrib * triMult * multSituacao * luck.mult * (karsusAtkMult || 1) * (activeFx.extraMult || 1) * pgMult;
 
