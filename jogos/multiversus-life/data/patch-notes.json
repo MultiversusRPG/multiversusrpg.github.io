@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.18.0 — Foco Anual no RP, Classificador Calibrado & Diário Full Interpretativo",
+  "version": "Beta v2.19.0 — Lobby RPG Vivo, Personalidades Compostas & Fix do Diário",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.19.0",
+      "date": "17/12/2026",
+      "title": "Lobby RPG Vivo, Personalidades Compostas & Fix do Diário",
+      "changes": [
+        "[lobby-drama.js / run.js] Competidores do Lobby agora têm Personalidades Compostas (Temperamento + Viés + Desejo Oculto) e ações diurnas abrem cenas reativas moduladas pelo Middleware.",
+        "[living-world.js] Corrigido corte de palavras no meio da frase no Diário e eliminada a duplicação de contexto de foco no topo do modal de evento."
+      ]
+    },
     {
       "id": "v2.18.0",
       "date": "17/12/2026",

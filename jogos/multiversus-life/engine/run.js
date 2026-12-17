@@ -824,6 +824,9 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
     state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
 
+    if (window.MVLife?.LobbyDrama?.applyLobbyRivalChoice) {
+      window.MVLife.LobbyDrama.applyLobbyRivalChoice(state, ch);
+    }
     if (window.MVLife?.ReactiveMiddleware?.afterResolveChoice) {
       window.MVLife.ReactiveMiddleware.afterResolveChoice(state, ch);
     }
@@ -1329,6 +1332,7 @@ window.MVLife.Run = (() => {
     state.totalDays = 14;
     state.phase = "adventure_day";
     if (window.MVLife?.NpcCast?.maybeBringToLobby) window.MVLife.NpcCast.maybeBringToLobby(state);
+    if (window.MVLife?.LobbyDrama?.hydrateLobbyCast) window.MVLife.LobbyDrama.hydrateLobbyCast(state);
     if (window.MVLife?.Nemesis?.maybeInvadeLobby) window.MVLife.Nemesis.maybeInvadeLobby(state);
     state.totalDays = 14;
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
@@ -1379,7 +1383,15 @@ window.MVLife.Run = (() => {
     let resultEntries;
     if (wasDay) {
       maybeDuskEvent(state);
-      state.phase = "adventure_night";
+      if (["conversar", "investigar", "procurar_base"].includes(action) && localRival && window.MVLife?.LobbyDrama?.buildDayInteractionEvent && Math.random() < 0.65) {
+      const interEv = window.MVLife.LobbyDrama.buildDayInteractionEvent(state, action, localRival);
+      if (interEv) {
+        state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(interEv, state) : interEv;
+        saveRun(state);
+        return state;
+      }
+    }
+    state.phase = "adventure_night";
     } else {
       resultEntries = getNewChronicleEntries(state, previousChronicleEntry);
       endNightAndRest(state);

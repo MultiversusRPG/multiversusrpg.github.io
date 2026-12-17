@@ -1,9 +1,25 @@
+function safeSentence(str, maxLen = 145) {
+    const clean = String(str || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\(\s*[+\-]?\d+[^)]*\)/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    if (!clean) return "";
+    if (clean.length <= maxLen) return /[.!?…]$/.test(clean) ? clean : clean + ".";
+    const cut = clean.slice(0, maxLen);
+    const sp = cut.lastIndexOf(" ");
+    return (sp > 50 ? cut.slice(0, sp) : cut).trim() + "…";
+  }
 window.MVLife = window.MVLife || {};
 
 window.MVLife.LivingWorld = (() => {
   const pick = (arr) => (Array.isArray(arr) && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null);
 
   function cleanProse(text) {
+    return safeSentence(text, 150);
+  }
+  function _helperSafeSentence(str, maxLen = 145) {
     return String(text || "")
       .replace(/<[^>]+>/g, "")
       .replace(/(s*[+-]?d+[^)]*)/g, "")
@@ -149,34 +165,32 @@ window.MVLife.LivingWorld = (() => {
     if (!state || ev?.isPrologue) return "";
     const lw = ensureState(state);
     const cycle = Number(state.cycle || 1);
-    const age = Number(state.age || cycle);
     const cm = getContinentMoodLabel(state);
-    const fMeta = getFocusMeta(state.currentFocus);
-    const lastBio = lw.biography[0];
     const activeRumor = lw.rumors.find((r) => !r.handled);
 
-    if (meta.isWebQuest && /_s1/.test(String(ev?.id || ""))) {
+    // Chegada especial para Etapa 1 de Quests Teia (Consequência de Chegada)
+    if (meta.isWebQuest && /_s1\b/.test(String(ev?.id || ""))) {
       const flags = { ...(state._flags || {}), ...(state.eventDirector?.flags || {}) };
       const bounty = Number(state?.endgame?.bounty || 0);
       if (flags.bg_rebelde_cpjaur || bounty >= 250000) {
-        return `Aos ${age} anos, sob ${cm.moodLabel} em ${cm.locName}, sua fama contra a CPJAUR atraiu atenção — alguém procurou você deliberadamente.`;
+        return `<b>Clima em ${cm.locName} (${cm.moodLabel}):</b> Sua fama contra a CPJAUR atraiu atenção — alguém procurou você deliberadamente para este assunto.`;
       }
       if (activeRumor) {
-        return `Aos ${age} anos, em ${cm.locName}, enquanto corria o boato de que "${activeRumor.text}", um novo fio do destino cruzou seu caminho.`;
+        return `<b>Clima em ${cm.locName} (${cm.moodLabel}):</b> Enquanto corria o boato de que "${activeRumor.text}", um novo fio cruzou seu caminho.`;
       }
-      return `Aos ${age} anos, em ${cm.locName}, você atravessava o ano ${fMeta.yearProse}, quando um encontro incomum mudou o rumo dos meses seguintes.`;
+      return `<b>Clima em ${cm.locName} (${cm.moodLabel}):</b> Um encontro inesperado muda o rumo deste capítulo.`;
     }
 
     if (lw.lastRecapCycle === cycle) return "";
     lw.lastRecapCycle = cycle;
 
-    if (activeRumor && Math.random() < 0.30) {
-      return `Em ${cm.locName}, sob ${cm.moodLabel}, você passou o ano ${fMeta.yearProse} — mas pelas ruas já corre o boato de que "${activeRumor.text}".`;
+    if (activeRumor && Math.random() < 0.35) {
+      return `<b>Rumor em ${cm.locName}:</b> Corre o boato de que "${activeRumor.text}".`;
     }
-    if (lastBio && Math.random() < 0.38) {
-      return `Depois de ${lastBio.shortBeat}, você atravessou este ano em ${cm.locName} ${fMeta.yearProse}.`;
+    if (cm.moodKey !== "estavel" && Math.random() < 0.40) {
+      return `<b>Cenário em ${cm.locName}:</b> A região vive sob ${cm.moodLabel}.`;
     }
-    return `Sob ${cm.moodLabel} em ${cm.locName}, você passou o ano ${fMeta.yearProse}, até que algo quebrou a rotina.`;
+    return "";
   }
 
   function maybeInjectRumorChoice(state, ev, meta) {
@@ -280,8 +294,10 @@ window.MVLife.LivingWorld = (() => {
     const mainTag = intentTags[0] || (evMeta.themes || [])[0] || "cotidiano";
     const cm = getContinentMoodLabel(state);
     const shortBeat = beatMap[mainTag] || "atravessar um episódio marcante";
-    const cleanLog = cleanProse(ch?.log || "");
-    const prose = cleanLog && cleanLog.length >= 12 ? cleanLog : `Em ${cm.locName}, você escolheu ${shortBeat}.`;
+    const rawLog = String(ch?.log || "");
+    const isFragment = /^(você escapou por pouco|você observou as lutas|você e [a-z]+ [a-z]+$)/i.test(rawLog.trim());
+    const cleanLog = isFragment ? "" : safeSentence(rawLog, 150);
+    const prose = cleanLog && cleanLog.length >= 14 ? cleanLog : safeSentence(`Em ${cm.locName}, você decidiu ${shortBeat}.`, 150);
 
     lw.biography.unshift({
       cycle: Number(state.cycle || 0),
