@@ -46,10 +46,10 @@ window.MVLife.Quests = (() => {
       fissuras: "q1_viego",
       eltoriel: "q1_viego",
       grecia: Math.random() < 0.5 ? "q2_dragon" : "q3_fenrir",
-      continente_negro: "q4_maestro",
+      continente_negro: Math.random() < 0.65 ? "q7_luta_digna" : "q4_maestro",
       cidade_progresso: "q5_infernalis"
     };
-    const allIds = ["q1_viego", "q2_dragon", "q3_fenrir", "q4_maestro", "q5_infernalis", "q6_kidnapped"].filter((id) => !qs.completed[id]);
+    const allIds = ["q1_viego", "q2_dragon", "q3_fenrir", "q4_maestro", "q5_infernalis", "q6_kidnapped", "q7_luta_digna"].filter((id) => !qs.completed[id]);
     if (!allIds.length) return null;
     const chosen = (prefMap[loc] && allIds.includes(prefMap[loc]) && Math.random() < 0.7) ? prefMap[loc] : pick(allIds);
     qs.activeId = chosen;
