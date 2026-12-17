@@ -1096,35 +1096,23 @@ window.MVLife.Endgame = (() => {
 
   // 4) Joia da Realidade (Desejo): Mudança de Realidade (debuff em área) + Trocar Área permanente
   function useRealityShift(combat) {
-    if (!combat?.enemy && !combat?.target) return { ok: false, msg: "Alvo indisponível para Mudança de Realidade." };
-    const foe = combat.enemy || combat.target;
+    if (!combat) return { ok: false, msg: "Combate indisponível para Mudança de Realidade." };
     const tKey = String(combat.turn ?? 0);
     combat._realityShiftTurn = combat._realityShiftTurn || {};
     if (combat._realityShiftTurn[tKey]) {
       return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
     }
     combat._realityShiftTurn[tKey] = true;
-    foe.debuffArrow = (Number(foe.debuffArrow) || 0) - 1;
-    foe.defense = Math.max(0, (Number(foe.defense) || 0) - 4);
+    combat.pendingEnemyArrow = -1;
+    combat.pendingEnemyDefMult = 0.8;
+    const foe = combat.enemy || combat.target;
+    if (foe && typeof foe === "object") {
+      foe.debuffArrow = (Number(foe.debuffArrow) || 0) - 1;
+      if (foe.defense != null) foe.defense = Math.max(0, Math.round(Number(foe.defense) * 0.8));
+    }
     combat.log = combat.log || [];
-    combat.log.push("🌟 [Mudança de Realidade] O tecido da área dobrou ao redor de " + (foe.name || "o rival") + " (-1▼ de postura e -4 Def nesta rodada)!");
-    return { ok: true, msg: "Mudança de Realidade aplicada: -1▼ de postura e -4 Def em " + (foe.name || "o rival") + "!" };
-    if (!combat?.player || !hasJewel(combat.player, "jewel_reality")) return { ok: false, msg: "Joia da Realidade indisponível." };
-    const turn = combat.turn || 1;
-    if (combat._realityUsedTurn === turn) return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
-    combat._realityUsedTurn = turn;
-    combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - 1;
-    combat.pendingEnemyDefMult = Math.min(0.82, Number(combat.pendingEnemyDefMult || 1));
-    combat.pendingEnemyEffects = combat.pendingEnemyEffects || [];
-    combat.pendingEnemyEffects.push({
-      name: "Mudança de Realidade",
-      effectType: "debuff",
-      turns: 1,
-      source: "🌟 Joia do Desejo",
-      context: "Debuff em área (▼ no rival nesta rodada)"
-    });
-    (combat.history = combat.history || []).push("🌟 [Mudança de Realidade] A realidade se distorceu em área, enfraquecendo a postura inimiga (▼)!");
-    return { ok: true, msg: "Mudança de Realidade ativada (▼ no rival)." };
+    combat.log.push("🌟 [Mudança de Realidade] O tecido da área dobrou (-1▼ de postura e -20% Def no rival nesta rodada)!");
+    return { ok: true, msg: "Mudança de Realidade aplicada: -1▼ de postura e -20% Def no rival nesta rodada!" };
   }
   function useEnergyFreeTeleport(state, allAreasCatalog = []) {
     if (!state || !hasJewel(state, "jewel_energy")) return { ok: false, msg: "Você não possui a Joia da Energia." };
