@@ -175,6 +175,20 @@ window.MVLife.Run = (() => {
   }
 
   function buildPrologueEvent(state, rules, expansionData) {
+    if (window.MVLife?.Prologue?.buildEvent) {
+      if (state.cycle === 1) {
+        const legTraits = window.MVLife?.Endgame?.getUnlockedLegacyTraits ? window.MVLife.Endgame.getUnlockedLegacyTraits() : [];
+        if (legTraits.length && !state.endgame?.legacyTrait) {
+          const bestLt = legTraits[legTraits.length - 1];
+          const eg0 = window.MVLife.Endgame.ensureEndgameState(state);
+          eg0.legacyTrait = bestLt.name;
+          state.stats.experiencia = (state.stats.experiencia || 0) + 6;
+          state.stats.vontade = (state.stats.vontade || 0) + 4;
+          pushChron(state, `✨ [Traço de Legado Ativado] ${bestLt.name} (${bestLt.desc})`, ["Legado do Álbum"]);
+        }
+      }
+      return window.MVLife.Prologue.buildEvent(state, rules, expansionData);
+    }
     const locObj = rules.locations.find((l) => l.id === state.locationId) || { id: state.locationId, name: "Dimensão X" };
     const locName = locObj.name;
     const c = state.cycle;
@@ -783,6 +797,18 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
     state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
 
+    if (ch.prologueAction && window.MVLife?.Prologue?.applyChoiceHook) {
+      const granted = window.MVLife.Prologue.applyChoiceHook(state, ch);
+      if (granted?.name) {
+        pushChron(state, `✨ [Prólogo • Despertar] Você obteve: ${granted.icon || "🎁"} ${granted.name}!`, ["Prólogo"]);
+      }
+    }
+    if (Array.isArray(ch.setFlags) && ch.setFlags.length) {
+      state._flags = state._flags || {};
+      state.eventDirector = state.eventDirector || { flags: {} };
+      state.eventDirector.flags = state.eventDirector.flags || {};
+      ch.setFlags.forEach((fl) => { state._flags[fl] = true; state.eventDirector.flags[fl] = true; });
+    }
     if (ch.setPrologueUni) { state.prologue.universe = ch.setPrologueUni; chips.push("Eco: " + ch.setPrologueUni); }
     if (ch.setPrologueStyle) state.prologue.style = ch.setPrologueStyle;
     if (ch.finishPrologue) state.prologue.done = true;

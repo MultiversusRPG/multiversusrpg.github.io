@@ -2157,6 +2157,29 @@ ${RUN.classId ? `<div class="skill-list-item">
           </div>
           <button type="button" id="btn-minimize-popup" class="mv-popup-minimize-btn" aria-label="Minimizar ações do evento">− Minimizar ações</button>
         </div>
+        ${RUN.pendingEvent.isPrologue ? (() => {
+          const step = RUN.pendingEvent.prologueStep || RUN.cycle || 1;
+          const tot = RUN.pendingEvent.prologueTotal || 6;
+          const pctW = Math.round((step / tot) * 100);
+          const themes = {
+            reset: "linear-gradient(135deg,rgba(99,102,241,0.28),rgba(15,23,42,0.92));border-color:rgba(129,140,248,0.55);",
+            portal: "linear-gradient(135deg,rgba(220,38,38,0.30),rgba(15,23,42,0.92));border-color:rgba(248,113,113,0.6);",
+            cpjaur: "linear-gradient(135deg,rgba(234,88,12,0.28),rgba(15,23,42,0.92));border-color:rgba(251,146,60,0.55);",
+            colmeia: "linear-gradient(135deg,rgba(202,138,4,0.28),rgba(15,23,42,0.92));border-color:rgba(250,204,21,0.55);",
+            dimx: "linear-gradient(135deg,rgba(6,182,212,0.26),rgba(15,23,42,0.92));border-color:rgba(34,211,238,0.55);",
+            spawn: "linear-gradient(135deg,rgba(16,185,129,0.26),rgba(15,23,42,0.92));border-color:rgba(52,211,153,0.55);"
+          };
+          const st = themes[RUN.pendingEvent.prologueTheme] || themes.reset;
+          return `<div class="mv-prologue-banner" style="margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:1px solid;background:${st}">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#f8fafc;">
+              <span>🌌 ${RUN.pendingEvent.prologueBanner || "PRÓLOGO"}</span>
+              <span style="color:#fde68a;">Etapa ${step}/${tot}</span>
+            </div>
+            <div style="height:5px;border-radius:999px;background:rgba(148,163,184,0.2);margin-top:7px;overflow:hidden;">
+              <div style="height:100%;width:${pctW}%;background:linear-gradient(90deg,#38bdf8,#f43f5e,#f59e0b);border-radius:999px;"></div>
+            </div>
+          </div>`;
+        })() : ""}
         ${buildEventContextHtml(RUN)}
         ${npcImgHtml}
         <p style="font-size:14.5px;line-height:1.6;color:#f8fafc;margin:10px 0 16px;">${RUN.pendingEvent.renderedText}</p>

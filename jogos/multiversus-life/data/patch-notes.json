@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.49 — Epílogo Cumulativo, Legado Póstumo & Card PNG Sincronizado",
+  "version": "Beta v2.11.0 — Rework do Início de Jogo: Micro-Aventura do Prólogo (6 Etapas)",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.11.0",
+      "date": "17/12/2026",
+      "title": "Rework do Início de Jogo: Micro-Aventura do Prólogo (6 Etapas)",
+      "changes": [
+        "[prologue.js] Novo prólogo modular de 6 etapas: 1) Reset, 2) Portal Vermelho, 3) Nave da CPJAUR, 4) Planeta Colmeia, 5) Chegada na Dimensão X e 6) Evento exclusivo do Ponto de Spawn + Objetivo Local.",
+        "[prologue.js / run.js] Escolhas do prólogo gravam flags persistentes (pro_reset_*, pro_portal_*, pro_cpjaur_*, pro_hive_*, pro_dimx_*, pro_goal_*) e sorteiam itens/passivas/ativas da pool sem expor o Potencial antes da descoberta.",
+        "[app.js] Adicionado cabeçalho temático com barra de progresso 1/6 → 6/6 exclusivo para o Prólogo."
+      ]
+    },
     {
       "id": "v2.10.49",
       "date": "17/12/2026",
