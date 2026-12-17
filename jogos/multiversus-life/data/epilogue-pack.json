@@ -1630,6 +1630,143 @@
           "log": "Dumbledore agradeceu seus serviços e deixou o portal aberto caso algum dia precise de ajuda."
         }
       ]
+    },
+    {
+      "id": "ep_cxd_estrela_esperanca",
+      "focus": "fenda",
+      "priority": 112,
+      "title": "⭐ [FINAL CANÔNICO ESTRELA] A Esperança — Marcha dos Arcanos Contra o Imperador",
+      "when": {
+        "condenser": {
+          "track": "cpjaur_vs_dragon",
+          "outcome": "estrela_esperanca"
+        }
+      },
+      "text": "Com a CPJAUR destruída na Dimensão X e as alianças reunidas, todos os Arcanos e a D.R.A.G.O.N. marcham para enfrentar o Imperador.",
+      "choices": [
+        {
+          "label": "⭐ Marchar na linha de frente ao lado de todos os Arcanos sob a Estrela da Esperança!",
+          "scoreDelta": {
+            "fenda": 6,
+            "ordem": 5,
+            "legado": 6
+          },
+          "specialEnding": {
+            "id": "cxd_final_canonico_estrela",
+            "title": "⭐ Final Canônico Estrela — A Esperança",
+            "desc": "A CPJAUR caiu na Dimensão X e todos os Arcanos marcharam unidos contra o Imperador sob a Estrela da Esperança."
+          },
+          "log": "Marcha final dos Arcanos iniciada!"
+        }
+      ]
+    },
+    {
+      "id": "ep_cxd_cpjaur_recua_nexus",
+      "focus": "ordem",
+      "priority": 94,
+      "title": "🌀 [CPJAUR × D.R.A.G.O.N.] Recuo da CPJAUR para o Universo Nexus",
+      "when": {
+        "condenser": {
+          "track": "cpjaur_vs_dragon",
+          "outcome": "cpjaur_recua_nexus"
+        }
+      },
+      "text": "Desgastada pelas suas vitórias, a CPJAUR perde força na Dimensão X e recua suas divisões para o Universo Nexus.",
+      "choices": [
+        {
+          "label": "Consolidar a autonomia da Dimensão X ao lado da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 3
+          },
+          "specialEnding": {
+            "id": "cxd_recuo_cpjaur_nexus",
+            "title": "Dimensão X Livre (Recuo da CPJAUR ao Nexus)",
+            "desc": "A CPJAUR recuou para o Nexus e a Dimensão X conquistou sua liberdade."
+          },
+          "log": "CPJAUR recuou para o Nexus."
+        },
+        {
+          "label": "Fortificar as defesas contra um futuro retorno do Nexus",
+          "scoreDelta": {
+            "ordem": 3,
+            "fenda": 2
+          },
+          "log": "Defesas preparadas para o futuro."
+        }
+      ]
+    },
+    {
+      "id": "ep_cxd_traicao_dragon",
+      "focus": "ordem",
+      "priority": 98,
+      "title": "🗡️ [CPJAUR × D.R.A.G.O.N.] O Judas do Hub — Traição à D.R.A.G.O.N.",
+      "when": {
+        "condenser": {
+          "track": "cpjaur_vs_dragon",
+          "outcome": "traicao_dragon"
+        }
+      },
+      "text": "Você traiu a D.R.A.G.O.N. por dentro e agora lida com as consequências da traição.",
+      "choices": [
+        {
+          "label": "🗡️ Colher o poder da CPJAUR sob o estigma da traição",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "cxd_traicao_dragon_ending",
+            "title": "O Traidor da D.R.A.G.O.N.",
+            "desc": "Sua traição feriu a D.R.A.G.O.N. por dentro e inclinou a balança para a CPJAUR."
+          },
+          "log": "Você assumiu o preço da traição."
+        },
+        {
+          "label": "Sumir pelos continentes longe da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "legado": 2,
+            "ordem": 2
+          },
+          "log": "Você desapareceu após a traição."
+        }
+      ]
+    },
+    {
+      "id": "ep_cxd_dragon_cai",
+      "focus": "ordem",
+      "priority": 94,
+      "title": "🛡️ [CPJAUR × D.R.A.G.O.N.] A Queda da D.R.A.G.O.N.",
+      "when": {
+        "condenser": {
+          "track": "cpjaur_vs_dragon",
+          "outcome": "dragon_cai"
+        }
+      },
+      "text": "A D.R.A.G.O.N. perdeu a guerra na Dimensão X e a CPJAUR consolidou seu domínio.",
+      "choices": [
+        {
+          "label": "🛡️ Governar sob a ordem rígida da CPJAUR",
+          "scoreDelta": {
+            "ordem": 5,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "cxd_queda_dragon_ending",
+            "title": "Domínio Absoluto da CPJAUR (Queda da D.R.A.G.O.N.)",
+            "desc": "A D.R.A.G.O.N. caiu na Dimensão X e a CPJAUR assumiu o controle total."
+          },
+          "log": "Domínio da CPJAUR consolidado."
+        },
+        {
+          "label": "Observar o silêncio da nova ordem",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 2
+          },
+          "log": "Você observou a queda da resistência."
+        }
+      ]
     }
   ]
 }

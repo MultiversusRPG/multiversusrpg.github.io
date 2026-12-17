@@ -205,6 +205,7 @@
     const qMap = getCompletedQuestsMap(state);
     const jewels = getJewelsCount(state);
 
+    if (when.condenser && window.MVLife?.Condenser?.match && !window.MVLife.Condenser.match(when.condenser, state)) return false;
     if (when.jewelsMin != null && jewels < when.jewelsMin) return false;
     const curBounty = Number(state?.endgame?.bounty || 0);
     if (when.bountyMin != null && curBounty < when.bountyMin) return false;

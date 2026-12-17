@@ -6825,6 +6825,921 @@
           "log": "Apoio Rank 5 (General): nenhum segredo do Lobby resta oculto para você (+35% Info, +20% HP, +20% NX)!"
         }
       ]
+    },
+    {
+      "id": "ev_cxd_1_faisca_guerra",
+      "category": "faction",
+      "title": "⚔️ [CPJAUR × D.R.A.G.O.N.] Choque na Fronteira de {LOCAL}",
+      "npcName": "Frente de Batalha",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 5,
+        "cycleMax": 18,
+        "notFlags": [
+          "cxd_faisca_done"
+        ]
+      },
+      "text": "A guerra fria entre CPJAUR e D.R.A.G.O.N. explode em {LOCAL}: uma célula da D.R.A.G.O.N. tenta evacuar um núcleo enquanto blindados da Delta 100 fecham a avenida.",
+      "choices": [
+        {
+          "label": "🐉 Atacar a linha da Delta 100 e garantir a retirada da D.R.A.G.O.N.",
+          "effects": {
+            "atletismo": 6,
+            "vontade": 5,
+            "saude": -5
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "questRewards": {
+            "dragonAdd": 14,
+            "bountyAdd": 300000
+          },
+          "setFlags": [
+            "cxd_faisca_done",
+            "cxd_lado_dragon"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_2_ataque_delta100",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você abriu brecha na Delta 100 e garantiu a retirada da D.R.A.G.O.N.!"
+        },
+        {
+          "label": "🛡️ Ajudar a Delta 100 a cercar e neutralizar a célula da D.R.A.G.O.N.",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 18,
+            "vontade": 4
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "questRewards": {
+            "dragonAdd": -12
+          },
+          "setFlags": [
+            "cxd_faisca_done",
+            "cxd_lado_cpjaur",
+            "cxd_defendeu_delta100"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_3_incursao_hub",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você fechou a rota da D.R.A.G.O.N. junto à Delta 100!"
+        },
+        {
+          "label": "💰 Sabotar os dois lados e saquear os destroços",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 22
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "setFlags": [
+            "cxd_faisca_done",
+            "cxd_oportunista"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_4_espiao_duplo",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você lucrou no meio do fogo cruzado."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_2_ataque_delta100",
+      "category": "continuation",
+      "title": "🐉 [CPJAUR × D.R.A.G.O.N.] Ataque Direto à Base Delta 100",
+      "npcName": "Operação Quebra-Escudo (D.R.A.G.O.N.)",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasAnyFlag": [
+          "cxd_lado_dragon",
+          "dragon_membro"
+        ],
+        "notFlags": [
+          "cxd_delta100_done"
+        ]
+      },
+      "text": "A D.R.A.G.O.N. mira uma base avançada da Delta 100 perto de {LOCAL} para cortar o suprimento da CPJAUR.",
+      "choices": [
+        {
+          "label": "⚔️ Liderar o assalto à Base Delta 100 em combate real!",
+          "questCombat": {
+            "enemy": {
+              "name": "Guarnição Pesada Delta 100",
+              "icon": "🪖",
+              "hp": 225,
+              "pg": 63,
+              "def": 13,
+              "xp": 155,
+              "uni": 34,
+              "skills": [
+                {
+                  "name": "Protocolo Delta 100",
+                  "mult": 1.44,
+                  "aoe": true,
+                  "log": "Clones da Delta 100 cercam o pátio!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 7,
+                "vontade": 6,
+                "unidades": 24
+              },
+              "temp": {
+                "justica": 2
+              },
+              "questRewards": {
+                "dragonAdd": 22,
+                "bountyAdd": 3500000
+              },
+              "setFlags": [
+                "cxd_atacou_delta100",
+                "cxd_delta100_done"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cxd_5_oraculo_sinal",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "Base Delta 100 derrubada! Moral da D.R.A.G.O.N. em alta."
+            }
+          },
+          "log": "Assalto à Base Delta 100 iniciado!"
+        },
+        {
+          "label": "🗡️ [TRAIÇÃO] Vazar o ataque para a CPJAUR e emboscar a D.R.A.G.O.N.!",
+          "effects": {
+            "unidades": 34,
+            "experiencia": 6,
+            "amizade": -15
+          },
+          "temp": {
+            "ambicao": 4,
+            "obsessao": 2
+          },
+          "questRewards": {
+            "dragonAdd": -50
+          },
+          "setFlags": [
+            "cxd_traiu_dragon",
+            "cxd_defendeu_delta100",
+            "cxd_delta100_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_3_incursao_hub",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você traiu a D.R.A.G.O.N. para a CPJAUR!"
+        },
+        {
+          "label": "🔧 Sabotar geradores externos sem combate direto",
+          "effects": {
+            "experiencia": 6,
+            "arcanismo": 5,
+            "unidades": 12
+          },
+          "questRewards": {
+            "dragonAdd": 10
+          },
+          "setFlags": [
+            "cxd_delta100_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_5_oraculo_sinal",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Geradores sabotados em silêncio."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_3_incursao_hub",
+      "category": "continuation",
+      "title": "🛡️ [CPJAUR × D.R.A.G.O.N.] Ofensiva CPJAUR Contra Posto D.R.A.G.O.N.",
+      "npcName": "Comandante da Operação (CPJAUR)",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasAnyFlag": [
+          "cxd_lado_cpjaur",
+          "cpjaur_carreira_ativa",
+          "cxd_traiu_dragon"
+        ],
+        "notFlags": [
+          "cxd_incursao_hub_done"
+        ]
+      },
+      "text": "A CPJAUR localizou um posto avançado de portais da D.R.A.G.O.N. sob {LOCAL} e ordena invadir.",
+      "choices": [
+        {
+          "label": "⚔️ Invadir o posto da D.R.A.G.O.N. em combate real!",
+          "questCombat": {
+            "enemy": {
+              "name": "Guarda de Elite do Posto D.R.A.G.O.N.",
+              "icon": "🐉",
+              "hp": 225,
+              "pg": 63,
+              "def": 13,
+              "xp": 155,
+              "uni": 34,
+              "skills": [
+                {
+                  "name": "Contra-Ataque do Hub",
+                  "mult": 1.44,
+                  "aoe": false,
+                  "log": "Agentes da D.R.A.G.O.N. defendem o portal!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 7,
+                "experiencia": 6,
+                "unidades": 30
+              },
+              "temp": {
+                "ambicao": 3
+              },
+              "questRewards": {
+                "dragonAdd": -35
+              },
+              "setFlags": [
+                "cxd_atacou_dragon",
+                "cxd_incursao_hub_done"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cxd_5_oraculo_sinal",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "Posto da D.R.A.G.O.N. invadido e capturado!"
+            }
+          },
+          "log": "Invasão ao posto da D.R.A.G.O.N. iniciada!"
+        },
+        {
+          "label": "🐉 Virar a casaca no último minuto e defender o posto da D.R.A.G.O.N.!",
+          "effects": {
+            "vontade": 7,
+            "amizade": 6,
+            "saude": -6
+          },
+          "temp": {
+            "justica": 3,
+            "compaixao": 2
+          },
+          "questRewards": {
+            "dragonAdd": 20,
+            "bountyAdd": 2500000
+          },
+          "setFlags": [
+            "cxd_defendeu_hub",
+            "cxd_incursao_hub_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_5_oraculo_sinal",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você defendeu o posto da D.R.A.G.O.N. contra a CPJAUR!"
+        },
+        {
+          "label": "💾 Copiar dados dos dois lados e sumir",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 20
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "cxd_incursao_hub_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_4_espiao_duplo",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você extraiu dados de ambos os lados."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_4_espiao_duplo",
+      "category": "faction",
+      "title": "🕵️ [CPJAUR × D.R.A.G.O.N.] O Espião Entre as Duas Bandeiras",
+      "npcName": "Informante Sem Rosto",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 7,
+        "cycleMax": 22,
+        "notFlags": [
+          "cxd_espiao_done"
+        ]
+      },
+      "text": "Um informante em {LOCAL} oferece senhas da Divisão Gama (CPJAUR) e rotas da Divisão Pirate (D.R.A.G.O.N.).",
+      "choices": [
+        {
+          "label": "🐉 Entregar o espião e as senhas para Data & Hell (D.R.A.G.O.N.)",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 5
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 18
+          },
+          "setFlags": [
+            "cxd_entregou_espiao_dice",
+            "cxd_espiao_done"
+          ],
+          "log": "Data & Hell receberam os códigos da Gama."
+        },
+        {
+          "label": "🗡️ [TRAIÇÃO] Vender as rotas da D.R.A.G.O.N. para a CPJAUR",
+          "effects": {
+            "unidades": 28,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "questRewards": {
+            "dragonAdd": -30
+          },
+          "setFlags": [
+            "cxd_traiu_dragon",
+            "cxd_espiao_done"
+          ],
+          "log": "Rotas da D.R.A.G.O.N. entregues à CPJAUR."
+        },
+        {
+          "label": "🎭 Plantar dados falsos nos dois lados e lucrar",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 18
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "cxd_espiao_done"
+          ],
+          "log": "Você semeou confusão nos dois lados e lucrou."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_5_oraculo_sinal",
+      "category": "continuation",
+      "title": "📡 [CPJAUR × D.R.A.G.O.N.] Guerra de Informação: O Oráculo",
+      "npcName": "Torre de Transmissão Nexus",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 8,
+        "notFlags": [
+          "cxd_oraculo_done"
+        ]
+      },
+      "text": "Repetidores do Oráculo rastreiam agentes e Arcanos em {LOCAL}.",
+      "choices": [
+        {
+          "label": "🐉 Injetar vírus da D.R.A.G.O.N. e derrubar o sinal do Oráculo",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 6,
+            "saude": -5
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 20,
+            "bountyAdd": 1500000
+          },
+          "setFlags": [
+            "cxd_sabotou_oraculo",
+            "cxd_oraculo_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_7_chamado_arcanos",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Sinal do Oráculo derrubado!"
+        },
+        {
+          "label": "🛡️ Blindar o Oráculo e rastrear células da D.R.A.G.O.N.",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 24
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "questRewards": {
+            "dragonAdd": -20
+          },
+          "setFlags": [
+            "cxd_blindou_oraculo",
+            "cxd_oraculo_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_8_batalha_dimensao_x",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Oráculo blindado a favor da CPJAUR."
+        },
+        {
+          "label": "👁️ Baixar arquivos secretos sobre o Imperador e os Arcanos",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 7
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "setFlags": [
+            "cxd_oraculo_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_7_chamado_arcanos",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Arquivos secretos extraídos."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_6_prisioneiros_alpha",
+      "category": "faction",
+      "title": "⛓️ [CPJAUR × D.R.A.G.O.N.] Trem Blindado da Divisão Alpha",
+      "npcName": "Escolta da Divisão Alpha",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 9,
+        "cycleMax": 24,
+        "notFlags": [
+          "cxd_trem_alpha_done"
+        ]
+      },
+      "text": "Um trem blindado da Divisão Alpha cruza {LOCAL} levando prisioneiros da D.R.A.G.O.N. e portadores de poder Arcano.",
+      "choices": [
+        {
+          "label": "⚔️ Interceptar o trem e libertar os prisioneiros!",
+          "questCombat": {
+            "enemy": {
+              "name": "Guarda Blindada do Trem Alpha",
+              "icon": "⛓️",
+              "hp": 235,
+              "pg": 65,
+              "def": 14,
+              "xp": 170,
+              "uni": 36,
+              "skills": [
+                {
+                  "name": "Tranca Alpha",
+                  "mult": 1.46,
+                  "aoe": true,
+                  "log": "Gás e disparos fecham o vagão!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 7,
+                "amizade": 7,
+                "unidades": 22
+              },
+              "temp": {
+                "compaixao": 3,
+                "justica": 2
+              },
+              "questRewards": {
+                "dragonAdd": 24,
+                "bountyAdd": 6000000
+              },
+              "setFlags": [
+                "cxd_libertou_alpha",
+                "cxd_trem_alpha_done"
+              ],
+              "log": "Prisioneiros libertados e aliados à D.R.A.G.O.N.!"
+            }
+          },
+          "log": "Assalto ao trem blindado iniciado!"
+        },
+        {
+          "label": "🛡️ Reforçar a escolta da Alpha (+CPJAUR)",
+          "effects": {
+            "vontade": 6,
+            "unidades": 26
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "questRewards": {
+            "dragonAdd": -18
+          },
+          "setFlags": [
+            "cxd_escoltou_alpha",
+            "cxd_trem_alpha_done"
+          ],
+          "log": "Escolta concluída para a Alpha."
+        },
+        {
+          "label": "Saque rápido no vagão de carga e fuga",
+          "effects": {
+            "unidades": 24,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "cxd_trem_alpha_done"
+          ],
+          "log": "Carga levada em silêncio."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_7_chamado_arcanos",
+      "category": "continuation",
+      "title": "⭐ [CPJAUR × D.R.A.G.O.N.] O Chamado da Estrela: Conselho dos Arcanos",
+      "npcName": "Dumbledore, Aliado & os Arcanos",
+      "weight": 30,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "condenser": {
+          "track": "cpjaur_vs_dragon",
+          "metric": "dragonScore",
+          "min": 30
+        },
+        "notFlags": [
+          "cxd_conselho_arcanos_done"
+        ]
+      },
+      "text": "D.R.A.G.O.N., Dumbledore, o Aliado e os Arcanos se reúnem para destruir a CPJAUR na Dimensão X e marchar contra o Imperador.",
+      "choices": [
+        {
+          "label": "⭐ Unir D.R.A.G.O.N. e Arcanos sob a bandeira da Esperança!",
+          "effects": {
+            "vontade": 8,
+            "amizade": 8,
+            "arcanismo": 6
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 3
+          },
+          "questRewards": {
+            "dragonAdd": 25
+          },
+          "setFlags": [
+            "cxd_alianca_arcanos",
+            "cxd_conselho_arcanos_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_8_batalha_dimensao_x",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Pacto da Estrela selado!"
+        },
+        {
+          "label": "🗡️ [TRAIÇÃO SUPREMA] Vender os Arcanos para a Divisão Ômega!",
+          "effects": {
+            "unidades": 45,
+            "experiencia": 6,
+            "amizade": -20
+          },
+          "temp": {
+            "ambicao": 5,
+            "obsessao": 3
+          },
+          "questRewards": {
+            "dragonAdd": -100
+          },
+          "setFlags": [
+            "cxd_vendeu_arcanos_omega",
+            "cxd_traiu_dragon",
+            "cxd_conselho_arcanos_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_8_batalha_dimensao_x",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você vendeu os Arcanos à Ômega."
+        },
+        {
+          "label": "Focar apenas em expulsar a CPJAUR para o Nexus",
+          "effects": {
+            "experiencia": 7,
+            "vontade": 6
+          },
+          "temp": {
+            "justica": 1
+          },
+          "questRewards": {
+            "dragonAdd": 12
+          },
+          "setFlags": [
+            "cxd_conselho_arcanos_done"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cxd_8_batalha_dimensao_x",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Foco na expulsão da CPJAUR."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_8_batalha_dimensao_x",
+      "category": "continuation",
+      "title": "🔥 [CLÍMAX • CPJAUR × D.R.A.G.O.N.] A Batalha pela Dimensão X",
+      "npcName": "Teatro de Guerra Final",
+      "weight": 34,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 10,
+        "notFlags": [
+          "cxd_batalha_final_done"
+        ]
+      },
+      "text": "O embate decisivo entre CPJAUR e D.R.A.G.O.N. define o destino da Dimensão X.",
+      "choices": [
+        {
+          "label": "⭐ [D.R.A.G.O.N. / Esperança] Invadir a Cidadela Alpha!",
+          "questCombat": {
+            "enemy": {
+              "name": "Comandante Supremo da Cidadela Alpha",
+              "icon": "👑",
+              "hp": 270,
+              "pg": 71,
+              "def": 15,
+              "xp": 220,
+              "uni": 50,
+              "skills": [
+                {
+                  "name": "Ordem da Cidadela",
+                  "mult": 1.5,
+                  "aoe": true,
+                  "log": "Canhões orbitais disparam!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "arcanismo": 8,
+                "vontade": 8,
+                "unidades": 40
+              },
+              "temp": {
+                "justica": 3,
+                "compaixao": 2
+              },
+              "questRewards": {
+                "dragonAdd": 30,
+                "bountyAdd": 15000000
+              },
+              "setFlags": [
+                "cxd_derrubou_cidadela_alpha",
+                "cxd_batalha_final_done"
+              ],
+              "log": "Cidadela Alpha destruída!"
+            }
+          },
+          "log": "Carga contra a Cidadela Alpha!"
+        },
+        {
+          "label": "🛡️ [CPJAUR] Esmagar o Bastião da D.R.A.G.O.N.!",
+          "questCombat": {
+            "enemy": {
+              "name": "Bastião de Generais da D.R.A.G.O.N.",
+              "icon": "🐉",
+              "hp": 270,
+              "pg": 71,
+              "def": 15,
+              "xp": 220,
+              "uni": 50,
+              "skills": [
+                {
+                  "name": "Último Fôlego do Hub",
+                  "mult": 1.5,
+                  "aoe": true,
+                  "log": "Portais disparam em conjunto!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "experiencia": 8,
+                "vontade": 6,
+                "unidades": 48
+              },
+              "temp": {
+                "ambicao": 4
+              },
+              "questRewards": {
+                "dragonAdd": -100
+              },
+              "setFlags": [
+                "cxd_esmagou_resistencia",
+                "cxd_batalha_final_done"
+              ],
+              "log": "Bastião da D.R.A.G.O.N. derrotado!"
+            }
+          },
+          "log": "Ofensiva da CPJAUR contra o Bastião!"
+        },
+        {
+          "label": "🏃 Recuar para poupar forças para o Lobby",
+          "effects": {
+            "saude": 12,
+            "experiencia": 6
+          },
+          "setFlags": [
+            "cxd_batalha_final_done"
+          ],
+          "log": "Você poupou forças para o Lobby."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_10_dilema_civil",
+      "category": "faction",
+      "title": "🔥 [CPJAUR × D.R.A.G.O.N.] Cidade Entre Dois Fogos",
+      "npcName": "Prefeito de {LOCAL}",
+      "weight": 18,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 8,
+        "cycleMax": 24,
+        "notFlags": [
+          "cxd_cidade_sitiada_done"
+        ]
+      },
+      "text": "{LOCAL} está dividida entre a lei marcial da CPJAUR e a evacuação da D.R.A.G.O.N.",
+      "choices": [
+        {
+          "label": "🐉 Evacuar civis pelos portais da D.R.A.G.O.N.",
+          "effects": {
+            "amizade": 7,
+            "vontade": 6,
+            "saude": -5
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 1
+          },
+          "questRewards": {
+            "dragonAdd": 14
+          },
+          "setFlags": [
+            "cxd_protegeu_civis_guerra",
+            "cxd_cidade_sitiada_done"
+          ],
+          "log": "Civis evacuados com apoio da D.R.A.G.O.N.!"
+        },
+        {
+          "label": "🛡️ Apoiar a lei marcial e reativar a energia da CPJAUR",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 16,
+            "vontade": 4
+          },
+          "temp": {
+            "ambicao": 1,
+            "justica": 1
+          },
+          "setFlags": [
+            "cxd_impos_lei_marcial",
+            "cxd_cidade_sitiada_done"
+          ],
+          "log": "Energia restaurada sob lei marcial."
+        },
+        {
+          "label": "💰 Cobrar pedágio VIP nos bloqueios e lucrar",
+          "effects": {
+            "unidades": 24,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "setFlags": [
+            "cxd_cidade_sitiada_done"
+          ],
+          "log": "Você lucrou com a tensão da guerra."
+        }
+      ]
+    },
+    {
+      "id": "ev_cxd_lobby_eco_guerra",
+      "category": "lobby",
+      "title": "⚔️ [Eco da Guerra] Sinais de CPJAUR × D.R.A.G.O.N. em {AREA}",
+      "npcName": "Transmissão da Dimensão X",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 5,
+        "dayMax": 12
+      },
+      "text": "O conflito entre CPJAUR e D.R.A.G.O.N. ressoa em {AREA}.",
+      "choices": [
+        {
+          "label": "🐉 Sintonizar apoio da D.R.A.G.O.N. (+18% HP, +16% NX, +16% Info)",
+          "when": {
+            "condenser": {
+              "track": "cpjaur_vs_dragon",
+              "metric": "dragonScore",
+              "min": 20
+            }
+          },
+          "healHpPct": 18,
+          "healNxPct": 16,
+          "infoGain": 16,
+          "log": "Apoio da D.R.A.G.O.N. recebido em {AREA}!"
+        },
+        {
+          "label": "🛡️ Puxar telemetria da CPJAUR (+26% Info, -10% Exposição, +12% NX)",
+          "when": {
+            "condenser": {
+              "track": "cpjaur_vs_dragon",
+              "metric": "cpjaurScore",
+              "min": 20
+            }
+          },
+          "infoGain": 26,
+          "exposureAdd": -10,
+          "healNxPct": 12,
+          "log": "Telemetria da CPJAUR acessada em {AREA}!"
+        },
+        {
+          "label": "Saque neutro (+12% HP, +12% Info)",
+          "healHpPct": 12,
+          "infoGain": 12,
+          "log": "Saque neutro recolhido em {AREA}."
+        }
+      ]
     }
   ]
 }

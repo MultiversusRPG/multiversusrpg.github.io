@@ -72,8 +72,52 @@ window.MVLife.EventDirector = (() => {
     return 4;
   }
 
+  
+  function evaluateCondenser(state) {
+    const f = { ...(state?._flags || {}), ...(state?.eventDirector?.flags || {}), ...(state?.epilogueV3?.flags || {}) };
+    const comp = state?.quests?.completed || state?.questState?.completed || {};
+    const qIds = Object.keys(comp);
+    const qEndings = new Set(Object.values(comp).map((v) => v?.endingId).filter(Boolean));
+    const dragonPts = Number(state?.endgame?.dragonPts || state?.endgame?.dragonPoints || state?.dragonPoints || 0);
+    const bounty = Number(state?.endgame?.bounty || 0);
+    let dragonScore = Math.min(40, Math.round(dragonPts * 0.4));
+    let cpjaurScore = 0, betrayalScore = 0, arcanosHopeScore = 0;
+    [["dragon_membro",14],["drg_m1_ok",10],["drg_m2_ok",12],["drg_m3_ok",12],["drg_m4_ok",14],["drg_m5_general",18],["drg_orks_derrotados",12],["drg_lobby_sabotado",14],["dragon_sem_lobby_secreto",30],["apoio_dragon_lobby",10],["entregou_carga_dragon",8],["akatsuki_dados_kaiba",12],["odegard_protegido",8],["triplestar_protegidas",8],["cxd_atacou_delta100",18],["cxd_defendeu_hub",16],["cxd_entregou_espiao_dice",14],["cxd_sabotou_oraculo",16],["cxd_libertou_alpha",16],["cxd_alianca_arcanos",24],["cxd_derrubou_cidadela_alpha",28],["cxd_protegeu_civis_guerra",10]].forEach(([k,p]) => { if (f[k]) dragonScore += p; });
+    [["cpjaur_simpatizante",8],["cpjaur_carreira_ativa",12],["cpjaur_casta_zeta",8],["cpjaur_casta_delta",12],["cpjaur_casta_gama",14],["cpjaur_casta_beta",16],["cpjaur_casta_alpha",20],["cpjaur_casta_omega",28],["odegard_capturado_morto",10],["triplestar_sabotador",8],["antony_cisma",8],["cxd_defendeu_delta100",16],["cxd_atacou_dragon",20],["cxd_blindou_oraculo",16],["cxd_escoltou_alpha",14],["cxd_esmagou_resistencia",28],["cxd_impos_lei_marcial",10]].forEach(([k,p]) => { if (f[k]) cpjaurScore += p; });
+    [["traiu_olheiro_dragon",15],["cxd_traiu_dragon",30],["cxd_vendeu_arcanos_omega",35],["dragon_psicose_1",15],["dragon_psicose_2",18]].forEach(([k,p]) => { if (f[k]) betrayalScore += p; });
+    if (f.dragon_membro && (f.cxd_atacou_dragon || f.cpjaur_casta_alpha || f.cpjaur_casta_omega)) betrayalScore += 25;
+    [["cxd_alianca_arcanos",22],["cxd_derrubou_cidadela_alpha",20],["cxd_atacou_delta100",10],["dragon_sem_lobby_secreto",20],["antony_bispo",10],["kirito_asuna_reunidos",10],["ep_coroa_npc_canon",15],["cxd_protegeu_civis_guerra",8]].forEach(([k,p]) => { if (f[k]) arcanosHopeScore += p; });
+    if (qEndings.has("q1_viego_redeem")) { dragonScore += 12; arcanosHopeScore += 18; }
+    if (qEndings.has("q4_tartaro_free")) { dragonScore += 10; arcanosHopeScore += 12; }
+    if (qEndings.has("q6_kidnapped_free") || qIds.includes("q6_kidnapped")) { dragonScore += 8; arcanosHopeScore += 8; }
+    if (qIds.includes("q2_dragon")) { dragonScore += 8; arcanosHopeScore += 8; }
+    if (qEndings.has("q1_cpjaur")) { cpjaurScore += 18; }
+    if (bounty >= 5000000) dragonScore += 8;
+    let outcome = "impasse";
+    if (betrayalScore >= 25) outcome = "traicao_dragon";
+    else if (dragonScore >= 65 && arcanosHopeScore >= 35 && dragonScore >= cpjaurScore + 20) outcome = "estrela_esperanca";
+    else if (dragonScore >= 35 && dragonScore >= cpjaurScore + 10) outcome = "cpjaur_recua_nexus";
+    else if (cpjaurScore >= 35 && cpjaurScore >= dragonScore + 10) outcome = "dragon_cai";
+    return { cpjaur_vs_dragon: { dragonScore, cpjaurScore, betrayalScore, arcanosHopeScore, outcome } };
+  }
+  function matchCondenserRule(rule, state) {
+    if (!rule || typeof rule !== "object") return true;
+    const t = evaluateCondenser(state)[rule.track || "cpjaur_vs_dragon"];
+    if (!t) return false;
+    if (rule.outcome && t.outcome !== rule.outcome) return false;
+    if (Array.isArray(rule.outcomes) && !rule.outcomes.includes(t.outcome)) return false;
+    if (rule.metric) {
+      const v = Number(t[rule.metric] || 0);
+      if (rule.min != null && v < Number(rule.min)) return false;
+      if (rule.max != null && v > Number(rule.max)) return false;
+    }
+    return true;
+  }
+  window.MVLife.Condenser = { evaluate: evaluateCondenser, match: matchCondenserRule };
+
   function checkConditions(state, when, phase) {
     if (!when || typeof when !== "object") return true;
+    if (when.condenser && !matchCondenserRule(when.condenser, state)) return false;
     const ed = ensureState(state);
     const stats = state?.stats || {};
     const temp = state?.temperament || {};

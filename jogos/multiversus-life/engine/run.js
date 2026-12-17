@@ -561,7 +561,7 @@ window.MVLife.Run = (() => {
     const ori = rules.origins.find((o) => o.id === originId) || rules.origins[0];
     const loc = rules.locations.find((l) => l.id === locationId) || rules.locations[0];
     const rollC = Math.random();
-    const totalCycles = rollC < 0.12 ? rnd(12, 14) : (rollC < 0.80 ? rnd(17, 22) : rnd(25, 30));
+    const totalCycles = rollC < 0.12 ? rnd(18, 20) : (rollC < 0.80 ? rnd(22, 26) : rnd(28, 34));
     const totalDays = rnd(7, 14);
     const usedNames = [name || "Viajante"];
 

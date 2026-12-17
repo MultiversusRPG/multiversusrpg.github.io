@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.38 — Expansão #4: D.R.A.G.O.N. (Alinhamento, Missões, Orks, Pele Divina & Sem Lobby)",
+  "version": "Beta v2.10.39 — Calibragem de Ciclos + Condensador Secreto + Expansão #5: CPJAUR × D.R.A.G.O.N.",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.39",
+      "date": "16/12/2026",
+      "title": "Calibragem de Ciclos + Condensador Secreto + Expansão #5: CPJAUR × D.R.A.G.O.N.",
+      "changes": [
+        "Calibrado totalCycles em engine/run.js e adicionado Arc Budget (teto de 3 arcos paralelos) em event-director.js.",
+        "Criado o Condensador de Resultado Secreto (window.MVLife.Condenser) com suporte a when.condenser em eventos e epílogos.",
+        "Adicionados 10 eventos reativos CPJAUR × D.R.A.G.O.N. e 4 epílogos: Final Canônico Estrela (Esperança), Recuo da CPJAUR ao Nexus, Traição à D.R.A.G.O.N. e Queda da D.R.A.G.O.N."
+      ]
+    },
     {
       "id": "v2.10.38",
       "date": "16/12/2026",
