@@ -1935,7 +1935,7 @@ ${RUN.classId ? `<div class="skill-list-item">
                     const _j = window.MVLife?.WarNarrative?.resolveActiveJuice ? window.MVLife.WarNarrative.resolveActiveJuice(sk) : { family: "strike" };
                     return `
                     <button type="button" class="cb-act-btn cb-active-btn juice-${_j.family}" data-rc-skill="${escapeHtml(String(sk.id ?? ""))}">
-                      <div class="cb-act-top"><strong>${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, c))} (${escapeHtml(String(sk.rank || "B"))})</strong><span class="cb-tag cost">${escapeHtml(String(sk.nexusCost ?? "—"))} NX</span></div>
+                      <div class="cb-act-top"><strong>${escapeHtml(window.MVLife.WarNarrative.prettyActionLabel({ activeSkill: sk }, c))} (${escapeHtml(String(sk.rank || "B"))})</strong><span class="cb-tag cost">${escapeHtml(String(window.MVLife?.CombatCore?.getSkillNxCost ? window.MVLife.CombatCore.getSkillNxCost(sk, RUN) : (sk.nexusCost ?? sk.cost ?? 8)))} NX</span></div>
                       <span class="cb-act-desc">${escapeHtml(typeof sk.desc === "string" ? sk.desc : "")}</span>
                     </button>
                   `;

@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.23.0 — Fix Definitivo de Combate (rank.bonusPct + Cliques de Ações Bônus & Joias)",
+  "version": "Beta v2.24.0 — Fix Dossiê, Sincronia da Ficha & NX Real no Combate + Saneamento do Diário",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.24.0",
+      "date": "17/12/2026",
+      "title": "Fix Dossiê, Sincronia da Ficha & NX Real no Combate + Saneamento do Diário",
+      "changes": [
+        "[intel.js] Corrigido ReferenceError (actionBtn -> baseActionButton) ao abrir Dossiês de competidores.",
+        "[combat-core.js / app.js] Custos de NX das habilidades ativas agora consideram descontos de passivas e eliminam '— NX' no combate; Ações Bônus filtradas para as 4 mais aderentes à build.",
+        "[character-sheet.js] Ficha sincronizada com a barra lateral (custos reais de NX, badges de PG/Def/HP/NX nos itens e Level Up unificado com o modal oficial no Lobby).",
+        "[living-world.js] Removida regex corrompida e adicionado saneamento automático para capítulos antigos com letras cortadas no Diário."
+      ]
+    },
     {
       "id": "v2.23.0",
       "date": "17/12/2026",

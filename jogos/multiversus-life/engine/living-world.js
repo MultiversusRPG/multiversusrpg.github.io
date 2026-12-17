@@ -19,14 +19,6 @@ window.MVLife.LivingWorld = (() => {
   function cleanProse(text) {
     return safeSentence(text, 150);
   }
-  function _helperSafeSentence(str, maxLen = 145) {
-    return String(text || "")
-      .replace(/<[^>]+>/g, "")
-      .replace(/(s*[+-]?d+[^)]*)/g, "")
-      .replace(/[[^]]+]/g, "")
-      .replace(/s{2,}/g, " ")
-      .trim();
-  }
 
   const FOCUS_NARRATIVES = {
     equilibrado: {
@@ -333,6 +325,17 @@ window.MVLife.LivingWorld = (() => {
   }
 
   // Modal do Diário — Full Interpretativo (leitura corrida de livro, sem números nem tags)
+  function repairOldDiaryLine(b) {
+    const raw = String(b?.text || "").trim();
+    const looksBroken = /impre\s+ão|encontra\)|Coman\)|\(-\d+\s+Saú\)|procura$|aproximaram$|ain$/i.test(raw) || raw.length < 14;
+    if (looksBroken) {
+      const loc = b?.loc || "Dimensão X";
+      const beat = b?.shortBeat || "atravessar um episódio marcante";
+      return `Em ${loc}, decidi ${beat}.`;
+    }
+    return safeSentence(raw, 180);
+  }
+
   function buildDiaryInnerHtml(state) {
     if (!state) return "";
     const lw = ensureState(state);
@@ -346,7 +349,7 @@ window.MVLife.LivingWorld = (() => {
       ? bioChron.map((b, i) => `
           <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.12);">
             <div style="font-size:11.5px;letter-spacing:.05em;color:#93c5fd;margin-bottom:4px;">CAPÍTULO ${i + 1} • AOS ${b.age} ANOS EM ${String(b.loc || "DIMENSÃO X").toUpperCase()}</div>
-            <p style="margin:0;font-size:14px;line-height:1.7;color:#e2e8f0;font-family:Georgia,serif;">Naquele ano, passei os meses ${b.focusProse}. ${b.text}</p>
+            <p style="margin:0;font-size:14px;line-height:1.7;color:#e2e8f0;font-family:Georgia,serif;">Naquele ano, passei os meses ${b.focusProse}. ${repairOldDiaryLine(b)}</p>
           </div>`).join("")
       : '<p style="font-size:14px;line-height:1.7;color:#94a3b8;font-family:Georgia,serif;font-style:italic;">As primeiras páginas ainda estão frescas. Os próximos anos na Dimensão X logo preencherão este caderno.</p>';
 
@@ -487,7 +490,7 @@ window.MVLife.LivingWorld = (() => {
     if (!lw || (!lw.biography.length && !lw.rumors.length)) return "";
     const bioItems = lw.biography.slice(0, 5).reverse().map((b) =>
       `<div style="font-size:12.5px;color:#e2e8f0;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-family:Georgia,serif;line-height:1.55;">
-        <b style="color:#93c5fd;">Aos ${b.age} anos (${b.loc}):</b> ${b.text}
+        <b style="color:#93c5fd;">Aos ${b.age} anos (${b.loc}):</b> ${repairOldDiaryLine(b)}
       </div>`
     ).join("");
 

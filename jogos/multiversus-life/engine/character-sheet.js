@@ -10,6 +10,7 @@ window.MVLife.CharacterSheet = (() => {
     if (!Number.isFinite(Number(state.lobbyLevel)) || state.lobbyLevel < 1) state.lobbyLevel = 1;
     if (!Number.isFinite(Number(state.lobbyXp)) || state.lobbyXp < 0) state.lobbyXp = 0;
     if (!Number.isFinite(Number(state.pendingLevelUps)) || state.pendingLevelUps < 0) state.pendingLevelUps = 0;
+    state.lobbyXpNext = xpNeededForLevel(state.lobbyLevel);
   }
 
   // Concede XP real na mesma curva do PvE, funcionando fora e dentro do Lobby
@@ -22,6 +23,7 @@ window.MVLife.CharacterSheet = (() => {
       state.lobbyXp -= xpNeededForLevel(state.lobbyLevel);
       state.lobbyLevel += 1;
       state.pendingLevelUps += 1;
+      state.lobbyXpNext = xpNeededForLevel(state.lobbyLevel);
       gained += 1;
     }
     if (gained > 0) {
@@ -157,7 +159,7 @@ window.MVLife.CharacterSheet = (() => {
     const items = state.acquiredItems || f?.items || [];
     const actives = state.acquiredActives || f?.actives || [];
     const passives = state.acquiredPassives || f?.passives || [];
-    const getNxCost = (sk) => window.MVLife?.CombatCore?.getSkillNxCost ? window.MVLife.CombatCore.getSkillNxCost(sk) : (sk.cost || 8);
+    const getNxCost = (sk) => window.MVLife?.CombatCore?.getSkillNxCost ? window.MVLife.CombatCore.getSkillNxCost(sk, state) : (sk.nexusCost || sk.cost || 8);
 
     const statBar = (label, val, color, max = 120) => {
       const pct = Math.min(100, Math.round(((Number(val) || 0) / max) * 100));
@@ -170,11 +172,20 @@ window.MVLife.CharacterSheet = (() => {
     const temps = state.temperament || {};
     const tempPill = (icon, name, val, color) => `<div style="background:rgba(15,23,42,0.7);border:1px solid ${color}44;border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;font-size:11.5px;"><span>${icon} ${name}</span><b style="color:${color};">${val || 0}</b></div>`;
 
+    const badge = (txt, bg, col) => `<span style="font-size:10px;padding:1px 6px;border-radius:6px;background:${bg};color:${col};font-weight:700;">${txt}</span>`;
     const itemsHtml = items.length
-      ? items.map((it) => `<div style="padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.68);border:1px solid rgba(148,163,184,0.2);margin-bottom:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;"><b style="color:#f8fafc;">${it.icon || "🎒"} ${it.name}</b><span style="font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(250,204,21,0.16);color:#fde68a;">${it.rarity || it.rank || "B"}</span></div>
-          ${it.desc || it.effectText ? `<div style="font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.4;">${it.desc || it.effectText}</div>` : ""}
-        </div>`).join("")
+      ? items.map((it) => {
+          const pills = [];
+          if (Number(it.pgBonus ?? it.pg) > 0) pills.push(badge(`+${Number(it.pgBonus ?? it.pg)} PG`, "rgba(250,204,21,0.16)", "#fde68a"));
+          if (Number(it.defBonus ?? it.def) > 0) pills.push(badge(`+${Number(it.defBonus ?? it.def)} Def`, "rgba(56,189,248,0.16)", "#7dd3fc"));
+          if (Number(it.hpBonus ?? it.hp) > 0) pills.push(badge(`+${Number(it.hpBonus ?? it.hp)} HP`, "rgba(34,197,94,0.16)", "#86efac"));
+          if (Number(it.nxBonus ?? it.nx) > 0) pills.push(badge(`+${Number(it.nxBonus ?? it.nx)} NX`, "rgba(192,132,252,0.16)", "#d8b4fe"));
+          return `<div style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;"><b style="color:#f8fafc;">${it.icon || "🎒"} ${it.name}</b><span style="font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(250,204,21,0.16);color:#fde68a;">${it.rarity || it.rank || "B"}</span></div>
+            ${pills.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">${pills.join("")}</div>` : ""}
+            ${it.effectText ? `<div style="font-size:11px;color:#7dd3fc;margin-top:4px;line-height:1.4;">✨ ${it.effectText}</div>` : (it.desc ? `<div style="font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.4;">${it.desc}</div>` : "")}
+          </div>`;
+        }).join("")
       : '<div style="font-size:12px;color:#64748b;">Nenhum item equipado ainda.</div>';
 
     const activesHtml = actives.length
@@ -338,6 +349,12 @@ window.MVLife.CharacterSheet = (() => {
     });
 
     modal.querySelector("#cs-toggle-lvlup")?.addEventListener("click", () => {
+      const officialBtn = document.getElementById("btn-open-levelup") || document.getElementById("btn-open-lvlup");
+      if (state.phase !== "cycles" && officialBtn) {
+        modal.remove();
+        officialBtn.click();
+        return;
+      }
       const box = modal.querySelector("#cs-lvlup-panel");
       if (box) box.style.display = box.style.display === "none" ? "block" : "none";
     });
@@ -349,6 +366,7 @@ window.MVLife.CharacterSheet = (() => {
       window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
       modal.remove();
       openSheetModal(state, "sheet");
+      window.MVLife?.LivingWorld?.syncDiaryButton?.(state);
     });
 
     modal.querySelector("#cs-btn-photo-url")?.addEventListener("click", () => {

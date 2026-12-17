@@ -592,9 +592,9 @@ window.MVLife.Intel = (() => {
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        ${actionBtn("spy", "👁️", "Espionar Base", "Mapeia defesas e eleva leitura", "")}
-        ${actionBtn("raid", "💥", "Atacar Base", "Invade o refúgio para enfraquecer", "btn-danger")}
-        ${actionBtn("mercs", "🪙", "Mercenários", "Contrata pressão indireta sobre a base", "")}
+        ${baseActionButton("spy", "👁️", "Espionar Base", "Mapeia defesas e eleva leitura", "")}
+        ${baseActionButton("raid", "💥", "Atacar Base", "Invade o refúgio para enfraquecer", "btn-danger")}
+        ${baseActionButton("mercs", "🪙", "Mercenários", "Contrata pressão indireta sobre a base", "")}
       </div>
 
       <button type="button" class="btn" id="btn-close-dossier" style="width:100%;">Fechar Dossiê</button>

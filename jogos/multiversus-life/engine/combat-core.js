@@ -3,16 +3,31 @@ window.MVLife = window.MVLife || {};
 window.MVLife.CombatCore = (() => {
   const DEFAULT_ATTR_KEYS = ["corpo", "coordenacao", "sentidos", "mente", "charme", "comando", "poder"];
 
-  function getSkillNxCost(skill) {
+  function getSkillNxCost(skill, stateOrFighter = null) {
     if (!skill || typeof skill !== "object") return 8;
-    const raw = Number(skill.cost ?? skill.nxCost ?? skill.nexusCost);
-    if (Number.isFinite(raw) && raw > 0) return Math.round(raw);
-    const rk = String(skill.rank || skill.rarity || "B").toUpperCase();
-    if (rk === "MV" || rk === "SS") return 16;
-    if (rk === "S+" || rk === "S") return 14;
-    if (rk === "A+" || rk === "A") return 11;
-    if (rk === "B+" || rk === "B") return 8;
-    return 6;
+    const raw = Number(skill.nexusCost ?? skill.cost ?? skill.nxCost);
+    let base = 8;
+    if (Number.isFinite(raw) && raw > 0) {
+      base = Math.round(raw);
+    } else {
+      const rk = String(skill.rank || skill.rarity || "B").toUpperCase();
+      if (rk === "MV" || rk === "SS") base = 16;
+      else if (rk === "S+" || rk === "S") base = 14;
+      else if (rk === "A+" || rk === "A") base = 11;
+      else if (rk === "B+" || rk === "B") base = 8;
+      else base = 6;
+    }
+    // Aplica descontos reais de passivas (ex: Netrunner da Fenda -2 NX, Fluxo da Zona -2 NX)
+    const passives = stateOrFighter?.acquiredPassives || stateOrFighter?.fighter?.passives || stateOrFighter?.passives || [];
+    let discount = 0;
+    if (Array.isArray(passives)) {
+      passives.forEach((ps) => {
+        const txt = String((ps?.desc || "") + " " + (ps?.effectText || "") + " " + (ps?.name || "")).toLowerCase();
+        const m = txt.match(/-(d+)s*(?:custo des*)?nx/);
+        if (m) discount += Number(m[1]) || 0;
+      });
+    }
+    return Math.max(1, base - discount);
   }
 
   // Garante que qualquer lutador (Player, Rival, Nêmesis, Boss de Quest) tenha ficha completa
@@ -47,7 +62,9 @@ window.MVLife.CombatCore = (() => {
     if (!Array.isArray(f.actives)) f.actives = [];
     f.actives.forEach((sk) => {
       if (sk && typeof sk === "object") {
-        sk.cost = getSkillNxCost(sk);
+        const _nx = getSkillNxCost(sk, f);
+        sk.cost = _nx;
+        sk.nexusCost = _nx;
         if (!sk.attr) sk.attr = "poder";
         if (!Number.isFinite(Number(sk.bonusPg))) sk.bonusPg = 18;
       }
@@ -191,7 +208,19 @@ window.MVLife.CombatCore = (() => {
   }
 
   function getAvailableBonusActions(run) {
-    return BONUS_ACTIONS.filter((a) => !a.isUnlocked || a.isUnlocked(run));
+    const unlocked = BONUS_ACTIONS.filter((a) => !a.isUnlocked || a.isUnlocked(run));
+    if (unlocked.length <= 4) return unlocked;
+    const s = run?.stats || {};
+    const cls = String(run?.classId || "").toLowerCase();
+    const score = (a) => {
+      if (a.id === "core_second_wind") return 999;
+      if (a.id === "core_tactical_read") return (cls === "estrategista" ? 60 : 0) + Number(s.experiencia || 0);
+      if (a.id === "core_nexus_surge") return (cls === "arcanista" ? 60 : 0) + Number(s.arcanismo || 0);
+      if (a.id === "core_guard_break") return (["berserker", "vanguarda"].includes(cls) ? 60 : 0) + Number(s.atletismo || 0);
+      if (a.id === "core_mind_pressure") return (cls === "diplomata" ? 60 : 0) + Math.max(Number(s.vontade || 0), Number(s.amizade || 0));
+      return 50;
+    };
+    return unlocked.slice().sort((a, b) => score(b) - score(a)).slice(0, 4);
   }
 
   function executeBonusAction(combat, run, actionId) {
