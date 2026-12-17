@@ -3848,7 +3848,7 @@ document.addEventListener("click", (e) => {
   }
   if (res) {
     window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
-    if (res.ok && Array.isArray(c.log)) c.log.push("💎 " + res.msg);
-    if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();
-  }
-});
+    if (res.ok && Array.isArray(c.log) && !c.log[c.log.length - 1]?.includes(res.msg)) c.log.push("💎 " + res.msg);
+        try { window.MVLife?.Run?.saveRun?.(RUN); } catch (_) {}
+        if (typeof renderRunStage === "function") renderRunStage();
+      });

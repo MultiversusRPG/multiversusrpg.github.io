@@ -2336,6 +2336,22 @@ window.MVLife.Run = (() => {
 
 
   function exploreZoneFinite(state) {
+    // _REALITY_EXPLORE_SAFE: garante sincronia entre currentAreaId/currentZone e zoneExplorations
+    if (state && Array.isArray(state.mapAreas) && state.mapAreas.length) {
+      const matchedArea = state.mapAreas.find((a) => a && (a.id === state.currentAreaId || a.name === state.currentZone));
+      if (matchedArea) {
+        state.currentAreaId = matchedArea.id;
+        state.currentZone = matchedArea.name;
+      }
+      state.zoneExplorations = state.zoneExplorations || {};
+      if (state.zoneExplorations[state.currentZone] == null) {
+        state.zoneExplorations[state.currentZone] = 2;
+      }
+      if (state.zoneExplorations[state.currentZone] <= 0) {
+        window.MVLife?.Epilogue?.showToast?.("🧭 Você já explorou todas as cenas desta área (" + state.currentZone + ").", false);
+        return state;
+      }
+    }
     const res = window.MVLife?.Bonds?.executeUniverseExploration ? window.MVLife.Bonds.executeUniverseExploration(state) : { ok: false, msg: "Indisponível" };
     if (!res.ok) {
       pushChron(state, "⚠ " + res.msg, ["Setor Esgotado"]);

@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.47 — Rebalanceamento do Funil de Eventos, Reativos & Caçada CPJAUR",
+  "version": "Beta v2.10.48 — Joia da Realidade em Combate & Explorar em Áreas Trocadas",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.48",
+      "date": "17/12/2026",
+      "title": "Joia da Realidade em Combate & Explorar em Áreas Trocadas",
+      "changes": [
+        "[endgame.js] Mudança de Realidade (Joia do Desejo) agora reduz diretamente Def (-25%) e PG (-12%) do inimigo em combate com atualização imediata da UI.",
+        "[endgame.js / run.js] Trocar Área agora reseta explorações disponíveis (zoneExplorations) e sincroniza currentAreaId/currentZone para o botão Explorar funcionar na hora."
+      ]
+    },
     {
       "id": "v2.10.47",
       "date": "17/12/2026",

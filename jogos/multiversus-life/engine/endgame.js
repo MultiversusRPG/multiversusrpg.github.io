@@ -1103,20 +1103,37 @@ window.MVLife.Endgame = (() => {
     if (!combat) return { ok: false, msg: "Combate indisponível para Mudança de Realidade." };
     const tKey = String(combat.turn ?? 0);
     combat._realityShiftTurn = combat._realityShiftTurn || {};
-    if (combat._realityShiftTurn[tKey]) {
+    if (combat._realityShiftTurn[tKey] || combat.usedRealityShiftTurn === combat.turn) {
       return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
     }
     combat._realityShiftTurn[tKey] = true;
+    combat.usedRealityShiftTurn = combat.turn;
     combat.pendingEnemyArrow = -1;
-    combat.pendingEnemyDefMult = 0.8;
-    const foe = combat.enemy || combat.target;
-    if (foe && typeof foe === "object") {
-      foe.debuffArrow = (Number(foe.debuffArrow) || 0) - 1;
-      if (foe.defense != null) foe.defense = Math.max(0, Math.round(Number(foe.defense) * 0.8));
+    combat.pendingEnemyDefMult = 0.75;
+    combat.pendingEnemyDmgMult = 0.85;
+
+    const foes = [];
+    if (combat.enemy && typeof combat.enemy === "object") foes.push(combat.enemy);
+    if (combat.target && typeof combat.target === "object" && !foes.includes(combat.target)) foes.push(combat.target);
+    if (combat.foe && typeof combat.foe === "object" && !foes.includes(combat.foe)) foes.push(combat.foe);
+    if (Array.isArray(combat.enemies)) {
+      combat.enemies.forEach((f) => { if (f && f.hp > 0 && !foes.includes(f)) foes.push(f); });
     }
+
+    let affectedName = "inimigo";
+    foes.forEach((foe) => {
+      affectedName = foe.name || affectedName;
+      foe.debuffArrow = (Number(foe.debuffArrow) || 0) - 1;
+      if (foe.def != null) foe.def = Math.max(0, Math.round(Number(foe.def) * 0.75));
+      if (foe.defense != null) foe.defense = Math.max(0, Math.round(Number(foe.defense) * 0.75));
+      if (foe.pg != null) foe.pg = Math.max(5, Math.round(Number(foe.pg) * 0.88));
+      foe.realityDebuffedTurn = combat.turn;
+    });
+
     combat.log = combat.log || [];
-    combat.log.push("🌟 [Mudança de Realidade] O tecido da área dobrou (-1▼ de postura e -20% Def no rival nesta rodada)!");
-    return { ok: true, msg: "Mudança de Realidade aplicada: -1▼ de postura e -20% Def no rival nesta rodada!" };
+    const msg = `🌟 [Mudança de Realidade] A realidade dobrou ao redor de ${affectedName}: -25% Def, -12% PG e -1▼ de postura!`;
+    combat.log.push(msg);
+    return { ok: true, msg };
   }
   function useEnergyFreeTeleport(state, allAreasCatalog = []) {
     const lk = _checkAndMarkDaily(state, "energy_tp");
@@ -1157,7 +1174,13 @@ window.MVLife.Endgame = (() => {
       state.exploredZones = state.exploredZones.filter((z) => z !== oldArea.name && z !== map[curIdx].name);
     }
     state.currentAreaId = map[curIdx].id;
+    state.areaId = map[curIdx].id;
     state.currentZone = map[curIdx].name;
+    state.zoneExplorations = state.zoneExplorations || {};
+    state.zoneExplorations[map[curIdx].name] = 2;
+    if (state.zoneEventsSeen && typeof state.zoneEventsSeen === "object") {
+      delete state.zoneEventsSeen[map[curIdx].name];
+    }
     return {
       ok: true,
       oldName: oldArea.name,
