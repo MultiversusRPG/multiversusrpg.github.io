@@ -1502,6 +1502,134 @@
           "log": "Nos arquivos da Gama, seu caso foi arquivado como encerrado — enquanto você sorri longe de todos os radares."
         }
       ]
+    },
+    {
+      "id": "ep_dragon_sem_lobby_secreto",
+      "focus": "fenda",
+      "priority": 120,
+      "title": "🐉 [FINAL SECRETO • SS/MV] Sem Lobby — O Experimento Impedido",
+      "when": {
+        "hasFlags": [
+          "dragon_sem_lobby_secreto"
+        ]
+      },
+      "text": "Ao matar o Pele Divina sozinho na câmara sob a Fissura Principal, você alcançou o que nem o Aliado nem Dumbledore julgaram possível: o núcleo do novo Experimento Lobby foi destruído antes de engolir outra geração de vítimas, e os Orks controlados pela CPJAUR perderam o sinal de comando.",
+      "choices": [
+        {
+          "label": "✨ Assumir seu lugar na história como o Agente que encerrou o Lobby antes dele nascer",
+          "scoreDelta": {
+            "fenda": 6,
+            "ordem": 5,
+            "legado": 6
+          },
+          "specialEnding": {
+            "id": "dragon_final_secreto_sem_lobby",
+            "title": "Sem Lobby (Final Secreto D.R.A.G.O.N.)",
+            "desc": "Com Potencial de escala máxima e coragem absoluta, você derrotou um Pele Divina sozinho e estilhaçou o retorno do Experimento Lobby na Fissura Principal. Milhares de almas jamais foram puxadas para a arena — e seu nome entrou para os arquivos eternos da D.R.A.G.O.N. como a maior vitória silenciosa da Dimensão X."
+          },
+          "log": "O céu da Fissura Principal permaneceu limpo: graças a você, o Experimento Lobby nunca se completou."
+        }
+      ]
+    },
+    {
+      "id": "ep_dragon_prisao_bad",
+      "focus": "ordem",
+      "priority": 999,
+      "title": "⛓️ [BAD ENDING] Cela de Contenção Absoluta da D.R.A.G.O.N.",
+      "when": {
+        "hasFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Suas escolhas psicóticas durante as missões não foram esquecidas. Sem direito a família, glória ou outros epílogos, você desperta dentro de uma cela selada no Segundo Nexus, vigiado 24 horas pela Divisão Dice e pelos Comandantes da D.R.A.G.O.N.",
+      "choices": [
+        {
+          "label": "⛓️ Aceitar a sentença perpétua na Prisão da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "ordem": 1
+          },
+          "specialEnding": {
+            "id": "dragon_bad_ending_prisao",
+            "title": "Prisioneiro da D.R.A.G.O.N. (Bad Ending)",
+            "desc": "Você entrou na D.R.A.G.O.N. para proteger pessoas, mas sucumbiu à própria crueldade. A organização que lhe deu um lar precisou trancá-lo para sempre no Segundo Nexus — encerrando sua história atrás de selos eternos."
+          },
+          "log": "As luzes da cela se apagam. Todos os outros caminhos na Dimensão X foram encerrados."
+        }
+      ]
+    },
+    {
+      "id": "ep_dragon_general_hub",
+      "focus": "ordem",
+      "priority": 88,
+      "title": "🐉 [D.R.A.G.O.N.] Pilar do Hub (Comandante / General)",
+      "when": {
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 70,
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "dragon_sem_lobby_secreto"
+        ]
+      },
+      "text": "Sua patente elevada na D.R.A.G.O.N. e sua atuação infiltrada no Experimento consolidaram você como uma das peças centrais ao lado de Dumbledore, Kaiba, Maioral e do Aliado.",
+      "choices": [
+        {
+          "label": "Assumir o comando de novas divisões do Hub e proteger transcritos pelo mundo",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 3
+          },
+          "specialEnding": {
+            "id": "dragon_pilar_hub",
+            "title": "General do Hub (D.R.A.G.O.N.)",
+            "desc": "Subindo de Cadete a General através de missões reais e coragem no Lobby, você se tornou o escudo que equilibra a Dimensão X contra a CPJAUR."
+          },
+          "log": "Sob sua liderança, o Hub salvou e integrou gerações inteiras de novos transcritos."
+        },
+        {
+          "label": "Atuar apenas como mentor de novos Cadetes e aproveitar a paz conquistada",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 3
+          },
+          "log": "Os novatos do Hub crescem ouvindo suas lições sobre alinhamento e sobrevivência."
+        }
+      ]
+    },
+    {
+      "id": "ep_dragon_agente_campo",
+      "focus": "legado",
+      "priority": 78,
+      "title": "🐉 [D.R.A.G.O.N.] Veterano do Departamento",
+      "when": {
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "dragon_sem_lobby_secreto"
+        ]
+      },
+      "text": "De volta aos corredores movimentados do Hub após a Guerra, sua ficha na Divisão Dice ostenta missões cumpridas e vidas salvas sem perder sua humanidade.",
+      "choices": [
+        {
+          "label": "Continuar aceitando contratos da D.R.A.G.O.N. pelos continentes",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 3
+          },
+          "log": "Sempre que um transcrito precisa de resgate, o portal do Hub se abre para você."
+        },
+        {
+          "label": "Pendurar o distintivo do Hub e construir sua vida civil em paz",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Dumbledore agradeceu seus serviços e deixou o portal aberto caso algum dia precise de ajuda."
+        }
+      ]
     }
   ]
 }

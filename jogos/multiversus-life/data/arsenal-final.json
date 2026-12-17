@@ -815,6 +815,53 @@
           }
         }
       }
+    },
+    {
+      "id": "pas_dragon_agente_hub",
+      "name": "Credencial do Hub (Agente D.R.A.G.O.N.)",
+      "icon": "🐉",
+      "rank": "A",
+      "universe": "D.R.A.G.O.N. • The Hub",
+      "hp": 18,
+      "nx": 14,
+      "tag": "tatico",
+      "rpText": "Membro oficial da D.R.A.G.O.N. com acesso aos portais do Hub, suporte da Divisão Dice e cobertura tática em campo.",
+      "rpDesc": "Membro oficial da D.R.A.G.O.N. com acesso aos portais do Hub, suporte da Divisão Dice e cobertura tática em campo.",
+      "effectText": "✨ +4 Unidades/ciclo, +15% Info no Lobby e +15% regeneração no descanso.",
+      "desc": "Treinamento e suporte institucional da D.R.A.G.O.N. (+18 HP, +14 NX).",
+      "hooks": {
+        "life": {
+          "cycleUnits": 4
+        },
+        "war": {
+          "infoGainBonus": 0.15,
+          "regenMult": 1.15
+        }
+      }
+    },
+    {
+      "id": "pas_dragon_infiltrado_lobby",
+      "name": "Protocolo Infiltrado (Contra-Experimento)",
+      "icon": "🕵️",
+      "rank": "S",
+      "universe": "D.R.A.G.O.N. • Infiltração",
+      "pg": 12,
+      "def": 8,
+      "nx": 18,
+      "tag": "tatico",
+      "rpText": "Você entrou no Lobby sabendo da farsa dos Orks da Fissura e já adulterou os parâmetros internos antes do Dia 1.",
+      "rpDesc": "Você entrou no Lobby sabendo da farsa dos Orks da Fissura e já adulterou os parâmetros internos antes do Dia 1.",
+      "effectText": "✨ +20% Info no Lobby, -15% Exposição noturna e +5 Def fixa em combate.",
+      "desc": "Vantagem estratégica de agente infiltrado no Experimento Lobby (+12 PG, +8 Def, +18 NX).",
+      "hooks": {
+        "war": {
+          "infoGainBonus": 0.2,
+          "nightExposureMod": -0.15
+        },
+        "combat": {
+          "defFlat": 5
+        }
+      }
     }
   ],
   "freeActions": [

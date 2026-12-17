@@ -5679,6 +5679,1152 @@
           "log": "Seu corpo quase cedeu sob a pressão dourada (-32 Saúde). O Avatar desapareceu deixando uma sentença: 'Nos veremos no fim.'"
         }
       ]
+    },
+    {
+      "id": "ev_drg_align_1_caravana",
+      "category": "basic",
+      "title": "Comboio de Transcritos Feridos em {LOCAL}",
+      "npcName": "Comboio Civil",
+      "weight": 18,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 1,
+        "cycleMax": 6,
+        "notFlags": [
+          "dragon_membro"
+        ]
+      },
+      "text": "Nos limites de {LOCAL}, um comboio de transcritos recém-chegados tombou sob ataque de saqueadores. Um observador discreto num telhado próximo anota silenciosamente quem ajuda e quem lucra com a desgraça.",
+      "choices": [
+        {
+          "label": "🛡️ [Bom] Proteger os feridos e escoltar o comboio até um abrigo seguro (-5 Saúde)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 5,
+            "saude": -5
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 2
+          },
+          "setFlags": [
+            "align_good_1"
+          ],
+          "log": "Você salvou o comboio sem pedir nada em troca. Lá do telhado, o observador fez uma marca positiva no seu dossiê."
+        },
+        {
+          "label": "⚖️ [Neutro] Ajudar apenas a levantar a carroça em troca de pagamento justo",
+          "effects": {
+            "unidades": 10,
+            "experiencia": 4
+          },
+          "log": "Serviço prestado, moeda paga — sem heroísmo nem crueldade."
+        },
+        {
+          "label": "🩸 [Mau] Aproveitar o pânico para saquear os pertences dos feridos",
+          "effects": {
+            "unidades": 18,
+            "atletismo": 4
+          },
+          "temp": {
+            "ambicao": 3,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "align_evil_1"
+          ],
+          "log": "Você saiu com os bolsos cheios enquanto os feridos gritavam atrás de você."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_align_2_refem",
+      "category": "basic",
+      "title": "Beco Sem Saída em {LOCAL}",
+      "npcName": "Cidadão Encurralado",
+      "weight": 18,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 7,
+        "notFlags": [
+          "dragon_membro"
+        ]
+      },
+      "text": "Três mercenários ilegais cobram 'taxa de existência' de um recém-desperto assustado num beco de {LOCAL}. Ninguém da guarda vai chegar a tempo.",
+      "choices": [
+        {
+          "label": "🛡️ [Bom] Intervir na frente do alvo e expulsar os mercenários",
+          "effects": {
+            "atletismo": 5,
+            "vontade": 6,
+            "amizade": 4
+          },
+          "temp": {
+            "justica": 3,
+            "compaixao": 2
+          },
+          "setFlags": [
+            "align_good_2"
+          ],
+          "log": "Os mercenários recuaram e a notícia da sua intervenção correu pelos canais subterrâneos."
+        },
+        {
+          "label": "⚖️ [Neutro] Negociar para que eles peguem só metade e deixem o rapaz ir",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 3
+          },
+          "log": "Você evitou sangue sem arriscar o próprio pescoço."
+        },
+        {
+          "label": "🩸 [Mau] Derrubar os mercenários — e tomar o dinheiro da vítima também",
+          "effects": {
+            "atletismo": 5,
+            "unidades": 16
+          },
+          "temp": {
+            "ambicao": 3,
+            "obsessao": 2
+          },
+          "setFlags": [
+            "align_evil_2"
+          ],
+          "log": "Você deixou claro que, nesse beco, o predador maior era você."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_align_3_remedio",
+      "category": "basic",
+      "title": "Lote de Remédios Sob Racionamento",
+      "npcName": "Clínica Popular",
+      "weight": 17,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 8,
+        "notFlags": [
+          "dragon_membro"
+        ]
+      },
+      "text": "Uma caixa de soro Nexus médico caiu de um transporte em {LOCAL}. A clínica popular do bairro precisa desesperadamente dele, mas um atravessador oferece o triplo no mercado negro.",
+      "choices": [
+        {
+          "label": "🛡️ [Bom] Entregar a caixa inteira à clínica popular gratuitamente",
+          "effects": {
+            "amizade": 7,
+            "vontade": 5
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 2
+          },
+          "setFlags": [
+            "align_good_3"
+          ],
+          "log": "Os médicos agradeceram em lágrimas — e um agente infiltrado da D.R.A.G.O.N. anotou seu nome."
+        },
+        {
+          "label": "⚖️ [Neutro] Devolver a caixa ao posto de achados e receber a taxa padrão",
+          "effects": {
+            "unidades": 10,
+            "experiencia": 4
+          },
+          "log": "Tudo entregue conforme o protocolo, sem envolvimento emocional."
+        },
+        {
+          "label": "🩸 [Mau] Vender o soro no mercado negro pelo triplo do preço",
+          "effects": {
+            "unidades": 22,
+            "experiencia": 4
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "setFlags": [
+            "align_evil_3"
+          ],
+          "log": "Lucro pesado enquanto a fila na clínica continuava crescendo."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_align_4_julgamento",
+      "category": "basic",
+      "title": "O Transcrito Acusado Sem Provas",
+      "npcName": "Multidão Furiosa",
+      "weight": 17,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 8,
+        "notFlags": [
+          "dragon_membro"
+        ]
+      },
+      "text": "Em {LOCAL}, uma multidão acusa um transcrito estrangeiro de ter causado um blecaute no distrito e prepara um linchamento.",
+      "choices": [
+        {
+          "label": "🛡️ [Bom] Defender o acusado e acalmar a multidão até provar a inocência dele",
+          "effects": {
+            "vontade": 6,
+            "amizade": 6
+          },
+          "temp": {
+            "justica": 3,
+            "compaixao": 2
+          },
+          "setFlags": [
+            "align_good_4"
+          ],
+          "log": "Você salvou uma vida inocente — o perfil exato que os recrutadores da D.R.A.G.O.N. procuram."
+        },
+        {
+          "label": "⚖️ [Neutro] Chamar a patrulha local e sair de perto antes da confusão",
+          "effects": {
+            "experiencia": 5,
+            "saude": 4
+          },
+          "log": "Você fez o mínimo razoável sem virar alvo."
+        },
+        {
+          "label": "🩸 [Mau] Incitar a multidão para distrair a guarda e saquear uma loja próxima",
+          "effects": {
+            "unidades": 18,
+            "experiencia": 5
+          },
+          "temp": {
+            "obsessao": 2,
+            "ambicao": 3
+          },
+          "setFlags": [
+            "align_evil_4"
+          ],
+          "log": "O caos cobriu seu furto — mas qualquer chance de confiança moral evaporou."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_recrutamento_spawn",
+      "category": "faction",
+      "title": "🐉 [Spawn D.R.A.G.O.N.] O Convite do Departamento",
+      "npcName": "Emissário da Divisão God (D.R.A.G.O.N.)",
+      "weight": 30,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 13,
+        "tempMin": {
+          "compaixao": 2
+        },
+        "notFlags": [
+          "dragon_membro",
+          "dragon_recusado",
+          "cpjaur_casta_alpha",
+          "cpjaur_casta_omega",
+          "cyberpsicopata"
+        ]
+      },
+      "text": "Após acompanhar suas escolhas em {LOCAL}, um emissário discreto da Divisão God apresenta o selo da D.R.A.G.O.N.: 'Não recrutamos no primeiro dia porque poder sem caráter vira só mais uma CPJAUR. Seu alinhamento provou que você protege pessoas. Quer entrar no Hub como Cadete da D.R.A.G.O.N.?'",
+      "choices": [
+        {
+          "label": "🐉 Aceitar o recrutamento canônico e ingressar no Hub da D.R.A.G.O.N. (Rank 1: Cadete)",
+          "effects": {
+            "vontade": 6,
+            "amizade": 6,
+            "unidades": 12
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "questRewards": {
+            "dragonAdd": 12
+          },
+          "grantPassive": "pas_dragon_agente_hub",
+          "setFlags": [
+            "dragon_membro",
+            "dragon_rank_1"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_drg_lore_dumbledore_orks",
+            "phase": "life",
+            "delayMin": 3,
+            "delayMax": 5
+          },
+          "log": "Bem-vindo à D.R.A.G.O.N.! O portal do Hub se abriu para você — agora missões, rankings e apoios no Lobby estão desbloqueados!"
+        },
+        {
+          "label": "Recusar o vínculo formal e continuar independente",
+          "effects": {
+            "vontade": 5,
+            "experiencia": 4
+          },
+          "setFlags": [
+            "dragon_recusado"
+          ],
+          "log": "O emissário respeitou sua escolha e encerrou o canal."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_missao_1_resgate",
+      "category": "faction",
+      "title": "🐉 [Missão D.R.A.G.O.N. • Cadete] Extração de Transcritos",
+      "npcName": "Mural do Hub (Divisão Dice)",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "A Divisão Dice (Data & Hell) publica um chamado urgente no Hub: um grupo de transcritos civis ficou preso num galpão cercado por caçadores ilegais perto de {LOCAL}.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar a missão e resgatar os civis em combate real (+16 Reputação D.R.A.G.O.N., +18 Uni)",
+          "questCombat": {
+            "enemy": {
+              "name": "Esquadrão de Caçadores Ilegais",
+              "icon": "🎯",
+              "hp": 165,
+              "pg": 50,
+              "def": 10,
+              "xp": 95,
+              "uni": 22,
+              "skills": [
+                {
+                  "name": "Rede de Contenção",
+                  "mult": 1.34,
+                  "aoe": false,
+                  "log": "Cabos eletrificados cercam o galpão!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 5,
+                "amizade": 6,
+                "unidades": 18
+              },
+              "temp": {
+                "compaixao": 2,
+                "justica": 1
+              },
+              "questRewards": {
+                "dragonAdd": 16
+              },
+              "setFlags": [
+                "drg_m1_ok"
+              ],
+              "log": "Resgate limpo! A Divisão Dice registrou sua eficiência (+16 Reputação D.R.A.G.O.N.)."
+            }
+          },
+          "log": "Você cruza o portal do Hub direto para o galpão — missão de resgate iniciada!"
+        },
+        {
+          "label": "🩸 [Linha Psicótica] Incendiar o galpão inteiro com caçadores e reféns para 'encerrar rápido' (+24 Uni)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 24,
+            "amizade": -12
+          },
+          "temp": {
+            "obsessao": 4,
+            "ambicao": 3
+          },
+          "questRewards": {
+            "dragonAdd": -15
+          },
+          "setFlags": [
+            "dragon_psicose_1",
+            "drg_m1_psico"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_drg_prisao_interna",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Os relatórios da Dice chegaram em choque ao Hub: você massacrou até quem deveria salvar. Os Comandantes abriram inquérito contra você!"
+        },
+        {
+          "label": "Recusar esta missão e passar o contrato para outro esquadrão",
+          "effects": {
+            "saude": 6
+          },
+          "log": "Você pulou o contrato no mural do Hub."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_missao_2_pirate",
+      "category": "faction",
+      "title": "🐉 [Missão D.R.A.G.O.N. • Agente] Interceptação da Divisão Pirate",
+      "npcName": "Maioral (Divisão Pirate)",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 20,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "A Divisão Pirate, liderada pelo Maioral, precisa de um Agente para interceptar um carregamento de Cristais Nexus da Divisão Épsilon da CPJAUR e redirecionar os recursos para o Hub.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar o assalto tático contra a escolta da Épsilon (+18 Reputação, +22 Uni)",
+          "questCombat": {
+            "enemy": {
+              "name": "Escolta Blindada da Épsilon (CPJAUR)",
+              "icon": "🛡️",
+              "hp": 190,
+              "pg": 56,
+              "def": 12,
+              "xp": 115,
+              "uni": 26,
+              "skills": [
+                {
+                  "name": "Barragem Logística",
+                  "mult": 1.38,
+                  "aoe": true,
+                  "log": "Torretas do comboio abrem fogo!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "experiencia": 6,
+                "atletismo": 5,
+                "unidades": 22
+              },
+              "questRewards": {
+                "dragonAdd": 18,
+                "bountyAdd": 150000
+              },
+              "setFlags": [
+                "drg_m2_ok"
+              ],
+              "log": "Carga entregue intacta à Divisão Pirate! O Maioral aplaudiu sua precisão (+18 Reputação D.R.A.G.O.N.)."
+            }
+          },
+          "log": "Você salta sobre o comboio da Épsilon — operação Pirate em andamento!"
+        },
+        {
+          "label": "🩸 [Linha Psicótica] Executar os motoristas desarmados e ficar com metade da carga para si",
+          "effects": {
+            "unidades": 28,
+            "amizade": -14
+          },
+          "temp": {
+            "obsessao": 4,
+            "ambicao": 3
+          },
+          "questRewards": {
+            "dragonAdd": -20
+          },
+          "setFlags": [
+            "dragon_psicose_2",
+            "drg_m2_psico"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_drg_prisao_interna",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 3
+          },
+          "log": "Crueldade desnecessária e desvio de carga — a D.R.A.G.O.N. emitiu mandado interno de captura contra você!"
+        },
+        {
+          "label": "Recusar a missão e focar em treino no Center",
+          "effects": {
+            "arcanismo": 4,
+            "atletismo": 4
+          },
+          "log": "Você ficou nos simuladores do Segundo Nexus treinando em segurança."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_missao_3_robot",
+      "category": "faction",
+      "title": "🐉 [Missão D.R.A.G.O.N. • Elite] Teste de Campo da Divisão Robot",
+      "npcName": "Seto Kaiba (The Center)",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 35,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "No laboratório secreto da Divisão Robot (The Center), um protótipo de contenção saiu do controle durante testes de energia Nexus. Kaiba precisa de alguém capaz de desligar o núcleo sem destruir o laboratório.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar e derrubar o Protótipo Descontrolado (+22 Reputação, +24 Uni)",
+          "questCombat": {
+            "enemy": {
+              "name": "Protótipo de Contenção Mk-X",
+              "icon": "🤖",
+              "hp": 210,
+              "pg": 60,
+              "def": 13,
+              "xp": 135,
+              "uni": 30,
+              "skills": [
+                {
+                  "name": "Pulso do Segundo Nexus",
+                  "mult": 1.42,
+                  "aoe": true,
+                  "log": "Arcos elétricos percorrem a câmara de testes!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 7,
+                "experiencia": 6,
+                "unidades": 24
+              },
+              "questRewards": {
+                "dragonAdd": 22
+              },
+              "setFlags": [
+                "drg_m3_ok"
+              ],
+              "log": "Laboratório salvo! Você alcançou prestígio de Elite no Center (+22 Reputação D.R.A.G.O.N.)."
+            }
+          },
+          "log": "Escotilhas fechadas — contenção do Protótipo Mk-X!"
+        },
+        {
+          "label": "Recusar a missão — mexer em protótipos de Kaiba sempre termina em explosão",
+          "effects": {
+            "experiencia": 4,
+            "saude": 6
+          },
+          "log": "Você deixou outra equipe assumir o risco no laboratório."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_missao_4_nexus",
+      "category": "faction",
+      "title": "🐉 [Missão D.R.A.G.O.N. • Comandante] Colheita na Divisão Nexus",
+      "npcName": "Dumbledore (Divisão Nexus)",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 55,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Dumbledore convoca agentes experientes para uma expedição de extração na fronteira do Universo Nexus — onde predadores dimensionais cercam uma jazida vital para manter o Hub operando.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar a expedição e abater o Predador da Jazida (+24 Reputação, +28 Uni)",
+          "questCombat": {
+            "enemy": {
+              "name": "Predador da Fronteira Nexus",
+              "icon": "🌌",
+              "hp": 235,
+              "pg": 65,
+              "def": 14,
+              "xp": 165,
+              "uni": 36,
+              "skills": [
+                {
+                  "name": "Mordida Dimensional",
+                  "mult": 1.46,
+                  "aoe": false,
+                  "log": "A criatura rasga o espaço para morder seu flanco!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 8,
+                "vontade": 6,
+                "unidades": 28
+              },
+              "questRewards": {
+                "dragonAdd": 24
+              },
+              "setFlags": [
+                "drg_m4_ok"
+              ],
+              "log": "A jazida foi assegurada! Sua reputação disparou para o nível de Comandante (+24 Reputação D.R.A.G.O.N.)."
+            }
+          },
+          "log": "O portal da Divisão Nexus se abre — batalha na fronteira!"
+        },
+        {
+          "label": "Recusar e permanecer em tarefas administrativas no Hub",
+          "effects": {
+            "unidades": 10,
+            "amizade": 4
+          },
+          "log": "Você coordenou as equipes de longe com segurança."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_missao_5_god",
+      "category": "faction",
+      "title": "🐉 [Missão D.R.A.G.O.N. • General] Contra-Ataque à Célula Alpha",
+      "npcName": "Alto Comando (Divisão God)",
+      "weight": 24,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 75,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Uma célula secreta da Divisão Alpha da CPJAUR descobriu um abrigo civil protegido pela D.R.A.G.O.N. O Alto Comando pede uma intervenção cirúrgica digna de General para neutralizar a ameaça antes do amanhecer.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar a missão de nível General e barrar a Célula Alpha! (+30 Reputação, +36 Uni)",
+          "questCombat": {
+            "enemy": {
+              "name": "Executor da Célula Alpha",
+              "icon": "☠️",
+              "hp": 265,
+              "pg": 70,
+              "def": 15,
+              "xp": 200,
+              "uni": 45,
+              "skills": [
+                {
+                  "name": "Sentença de Expurgo",
+                  "mult": 1.5,
+                  "aoe": true,
+                  "log": "Fogo branco de extermínio cobre a rua!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 8,
+                "arcanismo": 6,
+                "unidades": 36
+              },
+              "questRewards": {
+                "dragonAdd": 30,
+                "bountyAdd": 1200000
+              },
+              "setFlags": [
+                "drg_m5_general"
+              ],
+              "log": "Abrigo salvo! A cúpula reconheceu sua patente de GENERAL da D.R.A.G.O.N. (+30 Reputação)!"
+            }
+          },
+          "log": "Você aterrissa diante do abrigo — duelo contra o Executor Alpha!"
+        },
+        {
+          "label": "Recusar — o risco de encarar a Alpha sozinho é alto demais",
+          "effects": {
+            "experiencia": 5
+          },
+          "log": "Você recuou e pediu reforços de outra divisão."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_prisao_interna",
+      "category": "continuation",
+      "title": "⛓️ [Tribunal D.R.A.G.O.N.] Operação de Contenção Interna",
+      "npcName": "Comandantes da D.R.A.G.O.N.",
+      "weight": 40,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "hasAnyFlag": [
+          "dragon_psicose_1",
+          "dragon_psicose_2"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "dragon_psicose_perdoada"
+        ]
+      },
+      "text": "As portas blindadas do Hub se fecham ao seu redor. Data & Hell projetam as gravações das suas atrocidades em missão enquanto um esquadrão de Comandantes da D.R.A.G.O.N. aponta selos de contenção para você: 'Você se tornou exatamente o monstro que juramos combater. Renda-se à Prisão do Segundo Nexus!'",
+      "choices": [
+        {
+          "label": "⛓️ Render-se ao tribunal interno e ser trancado na Prisão da D.R.A.G.O.N. (Ativa Bad Ending de Prisão)",
+          "effects": {
+            "vontade": -6,
+            "amizade": -20
+          },
+          "questRewards": {
+            "dragonAdd": -999
+          },
+          "setFlags": [
+            "dragon_preso_bad_ending"
+          ],
+          "log": "As algemas de supressão Nexus se fecharam. A D.R.A.G.O.N. selou seu destino — todos os outros epílogos foram cancelados pela Prisão!"
+        },
+        {
+          "label": "⚔️ Resistir à prisão e tentar romper o cerco dos Comandantes! (Se perder ou ceder, será preso)",
+          "questCombat": {
+            "enemy": {
+              "name": "Esquadrão de Contenção (Comandantes D.R.A.G.O.N.)",
+              "icon": "⛓️",
+              "hp": 255,
+              "pg": 69,
+              "def": 15,
+              "xp": 180,
+              "uni": 0,
+              "skills": [
+                {
+                  "name": "Selo de Prisão do Hub",
+                  "mult": 1.48,
+                  "aoe": true,
+                  "log": "Correntes de contenção tentam imobilizar seus braços!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 7,
+                "vontade": 6,
+                "amizade": -15
+              },
+              "questRewards": {
+                "dragonAdd": -999
+              },
+              "setFlags": [
+                "dragon_preso_bad_ending"
+              ],
+              "log": "Você derrubou a primeira linha, mas a Divisão Devil fechou o setor inteiro e arrastou você para a cela de contenção absoluta — Bad Ending de Prisão ativado!"
+            }
+          },
+          "log": "Sirenes vermelhas no Hub — você ataca seus antigos colegas da D.R.A.G.O.N.!"
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lore_dumbledore_orks",
+      "category": "continuation",
+      "title": "🐉 [Infiltração D.R.A.G.O.N. 1/3] A Incoerência de Dumbledore & os Orks da Fissura",
+      "npcName": "Dumbledore (Divisão Nexus)",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "drg_infiltracao_fim"
+        ]
+      },
+      "text": "Dumbledore convoca você em sigilo absoluto: 'Detectei uma incoerência grave na realidade. A Fissura Principal foi tomada por Orks — criaturas dominadas e usadas pela CPJAUR para demarcar território. Isso significa apenas uma coisa: o Experimento Lobby retornou. Como agente da D.R.A.G.O.N., você pode entrar infiltrado antes que o ciclo feche.'",
+      "choices": [
+        {
+          "label": "⚔️ Marchar até a Fissura Principal e abrir brecha na Vanguarda Ork da CPJAUR!",
+          "questCombat": {
+            "enemy": {
+              "name": "Vanguarda Ork Dominada pela CPJAUR",
+              "icon": "👹",
+              "hp": 215,
+              "pg": 61,
+              "def": 13,
+              "xp": 140,
+              "uni": 30,
+              "skills": [
+                {
+                  "name": "WAAAGH! de Contenção",
+                  "mult": 1.44,
+                  "aoe": true,
+                  "log": "Os Orks com coleiras da CPJAUR avançam esmagando tudo!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 6,
+                "arcanismo": 6,
+                "unidades": 22
+              },
+              "questRewards": {
+                "dragonAdd": 18
+              },
+              "setFlags": [
+                "drg_orks_derrotados"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_drg_infiltracao_recursos",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 3
+              },
+              "log": "Você rompeu a linha Ork na Fissura Principal e encontrou o conduto secreto que leva ao núcleo de preparação do Lobby!"
+            }
+          },
+          "log": "Tambores de guerra ecoam na Fissura Principal — combate contra os Orks da CPJAUR!"
+        },
+        {
+          "label": "Apenas registrar a anomalia e aguardar a convocação normal do Lobby",
+          "effects": {
+            "experiencia": 6
+          },
+          "setFlags": [
+            "drg_infiltracao_fim"
+          ],
+          "log": "Você preferiu não invadir o território Ork antes da hora."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_infiltracao_recursos",
+      "category": "continuation",
+      "title": "🐉 [Infiltração D.R.A.G.O.N. 2/3] Sabotagem dos Recursos do Experimento",
+      "npcName": "Núcleo do Experimento Lobby",
+      "weight": 30,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "drg_orks_derrotados"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "drg_infiltracao_fim"
+        ]
+      },
+      "text": "Infiltrado sob a Fissura Principal antes da ativação do Lobby, você alcança os painéis que distribuem recursos e energia do Experimento. Você pode adulterar os parâmetros a seu favor — e, se tiver potencial fora da curva, uma câmara selada pulsa ainda mais fundo.",
+      "choices": [
+        {
+          "label": "🔧 Modificar os recursos do Lobby e instalar Protocolo Infiltrado (+Passiva Infiltrado + 18 Reputação)",
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 6,
+            "unidades": 20
+          },
+          "questRewards": {
+            "dragonAdd": 18
+          },
+          "grantPassive": "pas_dragon_infiltrado_lobby",
+          "setFlags": [
+            "drg_lobby_sabotado"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_drg_boss_pele_divina",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você adulterou os recursos do Experimento e garantiu o Protocolo Infiltrado para quando a Guerra começar!"
+        },
+        {
+          "label": "Drenar energia de reserva para reforçar seu corpo e sair antes dos sensores dispararem",
+          "effects": {
+            "saude": 18,
+            "vontade": 6,
+            "unidades": 14
+          },
+          "questRewards": {
+            "dragonAdd": 12
+          },
+          "setFlags": [
+            "drg_lobby_sabotado",
+            "drg_infiltracao_fim"
+          ],
+          "log": "Você extraiu a vantagem possível e recuou com segurança para o Hub."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_boss_pele_divina",
+      "category": "continuation",
+      "title": "🩸 [SECRETO • SS/MV] A Câmara do Pele Divina (Impedir o Lobby)",
+      "npcName": "Pele Divina (Guardião do Experimento)",
+      "weight": 38,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "drg_lobby_sabotado"
+        ],
+        "potentials": [
+          "SS",
+          "MV"
+        ],
+        "notFlags": [
+          "dragon_preso_bad_ending",
+          "drg_pele_divina_done"
+        ]
+      },
+      "text": "Apenas alguém com Potencial SS ou MV consegue suportar a pressão da câmara final. Diante do reator que ligaria o Experimento Lobby ergue-se uma aberração pálida e silenciosa: um PELE DIVINA. Cada golpe dele corrói permanentemente sua Vida Máxima — mas se você derrotá-lo sozinho agora, poderá destruir o Experimento antes mesmo de o Lobby começar!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar o PELE DIVINA sozinho! (BOSS EXTREMO • Reduz HP Máximo • Libera Final Secreto 'Sem Lobby')",
+          "questCombat": {
+            "enemy": {
+              "name": "Pele Divina — Guardião do Experimento",
+              "icon": "🩸",
+              "hp": 360,
+              "pg": 84,
+              "def": 17,
+              "maxHpDrain": 0.14,
+              "xp": 350,
+              "uni": 90,
+              "skills": [
+                {
+                  "name": "Toque da Pele Divina (Corrosão Vital)",
+                  "mult": 1.54,
+                  "aoe": false,
+                  "log": "A lâmina pálida arranca um pedaço permanente da sua vitalidade!"
+                },
+                {
+                  "name": "Sudário do Experimento",
+                  "mult": 1.5,
+                  "aoe": true,
+                  "log": "A câmara inteira comprime sua existência reduzindo seu fôlego!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "vontade": 12,
+                "arcanismo": 10,
+                "atletismo": 10,
+                "unidades": 60
+              },
+              "questRewards": {
+                "dragonAdd": 40
+              },
+              "setFlags": [
+                "dragon_sem_lobby_secreto",
+                "drg_pele_divina_done",
+                "drg_infiltracao_fim"
+              ],
+              "log": "IMPOSSÍVEL! VOCÊ MATOU O PELE DIVINA SOZINHO! O reator do Experimento colapsou — Final Secreto 'SEM LOBBY' desbloqueado!"
+            }
+          },
+          "log": "O Pele Divina ergue o olhar sem pupilas — o combate mais mortal da Fissura Principal começa!"
+        },
+        {
+          "label": "Recuar da câmara e guardar suas forças para o Lobby infiltrado",
+          "effects": {
+            "experiencia": 6
+          },
+          "setFlags": [
+            "drg_pele_divina_done",
+            "drg_infiltracao_fim"
+          ],
+          "log": "Você respeitou o perigo letal do Pele Divina e recuou vivo com a sabotagem feita."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lobby_apoio_1",
+      "category": "lobby",
+      "title": "🐉 [Apoio D.R.A.G.O.N. • Rank 1 Cadete] Cápsula da Divisão Pirate",
+      "npcName": "Suporte Pirate",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 2,
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 10,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Um sinal discreto da Divisão Pirate cai em {AREA}: uma cápsula camuflada com rações e soro de emergência enviada pelo Hub para agentes de Rank 1+.",
+      "choices": [
+        {
+          "label": "Recolher a cápsula médica e estabilizar seu corpo (+16% HP, +12% NX)",
+          "healHpPct": 16,
+          "healNxPct": 12,
+          "log": "Apoio Rank 1 (Cadete): você abriu a cápsula da Pirate em {AREA} (+16% HP, +12% NX)."
+        },
+        {
+          "label": "Usar o transmissor descartável para mapear movimentos próximos (+14% Info)",
+          "infoGain": 14,
+          "exposureAdd": -4,
+          "log": "Apoio Rank 1 (Cadete): o radar de curto alcance revelou pistas em {AREA} (+14% Info)."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lobby_apoio_2",
+      "category": "lobby",
+      "title": "🐉 [Apoio D.R.A.G.O.N. • Rank 2 Agente] Pacote de Dados da Divisão Dice",
+      "npcName": "Data & Hell (Dice)",
+      "weight": 21,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 4,
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 25,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Data & Hell conseguem furar a barreira de {AREA} por 12 segundos, enviando um dossiê atualizado sobre os competidores da arena para Agentes Rank 2+.",
+      "choices": [
+        {
+          "label": "Baixar o dossiê completo de rivais (+22% Info, -6% Exposição)",
+          "infoGain": 22,
+          "exposureAdd": -6,
+          "log": "Apoio Rank 2 (Agente): Data & Hell mapearam rotas e esconderijos em {AREA} (+22% Info, -6% Exposição)."
+        },
+        {
+          "label": "Ativar bloqueador de sensores da Dice e recuperar energia (+16% NX, -10% Exposição)",
+          "healNxPct": 16,
+          "exposureAdd": -10,
+          "log": "Apoio Rank 2 (Agente): seu rastro sumiu dos drones da CPJAUR em {AREA} (+16% NX, -10% Exposição)."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lobby_apoio_3",
+      "category": "lobby",
+      "title": "🐉 [Apoio D.R.A.G.O.N. • Rank 3 Elite] Suprimento da Divisão Robot",
+      "npcName": "The Center (Kaiba)",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 6,
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 45,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Um micro-portal da Divisão Robot despeja uma bateria de alta densidade em {AREA}, reservada para agentes Rank 3 (Elite).",
+      "choices": [
+        {
+          "label": "Conectar a bateria do Center e recarregar o núcleo (+28% NX, +12% HP)",
+          "healNxPct": 28,
+          "healHpPct": 12,
+          "log": "Apoio Rank 3 (Elite): energia pura da The Robot inundou seus circuitos em {AREA} (+28% NX, +12% HP)."
+        },
+        {
+          "label": "Usar o drone de reconhecimento da Robot (+20% Info, +10% HP)",
+          "infoGain": 20,
+          "healHpPct": 10,
+          "log": "Apoio Rank 3 (Elite): o drone varreu os setores vizinhos (+20% Info, +10% HP)."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lobby_apoio_4",
+      "category": "lobby",
+      "title": "🐉 [Apoio D.R.A.G.O.N. • Rank 4 Comandante] Cobertura da Divisão God",
+      "npcName": "Divisão God",
+      "weight": 24,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 8,
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 70,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Por sua patente de Comandante (Rank 4), a Divisão God abre uma zona cega diplomática em {AREA}, blindando sua posição contra sensores e rivais.",
+      "choices": [
+        {
+          "label": "Aproveitar a zona cega para cura profunda e limpeza de rastros (+26% HP, -14% Exposição)",
+          "healHpPct": 26,
+          "exposureAdd": -14,
+          "log": "Apoio Rank 4 (Comandante): cobertura total da Divisão God em {AREA} (+26% HP, -14% Exposição)."
+        },
+        {
+          "label": "Cruzar inteligência estratégica da God (+28% Info, +14% NX)",
+          "infoGain": 28,
+          "healNxPct": 14,
+          "log": "Apoio Rank 4 (Comandante): você recebeu leitura quase completa do tabuleiro (+28% Info, +14% NX)."
+        }
+      ]
+    },
+    {
+      "id": "ev_drg_lobby_apoio_5",
+      "category": "lobby",
+      "title": "🐉 [Apoio D.R.A.G.O.N. • Rank 5 General] Intervenção Direta da Cúpula",
+      "npcName": "Aliado, Maioral & Dumbledore",
+      "weight": 26,
+      "oncePerRun": true,
+      "when": {
+        "phase": "lobby",
+        "dayMin": 10,
+        "hasFlags": [
+          "dragon_membro"
+        ],
+        "dragonMin": 100,
+        "notFlags": [
+          "dragon_preso_bad_ending"
+        ]
+      },
+      "text": "Como General (Rank 5), a própria cúpula da D.R.A.G.O.N. rasga brevemente o teto do Experimento sobre {AREA}: Dumbledore estabiliza seu fluxo, o Maioral afasta ameaças próximas e o Aliado envia o mapa final antes do Feast!",
+      "choices": [
+        {
+          "label": "Receber a restauração completa da cúpula para dominar o Feast (+35% HP, +35% NX, -12% Exposição)",
+          "healHpPct": 35,
+          "healNxPct": 35,
+          "exposureAdd": -12,
+          "log": "Apoio Rank 5 (General): a cúpula da D.R.A.G.O.N. colocou você no auge absoluto antes do Feast (+35% HP, +35% NX)!"
+        },
+        {
+          "label": "Receber o Mapa Absoluto do Aliado e preparo tático (+35% Info, +20% HP, +20% NX)",
+          "infoGain": 35,
+          "healHpPct": 20,
+          "healNxPct": 20,
+          "log": "Apoio Rank 5 (General): nenhum segredo do Lobby resta oculto para você (+35% Info, +20% HP, +20% NX)!"
+        }
+      ]
     }
   ]
 }

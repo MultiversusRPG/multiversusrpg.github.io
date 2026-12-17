@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.10.37 — Expansão #3: CPJAUR (Castas Zeta→Ômega, Recompensa até 1 Bilhão & Trono de Ouro)",
+  "version": "Beta v2.10.38 — Expansão #4: D.R.A.G.O.N. (Alinhamento, Missões, Orks, Pele Divina & Sem Lobby)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.38",
+      "date": "16/12/2026",
+      "title": "Expansão #4: D.R.A.G.O.N. (Alinhamento, Missões, Orks, Pele Divina & Sem Lobby)",
+      "changes": [
+        "Adicionados 4 eventos iniciais de medição de alinhamento (Bom/Neutro/Mau) e o Spawn canônico de recrutamento da D.R.A.G.O.N. a partir do ciclo 4–5 em todos os continentes.",
+        "Adicionada Central de Missões da D.R.A.G.O.N. (5 missões escalonadas por ranking Cadete -> General) com opção de linha psicótica que aciona o Tribunal Interno e o Bad Ending de Prisão (que cancela os demais epílogos).",
+        "Adicionada a Quest Teia de Infiltração da D.R.A.G.O.N. (incoerência de Dumbledore, Orks da CPJAUR na Fissura Principal, sabotagem de recursos e o Boss extremo Pele Divina com dano redutor de HP Máximo — exclusivo de Potencial SS/MV, desbloqueando o Final Secreto 'Sem Lobby').",
+        "Adicionados 5 eventos de Apoio da D.R.A.G.O.N. no Lobby (1 para cada um dos 5 rankings de reputação) e 4 epílogos exclusivos em epilogue-pack.json."
+      ]
+    },
     {
       "id": "v2.10.37",
       "date": "16/12/2026",

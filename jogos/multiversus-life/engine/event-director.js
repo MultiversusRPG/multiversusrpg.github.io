@@ -93,6 +93,7 @@ window.MVLife.EventDirector = (() => {
     }
 
     if (Array.isArray(when.origins) && when.origins.length && !when.origins.includes(state?.originId)) return false;
+    if (Array.isArray(when.potentials) && when.potentials.length && !when.potentials.includes(state?.potential)) return false;
     if (Array.isArray(when.classes) && when.classes.length && !when.classes.includes(state?.classId)) return false;
     if (Array.isArray(when.locations) && when.locations.length && !when.locations.includes(state?.locationId)) return false;
 

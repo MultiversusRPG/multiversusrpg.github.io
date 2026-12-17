@@ -242,6 +242,13 @@
   }
 
   function getEligibleSpecialEvents(state, focus) {
+    if (hasFlag(state, "dragon_preso_bad_ending")) {
+      const ep0 = ensureState(state);
+      const used0 = new Set(ep0.usedEventIds || []);
+      const all0 = [...externalEvents, ...(Array.isArray(window.MVLife?._EPILOGUE_EVENTS) ? window.MVLife._EPILOGUE_EVENTS : [])];
+      const prisonEv = all0.find((ev) => ev && ev.id === "ep_dragon_prisao_bad" && !used0.has(ev.id));
+      return prisonEv ? [prisonEv] : [];
+    }
     const ep = ensureState(state);
     const used = new Set(ep.usedEventIds || []);
     const all = [
@@ -442,7 +449,10 @@
     let title = "Sobrevivente da Dimensão X";
     let desc = "Você atravessou a Guerra e escreveu seu próprio caminho após a dissipação das Joias.";
 
-    if (ep.specialEndingOverride) {
+    if (hasFlag(state, "dragon_preso_bad_ending")) {
+      title = "Prisioneiro da D.R.A.G.O.N. (Bad Ending)";
+      desc = "Seus atos psicóticos durante as missões obrigaram a própria D.R.A.G.O.N. a neutralizar e trancar você em uma cela de contenção absoluta no Segundo Nexus — cancelando qualquer futuro livre na Dimensão X.";
+    } else if (ep.specialEndingOverride) {
       title = ep.specialEndingOverride.title;
       desc = ep.specialEndingOverride.desc;
     } else if (ep.world.jewels >= 4 || ep.world.outcome.includes("conquistador")) {
