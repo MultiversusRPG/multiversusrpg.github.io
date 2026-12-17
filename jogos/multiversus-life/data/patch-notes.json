@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.43 — Variações de A Luta Digna, Epílogo & Integração ao Condensador",
+  "version": "Beta v2.10.44 — Fix questEpHtml no Epílogo do Endgame",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.44",
+      "date": "17/12/2026",
+      "title": "Fix questEpHtml no Epílogo do Endgame",
+      "changes": [
+        "[endgame.js] Declarada corretamente questEpHtml em buildJewelsAndCasualtiesEpilogueHtml para evitar ReferenceError na renderização da Run."
+      ]
+    },
     {
       "id": "v2.10.43",
       "date": "17/12/2026",

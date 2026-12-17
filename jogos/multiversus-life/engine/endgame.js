@@ -623,20 +623,8 @@ window.MVLife.Endgame = (() => {
 
     const jewelRows = jMap.length ? jMap.map((j) => {
       const st = j.claimed ? "✔ Com você" : (j.claimedBy ? `⚠️ Levada por ${j.claimedBy}` : (j.despawned ? "🌀 Despawnou para o Nexus" : (j.lost ? `💔 Perdida no colapso de ${j.zone}` : `📍 Abandonada em ${j.zone}`)));
-      return `<div style="font-size:12px;color:#e2e8f0;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">${j.icon} <b>${j.name}</b> — <span style="color:var(--gold);">${st}</span></div>${window.MVLife?.Quests?.buildQuestEpiloguesHtml ? window.MVLife.Quests.buildQuestEpiloguesHtml(state) : ""}`;
-    }).join("") : "";
-
-    const rivals = state.rivals || [];
-    const casRows = rivals.length ? rivals.map((r) => {
-      const st = r.surrendered
-        ? `🏳️ Rendeu-se (${r.deathCause || "sobreviveu fora do Feast"})`
-        : (!r.alive
-          ? `💀 Morto — ${r.deathCause || "eliminado durante a Guerra do Lobby"}`
-          : `⚔️ Sobreviveu até o fim (${r.zone})`);
-      return `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><b>#${r.compNum || "?"} ${r.name}</b> (${String(r.classId || "").toUpperCase()} • Pot ${typeof r.potential === "object" ? (r.potential?.code || "?") : (r.potential || "?")}) — ${st}</div>`;
-    }).join("") : "";
-
-    if (!jewelRows && !casRows) return "";
+      
+    const questEpHtml = window.MVLife?.Quests?.buildQuestEpiloguesHtml ? window.MVLife.Quests.buildQuestEpiloguesHtml(state) : "";
     return `
       ${questEpHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">
