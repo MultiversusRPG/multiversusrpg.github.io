@@ -3870,8 +3870,9 @@ document.addEventListener("click", (e) => {
     if (res?.ok) c.usedRealityShiftTurn = c.turn;
   }
   if (res) {
-    window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
-    if (res.ok && Array.isArray(c.log) && !c.log[c.log.length - 1]?.includes(res.msg)) c.log.push("💎 " + res.msg);
+        window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
+        if (res.ok && Array.isArray(c.log) && !c.log[c.log.length - 1]?.includes(res.msg)) c.log.push("💎 " + res.msg);
         try { window.MVLife?.Run?.saveRun?.(RUN); } catch (_) {}
         if (typeof renderRunStage === "function") renderRunStage();
-      });
+      }
+    });
