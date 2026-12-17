@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.33 — GM Arsenal Unificado + Passivas & Campanhas Exclusivas das 4 Origens",
+  "version": "Beta v2.10.34 — Expansão de 24 Eventos Normais Exclusivos por Raça & Fix do Banner",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.34",
+      "date": "16/12/2026",
+      "title": "Expansão de 24 Eventos Normais Exclusivos por Raça & Fix do Banner",
+      "changes": [
+        "Expandido originEvents em data/events.json com +24 novos eventos normais exclusivos (6 por Origem: Humano, Mago, Monstro e Divindade), cada um com 3 opções, consequências imediatas boas/arriscadas e caminhos distintos de build para a Guerra.",
+        "Removido o banner flutuante #mv-epilogue-banner de engine/epilogue.js que ficava preso no rodapé sobre outras abas."
+      ]
+    },
     {
       "id": "v2.10.33",
       "date": "16/12/2026",

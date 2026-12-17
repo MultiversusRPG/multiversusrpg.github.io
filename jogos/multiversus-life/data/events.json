@@ -435,6 +435,276 @@
             "log": "Seu carisma abriu portas inesperadas (+14 Amizade, +6 Vontade)."
           }
         ]
+      },
+      {
+        "id": "ori_hum_adrenalina",
+        "tone": "serio",
+        "text": "[Origem: Humano] Sem regeneração divina ou magia inata, seu treino noturno em {LOCAL} leva seu corpo ao limite físico absoluto.",
+        "choices": [
+          {
+            "label": "Empurrar até a falha muscular (alto ganho, desgaste físico)",
+            "effects": {
+              "atletismo": 8,
+              "vontade": 5,
+              "saude": -8
+            },
+            "temp": {
+              "ambicao": 1,
+              "obsessao": 1
+            },
+            "log": "Seus músculos arderam até o amanhecer (-8 Saúde), mas sua força deu um salto real."
+          },
+          {
+            "label": "Focar em técnica limpa, postura e leitura de golpes",
+            "effects": {
+              "experiencia": 6,
+              "atletismo": 4
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Você trocou força bruta por eficiência — cada movimento ficou mais afiado."
+          },
+          {
+            "label": "Respeitar o limite, descansar e conversar com {NPC}",
+            "effects": {
+              "saude": 10,
+              "amizade": 5
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Recuperar o fôlego e manter aliados por perto também vence guerras."
+          }
+        ]
+      },
+      {
+        "id": "ori_hum_improviso",
+        "tone": "neutro",
+        "text": "[Origem: Humano] Em um ferro-velho de {LOCAL}, você encontra peças descartadas da Cidade do Progresso misturadas a sucata comum.",
+        "choices": [
+          {
+            "label": "Montar um equipamento tático improvisado (Teste Experiência)",
+            "statCheck": {
+              "stat": "experiencia",
+              "target": 46,
+              "onFail": {
+                "effects": {
+                  "experiencia": 4,
+                  "saude": -8
+                },
+                "log": "Um capacitor estourou na sua mão (-8 Saúde), mas você aprendeu o que não repetir."
+              }
+            },
+            "effects": {
+              "experiencia": 6,
+              "unidades": 10,
+              "atletismo": 3
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Sua engenhoca funcionou de primeira — engenhosidade humana compensando a falta de dons!"
+          },
+          {
+            "label": "Separar os componentes intactos e revender no mercado",
+            "effects": {
+              "unidades": 14,
+              "experiencia": 3
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Lucro limpo e rápido sem arriscar os dedos."
+          },
+          {
+            "label": "Doar as peças para a oficina comunitária do bairro",
+            "effects": {
+              "amizade": 7,
+              "vontade": 3
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Os mecânicos locais juraram retribuir o favor quando você precisar."
+          }
+        ]
+      },
+      {
+        "id": "ori_hum_barganha",
+        "tone": "serio",
+        "text": "[Origem: Humano] Um leilão clandestino em {LOCAL} oferece um lote fechado de suprimentos que despertos comuns ignoraram.",
+        "choices": [
+          {
+            "label": "Arriscar suas Unidades no lote fechado (pode render treino raro)",
+            "effects": {
+              "unidades": -8,
+              "arcanismo": 6,
+              "atletismo": 6
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Dentro da caixa havia manuais de combate raros — valeu cada Unidade!"
+          },
+          {
+            "label": "Apenas observar os compradores e mapear contatos",
+            "effects": {
+              "experiencia": 6,
+              "unidades": 6
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Você saiu com informação valiosa e alguns trocados por dicas."
+          },
+          {
+            "label": "Alertar {NPC} sobre uma fraude armada no leilão",
+            "effects": {
+              "amizade": 6,
+              "vontade": 5
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Você evitou um golpe e ganhou respeito na região."
+          }
+        ]
+      },
+      {
+        "id": "ori_hum_esquadrao",
+        "tone": "serio",
+        "text": "[Origem: Humano] Uma anomalia menor fecha uma rua de {LOCAL}. Moradores comuns entram em pânico enquanto ninguém assume o comando.",
+        "choices": [
+          {
+            "label": "Organizar a evacuação em cadeia usando sinais simples",
+            "effects": {
+              "amizade": 6,
+              "experiencia": 5,
+              "vontade": 3
+            },
+            "temp": {
+              "justica": 2,
+              "compaixao": 1
+            },
+            "log": "Sua calma impediu o tumulto e tirou todos da rua sem feridos."
+          },
+          {
+            "label": "Atrair a criatura para longe sozinho para ganhar tempo",
+            "effects": {
+              "atletismo": 7,
+              "vontade": 6,
+              "saude": -9
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Você levou um corte feio (-9 Saúde), mas segurou o perigo até a rua esvaziar."
+          },
+          {
+            "label": "Guiar apenas os mais próximos por um atalho seguro",
+            "effects": {
+              "experiencia": 5,
+              "saude": 6
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Pragmatismo puro: sobreviver inteiro para lutar outro dia."
+          }
+        ]
+      },
+      {
+        "id": "ori_hum_rotina_ferro",
+        "tone": "neutro",
+        "text": "[Origem: Humano] Sem atalhos de sangue, você decide qual disciplina vai definir sua preparação antes do Lobby.",
+        "choices": [
+          {
+            "label": "Maratona de condicionamento físico e resistência extrema",
+            "effects": {
+              "atletismo": 7,
+              "saude": 8
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Seu fôlego e resistência chegaram ao auge humano."
+          },
+          {
+            "label": "Estudo obsessivo de pontos fracos de magos, monstros e deuses",
+            "effects": {
+              "experiencia": 7,
+              "arcanismo": 4
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Se não pode igualar o poder bruto deles, vai explorar cada brecha."
+          },
+          {
+            "label": "Construir uma rede de favores, bicos e aliados em {LOCAL}",
+            "effects": {
+              "amizade": 6,
+              "unidades": 10
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Dinheiro no bolso e portas abertas em cada esquina."
+          }
+        ]
+      },
+      {
+        "id": "ori_hum_blefe",
+        "tone": "serio",
+        "text": "[Origem: Humano] Um desperto arrogante tenta cobrar pedágio de você em {LOCAL}, subestimando sua aura humana comum.",
+        "choices": [
+          {
+            "label": "Blefar confiança absoluta como se escondesse um trunfo letal (Teste Vontade)",
+            "statCheck": {
+              "stat": "vontade",
+              "target": 48,
+              "onFail": {
+                "effects": {
+                  "vontade": 4,
+                  "saude": -10
+                },
+                "log": "Ele não caiu no blefe e acertou um golpe antes de você recuar (-10 Saúde)."
+              }
+            },
+            "effects": {
+              "vontade": 7,
+              "unidades": 10,
+              "experiencia": 3
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Ele hesitou diante do seu olhar frio e recuou deixando até parte do saque!"
+          },
+          {
+            "label": "Pagar uma taxa pequena enquanto decora a postura de combate dele",
+            "effects": {
+              "experiencia": 7,
+              "unidades": -5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Você perdeu algumas Unidades, mas anotou cada abertura do estilo dele."
+          },
+          {
+            "label": "Desarmar a situação na conversa e virar o clima no bar",
+            "effects": {
+              "amizade": 6,
+              "vontade": 4
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "O conflito morreu antes do primeiro soco — lábia salva vidas."
+          }
+        ]
       }
     ],
     "mago": [
@@ -464,6 +734,273 @@
               "justica": 1
             },
             "log": "Controle cirúrgico sobre sua magia (+10 Vontade, +10 Exp)."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_sobrecarga",
+        "tone": "serio",
+        "text": "[Origem: Mago] Seus circuitos arcanos entram em sobrecarga espontânea durante uma noite de lua alta em {LOCAL}.",
+        "choices": [
+          {
+            "label": "Forçar a expansão dos circuitos no pico da dor (Teste Arcanismo)",
+            "statCheck": {
+              "stat": "arcanismo",
+              "target": 48,
+              "onFail": {
+                "effects": {
+                  "arcanismo": 4,
+                  "saude": -10
+                },
+                "log": "A mana rompeu um canal secundário (-10 Saúde), deixando cicatrizes azuis."
+              }
+            },
+            "effects": {
+              "arcanismo": 9,
+              "vontade": 4,
+              "saude": -4
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Seus circuitos alargaram com perfeição — sua reserva arcana subiu de patamar!"
+          },
+          {
+            "label": "Drenar o excesso para cristais vazios e vender a mercadores",
+            "effects": {
+              "unidades": 14,
+              "arcanismo": 3
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Energia pura engarrafada e convertida em boas Unidades."
+          },
+          {
+            "label": "Meditar com disciplina para estabilizar o fluxo sem riscos",
+            "effects": {
+              "saude": 10,
+              "vontade": 5
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Controle absoluto vale mais que poder desgovernado."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_aposta_runica",
+        "tone": "neutro",
+        "text": "[Origem: Mago] Um estudioso rival em {LOCAL} te desafia para uma aposta rúnica diante de outros praticantes.",
+        "choices": [
+          {
+            "label": "Apostar alto em um feitiço de explosão concentrada",
+            "effects": {
+              "arcanismo": 7,
+              "unidades": 10,
+              "saude": -5
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Seu feitiço venceu a aposta, ainda que o recuo tenha queimado suas luvas (-5 Saúde)."
+          },
+          {
+            "label": "Vencer na defesa com contra-feitiços cirúrgicos",
+            "effects": {
+              "vontade": 6,
+              "experiencia": 5
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Você anulou cada conjuração dele sem gastar quase nenhuma mana."
+          },
+          {
+            "label": "Recusar a aposta e propor troca aberta de anotações",
+            "effects": {
+              "amizade": 6,
+              "arcanismo": 5
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "O rival baixou a guarda e vocês passaram horas refinando fórmulas juntos."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_encanto_instavel",
+        "tone": "serio",
+        "text": "[Origem: Mago] Um artefato contrabandeado começa a vazar mana instável no meio de uma praça em {LOCAL}.",
+        "choices": [
+          {
+            "label": "Absorver o vazamento direto para seus próprios circuitos (-8 Saúde)",
+            "effects": {
+              "arcanismo": 8,
+              "vontade": 5,
+              "saude": -8
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "A descarga queimou seus braços (-8 Saúde), mas salvou a praça e fortaleceu sua mana."
+          },
+          {
+            "label": "Redirecionar o feixe para o céu com geometria precisa (Teste Experiência)",
+            "statCheck": {
+              "stat": "experiencia",
+              "target": 46,
+              "onFail": {
+                "effects": {
+                  "arcanismo": 4,
+                  "saude": -9
+                },
+                "log": "O ângulo falhou por milímetros — você levou parte do estilhaço arcano (-9 Saúde)."
+              }
+            },
+            "effects": {
+              "experiencia": 6,
+              "arcanismo": 5,
+              "amizade": 4
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "O feixe rasgou as nuvens sem ferir ninguém — aplausos ecoaram pela rua!"
+          },
+          {
+            "label": "Sinalizar o perigo e evacuar o quarteirão de longe",
+            "effects": {
+              "amizade": 5,
+              "saude": 6
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "O artefato explodiu no vazio, sem vítimas e sem você se arriscar."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_estante_proibida",
+        "tone": "misterio",
+        "text": "[Origem: Mago] Num sebo escondido de {LOCAL}, você encontra um tratado rasgado sobre manipulação espacial e economia de Nexus.",
+        "choices": [
+          {
+            "label": "Estudar os ritos de mobilidade e reflexo arcano",
+            "effects": {
+              "atletismo": 6,
+              "arcanismo": 5
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Sua movimentação passou a acompanhar a velocidade dos seus feitiços."
+          },
+          {
+            "label": "Focar nos diagramas de eficiência e leitura de combate",
+            "effects": {
+              "arcanismo": 6,
+              "experiencia": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Você cortou desperdícios na conjuração e afiou sua mente tática."
+          },
+          {
+            "label": "Fazer uma cópia limpa e vendê-la a um colecionador de Eltoriel",
+            "effects": {
+              "unidades": 15,
+              "experiencia": 3
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "O colecionador pagou sem pestanejar pelo manuscrito."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_contrato_runas",
+        "tone": "neutro",
+        "text": "[Origem: Mago] Uma caravana comercial de {LOCAL} precisa de um mago para gravar runas antes de cruzar uma estrada perigosa.",
+        "choices": [
+          {
+            "label": "Gravar selos ofensivos de retaliação nos carros",
+            "effects": {
+              "arcanismo": 5,
+              "unidades": 12
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Trabalho pesado bem pago — e bom treino de saída de mana."
+          },
+          {
+            "label": "Gravar runas de camuflagem e detecção antecipada",
+            "effects": {
+              "experiencia": 6,
+              "unidades": 10
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "A caravana passou invisível pelos batedores."
+          },
+          {
+            "label": "Ajudar de graça uma família migrante que seguia atrás do comboio",
+            "effects": {
+              "amizade": 7,
+              "vontade": 5
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Você recusou moedas, mas ganhou gratidão sincera na estrada."
+          }
+        ]
+      },
+      {
+        "id": "ori_mag_linha_ley",
+        "tone": "misterio",
+        "text": "[Origem: Mago] Sob o subsolo de {LOCAL}, você sente uma linha de energia Nexus pulsando fora do normal.",
+        "choices": [
+          {
+            "label": "Sifonar a linha sozinho até o limite da sua resistência",
+            "effects": {
+              "arcanismo": 8,
+              "atletismo": 4,
+              "saude": -7
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Seu corpo tremeu com o excesso (-7 Saúde), mas seu poder disparou."
+          },
+          {
+            "label": "Mapear o fluxo para dominar a leitura do terreno",
+            "effects": {
+              "experiencia": 7,
+              "arcanismo": 4
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Você passou a enxergar correntes invisíveis em qualquer arena."
+          },
+          {
+            "label": "Chamar aprendizes locais para meditar juntos no foco",
+            "effects": {
+              "amizade": 6,
+              "saude": 10
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "A energia partilhada restaurou seu vigor sem sobrecarregar ninguém."
           }
         ]
       }
@@ -497,6 +1034,264 @@
             "log": "{NPC} passou a confiar em você (+12 Vontade, +8 Amizade)."
           }
         ]
+      },
+      {
+        "id": "ori_mon_muda",
+        "tone": "serio",
+        "text": "[Origem: Monstro] Seu corpo entra em ciclo de mutação biológica acelerada em {LOCAL} — ossos, escamas ou músculos pedem espaço para crescer.",
+        "choices": [
+          {
+            "label": "Suportar a mutação acordado para moldar sua força bruta",
+            "effects": {
+              "atletismo": 8,
+              "vontade": 5,
+              "saude": -8
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "A dor foi selvagem (-8 Saúde), mas sua estrutura ficou muito mais letal."
+          },
+          {
+            "label": "Comprar grandes quantidades de carne e nutrientes para acelerar a cura",
+            "effects": {
+              "atletismo": 5,
+              "saude": 12,
+              "unidades": -6
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Seu corpo se reconstruiu mais forte e totalmente saudável."
+          },
+          {
+            "label": "Recolher-se em uma toca discreta e observar os arredores",
+            "effects": {
+              "saude": 10,
+              "experiencia": 5
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Você atravessou a muda em silêncio sem chamar atenção de caçadores."
+          }
+        ]
+      },
+      {
+        "id": "ori_mon_territorio",
+        "tone": "serio",
+        "text": "[Origem: Monstro] Uma criatura territorial invade sua área de descanso nos arredores de {LOCAL}, rosnando para testar sua dominância.",
+        "choices": [
+          {
+            "label": "Esmagar o invasor no confronto físico direto",
+            "effects": {
+              "atletismo": 8,
+              "vontade": 4,
+              "saude": -7
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Troca brutal de garras (-7 Saúde), mas o território agora é indiscutivelmente seu."
+          },
+          {
+            "label": "Preparar uma emboscada silenciosa usando o terreno (Teste Experiência)",
+            "statCheck": {
+              "stat": "experiencia",
+              "target": 46,
+              "onFail": {
+                "effects": {
+                  "atletismo": 4,
+                  "saude": -9
+                },
+                "log": "A fera farejou sua tocaia e te feriu antes de fugir (-9 Saúde)."
+              }
+            },
+            "effects": {
+              "experiencia": 7,
+              "atletismo": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Um único bote preciso encerrou a disputa sem um arranhão!"
+          },
+          {
+            "label": "Dividir a caça e estabelecer uma trégua de respeito",
+            "effects": {
+              "amizade": 6,
+              "saude": 8
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Até entre monstros, um aliado territorial vale mais que um cadáver."
+          }
+        ]
+      },
+      {
+        "id": "ori_mon_entre_humanos",
+        "tone": "neutro",
+        "text": "[Origem: Monstro] Você precisa atravessar o centro movimentado de {LOCAL} sob olhares desconfiados de moradores humanos.",
+        "choices": [
+          {
+            "label": "Suprimir sua aura e se misturar observando costumes humanos",
+            "effects": {
+              "experiencia": 6,
+              "amizade": 5
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Você passou quase despercebido e aprendeu muito sobre como eles pensam."
+          },
+          {
+            "label": "Caminhar de cabeça erguida deixando sua presença falar por si",
+            "effects": {
+              "vontade": 7,
+              "atletismo": 4
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Ninguém ousou cruzar seu caminho — respeito imposto na postura."
+          },
+          {
+            "label": "Ajudar um mercador a levantar uma carroça quebrada com facilidade",
+            "effects": {
+              "unidades": 12,
+              "amizade": 6
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "O medo virou espanto e gorjeta generosa."
+          }
+        ]
+      },
+      {
+        "id": "ori_mon_presa_nexus",
+        "tone": "misterio",
+        "text": "[Origem: Monstro] Você encontra os restos de uma besta da Fenda ainda pulsando energia Nexus pura perto de {LOCAL}.",
+        "choices": [
+          {
+            "label": "Devorar o núcleo energético bruto (alto ganho, risco interno)",
+            "effects": {
+              "arcanismo": 7,
+              "atletismo": 5,
+              "saude": -8
+            },
+            "temp": {
+              "ambicao": 2,
+              "obsessao": 1
+            },
+            "log": "Seu estômago queimou como brasa (-8 Saúde), mas sua aura ganhou densidade arcana."
+          },
+          {
+            "label": "Extrair presas e glândulas intactas para vender a alquimistas",
+            "effects": {
+              "unidades": 15,
+              "experiencia": 4
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Partes raras sempre pagam bem em qualquer mercado."
+          },
+          {
+            "label": "Apenas estudar a anatomia da criatura e guardar seu vigor",
+            "effects": {
+              "experiencia": 6,
+              "saude": 8
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "Você entendeu como criaturas da Fenda lutam sem intoxicar seu corpo."
+          }
+        ]
+      },
+      {
+        "id": "ori_mon_provocacao",
+        "tone": "serio",
+        "text": "[Origem: Monstro] Caçadores bêbados cercam você na saída de uma viela em {LOCAL}, zombando da sua espécie com armas em punho.",
+        "choices": [
+          {
+            "label": "Avançar de uma vez, quebrar as armas e tomar o pagamento deles",
+            "effects": {
+              "atletismo": 7,
+              "unidades": 10,
+              "saude": -6
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Eles fugiram apavorados — você levou um raspão (-6 Saúde), mas saiu no lucro."
+          },
+          {
+            "label": "Desarmá-los com calma sem derramar sangue",
+            "effects": {
+              "vontade": 7,
+              "amizade": 5
+            },
+            "temp": {
+              "justica": 2,
+              "compaixao": 1
+            },
+            "log": "Testemunhas viram quem realmente agiu como civilizado naquela noite."
+          },
+          {
+            "label": "Desaparecer nas sombras antes que puxem o gatilho",
+            "effects": {
+              "experiencia": 6,
+              "vontade": 4
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Não vale desperdiçar energia com presas pequenas."
+          }
+        ]
+      },
+      {
+        "id": "ori_mon_ossadas",
+        "tone": "misterio",
+        "text": "[Origem: Monstro] Em uma ravina esquecida perto de {LOCAL}, ossadas colossais de feras antigas ecoam com o seu próprio sangue.",
+        "choices": [
+          {
+            "label": "Meditar entre os ossos despertando memórias ancestrais",
+            "effects": {
+              "vontade": 6,
+              "arcanismo": 6
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Um eco antigo alinhou sua mente e seu instinto."
+          },
+          {
+            "label": "Treinar agilidade e saltos pelas paredes da ravina",
+            "effects": {
+              "atletismo": 7,
+              "experiencia": 4
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Seu corpo se move pelo terreno como se fosse extensão da própria selva."
+          },
+          {
+            "label": "Vasculhar equipamentos perdidos de antigos caçadores",
+            "effects": {
+              "unidades": 14,
+              "experiencia": 3
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Você aproveitou o que os antigos caçadores deixaram para trás."
+          }
+        ]
       }
     ],
     "divindade": [
@@ -527,6 +1322,265 @@
               "compaixao": 2
             },
             "log": "Você preferiu aprender vivendo entre mortais (+12 Exp, +10 Ami)."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_prece",
+        "tone": "serio",
+        "text": "[Origem: Divindade] Uma família desesperada reconhece sua aura divina em {LOCAL} e implora por um milagre impossível.",
+        "choices": [
+          {
+            "label": "Partilhar parte da sua própria essência vital para salvá-los (-8 Saúde)",
+            "effects": {
+              "amizade": 8,
+              "vontade": 6,
+              "saude": -8
+            },
+            "temp": {
+              "compaixao": 3
+            },
+            "log": "Sua luz fechou as feridas deles — você sentiu o desgaste (-8 Saúde), mas a gratidão aqueceu sua Centelha."
+          },
+          {
+            "label": "Oferecer orientação firme para que encontrem a própria força",
+            "effects": {
+              "experiencia": 6,
+              "vontade": 5
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Você recusou criar dependência e ensinou como resistir à crise."
+          },
+          {
+            "label": "Atender o pedido em troca de uma oferenda formal",
+            "effects": {
+              "unidades": 14,
+              "arcanismo": 4
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Todo milagre tem preço — o culto à sua volta cresceu com recursos."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_blasfemia",
+        "tone": "neutro",
+        "text": "[Origem: Divindade] Um charlatão em {LOCAL} está vendendo amuletos falsos usando o seu nome e a sua imagem.",
+        "choices": [
+          {
+            "label": "Manifestar sua aura verdadeira e fazê-lo tremer diante da praça",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 6
+            },
+            "temp": {
+              "ambicao": 1,
+              "justica": 1
+            },
+            "log": "O golpista caiu de joelhos e devolveu tudo — sua fama se espalhou rápido."
+          },
+          {
+            "label": "Desmascarar a farsa com leveza e bom humor entre os moradores",
+            "effects": {
+              "amizade": 7,
+              "experiencia": 4
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "A praça riu junto com você, aproximando mortais da sua presença."
+          },
+          {
+            "label": "Tornar o esquema oficial e ficar com metade das oferendas",
+            "effects": {
+              "unidades": 16,
+              "experiencia": 3
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Se vão lucrar com seu nome, que financiem sua jornada para o Lobby."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_estrela_caida",
+        "tone": "misterio",
+        "text": "[Origem: Divindade] Um fragmento celeste incandescente cai nas colinas de {LOCAL} — apenas sua Centelha consegue tocá-lo sem virar cinzas.",
+        "choices": [
+          {
+            "label": "Absorver a faísca celeste diretamente no peito (-7 Saúde)",
+            "effects": {
+              "arcanismo": 8,
+              "atletismo": 5,
+              "saude": -7
+            },
+            "temp": {
+              "obsessao": 2
+            },
+            "log": "Fogo estrelar percorreu suas veias (-7 Saúde), elevando seu poder bruto."
+          },
+          {
+            "label": "Moldar o metal celeste e negociar com artesãos de elite",
+            "effects": {
+              "unidades": 15,
+              "experiencia": 4
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "O metal divino rendeu uma pequena fortuna em Unidades."
+          },
+          {
+            "label": "Dissipar a luz do fragmento sobre os campos e feridos da região",
+            "effects": {
+              "amizade": 7,
+              "saude": 10
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "A bênção restaurou a terra e devolveu paz à sua própria essência."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_dia_mortal",
+        "tone": "neutro",
+        "text": "[Origem: Divindade] Para não perder a noção da realidade, você considera selar sua Centelha por um dia inteiro e viver como mortal em {LOCAL}.",
+        "choices": [
+          {
+            "label": "Trabalhar no pesado sem usar nenhum poder divino",
+            "effects": {
+              "atletismo": 7,
+              "amizade": 5,
+              "saude": -5
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Suor real e músculos cansados (-5 Saúde) ensinaram o valor de cada gesto mortal."
+          },
+          {
+            "label": "Passar a noite conversando anonimamente numa taverna comum",
+            "effects": {
+              "amizade": 7,
+              "experiencia": 5
+            },
+            "temp": {
+              "compaixao": 1,
+              "justica": 1
+            },
+            "log": "Sem altares nem medo, você ouviu verdades que nenhum deus costuma escutar."
+          },
+          {
+            "label": "Observar a cidade de cima analisando fragilidades e rotas",
+            "effects": {
+              "experiencia": 6,
+              "vontade": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "A distância garantiu clareza estratégica absoluta."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_sussurro_trono",
+        "tone": "misterio",
+        "text": "[Origem: Divindade] Durante o sono em {LOCAL}, a voz de uma divindade antiga testa sua mente, oferecendo segredos em troca de submissão.",
+        "choices": [
+          {
+            "label": "Bater de frente com a pressão mental e expulsar o intruso (Teste Vontade)",
+            "statCheck": {
+              "stat": "vontade",
+              "target": 48,
+              "onFail": {
+                "effects": {
+                  "vontade": 4,
+                  "saude": -9
+                },
+                "log": "A voz rachou sua concentração e te acordou sangrando pelo nariz (-9 Saúde)."
+              }
+            },
+            "effects": {
+              "vontade": 8,
+              "arcanismo": 5
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Você quebrou o domínio mental do invasor e absorveu o eco da energia dele!"
+          },
+          {
+            "label": "Ouvir os segredos proibidos mesmo pagando com exaustão",
+            "effects": {
+              "arcanismo": 7,
+              "experiencia": 6,
+              "saude": -7
+            },
+            "temp": {
+              "ambicao": 2,
+              "obsessao": 1
+            },
+            "log": "Você acordou exausto (-7 Saúde), mas carregando fórmulas raras."
+          },
+          {
+            "label": "Cortar o elo imediatamente e ancorar sua mente no corpo físico",
+            "effects": {
+              "atletismo": 5,
+              "saude": 10
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Você protegeu sua sanidade e amanheceu com o corpo renovado."
+          }
+        ]
+      },
+      {
+        "id": "ori_div_julgamento",
+        "tone": "serio",
+        "text": "[Origem: Divindade] Dois distritos de {LOCAL} pedem que você julgue uma disputa antiga por fontes de água e comércio.",
+        "choices": [
+          {
+            "label": "Dar sentença justa a favor dos mais vulneráveis, irritando os ricos",
+            "effects": {
+              "vontade": 6,
+              "amizade": 6
+            },
+            "temp": {
+              "justica": 3
+            },
+            "log": "Os poderosos rosnaram, mas o povo passou a confiar na sua palavra."
+          },
+          {
+            "label": "Favorecer o consórcio mais rico em troca de apoio material",
+            "effects": {
+              "unidades": 16,
+              "experiencia": 4
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Os cofres se abriram para você, ainda que o distrito pobre guarde rancor."
+          },
+          {
+            "label": "Mediar um acordo de divisão equilibrada entre ambos os lados",
+            "effects": {
+              "amizade": 5,
+              "experiencia": 6
+            },
+            "temp": {
+              "compaixao": 1,
+              "justica": 1
+            },
+            "log": "Ninguém saiu 100% feliz — sinal clássico de uma mediação justa."
           }
         ]
       }
