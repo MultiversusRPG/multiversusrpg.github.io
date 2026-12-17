@@ -1030,6 +1030,24 @@ window.MVLife.Endgame = (() => {
   function getEternityRegenMult(state) {
     return hasJewel(state, "jewel_eternity") ? 1.33 : 1.0;
   }
+  
+  /* jewelDailyLockApplied */
+  function _jewelDayStamp(state) {
+    const d = Number(state?.day || 1);
+    const cyc = Number(state?.cycle || 0);
+    return (state?.phase || "life") + ":" + d + ":c" + cyc;
+  }
+  function _checkAndMarkDaily(state, key) {
+    if (!state) return { ok: false, msg: "Estado indisponível." };
+    state._jewelDailyUsed = state._jewelDailyUsed || {};
+    const stamp = _jewelDayStamp(state);
+    if (state._jewelDailyUsed[key] === stamp) {
+      return { ok: false, msg: "Esta ação livre da Joia já foi usada hoje (" + stamp + "). Aguarde o próximo dia!" };
+    }
+    state._jewelDailyUsed[key] = stamp;
+    return { ok: true };
+  }
+
   function useEternityExtraTurn(state) {
     if (!state || !hasJewel(state, "jewel_eternity")) return { ok: false, msg: "Você não possui a Joia da Eternidade." };
     state.endgame = state.endgame || {};
@@ -1043,6 +1061,8 @@ window.MVLife.Endgame = (() => {
 
   // 3) Joia da Matéria: Base instantânea completa + Ação livre de buff de poder em combate
   function useMatterInstantBase(state) {
+    const lk = _checkAndMarkDaily(state, "matter_base");
+    if (!lk.ok) return lk;
     if (!state || !hasJewel(state, "jewel_matter")) return { ok: false, msg: "Você não possui a Joia da Matéria." };
     const zone = state.currentZone || "Lobby";
     state.playerBase = {
@@ -1076,6 +1096,19 @@ window.MVLife.Endgame = (() => {
 
   // 4) Joia da Realidade (Desejo): Mudança de Realidade (debuff em área) + Trocar Área permanente
   function useRealityShift(combat) {
+    if (!combat?.enemy && !combat?.target) return { ok: false, msg: "Alvo indisponível para Mudança de Realidade." };
+    const foe = combat.enemy || combat.target;
+    const tKey = String(combat.turn ?? 0);
+    combat._realityShiftTurn = combat._realityShiftTurn || {};
+    if (combat._realityShiftTurn[tKey]) {
+      return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
+    }
+    combat._realityShiftTurn[tKey] = true;
+    foe.debuffArrow = (Number(foe.debuffArrow) || 0) - 1;
+    foe.defense = Math.max(0, (Number(foe.defense) || 0) - 4);
+    combat.log = combat.log || [];
+    combat.log.push("🌟 [Mudança de Realidade] O tecido da área dobrou ao redor de " + (foe.name || "o rival") + " (-1▼ de postura e -4 Def nesta rodada)!");
+    return { ok: true, msg: "Mudança de Realidade aplicada: -1▼ de postura e -4 Def em " + (foe.name || "o rival") + "!" };
     if (!combat?.player || !hasJewel(combat.player, "jewel_reality")) return { ok: false, msg: "Joia da Realidade indisponível." };
     const turn = combat.turn || 1;
     if (combat._realityUsedTurn === turn) return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
@@ -1106,6 +1139,8 @@ window.MVLife.Endgame = (() => {
     return { ok: true, msg: `⚡ [Joia da Energia] Teleporte livre realizado para ${state.currentZone} (-50% custo de Nexus ativo).` };
   }
   function useRealitySwapArea(state, allAreasCatalog = []) {
+    const lk = _checkAndMarkDaily(state, "reality_swap");
+    if (!lk.ok) return lk;
     if (!state || !hasJewel(state, "jewel_reality")) return { ok: false, msg: "Você não possui a Joia da Realidade (Desejo)." };
     const map = state.mapAreas || state.adventureMap || [];
     const curIdx = map.findIndex((a) => a.id === state.currentAreaId || a.name === state.currentZone);

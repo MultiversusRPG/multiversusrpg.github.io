@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.10.39 — Calibragem de Ciclos + Condensador Secreto + Expansão #5: CPJAUR × D.R.A.G.O.N.",
+  "version": "Beta v2.10.40 — Fix Epílogo v3, Trava Diária das Joias, Realidade em Combate & Precisão na Ação Bônus",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.40",
+      "date": "16/12/2026",
+      "title": "Fix Epílogo v3, Trava Diária das Joias, Realidade em Combate & Precisão na Ação Bônus",
+      "changes": [
+        "Corrigido ReferenceError (renderRun is not defined) no clique das escolhas e focos do Epílogo v3 em app.js.",
+        "Adicionada trava diária (1 uso por dia) nas ações livres das Joias de Karsus (Trocar Área da Realidade, Erguer Fortaleza da Matéria e Turno Extra da Eternidade).",
+        "Corrigida a ação Mudança de Realidade da Joia do Desejo/Realidade em combate (-1▼ e -4 Def no rival, 1x por rodada).",
+        "Integrado o vetor de Precisão na Ação Bônus em engine/combat.js."
+      ]
+    },
     {
       "id": "v2.10.39",
       "date": "16/12/2026",

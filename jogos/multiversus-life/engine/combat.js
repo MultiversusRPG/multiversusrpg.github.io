@@ -779,7 +779,11 @@ window.MVLife.Combat = (() => {
 
   function executeFreeAction(state, freeType, masteryLevel = 1, { chargeMana = true } = {}) {
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
-    if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Bônus nesta rodada." };
+    /* precisionBonusApplied */
+      if (state.usedFreeThisTurn) return { ok: false, msg: "Você já usou sua Ação Bônus nesta rodada." };
+      const pStats = state.player?.stats || state.fighter?.stats || {};
+      const precVal = Number(pStats.precisao ?? state.player?.precisao ?? state.player?.accuracy ?? state.player?.infoKnown ?? 0);
+      const precMult = 1 + Math.min(0.35, Math.max(0, precVal) / 250);
     const p = state.player;
     const e = state.enemy;
     let msg = "";
@@ -868,6 +872,7 @@ window.MVLife.Combat = (() => {
     }
 
     state.usedFreeThisTurn = true;
+      if (precVal > 0 && Array.isArray(state.log)) state.log.push("🎯 [Precisão " + Math.round(precVal) + "] Vetor de precisão aplicado à Ação Bônus (x" + precMult.toFixed(2) + ").");
     const bonusMessage = `✨ [Ação Bônus] ${msg}${chargeMana ? ` (-${manaCost} Mana Diária)` : ""}`;
     state.history.push(bonusMessage);
     return { ok: true, msg: bonusMessage };

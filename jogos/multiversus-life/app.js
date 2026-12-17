@@ -2984,7 +2984,7 @@ ${RUN.classId ? `<div class="skill-list-item">
       if (epFocus) {
         window.MVLife.Epilogue.chooseFocus(RUN, epFocus.dataset.mvEpFocus);
         window.MVLife.Run.saveRun(RUN);
-        renderRun();
+        if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();
         return;
       }
       const epChoice = e.target.closest("[data-mv-ep-choice]");
