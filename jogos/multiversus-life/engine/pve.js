@@ -638,11 +638,9 @@ window.MVLife.PvE = (() => {
         text: `💀 [Derrota em ${cb.title}] Você tombou diante das ameaças da arena...`,
         chips: ["Queda em Combate"]
       });
-      if (window.MVLife?.Quests?.startPlayableEpilogue) {
-        window.MVLife.Quests.startPlayableEpilogue(state, `Caiu em combate contra ${cb.title}`);
-      } else {
-        state.phase = "ended";
-      }
+      state.dead = true;
+      state.isDead = true;
+      state.phase = "ended";
       state.activePve = null;
     }
     return state;

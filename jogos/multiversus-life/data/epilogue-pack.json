@@ -8,7 +8,8 @@
       "priority": 100,
       "title": "A Luz Verde e a Coroa de Karsus",
       "when": {
-        "jewelsMin": 3
+        "jewelsMin": 4,
+        "wonWar": true
       },
       "text": "No instante em que o céu da Dimensão X arde e o ciclo da Guerra se parte, as Joias reunidas convergem em uma cúpula de luz verde. O peso divino da Coroa de Karsus ameaça consumir qualquer mente mortal. Como na lenda dos primeiros jogadores, alguém precisa assumir o fardo antes que o colapso feche o Lobby para sempre.",
       "choices": [
@@ -67,7 +68,9 @@
       "focus": "ordem",
       "priority": 65,
       "title": "O Trono de Ouro e as Três Joias do Desejo",
-      "when": {},
+      "when": {
+        "wonWar": true
+      },
       "text": "Relatórios clandestinos confirmam o que poucos sobreviventes sabem: as 4 Joias da Guerra acabaram se dissipando novamente após o fim do ciclo, mas o Imperador da Humanidade ainda rege 3 Joias do Desejo (Realidade) no Trono de Ouro, sustentando o domínio da CPJAUR sobre a Unidade.",
       "choices": [
         {
@@ -99,7 +102,9 @@
       "focus": "fenda",
       "priority": 60,
       "title": "Os Fragmentos Espalhados da Coroa",
-      "when": {},
+      "when": {
+        "jewelsMin": 2
+      },
       "text": "Nos meses pós-guerra, estudiosos sussurram o mapa oculto das Joias dissipadas: fragmentos selados de Dumbledore sob Eltoriel e a Cidade dos Humanos, a sombra de Rafael (O Diabo), o Castelo Invertido de Alexa ('Só o Tempo Dirá') e portadores dispersos como Ryujin e Teal.",
       "choices": [
         {
@@ -501,6 +506,356 @@
             "fenda": 1
           },
           "log": "Seu relato tornou-se a memória viva dos sequestrados e jogadores que atravessaram a Guerra."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_triplestar_nexus",
+      "focus": "legado",
+      "priority": 82,
+      "title": "Convite Espacial: Turnê da Triple Star no Nexus",
+      "when": {
+        "hasFlags": [
+          "triplestar_protegidas"
+        ]
+      },
+      "text": "Meses após a Guerra, o próprio Maioral aparece no seu refúgio segurando ingressos dourados: 'Você salvou minhas artistas favoritas da CPJAUR. A Triple Star vai fazer uma turnê pelo Universo Nexus — quer vir junto e ver o que existe além da Dimensão X?'",
+      "choices": [
+        {
+          "label": "🚀 Aceitar o convite do Maioral e partir em turnê pelo Universo Nexus",
+          "scoreDelta": {
+            "legado": 4,
+            "fenda": 2
+          },
+          "specialEnding": {
+            "id": "rpg_turne_nexus",
+            "title": "Viajante das Estrelas (Turnê do Universo Nexus)",
+            "desc": "Ao lado da Triple Star e sob a proteção improvável do Maioral, você cruzou as fronteiras da Dimensão X e conheceu os palcos espaciais do Universo Nexus ao som de 'Normal Days'."
+          },
+          "log": "Você embarcou rumo ao Universo Nexus, trocando o cheiro de pólvora pelos holofotes entre planetas."
+        },
+        {
+          "label": "Agradecer ao Maioral e ficar na Dimensão X com quem você ama",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 2
+          },
+          "log": "Você recusou a viagem espacial, mas manteve a amizade do Viltrumita e entradas vitalícias para cada show."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_triplestar_sabotagem",
+      "focus": "ordem",
+      "priority": 78,
+      "title": "O Rancor do Maioral",
+      "when": {
+        "hasFlags": [
+          "triplestar_sabotador"
+        ]
+      },
+      "text": "A carreira da Triple Star sofreu um baque duro após sua sabotagem — e agora que o Lobby acabou, o Maioral descobriu exatamente quem ajudou a arruinar o show em Athenas.",
+      "choices": [
+        {
+          "label": "Assumir o erro, reparar publicamente a carreira delas e encerrar a rixa",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "Custou quase toda sua reserva, mas o Maioral aceitou o pedido de desculpas sem quebrar seus ossos."
+        },
+        {
+          "label": "Sumir no submundo e viver sempre olhando por cima do ombro",
+          "scoreDelta": {
+            "ordem": 1,
+            "legado": 1
+          },
+          "log": "Você sobreviveu à Guerra, mas aprendeu que nunca se irrita o maior fã da Triple Star."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_odegard_seis_balas",
+      "focus": "ordem",
+      "priority": 90,
+      "title": "O Terrorista 'Seis Balas' Contra a CPJAUR",
+      "when": {
+        "hasFlags": [
+          "odegard_capturado_morto"
+        ]
+      },
+      "text": "A captura e morte de Odegard nas mãos da CPJAUR não ficaram sem resposta. Meses depois da Guerra, os noticiários do X-Flash entram em pânico: um terrorista implacável conhecido apenas como 'Seis Balas' começou a destruir postos e comboios da CPJAUR em série, deixando seis cápsulas em cada ataque em vingança pelo chef da Costa Norte.",
+      "choices": [
+        {
+          "label": "Ajudar a CPJAUR a caçar Seis Balas para esconder seu papel na morte de Odegard",
+          "scoreDelta": {
+            "ordem": 3
+          },
+          "specialEnding": {
+            "id": "rpg_sombra_seis_balas",
+            "title": "À Sombra de Seis Balas",
+            "desc": "Sua entrega de Odegard acendeu uma guerra clandestina: o terrorista Seis Balas passou a aterrorizar a CPJAUR em todo o continente, e você viveu o resto dos seus dias sabendo que foi o estopim daqueles tiros."
+          },
+          "log": "A caçada a Seis Balas sangrou os cofres da CPJAUR — e a cada explosão, você lembrava da praia no Norte da Inglaterra."
+        },
+        {
+          "label": "Vazar rotas da CPJAUR anonimamente para Seis Balas como penitência silenciosa",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "Você nunca teve coragem de encarar Seis Balas, mas suas pistas derrubaram os oficiais que executaram Odegard."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_odegard_praia",
+      "focus": "familia",
+      "priority": 80,
+      "title": "Mesa Reservada na Costa Norte",
+      "when": {
+        "hasFlags": [
+          "odegard_protegido"
+        ]
+      },
+      "text": "Longe dos radares da CPJAUR, Odegard reabriu seu restaurante em uma enseada escondida do Norte da Inglaterra — e manteve uma mesa permanente com vista para o mar esperando por você.",
+      "choices": [
+        {
+          "label": "Tornar-se sócio de Odegard e viver entre mergulhos e boas refeições",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "A cozinha à beira-mar virou seu porto seguro definitivo após a Guerra."
+        },
+        {
+          "label": "Usar o restaurante como ponto de encontro para antigos aliados da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "ordem": 2,
+            "familia": 2
+          },
+          "log": "O melhor peixe da Inglaterra agora alimenta também a resistência mais discreta da Dimensão X."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_antony_bispo",
+      "focus": "ordem",
+      "priority": 82,
+      "title": "Bispo Antony Valentine",
+      "when": {
+        "hasFlags": [
+          "antony_bispo"
+        ]
+      },
+      "text": "Graças à sua defesa, Antony assumiu como Bispo sem negar o sobrenome do tio, Theodore Valentine. Ele transformou a Catedral em abrigo para sobreviventes do Lobby e ponte de paz com a D.R.A.G.O.N.",
+      "choices": [
+        {
+          "label": "Ajudar o Bispo Antony a reconstruir comunidades feridas pela Guerra",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 2
+          },
+          "log": "O nome Valentine deixou de ser lembrado apenas pela tragédia na Fissura Principal e virou símbolo de redenção."
+        },
+        {
+          "label": "Pedir a bênção de Antony para sua nova vida e seguir em paz",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 1
+          },
+          "log": "Antony abençoou seu novo começo com a mesma serenidade que demonstrou diante do Imperador."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_antony_cisma",
+      "focus": "ordem",
+      "priority": 76,
+      "title": "O Cisma da Catedral",
+      "when": {
+        "hasFlags": [
+          "antony_cisma"
+        ]
+      },
+      "text": "A revelação de que Antony era sobrinho de Theodore Valentine partiu a Igreja ao meio. Parte dos fiéis o seguiu em missões independentes na D.R.A.G.O.N., enquanto a cúpula endureceu o discurso contra qualquer transcrito.",
+      "choices": [
+        {
+          "label": "Mediar uma trégua tardia entre os dois lados da Igreja",
+          "scoreDelta": {
+            "ordem": 3
+          },
+          "log": "As feridas do cisma levaram anos para fechar, mas você evitou um conflito religioso aberto."
+        },
+        {
+          "label": "Manter distância da política eclesiástica e seguir seu caminho",
+          "scoreDelta": {
+            "legado": 2
+          },
+          "log": "Você observou de longe o peso da verdade que soltou no altar."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_kirito_reencontro",
+      "focus": "familia",
+      "priority": 84,
+      "title": "O Reencontro em New Tokyo",
+      "when": {
+        "hasFlags": [
+          "kirito_asuna_reunidos"
+        ]
+      },
+      "text": "Em um terraço tranquilo de New Tokyo, Kirito e Asuna finalmente descansam sem o peso de uma guerra iminente. Eles brindam a você — o único que tornou o reencontro possível.",
+      "choices": [
+        {
+          "label": "Compartilhar a paz com eles e inspirar-se no vínculo dos dois",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Ver Kirito e Asuna juntos novamente lembrou você de que até os maiores lobos solitários merecem um lar."
+        },
+        {
+          "label": "Treinar ao lado dos dois na defesa da Grande Barreira de New Tokyo",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 3
+          },
+          "log": "Seu nome passou a ser citado ao lado do Espadachim Negro e da comandante da Cruzada Vermelha."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_sunna_portador",
+      "focus": "fenda",
+      "priority": 84,
+      "title": "O Peso das Relíquias de Sunna",
+      "when": {
+        "hasFlags": [
+          "sunna_reliquia_tomada"
+        ]
+      },
+      "text": "A relíquia arrancada da Tumba de Sunna ainda pulsa em sua posse, sussurrando ecos da Segunda Era e atraindo o olhar de feiticeiros e colecionadores do Continente Negro.",
+      "choices": [
+        {
+          "label": "Dominar o poder da relíquia e erguer sua própria lenda arcana",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "rpg_herdeiro_sunna",
+            "title": "Portador das Relíquias de Sunna",
+            "desc": "Carregando um fragmento real do corpo da Imperatriz Sunna sem se perder na loucura dela, você se tornou uma das forças místicas mais temidas e respeitadas da Dimensão X."
+          },
+          "log": "Você dobrou a vontade da relíquia — agora o eco da Imperatriz obedece apenas a você."
+        },
+        {
+          "label": "Entregar a relíquia para ser selada em segurança sob vigilância da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "ordem": 3,
+            "fenda": 2
+          },
+          "log": "Você garantiu que nenhuma nova guerra nascesse daquelas cinzas."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_sunna_reconstrucao",
+      "focus": "familia",
+      "priority": 76,
+      "title": "Onde as Cinzas de Sunna Floresceram",
+      "when": {
+        "hasFlags": [
+          "sunna_familias_ajudadas"
+        ]
+      },
+      "text": "As famílias que você ajudou após os ataques ligados a Sunna reconstruíram o vilarejo e batizaram a praça central em homenagem aos sobreviventes que escolheram salvar vidas em vez de caçar poder.",
+      "choices": [
+        {
+          "label": "Visitar o vilarejo e celebrar o renascimento com os moradores",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Nenhum artefato proibido valeria mais do que ver aquelas casas de pé."
+        },
+        {
+          "label": "Ajudar a treinar a milícia local para que jamais sejam pegos indefesos",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "Você transformou vítimas antigas em guardiões capazes de proteger o próprio lar."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_vida_comum_eco",
+      "focus": "familia",
+      "priority": 72,
+      "title": "As Pequenas Escolhas que Fizeram Você",
+      "when": {
+        "hasAnyFlag": [
+          "vida_vinculo_cafe",
+          "vida_mentor_orfao",
+          "vida_coracao_abrigo",
+          "vida_colega_grato",
+          "vida_salvou_amigo"
+        ]
+      },
+      "text": "Na Dimensão X, nem tudo são deuses e fissuras. Pessoas comuns que você ajudou — no café, no abrigo, no mercado ou no turno da costa — aparecem para agradecer e lembrar quem você realmente é fora da arena.",
+      "choices": [
+        {
+          "label": "Construir uma vida simples e cercada por essa comunidade",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Você descobriu que o verdadeiro final feliz na Dimensão X começa nas pessoas ao seu redor."
+        },
+        {
+          "label": "Transformar esse apoio popular em uma fundação de ajuda mútua",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 3
+          },
+          "log": "Pequenos gestos viraram uma rede inteira de proteção nos distritos."
+        }
+      ]
+    },
+    {
+      "id": "ep_rpg_vida_fama_midia",
+      "focus": "legado",
+      "priority": 70,
+      "title": "Manchete Final no X-Flash",
+      "when": {
+        "hasAnyFlag": [
+          "vida_famoso_hub",
+          "vida_honesto_hub",
+          "vida_desmascarou_heroi",
+          "vida_voz_liberdade",
+          "vida_voz_ordem"
+        ]
+      },
+      "text": "O X-Flash e o Nexus HUB publicam um especial sobre os sobreviventes do último ciclo de Guerra — e a sua história de antes do Lobby volta aos holofotes.",
+      "choices": [
+        {
+          "label": "Usar sua voz pública para contar a verdade sobre a vida na Dimensão X",
+          "scoreDelta": {
+            "legado": 3,
+            "ordem": 2
+          },
+          "log": "Sua entrevista virou referência entre novos chegados que tentam entender este mundo."
+        },
+        {
+          "label": "Desligar os telões e rir em paz longe das câmeras",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 2
+          },
+          "log": "A maior vitória foi não precisar mais provar nada para ninguém."
         }
       ]
     }

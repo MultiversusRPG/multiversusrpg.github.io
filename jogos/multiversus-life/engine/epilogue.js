@@ -20,7 +20,7 @@
   function loadDefaultPack() {
     if (packLoaded || typeof fetch !== "function") return;
     packLoaded = true;
-    fetch("./data/epilogue-pack.json?v=2.10.30")
+    fetch("./data/epilogue-pack.json?v=2.10.31")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data && Array.isArray(data.events)) {
@@ -63,26 +63,69 @@
   }
 
   function getJewelsCount(state) {
-    const direct = Number(state?.jewelsOwned || state?.endgame?.jewels || 0);
-    const items = [...(state?.acquiredItems || []), ...(state?.items || []), ...(state?.fighter?.items || [])];
-    const fromItems = items.filter((it) => String(it?.id || "").startsWith("jewel_") || String(it?.universe || "").includes("Coroa de Karsus")).length;
-    return Math.max(direct, fromItems);
+    const jewelIds = new Set();
+    const itemMap = {
+      it_jewel_eternity: "jewel_eternity",
+      it_jewel_matter: "jewel_matter",
+      it_jewel_energy: "jewel_energy",
+      it_jewel_reality: "jewel_reality"
+    };
+    (state?.endgame?.jewelsOwned || []).forEach((id) => {
+      if (typeof id === "string" && id.startsWith("jewel_")) jewelIds.add(id);
+    });
+    const items = [
+      ...(Array.isArray(state?.acquiredItems) ? state.acquiredItems : []),
+      ...(Array.isArray(state?.items) ? state.items : []),
+      ...(Array.isArray(state?.fighter?.items) ? state.fighter.items : [])
+    ];
+    items.forEach((it) => {
+      const id = String(it?.id || "");
+      if (itemMap[id]) jewelIds.add(itemMap[id]);
+      else if (id.startsWith("jewel_")) jewelIds.add(id);
+      else if (String(it?.universe || "").includes("Coroa de Karsus") && it?.name) {
+        const name = String(it.name).toLowerCase();
+        if (name.includes("eternidade")) jewelIds.add("jewel_eternity");
+        else if (name.includes("matéria") || name.includes("materia")) jewelIds.add("jewel_matter");
+        else if (name.includes("energia") || name.includes("hōgyoku") || name.includes("hoggyoku")) jewelIds.add("jewel_energy");
+        else if (name.includes("realidade") || name.includes("desejo")) jewelIds.add("jewel_reality");
+      }
+    });
+    return jewelIds.size;
+  }
+
+  function hasWonLobby(state) {
+    if (!state || state.playerSurrenderedWar) return false;
+    if (state.wonWar === true || state.defeatedSystemDestroyer === true) return true;
+    const outcome = String(state.warOutcome || state.endingType || state.result || "").toLowerCase();
+    return ["campeao", "campeão", "vencedor", "victory", "win", "conquistador", "claim", "split"].some((v) => outcome.includes(v));
+  }
+
+  function hasEnteredLobby(state) {
+    if (!state) return false;
+    if (state.enteredLobby === true) return true;
+    if (Array.isArray(state.rivals) && state.rivals.length > 0) return true;
+    if (Number(state.day || 0) >= 1 && ["lobby", "feast", "wish_climax", "epilogue", "ended"].includes(String(state.phase || "").toLowerCase())) return true;
+    return false;
   }
 
   function canEnterEpilogue(state) {
     if (!state || typeof state !== "object") return false;
     if (state.epilogueV3?.done) return false;
-    if (state.playerSurrenderedWar) return true;
+    if (!hasEnteredLobby(state)) return false;
     const outcome = String(state.warOutcome || state.endingType || state.result || "").toLowerCase();
     const died = Boolean(
       state.dead ||
       state.isDead ||
-      (state.fighter && Number(state.fighter.hp) <= 0 && !state.playerSurrenderedWar) ||
+      (state.fighter && Number(state.fighter.hp ?? 1) <= 0 && !state.playerSurrenderedWar) ||
+      (state.stats && Number(state.stats.saude ?? 1) <= 0 && !state.playerSurrenderedWar) ||
       outcome.includes("death") ||
       outcome.includes("morto") ||
-      outcome.includes("morreu")
+      outcome.includes("morreu") ||
+      outcome.includes("derrota fatal") ||
+      outcome.includes("derrota no feast")
     );
-    return !died;
+    if (died) return false;
+    return Boolean(state.playerSurrenderedWar || hasWonLobby(state) || getJewelsCount(state) >= 4);
   }
 
   function buildWorldSnapshot(state) {
@@ -167,7 +210,7 @@
     if (when.married === true && !ep.family.married) return false;
     if (when.notMarried === true && ep.family.married) return false;
     if (when.surrendered === true && !state.playerSurrenderedWar) return false;
-    if (when.wonWar === true && state.playerSurrenderedWar) return false;
+    if (when.wonWar === true && !hasWonLobby(state)) return false;
     if (when.hasQuest && !qMap[when.hasQuest]) return false;
     if (when.hasQuestEnding) {
       const matched = Object.values(qMap).some((v) => v?.endingId === when.hasQuestEnding);
@@ -601,14 +644,74 @@
     setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 320); }, 3600);
   }
 
+  function buildInlineEpilogueHtml(state) {
+    if (!canEnterEpilogue(state)) return "";
+    const ep = ensureState(state);
+    if (!ep.active) startEpilogue(state);
+
+    if (ep.done && ep.finalEnding) {
+      const kids = ep.family.children.length
+        ? ep.family.children.map((c) => c.name + " (" + c.trait + ")").join(", ")
+        : "Nenhum";
+      return `
+        <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),#060c1b);">
+          <span class="beta-badge">EPÍLOGO COMPLETO • LEGADO</span>
+          <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 6px;">✨ ${ep.finalEnding.title}</h3>
+          <p style="color:#e2e8f0;line-height:1.6;">${ep.finalEnding.desc}</p>
+          <div style="margin-top:10px;padding:10px;border:1px solid rgba(56,189,248,.25);border-radius:9px;background:#040814;">
+            <b>Família &amp; Vínculos:</b> Cônjuge: ${ep.family.married ? ep.family.partner : "Solteiro(a)"} • Filhos/Herdeiros: ${kids}
+          </div>
+        </div>`;
+    }
+
+    if (ep.currentEvent) {
+      const ev = ep.currentEvent;
+      return `
+        <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(155deg,rgba(15,23,42,.98),rgba(5,9,20,.98));">
+          <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${ep.chapter}/${ep.maxChapters}</span>
+          <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 8px;">${ev.title}</h3>
+          <div style="padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#060a14;color:#e2e8f0;line-height:1.6;">${ev.text}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+            ${(ev.choices || []).map((ch, idx) => `
+              <button type="button" class="btn" data-mv-ep-choice="${idx}" style="text-align:left;border:1px solid #334155;background:#111827;color:#f8fafc;padding:11px 12px;">
+                ${ch.label}
+              </button>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    const badge = (focus) => {
+      const eligible = getEligibleSpecialEvents(state, focus).filter((ev) => ev.when && Object.keys(ev.when).length > 0);
+      return eligible.length ? ` <span style="color:#fcd34d;font-size:11px;">(✨ ${eligible.length})</span>` : "";
+    };
+    const lastLog = ep.history.length ? ep.history[ep.history.length - 1].log : ep.world.summary;
+    return `
+      <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(155deg,rgba(15,23,42,.98),rgba(5,9,20,.98));">
+        <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${ep.chapter}/${ep.maxChapters}</span>
+        <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 8px;">🌅 Vida Após a Guerra</h3>
+        <div style="padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#060a14;color:#e2e8f0;line-height:1.6;">${lastLog}</div>
+        <div class="action-grid" style="margin-top:12px;">
+          <button type="button" class="btn" data-mv-ep-focus="familia">❤️ Vínculos &amp; Família${badge("familia")}</button>
+          <button type="button" class="btn" data-mv-ep-focus="ordem">⚖️ Ordem &amp; Poder${badge("ordem")}</button>
+          <button type="button" class="btn" data-mv-ep-focus="fenda">🌀 Mistérios da Fenda${badge("fenda")}</button>
+          <button type="button" class="btn" data-mv-ep-focus="legado">🏛️ Legado &amp; Descanso${badge("legado")}</button>
+        </div>
+        <button type="button" id="mv-ep-finish-now" class="btn" style="width:100%;margin-top:10px;color:#94a3b8;">Concluir Epílogo</button>
+      </div>`;
+  }
+
   window.MVLife.Epilogue = {
     canEnterEpilogue,
+    getJewelsCount,
+    hasWonLobby,
     buildWorldSnapshot,
     ensureState,
+    checkWhen,
     startEpilogue,
     chooseFocus,
     applyChoice,
     finalizeEpilogue,
+    buildInlineEpilogueHtml,
     registerExternalEvents,
     getEligibleSpecialEvents,
     openUI,

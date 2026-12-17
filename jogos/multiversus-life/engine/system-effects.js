@@ -219,7 +219,15 @@ window.MVLife.SystemEffects = (() => {
         desc: "Substitui permanentemente a área atual por outra área aleatória do Multiverso."
       });
     }
-    // Joia da Energia atua diretamente na barra de Teleporte Grátis (System Points) e no custo -50% NX.
+    if (EG?.hasJewel?.(state, "jewel_energy")) {
+      list.push({
+        id: "jewel_energy_teleport",
+        icon: "⚡",
+        label: "Joia da Energia: Teleporte Livre",
+        disabled: false,
+        desc: "Teleporta instantaneamente para outra área aberta; habilidades Nexus custam 50% menos."
+      });
+    }
     return list;
   }
 
@@ -251,6 +259,10 @@ window.MVLife.SystemEffects = (() => {
     if (actionId === "jewel_reality_swap") {
       const catalog = deps.adventureAreas || window.MVLife?._ADVENTURE_AREAS || [];
       return EG.useRealitySwapArea(state, catalog);
+    }
+    if (actionId === "jewel_energy_teleport") {
+      const catalog = deps.adventureAreas || window.MVLife?._ADVENTURE_AREAS || [];
+      return EG.useEnergyFreeTeleport(state, catalog);
     }
     return { ok: false, msg: "Ação especial desconhecida." };
   }

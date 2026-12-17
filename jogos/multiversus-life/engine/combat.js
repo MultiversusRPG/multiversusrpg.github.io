@@ -130,7 +130,7 @@ window.MVLife.Combat = (() => {
   }
 
   // Calcula o dano de um golpe SEM aplicar imediatamente (para permitir troca simultânea justa)
-  function computeStrike({ attacker, defender, action, attackMode, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod }) {
+  function computeStrike({ attacker, defender, action, attackMode, oppAction, activeSkill, reactionMode, scenario, useWeakpoint, spMode, arrowMod, pgMult = 1, defMult = 1 }) {
     const notes = [];
     const SE = window.MVLife?.SystemEffects;
     const nexusCost = activeSkill
@@ -236,7 +236,7 @@ window.MVLife.Combat = (() => {
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
     const multSituacao = featMult * rancorMult * rankMult * classMult * arrowMult * (exhausted ? 0.80 : 1.0);
-    const pg = base * fatorAtrib * triMult * multSituacao * luck.mult * (karsusAtkMult || 1) * (activeFx.extraMult || 1);
+    const pg = base * fatorAtrib * triMult * multSituacao * luck.mult * (karsusAtkMult || 1) * (activeFx.extraMult || 1) * pgMult;
 
     const scale = activeSkill ? activeSkill.scale : "anti-unidade";
     const danoBruto = pg * getScaleMult(scale, scenario) * infoMult;
@@ -249,7 +249,7 @@ window.MVLife.Combat = (() => {
     const defBuff = itemDefBonus + (defender.buffs || []).filter((b) => b.effectType === "buff_def").reduce((a, b) => a + b.value, 0);
     const defPostura = (oppAction === "defesa" ? 16 : 6) + (reactionMode === "recuar" ? 22 : 0) + defClassBonus;
     const defAtrib = (Math.max(defender.attrs.corpo, defender.attrs.coordenacao, defender.attrs.mente) * 0.45 + defender.attrs.poder * 0.25);
-    const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0));
+    const reducaoReal = Math.max(0, (defPostura + defAtrib * 0.5 + defBuff) * clamp(1 - pen, 0.30, 1.0) * defMult);
 
     const danoMin = Math.round(defender.hpMax * 0.03);
     const danoRealRaw = Math.max(danoMin, danoBruto - reducaoReal);
@@ -299,11 +299,15 @@ window.MVLife.Combat = (() => {
 
     let pArrow = ((state.turn <= 2 && state.initWinner === "player") ? 1 : 0) + (state.pendingPlayerArrow || 0);
     let eArrow = ((state.turn <= 2 && state.initWinner === "enemy") ? 1 : 0) + (state.pendingEnemyArrow || 0);
+    const pPgMult = Number(state.pendingPlayerPgMult || 1);
+    const eDefMult = Number(state.pendingEnemyDefMult || 1);
     if (!playerChoice.spMode && state.pendingSpMode) playerChoice.spMode = state.pendingSpMode;
     state.pendingPlayerArrow = 0;
     state.pendingEnemyArrow = 0;
     state.pendingPlayerEffects = [];
     state.pendingEnemyEffects = [];
+    state.pendingPlayerPgMult = 1;
+    state.pendingEnemyDefMult = 1;
     state.pendingEnemyActiveReaction = null;
     state.pendingSpMode = "";
     state.usedFreeThisTurn = false;
@@ -456,7 +460,9 @@ window.MVLife.Combat = (() => {
           reactionMode: "frente", scenario: state.scenario,
           useWeakpoint: playerChoice.useWeakpoint,
           spMode: spMode === "vencer" ? "vencer" : "",
-          arrowMod: pArrow
+          arrowMod: pArrow,
+          pgMult: pPgMult,
+          defMult: eDefMult
         });
 
     const r2 = computeStrike({
@@ -466,7 +472,8 @@ window.MVLife.Combat = (() => {
       reactionMode: pReact, scenario: state.scenario,
       useWeakpoint: aiChoice.useWeakpoint || false,
       spMode: aiChoice.spMode || "",
-      arrowMod: eArrow
+      arrowMod: eArrow,
+      defMult: 1
     });
 
     state.lastEnemyActionId = aiChoice;

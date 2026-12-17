@@ -309,11 +309,14 @@ window.MVLife.Run = (() => {
       const poolI = (expansionData?.items || []).filter((it) => (theme === "Dimensão X" ? (!it.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR|Inglaterra|Continente/i.test(it.universe)) : String(it.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredItems || []).some((x) => x.id === it.id));
       if (theme === "Dimensão X" && regItem && !(state.acquiredItems || []).some((x) => x.id === regItem.id)) poolI.push(regItem);
       const fallbackI = poolI.length ? poolI : (expansionData?.items || []).filter((it) => !(state.acquiredItems || []).some((x) => x.id === it.id)).slice(0, 4);
-      const opts = fallbackI.slice(0, 5).map((it) => ({
-        label: `🎒 ${it.name} (Rank ${it.rarity || "B"}) — ${it.desc.slice(0, 55)}`,
-        claimSearch: { kind: "item", id: it.id },
-        log: `Relíquia conquistada em ${theme}: ${it.name}!`
-      }));
+      const opts = fallbackI.slice(0, 5).map((it) => {
+        const normalized = { ...it, rpText: it.rpText || it.rpDesc || it.desc || "", effectText: it.effectText || it.desc || "", hooks: it.hooks && typeof it.hooks === "object" ? it.hooks : {} };
+        return {
+          label: `🎒 ${normalized.name} (Rank ${normalized.rarity || "B"}) — ${normalized.effectText.slice(0, 55)}`,
+          claimSearch: { kind: "item", id: normalized.id },
+          log: `Relíquia conquistada em ${theme}: ${normalized.name}!`
+        };
+      });
       if (!opts.length) {
         opts.push({ label: "Saque de Cristais Raros (+40 Unidades)", effects: { unidades: 40 }, claimSearch: { kind: "item", id: null }, log: "Você já tinha os itens desse tema e vendeu relíquias extras (+40 Unidades)." });
       }
@@ -794,8 +797,14 @@ window.MVLife.Run = (() => {
       const gotIt = (ch.grantPrologueItem === "uni" && uniItems.length) ? pick(uniItems) : (regItem || pick(expansionData?.items || []));
       if (gotIt) {
         state.acquiredItems = state.acquiredItems || [];
-        state.acquiredItems.push(gotIt);
-        chips.push("🎒 Item: " + gotIt.name);
+        const normalized = {
+          ...gotIt,
+          rpText: gotIt.rpText || gotIt.rpDesc || gotIt.desc || "",
+          effectText: gotIt.effectText || gotIt.desc || "",
+          hooks: gotIt.hooks && typeof gotIt.hooks === "object" ? gotIt.hooks : {}
+        };
+        state.acquiredItems.push(normalized);
+        chips.push("🎒 Item: " + normalized.name);
       }
     }
     if (ch.grantProloguePassive) {
@@ -851,7 +860,16 @@ window.MVLife.Run = (() => {
         const regIt = expansionData?.regionalStarters?.[state.locationId]?.item;
         const allI = [...(expansionData?.items || []), ...(regIt ? [regIt] : [])];
         const it = allI.find((x) => x.id === cs.id);
-        if (it) { state.acquiredItems.push(it); chips.push(`🎒 ${it.name}`); }
+        if (it) {
+          const normalized = {
+            ...it,
+            rpText: it.rpText || it.rpDesc || it.desc || "",
+            effectText: it.effectText || it.desc || "",
+            hooks: it.hooks && typeof it.hooks === "object" ? it.hooks : {}
+          };
+          state.acquiredItems.push(normalized);
+          chips.push(`🎒 ${normalized.name}`);
+        }
       }
     }
 
@@ -978,7 +996,8 @@ window.MVLife.Run = (() => {
           qs.globalState = null;
           pushChron(state, "💀 " + (ch.log || "Você caiu em um Evento Global letal!"), ["Morte em Evento Global"], ev.renderedText || "", sanitizeChoiceLabel(ch.label));
           state.pendingEvent = null;
-          window.MVLife.Quests.startPlayableEpilogue(state, "Caiu durante um Evento Global (" + (ev.npcName || "Alto Risco") + ")");
+          state.dead = true;
+          state.phase = "ended";
           saveRun(state);
           return state;
         }
@@ -1871,8 +1890,18 @@ window.MVLife.Run = (() => {
     } else if (mode === "retire") {
       title = "🚪 DESISTÊNCIA ESTRATÉGICA";
       text = `Você desistiu do Desejo no Feast para sobreviver e voltar à Dimensão X.`;
+      state.playerSurrenderedWar = true;
+      state.warOutcome = "rendicao_tatica";
     }
-    state.phase = "ended";
+    if (mode !== "retire") {
+      state.wonWar = true;
+      state.warOutcome = mode === "split" ? "desejo dividido" : "campeao";
+    }
+    if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) {
+      window.MVLife.Epilogue.startEpilogue(state);
+    } else {
+      state.phase = "ended";
+    }
     state.epilogue = window.MVLife?.Meta?.generateLivingEpilogue
       ? window.MVLife.Meta.generateLivingEpilogue(state, mode, wishId)
       : (window.MVLife?.AI?.buildFullEpilogue ? window.MVLife.AI.buildFullEpilogue(state, mode) : { title, text, topTemp: topTemp[0] });
@@ -1964,6 +1993,8 @@ window.MVLife.Run = (() => {
         st.combatHistory.push(`FEAST FINAL: vs ${boss.name || "Rival desconhecido"} (Pot ${bossPotentialLabel}) → ${feastWinnerLabel} em ${fc.turn}t`);
         if (fc.winner === "enemy") {
           st.phase = "ended";
+          st.dead = true;
+          st.warOutcome = "derrota_fatal_feast";
           st.epilogue = { title: "💀 DERROTA NO FEAST", text: `${boss.name} reivindicou os Selos de Comando finais e realizou o próprio Desejo.` };
         } else {
           const hasAlly = st.rivals.some((r) => r.alive && (r.affinity || 0) >= 3);
@@ -2383,8 +2414,8 @@ window.MVLife.Run = (() => {
     state.playerSurrenderedWar = true;
     state.activeCombat = null;
     pushChron(state, `🏳️ [Rendição] Você abaixou sua guarda diante de ${c.rivalRef?.name || "seu rival"} para sobreviver à Guerra do Lobby.`, ["Rendição"]);
-    if (window.MVLife?.Quests?.startPlayableEpilogue) {
-      if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) { window.MVLife.Epilogue.startEpilogue(state); } else { window.MVLife.Quests.startPlayableEpilogue(state, ""); }
+    if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) {
+      window.MVLife.Epilogue.startEpilogue(state);
     } else {
       state.phase = "ended";
     }
@@ -2400,8 +2431,8 @@ window.MVLife.Run = (() => {
       mercy:   `🕊️ [Desejo de Compaixão] Você usou sua vitória para libertar todos os competidores que se renderam!`
     };
     pushChron(state, msgs[wishAct] || msgs.fulfill, ["Clímax do Desejo"]);
-    if (window.MVLife?.Quests?.startPlayableEpilogue) {
-      if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) { window.MVLife.Epilogue.startEpilogue(state); } else { window.MVLife.Quests.startPlayableEpilogue(state, ""); }
+    if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) {
+      window.MVLife.Epilogue.startEpilogue(state);
     } else {
       state.phase = "ended";
     }

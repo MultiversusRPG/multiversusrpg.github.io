@@ -1,7 +1,30 @@
 {
-  "version": "Beta v2.10.30 — Unificação do Epílogo v3 + Visual, Combate e Feedback das 4 Joias",
+  "version": "Beta v2.10.32 — Expansão #1: Crônicas da Dimensão X (Arcos do RPG, Cotidiano & Epílogos)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.32",
+      "date": "16/12/2026",
+      "title": "Expansão #1: Crônicas da Dimensão X (Arcos do RPG, Cotidiano & Epílogos)",
+      "changes": [
+        "Adicionados 5 arcos reativos fiéis à lore do RPG em eventos-final.json e epilogue-pack.json: Triple Star & O Maioral, Restaurante de Odegard & o terrorista Seis Balas, Antony (sobrinho de Theodore Valentine), Player Solo (Kirito & Asuna em New Tokyo) e a Dungeon multi-etapas das Partes do Corpo de Sunna.",
+        "Adicionados 10 eventos de cultura, cotidiano, redes sociais (Nexus HUB/X-Flash), amizades/romances e dilemas morais cinzentos com reflexo direto no Epílogo.",
+        "Adicionados 5 novos Itens, 3 Ativas e 3 Passivas em arsenal-final.json (todos com hooks reais, rpText e effectText completos).",
+        "Corrigidos os gatilhos de lore da Coroa de Karsus em epilogue-pack.json mantendo a Luz Verde estritamente em 4/4 Joias."
+      ]
+    },
+    {
+      "id": "v2.10.31",
+      "date": "17/12/2026",
+      "title": "Epílogo integrado, gatilhos seguros e Joias funcionais",
+      "changes": [
+        "Corrigido o gatilho: morte antes do Lobby, no ciclo ou no Feast nunca abre Epílogo Jogável e vai direto para fase ended.",
+        "Unificado o Epílogo na área principal de run, removendo o modal cinza e conectando conclusão, família, filhos, Quests Teia e tela final.",
+        "A Luz Verde da Coroa de Karsus agora exige 4/4 Joias e vitória real no Lobby; rendição e contagens com 1 a 3 Joias não desbloqueiam o final canônico.",
+        "Atualizadas as ações livres das 4 Joias no Dia/Noite e em Combate, com feedback, crônica, re-render e efeitos reais de turno.",
+        "Ajustado o Arsenal para enriquecer itens de Joia instanciados com rpText e effectText."
+      ]
+    },
     {
       "id": "v2.10.30",
       "date": "16/12/2026",

@@ -1060,6 +1060,7 @@ window.MVLife.Endgame = (() => {
     if (combat._matterUsedTurn === turn) return { ok: false, msg: "Forja da Matéria já usada nesta rodada." };
     combat._matterUsedTurn = turn;
     combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) + 1;
+    combat.pendingPlayerPgMult = Math.max(1.18, Number(combat.pendingPlayerPgMult || 1));
     combat.pendingPlayerEffects = combat.pendingPlayerEffects || [];
     combat.pendingPlayerEffects.push({
       name: "Forja da Matéria",
@@ -1079,6 +1080,7 @@ window.MVLife.Endgame = (() => {
     if (combat._realityUsedTurn === turn) return { ok: false, msg: "Mudança de Realidade já usada nesta rodada." };
     combat._realityUsedTurn = turn;
     combat.pendingEnemyArrow = (combat.pendingEnemyArrow || 0) - 1;
+    combat.pendingEnemyDefMult = Math.min(0.82, Number(combat.pendingEnemyDefMult || 1));
     combat.pendingEnemyEffects = combat.pendingEnemyEffects || [];
     combat.pendingEnemyEffects.push({
       name: "Mudança de Realidade",
@@ -1089,6 +1091,18 @@ window.MVLife.Endgame = (() => {
     });
     (combat.history = combat.history || []).push("🌟 [Mudança de Realidade] A realidade se distorceu em área, enfraquecendo a postura inimiga (▼)!");
     return { ok: true, msg: "Mudança de Realidade ativada (▼ no rival)." };
+  }
+  function useEnergyFreeTeleport(state, allAreasCatalog = []) {
+    if (!state || !hasJewel(state, "jewel_energy")) return { ok: false, msg: "Você não possui a Joia da Energia." };
+    const map = state.mapAreas || state.adventureMap || [];
+    const open = map.filter((a) => a && !a.collapsed && (a.id !== state.currentAreaId));
+    const pool = open.length ? open : (allAreasCatalog || []).filter((a) => a && a.id);
+    if (!pool.length) return { ok: false, msg: "Nenhuma área aberta está disponível para teleporte." };
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    state.currentAreaId = next.id;
+    state.currentZone = next.name || next.label || next.id;
+    state.areaId = state.currentAreaId;
+    return { ok: true, msg: `⚡ [Joia da Energia] Teleporte livre realizado para ${state.currentZone} (-50% custo de Nexus ativo).` };
   }
   function useRealitySwapArea(state, allAreasCatalog = []) {
     if (!state || !hasJewel(state, "jewel_reality")) return { ok: false, msg: "Você não possui a Joia da Realidade (Desejo)." };
@@ -1144,5 +1158,6 @@ window.MVLife.Endgame = (() => {
   api.useMatterInstantBase = (st) => _notifyJewelFreeAction(st, useMatterInstantBase(st), '🪨 Joia da Matéria');
   api.useMatterCombatForge = useMatterCombatForge;
   api.useRealityShift = useRealityShift;
+  api.useEnergyFreeTeleport = (st, cat) => _notifyJewelFreeAction(st, useEnergyFreeTeleport(st, cat), "⚡ Joia da Energia");
   api.useRealitySwapArea = (st, cat) => _notifyJewelFreeAction(st, useRealitySwapArea(st, cat), '🌟 Joia da Realidade');
 })();

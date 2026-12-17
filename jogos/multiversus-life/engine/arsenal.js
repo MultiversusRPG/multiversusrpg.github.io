@@ -80,8 +80,9 @@ window.MVLife.Arsenal = (() => {
   }
 
   function buildRpLineHtml(obj) {
-    if (!obj?.rpDesc) return "";
-    return `<div class="ar-rp" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;font-style:italic;line-height:1.35;">“${obj.rpDesc}”</div>`;
+    const rpText = obj?.rpText || obj?.rpDesc;
+    if (!rpText) return "";
+    return `<div class="ar-rp" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;font-style:italic;line-height:1.35;">“${rpText}”</div>`;
   }
 
   function buildSkillDetailsHtml(obj, fallbackDesc = "") {
@@ -100,7 +101,8 @@ window.MVLife.Arsenal = (() => {
     return `<div class="ar-fx" style="margin-top:4px;font-size:10.5px;color:#7dd3fc;line-height:1.3;">✨ ${obj.effectText}</div>`;
   }
   function buildTipBodyHtml(obj, fallbackDesc) {
-    const rp = obj?.rpDesc ? `<p style="font-style:italic;color:#cbd5e1;margin-bottom:4px;">"${obj.rpDesc}"</p>` : "";
+    const rpText = obj?.rpText || obj?.rpDesc;
+    const rp = rpText ? `<p style="font-style:italic;color:#cbd5e1;margin-bottom:4px;">"${rpText}"</p>` : "";
     const fx = obj?.effectText ? `<p style="color:#7dd3fc;font-weight:600;margin-bottom:4px;">✨ ${obj.effectText}</p>` : "";
     return `${rp}${fx}<p>${obj?.desc || fallbackDesc}</p>`;
   }
@@ -111,19 +113,28 @@ window.MVLife.Arsenal = (() => {
       return `<div class="ar-empty">Nenhum item equipado ainda. Complete o Prólogo ou use <b>🎒 Procurar Itens</b>.</div>`;
     }
     return `<div class="ar-grid">${items.map((it) => {
-      const rc = rarityClass(it.rarity || it.rank || "B");
+      const jewelDef = window.MVLife?.Endgame?.JEWEL_DEFS?.find((j) =>
+        j.item?.id === it.id || j.id === it.id || j.name === it.name
+      );
+      const enriched = jewelDef ? {
+        ...jewelDef.item,
+        ...it,
+        rpText: it.rpText || jewelDef.item?.rpText,
+        effectText: it.effectText || jewelDef.item?.effectText
+      } : it;
+      const rc = rarityClass(enriched.rarity || enriched.rank || "B");
       return `<div class="ar-card ${rc}">
         <div class="ar-card-top">
-          <div class="ar-title"><span class="ar-ico">${it.icon || "🎒"}</span><strong>${it.name}</strong></div>
-          <span class="ar-rar">${it.rarity || it.rank || "B"}</span>
+          <div class="ar-title"><span class="ar-ico">${enriched.icon || "🎒"}</span><strong>${enriched.name}</strong></div>
+          <span class="ar-rar">${enriched.rarity || enriched.rank || "B"}</span>
         </div>
-        ${it.universe ? `<div class="ar-sub">${it.universe}</div>` : ""}
-        ${buildStatPills(it)}
-        ${buildRpLineHtml(it)}
-        ${buildEffectLineHtml(it)}
+        ${enriched.universe ? `<div class="ar-sub">${enriched.universe}</div>` : ""}
+        ${buildStatPills(enriched)}
+        ${buildRpLineHtml(enriched)}
+        ${buildEffectLineHtml(enriched)}
         <div class="ar-tip">
-          <b>${it.icon || "🎒"} ${it.name} (${it.rarity || it.rank || "B"})</b>
-          ${buildTipBodyHtml(it, "Relíquia equipada para a Guerra do Lobby.")}
+          <b>${enriched.icon || "🎒"} ${enriched.name} (${enriched.rarity || enriched.rank || "B"})</b>
+          ${buildTipBodyHtml(enriched, "Relíquia equipada para a Guerra do Lobby.")}
         </div>
       </div>`;
     }).join("")}</div>`;

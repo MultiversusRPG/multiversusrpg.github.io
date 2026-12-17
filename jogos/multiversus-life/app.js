@@ -1250,11 +1250,13 @@
         '<button type="button" class="btn" data-night="ocultar">🌑 Ocultar-se na Base</button>' +
         '<button type="button" class="btn btn-green" data-night="fortificar_base" ' + (fortificationUnavailable ? "disabled" : "") + ' title="' + fortificationTitle + '">🧱 Fortificar Base</button>' +
         '<button type="button" class="btn btn-purple" data-night="falso_rastro" title="Consome a ação noturna. Reduz rastros diante de rivais ativos e dificulta o rastreamento desta noite.">🌫️ Falso Rastro</button>' +
-        (window.MVLife?.SystemEffects?.buildLobbyEffectsPanelHtml ? window.MVLife.SystemEffects.buildLobbyEffectsPanelHtml(RUN) : "") +
         (isNightClassAct ? ('<button type="button" class="btn btn-rose" id="btn-war-class-act" title="' + classActionTitle + '">' + clsDef.icon + ' Classe: ' + clsDef.actionLabel + '</button>') : '');
     }
 
     // 2. Ações Contextuais da Zona Atual (PvE local, Bosses locais, Joia local, Cadáver local — TODAS consomem o período!)
+    const jewelFreeActionsHtml = window.MVLife?.SystemEffects?.buildLobbyEffectsPanelHtml
+      ? window.MVLife.SystemEffects.buildLobbyEffectsPanelHtml(run)
+      : "";
     const ctxBtns = [];
     const pw = run.pveWorld;
     const mobsHere = (pw?.creaturesByZone?.[run.currentZone] || []).filter((m) => m.alive);
@@ -1341,6 +1343,7 @@
       '</div>' +
       nightPostureHtml +
       '<div class="action-grid">' + mainBtns + '</div>' +
+      jewelFreeActionsHtml +
       baseActionsHtml +
       (ctxBtns.length ? ('<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(56,189,248,0.28);"><div style="font-size:10.5px;color:var(--tech);font-weight:700;margin-bottom:6px;">📍 OPORTUNIDADES EM ' + String(run.currentZone || "").toUpperCase() + ' (CONSOMEM O PERÍODO):</div><div class="action-grid">' + ctxBtns.join("") + '</div></div>') : '') +
       instantBar +
@@ -2013,20 +2016,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     } else if (RUN.phase === "wish_climax" && window.MVLife?.Intel) {
       mainActionHtml = window.MVLife.Intel.buildDramaticWishSceneHtml(RUN);
     } else if ((RUN.phase === "epilogue" || RUN.phase === "epilogue_playable") && window.MVLife?.Epilogue) {
-      mainActionHtml = `
-        <div class="side-card" style="border:1px solid #f59e0b;background:#0f172a;padding:18px;border-radius:12px;">
-          <div style="font-size:12px;color:#fcd34d;text-transform:uppercase;letter-spacing:1px;">🌅 Epílogo Jogável v3.0 • Dimensão X</div>
-          <h3 style="margin:8px 0;color:#f8fafc;">Sua História Após a Guerra</h3>
-          <p style="color:#cbd5e1;font-size:14px;line-height:1.5;margin-bottom:14px;">${(RUN.epilogueV3?.world?.summary || window.MVLife.Epilogue.buildWorldSnapshot(RUN).summary)}</p>
-          <button type="button" id="btn-play-epilogue" class="btn btn-gold" style="width:100%;padding:12px;font-weight:700;">✨ Abrir Epílogo Jogável na Dimensão X</button>
-        </div>
-      `;
-      setTimeout(() => {
-        if (!document.getElementById("mv-epilogue-modal") && !RUN.epilogueV3?.done && !RUN._epV3AutoOpened) {
-          RUN._epV3AutoOpened = true;
-          window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); renderRun(); } catch (_) {} });
-        }
-      }, 60);
+      mainActionHtml = window.MVLife.Epilogue.buildInlineEpilogueHtml(RUN);
     } else if (false && window.MVLife?.Quests) {
       const epD = window.MVLife.Quests.buildEpilogueStepData(RUN);
       mainActionHtml = `
@@ -2065,6 +2055,9 @@ ${RUN.classId ? `<div class="skill-list-item">
           (ep.statsLine ? '<p style="font-size:12px;color:var(--cyan);margin-bottom:10px;"><b>' + ep.statsLine + '</b></p>' : '') +
           achHtml +
           '<div class="ep-timeline">' + (timelineHtml || '<p>' + (ep.text || '') + '</p>') + '</div>' +
+          (RUN.epilogueV3?.finalEnding ? '<div style="margin:10px 0;padding:12px;border:1px solid rgba(245,158,11,.45);border-radius:9px;background:#0d111f;"><small style="color:#fde68a;">FINAL CANÔNICO ESCOLHIDO</small><h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:5px 0;">' + RUN.epilogueV3.finalEnding.title + '</h3><p style="line-height:1.55;color:#e2e8f0;">' + RUN.epilogueV3.finalEnding.desc + '</p></div>' : '') +
+          (RUN.epilogueV3?.family ? '<div style="margin:10px 0;padding:10px;border:1px solid rgba(56,189,248,.25);border-radius:9px;background:#040814;"><b style="color:#7dd3fc;">Família &amp; Vínculos:</b> Cônjuge: ' + (RUN.epilogueV3.family.married ? RUN.epilogueV3.family.partner : 'Solteiro(a)') + ' • Filhos/Herdeiros: ' + (RUN.epilogueV3.family.children?.length ? RUN.epilogueV3.family.children.map((c) => c.name + ' (' + c.trait + ')').join(', ') : 'Nenhum') + '</div>' : '') +
+          (window.MVLife?.Quests?.buildQuestEpiloguesHtml ? window.MVLife.Quests.buildQuestEpiloguesHtml(RUN) : '') +
           rivalsHtml +
           (window.MVLife?.Endgame?.buildJewelsAndCasualtiesEpilogueHtml ? window.MVLife.Endgame.buildJewelsAndCasualtiesEpilogueHtml(RUN) : '') +
           '<div class="action-grid">' +
@@ -2986,12 +2979,35 @@ ${RUN.classId ? `<div class="skill-list-item">
 
   // data-ep-choice-wired
   document.addEventListener("click", (e) => {
+    if (RUN && window.MVLife?.Epilogue) {
+      const epFocus = e.target.closest("[data-mv-ep-focus]");
+      if (epFocus) {
+        window.MVLife.Epilogue.chooseFocus(RUN, epFocus.dataset.mvEpFocus);
+        window.MVLife.Run.saveRun(RUN);
+        renderRun();
+        return;
+      }
+      const epChoice = e.target.closest("[data-mv-ep-choice]");
+      if (epChoice) {
+        const result = window.MVLife.Epilogue.applyChoice(RUN, Number(epChoice.dataset.mvEpChoice));
+        if (result?.done) RUN.phase = "ended";
+        window.MVLife.Run.saveRun(RUN);
+        renderRun();
+        return;
+      }
+      if (e.target.closest("#mv-ep-finish-now")) {
+        window.MVLife.Epilogue.finalizeEpilogue(RUN);
+        window.MVLife.Run.saveRun(RUN);
+        renderRun();
+        return;
+      }
+    }
     if (e.target.closest("#btn-play-epilogue") && RUN) {
       if (window.MVLife?.Epilogue?.canEnterEpilogue?.(RUN)) {
         window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); renderRun(); } catch (_) {} });
         return;
       }
-      if (window.MVLife?.Quests) window.MVLife.Quests.startPlayableEpilogue(RUN, "");
+      RUN.phase = "ended";
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;

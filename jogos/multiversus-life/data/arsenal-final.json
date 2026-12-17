@@ -164,6 +164,130 @@
           }
         }
       }
+    },
+    {
+      "id": "it_rpg_triple_star_mic",
+      "name": "Microfone Estelar da Triple Star",
+      "icon": "🎤",
+      "rarity": "A",
+      "universe": "Dimensão X • Cultura",
+      "pg": 10,
+      "nx": 22,
+      "rpText": "Lembrança autografada da turnê 'Normal Days' no Coliseu de Athenas — o Maioral mataria por uma dessas.",
+      "rpDesc": "Lembrança autografada da turnê 'Normal Days' no Coliseu de Athenas — o Maioral mataria por uma dessas.",
+      "effectText": "✨ +15% treino de Amizade nos ciclos; reduz em 2 o custo de Nexus das habilidades ativas.",
+      "desc": "Relíquia cultural do trio de K-pop Triple Star (+10 PG, +22 NX).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "amizade": 0.15
+          }
+        },
+        "combat": {
+          "costFlatDelta": -2
+        }
+      }
+    },
+    {
+      "id": "it_rpg_odegard_harpoon",
+      "name": "Arpão Abissal de Odegard",
+      "icon": "🔱",
+      "rarity": "A",
+      "universe": "Dimensão X • Inglaterra",
+      "pg": 14,
+      "hp": 14,
+      "pierce": 0.12,
+      "rpText": "Forjado para caçar leviatãs costeiros no Norte da Inglaterra e abastecer a cozinha mais famosa da praia.",
+      "rpDesc": "Forjado para caçar leviatãs costeiros no Norte da Inglaterra e abastecer a cozinha mais famosa da praia.",
+      "effectText": "✨ +10% PG contra alvos abaixo de 40% HP; +12% ganho de Info/Pistas no Lobby.",
+      "desc": "Arpão de pesca profunda do restaurante de Odegard (+14 PG, +14 HP, Perfura 12%).",
+      "hooks": {
+        "war": {
+          "infoGainBonus": 0.12
+        },
+        "combat": {
+          "dmgVsLowHp": {
+            "threshold": 0.4,
+            "pgPct": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "it_rpg_valentine_rosary",
+      "name": "Rosário Quebrado de Valentine",
+      "icon": "✝️",
+      "rarity": "A",
+      "universe": "Dimensão X • Igreja",
+      "def": 10,
+      "hp": 20,
+      "rpText": "Contas gastas passadas do Padre Theodore Valentine ao sobrinho Antony — pesa como fé e culpa ao mesmo tempo.",
+      "rpDesc": "Contas gastas passadas do Padre Theodore Valentine ao sobrinho Antony — pesa como fé e culpa ao mesmo tempo.",
+      "effectText": "✨ +4 Def fixa e +1▲ de postura quando seu HP cair abaixo de 40%; +12% treino de Vontade.",
+      "desc": "Relíquia de fé da linhagem Valentine (+10 Def, +20 HP).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "vontade": 0.12
+          }
+        },
+        "combat": {
+          "defFlat": 4,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "it_rpg_sunna_hand",
+      "name": "Mão de Sunna (Selada)",
+      "icon": "🖐️",
+      "rarity": "S",
+      "universe": "Dimensão X • Ruína de Sunna",
+      "pg": 20,
+      "nx": 26,
+      "pierce": 0.16,
+      "rpText": "Uma das quatro mãos que a Imperatriz Sunna ocultou em tumbas antes da Queda do Olimpo.",
+      "rpDesc": "Uma das quatro mãos que a Imperatriz Sunna ocultou em tumbas antes da Queda do Olimpo.",
+      "effectText": "✨ +10% PG em combate e +15% treino de Arcanismo nos ciclos.",
+      "desc": "Parte selada do corpo da Imperatriz Sunna (+20 PG, +26 NX, Perfura 16%).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.15
+          }
+        },
+        "combat": {
+          "pgPct": 0.1
+        }
+      }
+    },
+    {
+      "id": "it_rpg_sunna_eyes",
+      "name": "Olhos de Sunna",
+      "icon": "👁️",
+      "rarity": "S",
+      "universe": "Dimensão X • Ruína de Sunna",
+      "pg": 16,
+      "def": 8,
+      "nx": 24,
+      "rpText": "Eco dos olhos arcanos do Obelisco de Sunna — nada se esconde por muito tempo sob seu escrutínio.",
+      "rpDesc": "Eco dos olhos arcanos do Obelisco de Sunna — nada se esconde por muito tempo sob seu escrutínio.",
+      "effectText": "✨ +20% ganho de Info no Lobby, -10% Exposição noturna e +12% treino de Experiência.",
+      "desc": "Relíquia ocular da Imperatriz Sunna (+16 PG, +8 Def, +24 NX).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "experiencia": 0.12
+          }
+        },
+        "war": {
+          "infoGainBonus": 0.2,
+          "nightExposureMod": -0.1
+        }
+      }
     }
   ],
   "passives": [
@@ -242,6 +366,73 @@
             "threshold": 0.4,
             "arrow": 1
           }
+        }
+      }
+    },
+    {
+      "id": "pas_rpg_odegard_palate",
+      "name": "Paladar da Costa Norte",
+      "icon": "🦪",
+      "rank": "B",
+      "universe": "Dimensão X • Inglaterra",
+      "hp": 22,
+      "tag": "sustain",
+      "rpText": "Quem sobrevive ao mar gelado do Norte da Inglaterra e come no balcão do Odegard aguenta qualquer jornada.",
+      "rpDesc": "Quem sobrevive ao mar gelado do Norte da Inglaterra e come no balcão do Odegard aguenta qualquer jornada.",
+      "effectText": "✨ +20% de regeneração no descanso do Lobby e reduz dano sofrido em eventos de ciclo.",
+      "desc": "Vigor costeiro aprendido no restaurante de Odegard (+22 HP).",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2
+        },
+        "war": {
+          "regenMult": 1.2
+        }
+      }
+    },
+    {
+      "id": "pas_rpg_antony_faith",
+      "name": "Fé do Coroinha",
+      "icon": "🕊️",
+      "rank": "A",
+      "universe": "Dimensão X • Igreja",
+      "def": 6,
+      "hp": 16,
+      "tag": "def",
+      "rpText": "Mesmo diante de dragões, do Imperador ou do peso do nome Valentine, Antony jamais recuou de suas convicções.",
+      "rpDesc": "Mesmo diante de dragões, do Imperador ou do peso do nome Valentine, Antony jamais recuou de suas convicções.",
+      "effectText": "✨ +5 Def fixa, recupera +5 NX ao defender e ganha +1▲ abaixo de 35% HP.",
+      "desc": "Determinação serena moldada na Catedral e na D.R.A.G.O.N. (+6 Def, +16 HP).",
+      "hooks": {
+        "combat": {
+          "defFlat": 5,
+          "nxOnDefend": 5,
+          "onLowHp": {
+            "threshold": 0.35,
+            "arrow": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "pas_rpg_ordinary_heart",
+      "name": "Olhar de Sobrevivente",
+      "icon": "🌆",
+      "rank": "B",
+      "universe": "Dimensão X • Cotidiano",
+      "pg": 6,
+      "nx": 12,
+      "tag": "tatico",
+      "rpText": "Entre boletos, cafés, notícias distorcidas e guerras cósmicas, você aprendeu a ler pessoas antes de sacar armas.",
+      "rpDesc": "Entre boletos, cafés, notícias distorcidas e guerras cósmicas, você aprendeu a ler pessoas antes de sacar armas.",
+      "effectText": "✨ +3 Unidades por ciclo de vida e +10% ganho de Info no Lobby.",
+      "desc": "Malícia urbana e leitura social da Dimensão X (+6 PG, +12 NX).",
+      "hooks": {
+        "life": {
+          "cycleUnits": 3
+        },
+        "war": {
+          "infoGainBonus": 0.1
         }
       }
     }
@@ -374,6 +565,72 @@
       },
       "rpDesc": "Técnica rara nascida do estudo da Coroa de Karsus: dobra a linha do horizonte sobre o inimigo sem deixar rota de fuga.",
       "effectText": "Combate: +45% Quebra-Guarda, +30% Execução (<35% HP) e Pressão (▼)."
+    },
+    {
+      "id": "act_rpg_normal_days_encore",
+      "name": "Bis de Normal Days",
+      "icon": "🎶",
+      "rank": "A",
+      "universe": "Dimensão X • Triple Star",
+      "cost": 12,
+      "mult": 1.28,
+      "nxRefund": 6,
+      "shieldPct": 0.18,
+      "rpText": "No ritmo do maior hit do Nexus HUB, você quebra o compasso do rival e recupera o fôlego.",
+      "rpDesc": "No ritmo do maior hit do Nexus HUB, você quebra o compasso do rival e recupera o fôlego.",
+      "effectText": "✨ Golpe rítmico que devolve +6 NX e gera redução de 18% de dano na rodada (CD 2).",
+      "desc": "Técnica inspirada na turnê espacial da Triple Star.",
+      "hooks": {
+        "active": {
+          "nxRefund": 6,
+          "shieldPct": 0.18,
+          "cooldown": 2
+        }
+      }
+    },
+    {
+      "id": "act_rpg_starburst_solo",
+      "name": "Explosão Estelar (Player Solo)",
+      "icon": "⚔️",
+      "rank": "S",
+      "universe": "Dimensão X • New Tokyo",
+      "cost": 18,
+      "mult": 1.52,
+      "pierce": 0.15,
+      "rpText": "Sequência dupla de lâminas inspirada na defesa solitária de Kirito diante da Barreira de New Tokyo.",
+      "rpDesc": "Sequência dupla de lâminas inspirada na defesa solitária de Kirito diante da Barreira de New Tokyo.",
+      "effectText": "✨ Quebra guarda e causa +22% de dano bônus contra inimigos abaixo de 35% HP (CD 3).",
+      "desc": "Rajada de espadachim solo de altíssima pressão.",
+      "hooks": {
+        "active": {
+          "breakGuard": true,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.22,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "act_rpg_sunna_decree",
+      "name": "Decreto da Mão de Sunna",
+      "icon": "🔥",
+      "rank": "S",
+      "universe": "Dimensão X • Ruína de Sunna",
+      "cost": 17,
+      "mult": 1.46,
+      "nxDrain": 8,
+      "rpText": "Canaliza a autoridade proibida de Sunna para esmagar barreiras e drenar a energia do oponente.",
+      "rpDesc": "Canaliza a autoridade proibida de Sunna para esmagar barreiras e drenar a energia do oponente.",
+      "effectText": "✨ Aplica -1▼ no rival, drena 8 NX e perfura posturas defensivas (CD 3).",
+      "desc": "Feitiço imperial herdado das relíquias de Sunna.",
+      "hooks": {
+        "active": {
+          "applyDebuffArrow": -1,
+          "nxDrain": 8,
+          "breakGuard": true,
+          "cooldown": 3
+        }
+      }
     }
   ]
 }

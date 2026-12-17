@@ -1167,6 +1167,1301 @@
           "log": "As anotações revelaram hábitos de rivais enquanto você recuperava parte do fôlego (+16% Info, +8% HP)."
         }
       ]
+    },
+    {
+      "id": "ev_rpg_triplestar_1",
+      "category": "regional",
+      "title": "Show da Triple Star: Normal Days",
+      "npcName": "Triple Star",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 15,
+        "notFlags": [
+          "triplestar_arco_fim"
+        ]
+      },
+      "text": "O hit 'Normal Days' domina o Nexus HUB! O trio de K-pop Triple Star desembarca perto de {LOCAL} para um show lotado — e nos bastidores sussurram que até o temido Maioral (o Viltrumita desertor) mandou garantir que nada estrague a noite.",
+      "choices": [
+        {
+          "label": "Aceitar um turno nos bastidores como escolta e curtir o show de perto",
+          "effects": {
+            "amizade": 6,
+            "vontade": 4,
+            "unidades": 10
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "triplestar_escolta"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_triplestar_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "A energia do palco contagiou o público — e você notou olhares frios demais na área VIP."
+        },
+        {
+          "label": "Ir só como fã comum na plateia, esquecer o caos do mundo por uma noite",
+          "effects": {
+            "amizade": 7,
+            "saude": 10,
+            "vontade": 3
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "setFlags": [
+            "triplestar_fa"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_triplestar_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Pela primeira vez em ciclos, você cantou no meio da multidão sem pensar em guerras."
+        },
+        {
+          "label": "Aceitar suborno de um produtor rival para sabotar o som e vazar fofocas",
+          "effects": {
+            "unidades": 18,
+            "experiencia": 4
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "triplestar_sabotador",
+            "triplestar_arco_fim"
+          ],
+          "log": "O áudio falhou no refrão e o escândalo explodiu no Nexus HUB — mas alguém enorme anotou seu nome."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_triplestar_2",
+      "category": "continuation",
+      "title": "Bastidores em Chamas: Peter Dordan vs. Maioral",
+      "npcName": "Peter Dordan (CPJAUR)",
+      "weight": 24,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasAnyFlag": [
+          "triplestar_escolta",
+          "triplestar_fa"
+        ],
+        "notFlags": [
+          "triplestar_arco_fim"
+        ]
+      },
+      "text": "Após o bis, agentes disfarçados liderados por Peter Dordan (Divisão Beta da CPJAUR) cercam o camarim: querem sequestrar a Triple Star como isca contra o Maioral!",
+      "choices": [
+        {
+          "label": "Abrir rota de fuga pelos fundos e proteger a extração das cantoras",
+          "effects": {
+            "atletismo": 5,
+            "amizade": 6,
+            "saude": -6
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "grantItem": "it_rpg_triple_star_mic",
+          "setFlags": [
+            "triplestar_protegidas",
+            "favor_maioral",
+            "triplestar_arco_fim"
+          ],
+          "log": "As garotas escaparam ilesas! Antes de sumir, o contato do Maioral deixou um Microfone Estelar e uma dívida de honra com você."
+        },
+        {
+          "label": "Negociar um acordo frio com Peter Dordan e virar as costas",
+          "effects": {
+            "unidades": 16,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "triplestar_sabotador",
+            "triplestar_arco_fim"
+          ],
+          "log": "Você embolsou o silêncio da CPJAUR. A turnê foi cancelada às pressas e o Maioral jurou descobrir quem colaborou."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_odegard_1",
+      "category": "regional",
+      "title": "Mergulho na Costa: Restaurante do Odegard",
+      "npcName": "Odegard",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 14,
+        "notFlags": [
+          "odegard_arco_fim"
+        ]
+      },
+      "text": "No litoral gelado do Norte da Inglaterra, o restaurante de praia do Odegard é lendário. O chef te entrega um arpão e um cilindro: 'A maré trouxe criaturas raras lá no fundo. Se trouxer ingredientes frescos pro menu da noite, a mesa e o pagamento são seus!'",
+      "choices": [
+        {
+          "label": "Mergulhar fundo e caçar recursos marítimos raros para a cozinha (Teste Atletismo)",
+          "statCheck": {
+            "stat": "atletismo",
+            "target": 46,
+            "onFail": {
+              "effects": {
+                "atletismo": 5,
+                "unidades": 8,
+                "saude": -8
+              },
+              "setFlags": [
+                "odegard_aliado"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_rpg_odegard_2",
+                "phase": "life",
+                "delayMin": 2,
+                "delayMax": 4
+              },
+              "log": "A correnteza te arranhou nos recifes (-8 Saúde), mas Odegard riu alto e pagou sua parte com sopa quente."
+            }
+          },
+          "effects": {
+            "atletismo": 6,
+            "unidades": 14,
+            "amizade": 4
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "grantItem": "it_rpg_odegard_harpoon",
+          "setFlags": [
+            "odegard_aliado"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_odegard_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Caçada impecável no fundo do mar! Odegard comemorou, serviu o melhor banquete da costa e te presenteou com seu Arpão Abissal."
+        },
+        {
+          "label": "Ajudar no balcão à noite e ouvir histórias dos marinheiros",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 4,
+            "unidades": 9
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "odegard_aliado"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_odegard_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Entre pratos quentes e risadas, você percebeu que Odegard esconde um passado que a CPJAUR não esqueceu."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_odegard_2",
+      "category": "continuation",
+      "title": "Contrato da CPJAUR: A Cabeça de Odegard",
+      "npcName": "Agente da CPJAUR",
+      "weight": 24,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "odegard_aliado"
+        ],
+        "notFlags": [
+          "odegard_arco_fim"
+        ]
+      },
+      "text": "Dias depois, um oficial da CPJAUR te intercepta com um mandado selado: Odegard está na lista negra da agência. Oferecem uma fortuna em Unidades para você atraí-lo e entregá-lo vivo — embora todos saibam que ele não sairá vivo da custódia.",
+      "choices": [
+        {
+          "label": "Rasgar o contrato e avisar Odegard para fechar a praia e fugir antes da batida",
+          "effects": {
+            "vontade": 6,
+            "amizade": 6,
+            "saude": -5
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 2
+          },
+          "questRewards": {
+            "dragonAdd": 8
+          },
+          "setFlags": [
+            "odegard_protegido",
+            "odegard_arco_fim"
+          ],
+          "log": "Você segurou os batedores tempo suficiente para Odegard zarpar na neblina. Ele prometeu cozinhar para você quando tudo acabar."
+        },
+        {
+          "label": "Aceitar o contrato da CPJAUR e entregar Odegard na emboscada",
+          "effects": {
+            "unidades": 22,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 3,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "odegard_capturado_morto",
+            "odegard_arco_fim"
+          ],
+          "log": "Odegard foi levado sob correntes e executado sob sigilo da CPJAUR. No cais vazio, alguém deixou seis cápsulas de bala alinhadas na areia..."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_antony_1",
+      "category": "regional",
+      "title": "Antony, o Coroinha que Sobreviveu",
+      "npcName": "Antony",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 15,
+        "notFlags": [
+          "antony_arco_fim"
+        ]
+      },
+      "text": "Em uma capela simples perto de {LOCAL}, você encontra Antony — o coroinha escolhido pelo dragão selvagem, salvo no passado por Nul, S.K. e Elias, que decifrou enigmas na Guerra do Graal e retornou à D.R.A.G.O.N. mesmo após morrer para o Imperador. Agora ele tenta se tornar Bispo da Igreja para mudar a instituição por dentro.",
+      "choices": [
+        {
+          "label": "Apoiar a candidatura de Antony e ajudar a organizar os arquivos da Catedral",
+          "effects": {
+            "vontade": 5,
+            "amizade": 6,
+            "experiencia": 3
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 1
+          },
+          "setFlags": [
+            "antony_apoiado"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_antony_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Antony agradece com serenidade — mas você encontra um documento antigo ligando o sangue dele ao Cataclisma."
+        },
+        {
+          "label": "Questionar por que alguém da D.R.A.G.O.N. quer o manto de Bispo",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 4
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "antony_investigado"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_antony_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Sua desconfiança o faz cavar mais fundo na árvore genealógica da Igreja."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_antony_2",
+      "category": "continuation",
+      "title": "O Sangue de Theodore Valentine",
+      "npcName": "Conselho da Catedral",
+      "weight": 24,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasAnyFlag": [
+          "antony_apoiado",
+          "antony_investigado"
+        ],
+        "notFlags": [
+          "antony_arco_fim"
+        ]
+      },
+      "text": "No dia da consagração como Bispo, o escândalo explode: descobrem que Antony é sobrinho de Theodore Valentine, o lendário Padre do Cataclisma que morreu como Visitante pelas mãos de Kirito na Fissura Principal. Os clérigos exigem sua expulsão imediata.",
+      "choices": [
+        {
+          "label": "Subir ao púlpito e defender Antony — um homem não responde pelos pecados do tio",
+          "effects": {
+            "vontade": 7,
+            "amizade": 5
+          },
+          "temp": {
+            "justica": 2,
+            "compaixao": 2
+          },
+          "grantItem": "it_rpg_valentine_rosary",
+          "setFlags": [
+            "antony_bispo",
+            "antony_arco_fim"
+          ],
+          "log": "Seu testemunho silenciou a nave! Antony assumiu o cargo de Bispo e confiou a você o Rosário Quebrado de Valentine."
+        },
+        {
+          "label": "Confirmar a ligação com Theodore Valentine e expor os registros à Igreja e CPJAUR",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "antony_cisma",
+            "antony_arco_fim"
+          ],
+          "log": "A consagração ruiu em gritos. Antony voltou às sombras da D.R.A.G.O.N. enquanto a Catedral se partia ao meio."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_kirito_1",
+      "category": "regional",
+      "title": "O Espadachim de Manto Negro",
+      "npcName": "Kirito (Player Solo)",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 14,
+        "notFlags": [
+          "kirito_arco_fim"
+        ]
+      },
+      "text": "Em uma estrada silenciosa perto de {LOCAL}, você cruza com Kirito — um veterano solitário de duas lâminas com o olhar exausto. Ele não busca glória nem facções: só pergunta se você ouviu notícias de uma espadachim de cabelos de fogo chamada Asuna.",
+      "choices": [
+        {
+          "label": "Prometer ficar atento a pistas sobre Asuna em New Tokyo",
+          "effects": {
+            "amizade": 5,
+            "experiencia": 5
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "setFlags": [
+            "kirito_busca_ativa"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_kirito_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Kirito acena em silêncio e desaparece na neblina, seguindo o rastro da Fissura."
+        },
+        {
+          "label": "Trocar alguns golpes de treino com ele para medir o nível de um Player Solo",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 4,
+            "saude": -6
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "kirito_busca_ativa",
+            "kirito_rival"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_kirito_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "A velocidade das duas lâminas quase te derrubou (-6 Saúde), mas você gravou o ritmo do corte dele."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_kirito_2",
+      "category": "continuation",
+      "title": "A Rapiera na Barreira de New Tokyo",
+      "npcName": "Asuna (Cruzada Vermelha)",
+      "weight": 24,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "kirito_busca_ativa"
+        ],
+        "notFlags": [
+          "kirito_arco_fim"
+        ]
+      },
+      "text": "Ao passar pela Grande Barreira de New Tokyo, você reconhece a comandante na linha de frente da Cruzada Vermelha: cabelos de fogo, rapiera impecável. É Asuna — viva, mas cercada pela tensão de uma cidade em quarentena.",
+      "choices": [
+        {
+          "label": "Falar com Asuna e enviar o sinal combinado para Kirito encontrá-la",
+          "effects": {
+            "amizade": 7,
+            "vontade": 5
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "asuna_encontrada_aviso"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_kirito_3",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 3
+          },
+          "log": "Os olhos de Asuna se encheram de alívio ao ouvir o nome dele. O sinal partiu para Kirito."
+        },
+        {
+          "label": "Guardar o segredo — trazê-lo para New Tokyo agora pode colocar ambos em risco",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 5
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "asuna_mantida_oculta",
+            "kirito_arco_fim"
+          ],
+          "log": "Você partiu sem revelar onde ela estava, carregando o peso de decidir pelo destino de dois desconhecidos."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_kirito_3",
+      "category": "continuation",
+      "title": "O Encontro do Player Solo",
+      "npcName": "Kirito & Asuna",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "asuna_encontrada_aviso"
+        ],
+        "notFlags": [
+          "kirito_arco_fim"
+        ]
+      },
+      "text": "Sob as luzes da Estação 9 3/4 de New Tokyo, Kirito enfim reencontra Asuna. Antes de seguirem caminho, ele olha para você com respeito genuíno: 'Você nos devolveu algo que o Lobby tentou apagar. Se quiser, posso te ensinar minha técnica — ou podemos testar nossas lâminas de verdade.'",
+      "choices": [
+        {
+          "label": "🤝 Celebrar o reencontro e aprender os fundamentos do estilo dele",
+          "effects": {
+            "atletismo": 6,
+            "amizade": 6
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "grantActive": "act_rpg_starburst_solo",
+          "setFlags": [
+            "kirito_asuna_reunidos",
+            "kirito_arco_fim"
+          ],
+          "log": "Kirito e Asuna juraram gratidão eterna — você dominou a Explosão Estelar (Player Solo)!"
+        },
+        {
+          "label": "⚔️ Desafiar Kirito para um duelo real de espadachins!",
+          "questCombat": {
+            "enemy": {
+              "name": "Kirito — O Player Solo",
+              "icon": "⚔️",
+              "hp": 195,
+              "pg": 58,
+              "def": 11,
+              "xp": 120,
+              "uni": 30,
+              "skills": [
+                {
+                  "name": "Corte Duplo Negro",
+                  "mult": 1.38,
+                  "aoe": false,
+                  "log": "As duas lâminas cortam o ar em velocidade absurda!"
+                },
+                {
+                  "name": "Explosão Estelar",
+                  "mult": 1.48,
+                  "aoe": false,
+                  "log": "Uma tempestade de golpes encadeados fecha sua guarda!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 6,
+                "unidades": 20
+              },
+              "temp": {
+                "ambicao": 2
+              },
+              "grantActive": "act_rpg_starburst_solo",
+              "setFlags": [
+                "kirito_desafiado_vencido",
+                "kirito_asuna_reunidos",
+                "kirito_arco_fim"
+              ],
+              "log": "Você superou o Player Solo em combate real! Kirito riu pela primeira vez em anos e reconheceu sua força."
+            }
+          },
+          "log": "Kirito saca as duas lâminas com um sorriso sereno — duelo em New Tokyo!"
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_sunna_1",
+      "category": "regional",
+      "title": "Cicatrizes dos Ataques de Sunna",
+      "npcName": "Sobrevivente das Cinzas",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 14,
+        "notFlags": [
+          "sunna_dungeon_fim"
+        ]
+      },
+      "text": "Nos arredores de {LOCAL}, famílias ainda recolhem destroços de um antigo ataque ligado à Imperatriz Sunna. Um velho cartógrafo te mostra uma rota proibida: uma tumba selada onde Sunna ocultou partes do próprio corpo — olhos e mãos repletos de poder proibido — guardadas por uma sequência de guardiões.",
+      "choices": [
+        {
+          "label": "Aceitar o mapa e organizar uma incursão à Tumba de Sunna",
+          "effects": {
+            "arcanismo": 5,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "sunna_mapa_ativo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_rpg_sunna_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Você marcou a entrada da tumba nas ruínas — e o cheiro de cinzas já anuncia o perigo."
+        },
+        {
+          "label": "Ajudar as famílias desabrigadas e queimar o mapa para ninguém despertar a maldição",
+          "effects": {
+            "amizade": 6,
+            "vontade": 6,
+            "unidades": -4
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 1
+          },
+          "setFlags": [
+            "sunna_familias_ajudadas",
+            "sunna_dungeon_fim"
+          ],
+          "log": "Você abriu mão da relíquia para reconstruir tetos e impedir novos caçadores de profanar a tumba."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_sunna_2",
+      "category": "continuation",
+      "title": "Dungeon de Sunna — Câmara 1: Os Guardiões de Cinza",
+      "npcName": "Sentinelas de Sunna",
+      "weight": 25,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "sunna_mapa_ativo"
+        ],
+        "notFlags": [
+          "sunna_dungeon_fim"
+        ]
+      },
+      "text": "Dentro da tumba subterrânea, o ar queima. Dois sentinelas amaldiçoados da guarda imperial de Sunna bloqueiam o corredor que leva ao altar das relíquias!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar os Sentinelas de Cinza e abrir passagem para a câmara final!",
+          "questCombat": {
+            "enemy": {
+              "name": "Sentinela de Cinza de Sunna",
+              "icon": "🔥",
+              "hp": 165,
+              "pg": 52,
+              "def": 10,
+              "xp": 90,
+              "uni": 22,
+              "skills": [
+                {
+                  "name": "Chama da Segunda Era",
+                  "mult": 1.35,
+                  "aoe": false,
+                  "log": "Fogo antigo consome o corredor de pedra!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 6,
+                "atletismo": 5,
+                "unidades": 14
+              },
+              "setFlags": [
+                "sunna_camara1_limpa"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_rpg_sunna_3",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "Os Sentinelas viraram pó! Diante de você se abre a Câmara do Lich Guardião."
+            }
+          },
+          "log": "As tochas negras se acendem — combate na Câmara 1 da Dungeon de Sunna!"
+        },
+        {
+          "label": "🏃 Recuar antes que a maldição feche a saída (+experiência, seguro)",
+          "effects": {
+            "experiencia": 5
+          },
+          "setFlags": [
+            "sunna_dungeon_fim"
+          ],
+          "log": "Você saiu da tumba inteiro antes que a armadilha se fechasse."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_sunna_3",
+      "category": "continuation",
+      "title": "Dungeon de Sunna — Altar Final: O Lich e as Relíquias",
+      "npcName": "Lich Guardião de Sunna",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "sunna_camara1_limpa"
+        ],
+        "notFlags": [
+          "sunna_dungeon_fim"
+        ]
+      },
+      "text": "No centro da câmara pulsam dois relicários selados: a Mão de Sunna e os Olhos de Sunna. Um Lich ancestral ergue-se do trono de ossos para impedir qualquer mortal de tocá-los!",
+      "choices": [
+        {
+          "label": "⚔️ Derrotar o Lich e reivindicar a Mão de Sunna (Selada)!",
+          "questCombat": {
+            "enemy": {
+              "name": "Lich Guardião de Sunna",
+              "icon": "💀",
+              "hp": 215,
+              "pg": 61,
+              "def": 12,
+              "xp": 140,
+              "uni": 35,
+              "skills": [
+                {
+                  "name": "Decreto Necromântico",
+                  "mult": 1.44,
+                  "aoe": true,
+                  "log": "A câmara inteira treme sob o peso da Imperatriz!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 7,
+                "vontade": 5,
+                "unidades": 18
+              },
+              "temp": {
+                "ambicao": 2,
+                "obsessao": 2
+              },
+              "grantItem": "it_rpg_sunna_hand",
+              "grantActive": "act_rpg_sunna_decree",
+              "setFlags": [
+                "sunna_reliquia_tomada",
+                "sunna_dungeon_fim"
+              ],
+              "log": "Vitória brutal! Você tomou a Mão de Sunna (Selada) e despertou o Decreto da Mão de Sunna."
+            }
+          },
+          "log": "O Lich levanta o cajado de cinzas — batalha final pela Mão de Sunna!"
+        },
+        {
+          "label": "⚔️ Derrotar o Lich e reivindicar os Olhos de Sunna!",
+          "questCombat": {
+            "enemy": {
+              "name": "Lich Guardião de Sunna",
+              "icon": "💀",
+              "hp": 215,
+              "pg": 61,
+              "def": 12,
+              "xp": 140,
+              "uni": 35,
+              "skills": [
+                {
+                  "name": "Vigilância do Obelisco",
+                  "mult": 1.42,
+                  "aoe": false,
+                  "log": "Um feixe escarlate atravessa as colunas!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "experiencia": 7,
+                "arcanismo": 5,
+                "unidades": 18
+              },
+              "temp": {
+                "ambicao": 2,
+                "obsessao": 1
+              },
+              "grantItem": "it_rpg_sunna_eyes",
+              "setFlags": [
+                "sunna_reliquia_tomada",
+                "sunna_dungeon_fim"
+              ],
+              "log": "Você venceu o Lich e recuperou os Olhos de Sunna — agora nada escapa da sua leitura."
+            }
+          },
+          "log": "O Lich avança em silêncio fúnebre — batalha final pelos Olhos de Sunna!"
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_xflash_viral",
+      "category": "general",
+      "title": "Viral no Nexus HUB & X-Flash",
+      "npcName": "Repórter do X-Flash",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 16
+      },
+      "text": "Um clipe curto seu reagindo a um incidente de rua em {LOCAL} explodiu no Nexus HUB e virou manchete no X-Flash. As pessoas começam a te reconhecer na rua — mas o vídeo foi editado fora de contexto.",
+      "choices": [
+        {
+          "label": "Aproveitar a fama, dar entrevista e monetizar o momento",
+          "effects": {
+            "unidades": 14,
+            "amizade": 4
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "vida_famoso_hub"
+          ],
+          "log": "Seu perfil disparou no Nexus HUB — ganhou patrocínio e atenção de quem não devia."
+        },
+        {
+          "label": "Publicar um desabafo honesto explicando o que realmente aconteceu",
+          "effects": {
+            "vontade": 5,
+            "amizade": 5
+          },
+          "temp": {
+            "justica": 2
+          },
+          "setFlags": [
+            "vida_honesto_hub"
+          ],
+          "log": "Parte do público riu, mas muita gente respeitou sua transparência."
+        },
+        {
+          "label": "Pagar um hacker para derrubar o canal do jornalista (mesmo sabendo que ele só precisa do emprego)",
+          "effects": {
+            "experiencia": 5,
+            "unidades": -6
+          },
+          "temp": {
+            "obsessao": 2,
+            "ambicao": 1
+          },
+          "setFlags": [
+            "vida_apagou_rastro"
+          ],
+          "log": "O vídeo sumiu em dez minutos. Você manteve sua privacidade — às custas da carreira de um desconhecido."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_cafe_romance",
+      "category": "general",
+      "title": "Chuva Fina e Café em {LOCAL}",
+      "npcName": "Companhia Inesperada",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 16
+      },
+      "text": "Sem monstros, sem missões, sem alarme de fissura. Apenas uma tarde chuvosa em um café simples de {LOCAL} e alguém dividindo a mesa com você, conversando sobre livros, música e o que fariam se o mundo fosse normal.",
+      "choices": [
+        {
+          "label": "Prolongar a conversa até o anoitecer e abrir espaço para um vínculo real",
+          "effects": {
+            "amizade": 8,
+            "saude": 12,
+            "vontade": 3
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "setFlags": [
+            "vida_vinculo_cafe"
+          ],
+          "log": "Pela primeira vez você lembrou que existe uma vida que vale a pena proteger fora do combate."
+        },
+        {
+          "label": "Agradecer a companhia, mas manter distância para não criar fraquezas",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 4
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "Você pagou a conta e saiu na chuva — mais focado, porém mais solitário."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_falso_heroi",
+      "category": "general",
+      "title": "O Falso Herói do Noticiário",
+      "npcName": "Âncora Local",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 16
+      },
+      "text": "Os telões de {LOCAL} celebram um agente da CPJAUR como salvador de um incêndio no bairro — mas você estava lá e sabe que foram moradores comuns que tiraram as vítimas, enquanto o agente só chegou para as câmeras. Desmascará-lo pode quebrar a esperança de um bairro inteiro.",
+      "choices": [
+        {
+          "label": "Expor a mentira com provas: a verdade importa mais que propaganda",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 4
+          },
+          "temp": {
+            "justica": 3
+          },
+          "setFlags": [
+            "vida_desmascarou_heroi"
+          ],
+          "log": "A farsa caiu e a CPJAUR ficou furiosa — alguns moradores agradeceram, outros te culparam por estragar o único alívio que tinham."
+        },
+        {
+          "label": "Ficar em silêncio e ajudar os verdadeiros heróis anonimamente",
+          "effects": {
+            "amizade": 5,
+            "unidades": -5,
+            "vontade": 4
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "setFlags": [
+            "vida_heroi_anonimo"
+          ],
+          "log": "Você deixou o cartaz mentiroso de pé, mas garantiu que quem realmente salvou vidas não passasse necessidade."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_trabalho_comum",
+      "category": "general",
+      "title": "Turno Comum na Costa do Novo Horizonte",
+      "npcName": "Gerente de Quiosque",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 1,
+        "cycleMax": 12
+      },
+      "text": "O turismo disparou na costa após o Novo Horizonte. Você pega um turno comum como barista para pagar contas sem arriscar o pescoço. No fim do expediente, um colega novato derruba um pedido caro e corre risco de ser demitido.",
+      "choices": [
+        {
+          "label": "Assumir metade da culpa e cobrir o prejuízo do próprio bolso",
+          "effects": {
+            "amizade": 7,
+            "unidades": 4
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "vida_colega_grato"
+          ],
+          "log": "Você saiu com menos Unidades, mas ganhou um amigo sincero na cidade."
+        },
+        {
+          "label": "Focar no seu serviço e pegar o bônus de funcionário destaque",
+          "effects": {
+            "unidades": 14,
+            "experiencia": 4
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "log": "O gerente elogiou sua frieza profissional e pagou hora extra dobrada."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_orfao_sunna",
+      "category": "general",
+      "title": "Mãos Pequenas no Mercado",
+      "npcName": "Jovem Órfão",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 15
+      },
+      "text": "Você flagra um adolescente furtando mantimentos da sua mochila no mercado de {LOCAL}. Ele treme, mas não recua: perdeu a família em um dos ataques ligados a Sunna e cuida da irmã mais nova sozinho.",
+      "choices": [
+        {
+          "label": "Deixar a comida e ensinar truques básicos de sobrevivência para ele não depender de furto",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 4,
+            "unidades": -4
+          },
+          "temp": {
+            "compaixao": 3
+          },
+          "setFlags": [
+            "vida_mentor_orfao"
+          ],
+          "log": "O garoto guardou seu rosto na memória e prometeu um dia retribuir."
+        },
+        {
+          "label": "Recuperar suas coisas e avisar a guarda local — regras existem por um motivo",
+          "effects": {
+            "vontade": 5,
+            "unidades": 6
+          },
+          "temp": {
+            "justica": 2
+          },
+          "log": "Você manteve seus recursos intactos, mas o olhar do garoto te acompanhou o resto da semana."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_debate_politico",
+      "category": "general",
+      "title": "Debate de Taverna: Ordem ou Liberdade?",
+      "npcName": "Moradores de {LOCAL}",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 16
+      },
+      "text": "Num bar cheio em {LOCAL}, a discussão esquenta: uns defendem que a Unidade e a CPJAUR do Imperador ao menos mantêm ruas iluminadas; outros gritam que a D.R.A.G.O.N. é a única chance de não virar gado de experimento.",
+      "choices": [
+        {
+          "label": "Defender a liberdade e o papel da D.R.A.G.O.N. na integração dos transcritos",
+          "effects": {
+            "vontade": 5,
+            "amizade": 4
+          },
+          "temp": {
+            "justica": 2
+          },
+          "questRewards": {
+            "dragonAdd": 8
+          },
+          "setFlags": [
+            "vida_voz_liberdade"
+          ],
+          "log": "Metade da taverna bateu na mesa apoiando sua fala — e um olheiro discreto anotou seu nome."
+        },
+        {
+          "label": "Argumentar com pragmatismo: sem ordem, os mais fracos sempre morrem primeiro",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 4
+          },
+          "temp": {
+            "ambicao": 1,
+            "justica": 1
+          },
+          "setFlags": [
+            "vida_voz_ordem"
+          ],
+          "log": "O silêncio pesado mostrou que muitos ali concordam, mesmo odiando admitir."
+        },
+        {
+          "label": "Pagar uma rodada e dizer que ambos os lados só usam gente comum como peça",
+          "effects": {
+            "amizade": 5,
+            "experiencia": 4,
+            "unidades": -4
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "vida_independente"
+          ],
+          "log": "As brigas viraram risadas cansadas — você conquistou respeito sem jurar bandeira."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_festival_cultura",
+      "category": "general",
+      "title": "Festival de Rua Sob as Lanternas",
+      "npcName": "Banda Independente",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 2,
+        "cycleMax": 15
+      },
+      "text": "Uma praça de {LOCAL} fecha para um festival independente cheio de comida de rua, artistas locais fazendo cover de 'Normal Days' e gente celebrando mais um mês sem cataclisma.",
+      "choices": [
+        {
+          "label": "Participar da festa, dançar e recuperar as energias com novos amigos",
+          "effects": {
+            "amizade": 7,
+            "saude": 14
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "log": "Você dormiu sem pesadelos pela primeira vez em meses."
+        },
+        {
+          "label": "Observar a multidão dos telhados e treinar sua leitura de ambiente",
+          "effects": {
+            "experiencia": 6,
+            "atletismo": 4
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "log": "Mesmo em festa, seus sentidos ficaram ainda mais afiados."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_amigo_divida",
+      "category": "general",
+      "title": "O Crime Silencioso de um Amigo",
+      "npcName": "Conhecido de Bairro",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 4,
+        "cycleMax": 16
+      },
+      "text": "Um conhecido que sempre te ajudou desviou suprimentos médicos de um depósito para pagar o tratamento da mãe. O dono do depósito desconfia e te pergunta diretamente se você viu quem foi.",
+      "choices": [
+        {
+          "label": "Pagar o valor do prejuízo em segredo para salvar ambos",
+          "effects": {
+            "amizade": 6,
+            "vontade": 5,
+            "unidades": -10
+          },
+          "temp": {
+            "compaixao": 3
+          },
+          "setFlags": [
+            "vida_salvou_amigo"
+          ],
+          "log": "Seu bolso doeu, mas ninguém foi preso e o tratamento continuou."
+        },
+        {
+          "label": "Acobertar o amigo e mentir olhando nos olhos do dono do depósito",
+          "effects": {
+            "amizade": 5,
+            "experiencia": 5
+          },
+          "temp": {
+            "compaixao": 1,
+            "ambicao": 1
+          },
+          "log": "Você protegeu quem importava, mesmo sabendo que o comerciante vai amargar o prejuízo."
+        },
+        {
+          "label": "Contar a verdade — amizade não pode significar fechar os olhos para roubo",
+          "effects": {
+            "vontade": 6,
+            "unidades": 8
+          },
+          "temp": {
+            "justica": 3
+          },
+          "log": "A lei foi cumprida, mas aquele conhecido nunca mais olhou na sua cara."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_cartas_passado",
+      "category": "general",
+      "title": "Ecos de Quem Você Era Antes",
+      "npcName": "Memória do Multiverso",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 5,
+        "cycleMax": 16
+      },
+      "text": "Em um brechó de relíquias deslocadas em {LOCAL}, você encontra um objeto idêntico a algo do seu universo original — uma música, uma foto ou um livro que ninguém na Dimensão X deveria conhecer.",
+      "choices": [
+        {
+          "label": "Guardar a lembrança perto do peito e jurar nunca esquecer quem você era",
+          "effects": {
+            "vontade": 7,
+            "arcanismo": 4
+          },
+          "temp": {
+            "compaixao": 1,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "vida_apego_origem"
+          ],
+          "log": "A saudade doeu, mas firmou sua identidade contra a erosão do Lobby."
+        },
+        {
+          "label": "Deixar o objeto para trás — sua vida real agora é na Dimensão X",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 4,
+            "saude": 8
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "vida_aceitou_dimensao_x"
+          ],
+          "log": "Você respirou fundo e seguiu em frente mais leve."
+        }
+      ]
+    },
+    {
+      "id": "ev_rpg_abrigo_voluntario",
+      "category": "general",
+      "title": "Noite Longa no Abrigo de Refugiados",
+      "npcName": "Enfermeira do Abrigo",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "cycleMin": 3,
+        "cycleMax": 16
+      },
+      "text": "Uma tempestade anômala lotou o abrigo de refugiados de {LOCAL}. Faltam braços, energia e remédios — não há recompensa em dinheiro nem fama, só gente precisando passar a noite.",
+      "choices": [
+        {
+          "label": "Ficar a noite inteira ajudando na triagem mesmo perdendo treino e descanso",
+          "effects": {
+            "amizade": 6,
+            "vontade": 6,
+            "saude": -6
+          },
+          "temp": {
+            "compaixao": 3,
+            "justica": 1
+          },
+          "grantPassive": "pas_rpg_ordinary_heart",
+          "setFlags": [
+            "vida_coracao_abrigo"
+          ],
+          "log": "Você saiu exausto ao amanhecer (-6 Saúde), mas dezenas de famílias sobreviveram à noite — e você despertou o Olhar de Sobrevivente."
+        },
+        {
+          "label": "Doar suprimentos rápidos e seguir seu cronograma de treino",
+          "effects": {
+            "atletismo": 4,
+            "arcanismo": 4,
+            "unidades": -4
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "Você ajudou no que pôde sem comprometer sua preparação para o Lobby."
+        }
+      ]
     }
   ]
 }
