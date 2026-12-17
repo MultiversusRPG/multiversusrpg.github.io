@@ -1,7 +1,15 @@
 {
-  "version": "Beta v2.10.45 — Caçada CPJAUR Escalonada (ev_cpjaur_hunt_1..6)",
+  "version": "Beta v2.10.46 — Responsividade Imediata das Ações de Joia",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.46",
+      "date": "17/12/2026",
+      "title": "Responsividade Imediata das Ações de Joia",
+      "changes": [
+        "[app.js] Substituídas chamadas silenciosas `try { renderRun(); } catch (_) {}` por `renderRunStage()` para que ações de Joia em combate e fora dele atualizem a tela imediatamente no clique."
+      ]
+    },
     {
       "id": "v2.10.45",
       "date": "17/12/2026",

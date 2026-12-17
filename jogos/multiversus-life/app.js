@@ -778,7 +778,7 @@
       }, 32);
     }
 
-    window.MVLife._renderRun = () => { try { renderRun(); } catch (_) {} };
+    window.MVLife._renderRun = () => { if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.(); };
     window.MVLife?.Epilogue?.syncEpilogueButton?.(state, () => { try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {} });
     if (isNewMessage && !state.pendingEvent && (state.phase === "adventure_day" || state.phase === "adventure_night")) {
       const featured = document.getElementById("run-featured");
@@ -3849,6 +3849,6 @@ document.addEventListener("click", (e) => {
   if (res) {
     window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
     if (res.ok && Array.isArray(c.log)) c.log.push("💎 " + res.msg);
-    try { renderRun(); } catch (_) {}
+    if (typeof renderRunStage === "function") renderRunStage(); else window.MVLife?._renderRun?.();
   }
 });
