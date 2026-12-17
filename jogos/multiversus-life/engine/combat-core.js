@@ -17,13 +17,12 @@ window.MVLife.CombatCore = (() => {
       else if (rk === "B+" || rk === "B") base = 8;
       else base = 6;
     }
-    // Aplica descontos reais de passivas (ex: Netrunner da Fenda -2 NX, Fluxo da Zona -2 NX)
     const passives = stateOrFighter?.acquiredPassives || stateOrFighter?.fighter?.passives || stateOrFighter?.passives || [];
     let discount = 0;
     if (Array.isArray(passives)) {
       passives.forEach((ps) => {
         const txt = String((ps?.desc || "") + " " + (ps?.effectText || "") + " " + (ps?.name || "")).toLowerCase();
-        const m = txt.match(/-(d+)s*(?:custo des*)?nx/);
+        const m = txt.match(/-(\d+)\s*(?:custo de\s*)?nx/);
         if (m) discount += Number(m[1]) || 0;
       });
     }
