@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.26 — Refino de Eventos no Topo da Curva (Mercado & Carga CPJAUR)",
+  "version": "Beta v2.10.27 — Base da Engine de Epílogo Jogável (Pós-Guerra)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.27",
+      "date": "16/12/2026",
+      "title": "Base da Engine de Epílogo Jogável (Pós-Guerra)",
+      "changes": [
+        "Adicionado engine/epilogue.js com sistema base de Epílogo Jogável pós-guerra (4 capítulos, estado do mundo na Dimensão X, foco em Vínculos/Casamento/Filhos, Ordem, Fenda e Legado).",
+        "Sobreviventes (incluindo quem recua/rende-se na Guerra) agora podem viver o Epílogo e moldar o Final Canônico, enquanto mortes na Guerra seguem para encerramento póstumo.",
+        "Estrutura pronta para plugar eventos externos de Epílogo, Coroa de Karsus e desfechos de Quests Teia nos pacotes da v3.0."
+      ]
+    },
     {
       "id": "v2.10.26",
       "date": "16/12/2026",
