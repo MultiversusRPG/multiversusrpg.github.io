@@ -21,19 +21,21 @@ window.MVLife.ReactiveMiddleware = (() => {
 
   // Auto-Classificador de qualquer evento da base (sem precisar editar JSONs antigos)
   function classifyEvent(ev) {
-    const raw = `${ev?.id || ""} ${ev?.npcName || ""} ${ev?.renderedText || ""} ${(ev?.choices || []).map((c) => c?.label || "").join(" ")}`.toLowerCase();
+    const raw = `${ev?.id || ""} ${ev?.title || ""} ${ev?.npcName || ""} ${ev?.text || ""} ${ev?.renderedText || ""} ${(ev?.choices || []).map((c) => c?.label || "").join(" ")}`.toLowerCase();
     const themes = [];
-    if (/cpjaur|cartaz|patrulha|contencao|contenção|imperador|d.r.a.g.o.n|dragon/.test(raw)) themes.push("politica");
-    if (/fissura|arcano|portal|anomalia|mana|energia|espiritual|ilus[aã]o|nexus/.test(raw)) themes.push("arcano");
-    if (/combate|lutar|duelo|atacar|emboscada|esquadr[aã]o|ca[cç]ador|boss|monstro|drag[aã]o/.test(raw) || (ev?.choices || []).some((c) => c?.questCombat)) themes.push("combate");
+    if (/cpjaur|cartaz|patrulha|contencao|contenção|imperador|d.r.a.g.o.n|dragon|tratado|guerra|comandante|barreira|sabotagem|conselho|guilda|governo|ordem/.test(raw)) themes.push("politica");
+    if (/fissura|fenda|arcano|portal|anomalia|mana|energia|espiritual|ilus[aã]o|nexus|cicatriz|marca|joia|estrela|ritual|magia|or[aá]culo|profecia/.test(raw)) themes.push("arcano");
+    if (/combate|lutar|duelo|atacar|emboscada|esquadr[aã]o|ca[cç]ador|boss|monstro|drag[aã]o|arena|batalha|matilha|l[aâ]mina|espada|veterano|guerreiro|desafio/.test(raw) || (ev?.choices || []).some((c) => c?.questCombat)) themes.push("combate");
     if (/unidade|dinheiro|mercado|suborno|vender|tesouro|roubar|ouro|fortuna|negociar/.test(raw)) themes.push("lucro");
     if (/salvar|inocente|ajudar|proteger|crian[cç]a|vila|sobrevivente|ferido|prisioneiro/.test(raw)) themes.push("inocentes");
-    if (!themes.length) themes.push("geral");
+    if (/pacto|v[ií]nculo|promessa|reencontro|amigo|companheiro|amor|fam[ií]lia|lar|bar|taverna|mem[oó]ria|descansa/.test(raw)) themes.push("vinculo");
+    if (/trabalho|turno|barista|turismo|carreira|fama|show|estrada|viagem|madrugada|noite silenciosa/.test(raw)) themes.push("cotidiano");
+    if (!themes.length) themes.push("cotidiano");
 
-    const isWebQuest = /^qd+_/.test(String(ev?.id || "")) || /quest teia/i.test(String(ev?.npcName || ""));
+    const isWebQuest = /^q\d+_/.test(String(ev?.id || "")) || /quest teia/i.test(String(ev?.npcName || ""));
     const tone = ev?.isNemesisEvent ? "nemesis"
       : isWebQuest ? "webquest"
-      : ev?.isNpcCastEvent ? "bond"
+      : (ev?.isNpcCastEvent || themes.includes("vinculo")) ? "bond"
       : themes.includes("politica") ? "politica"
       : themes.includes("arcano") ? "arcano"
       : "padrao";
@@ -74,42 +76,58 @@ window.MVLife.ReactiveMiddleware = (() => {
     const t = state?.temperament || {};
     const topTemp = Object.entries(t).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
     const topStat = [
-      ["Arcanismo", Number(s.arcanismo || 0)],
-      ["Atletismo", Number(s.atletismo || 0)],
-      ["Experiência", Number(s.experiencia || 0)],
-      ["Vontade", Number(s.vontade || 0)],
-      ["Amizade", Number(s.amizade || 0)]
+      ["arcanismo", Number(s.arcanismo || 0)],
+      ["atletismo", Number(s.atletismo || 0)],
+      ["experiencia", Number(s.experiencia || 0)],
+      ["vontade", Number(s.vontade || 0)],
+      ["amizade", Number(s.amizade || 0)]
     ].sort((a, b) => b[1] - a[1])[0];
 
-    if (topTemp && (topTemp[1] || 0) >= 4) {
+    // Se Experiência ou Vontade estiverem muito altos, chance de desmascarar intenções ocultas (estilo Disco Elysium)
+    if (Number(s.experiencia || 0) >= 65 && (meta.themes.includes("politica") || meta.themes.includes("lucro")) && Math.random() < 0.45) {
+      return {
+        speaker: "👁️ Olhar Veterano",
+        text: "Repare no que não foi dito — há um interesse escondido por trás dessa proposta. Ninguém oferece algo assim de graça.",
+        color: "#93c5fd"
+      };
+    }
+
+    if (topTemp && (topTemp[1] || 0) >= 3) {
       const k = topTemp[0];
       const lines = {
         obsessao: meta.themes.includes("combate")
-          ? "Não recue. Cada luta evitada hoje cobra juros em sangue amanhã."
-          : "Há poder escondido nesta cena — arranque-o antes que outro perceba.",
+          ? "Não recue. Cada confronto evitado hoje cobra juros em sangue amanhã."
+          : meta.themes.includes("vinculo")
+            ? "Laços aquecem o peito, mas também viram pontos fracos quando a guerra começar."
+            : "Há poder escondido nesta cena — tome-o antes que outra mão alcance.",
         ambicao: meta.themes.includes("lucro") || meta.themes.includes("politica")
-          ? "Tudo tem preço na Dimensão X. Descubra quem ganha mais se você virar o tabuleiro."
-          : "Use isso como degrau. Ninguém lembra de quem jogou seguro.",
+          ? "Tudo tem preço na Dimensão X. Descubra quem perde mais se você virar o tabuleiro agora."
+          : meta.themes.includes("cotidiano")
+            ? "Mesmo nos dias comuns existem contatos esperando para ser usados no futuro."
+            : "Use este momento como degrau. A história esquece quem jogou seguro.",
         justica: meta.themes.includes("politica") || meta.themes.includes("inocentes")
-          ? "Olhe bem quem está sendo esmagado aqui. A CPJAUR conta com o seu silêncio."
-          : "Mantenha a linha reta — seus princípios são a única bússola que resta.",
-        compaixao: meta.themes.includes("inocentes")
-          ? "Você sabe o peso de ser deixado para trás. Não repita o que fizeram na Colmeia."
-          : "Por trás de cada rosto armado existe alguém tentando sobreviver ao próximo ciclo."
+          ? "Olhe bem quem está pagando a conta aqui. O silêncio sempre favorece quem manda."
+          : meta.themes.includes("vinculo")
+            ? "Uma promessa feita de verdade vale mais do que qualquer tratado oficial."
+            : "Mantenha a linha reta — seus princípios são a única bússola que ainda resta.",
+        compaixao: meta.themes.includes("inocentes") || meta.themes.includes("vinculo")
+          ? "Você conhece o peso de ser deixado para trás. Não deixe isso acontecer diante dos seus olhos."
+          : "Por trás de cada rosto armado existe alguém tentando apenas sobreviver a mais um ano."
       };
       const names = { obsessao: "🔥 Obsessão", ambicao: "👑 Ambição", justica: "⚖️ Justiça", compaixao: "🕊️ Compaixão" };
-      if (lines[k]) return { speaker: `${names[k]} • ${topTemp[1]}`, text: lines[k], color: "#c4b5fd" };
+      if (lines[k]) return { speaker: names[k], text: lines[k], color: "#c4b5fd" };
     }
 
-    if (topStat && topStat[1] >= 40) {
-      const statLines = {
-        Arcanismo: "As correntes de energia ao redor vibram de forma irregular — há mais em jogo do que parece.",
-        Atletismo: "Seu corpo já mediu distâncias e ângulos de ataque antes mesmo da conversa terminar.",
-        Experiência: "Você já viu padrões parecidos antes. Leia as entrelinhas antes de assinar qualquer acordo.",
-        Vontade: "Sua postura não treme. Quem piscar primeiro aqui perde o controle da cena.",
-        Amizade: "Preste atenção no tom de voz — uma palavra certa abre portas que nenhuma lâmina força."
+    if (topStat && topStat[1] >= 35) {
+      const statMap = {
+        arcanismo:  { label: "✨ Instinto Arcano",  text: "As correntes ao redor vibram de forma irregular — esta cena carrega ecos maiores do que aparenta." },
+        atletismo:  { label: "⚔️ Memória Muscular", text: "Seu corpo já mediu distâncias, saídas e ângulos de ataque antes mesmo da conversa terminar." },
+        experiencia:{ label: "👁️ Olhar Veterano",   text: "Você já viu padrões parecidos antes. Leia o tom de voz antes de assinar qualquer acordo." },
+        vontade:    { label: "🛡️ Vontade Firme",    text: "Sua postura não treme. Quem piscar primeiro aqui entrega o controle da situação." },
+        amizade:    { label: "💬 Leitura Humana",   text: "Observe o olhar de quem fala — uma palavra certa abre portas que nenhuma lâmina força." }
       };
-      return { speaker: `🧠 ${topStat[0]} • ${topStat[1]}`, text: statLines[topStat[0]], color: "#93c5fd" };
+      const chosen = statMap[topStat[0]];
+      if (chosen) return { speaker: chosen.label, text: chosen.text, color: "#93c5fd" };
     }
     return null;
   }
@@ -121,27 +139,38 @@ window.MVLife.ReactiveMiddleware = (() => {
     if (!member) return null;
 
     const pid = member.personality?.id || "leal";
+    const fMeta = window.MVLife?.LivingWorld?.getFocusMeta?.(state.currentFocus);
     let line = null;
+
+    // 35% de chance de o NPC comentar diretamente o Foco Anual do personagem!
+    if (fMeta?.npcHint && Math.random() < 0.35) {
+      return {
+        speaker: `${member.personality?.icon || "💬"} ${member.name}`,
+        text: `${member.name} ${fMeta.npcHint}`,
+        color: "#67e8f9"
+      };
+    }
+
     if (meta.themes.includes("politica")) {
       line = pid === "protetor" || pid === "leal"
-        ? "Cuidado com acordos da CPJAUR. Se você se queimar aqui, eu cubro sua saída."
+        ? "Cuidado com acordos da CPJAUR. Se as coisas azedarem aqui, eu cubro sua saída."
         : "Política da Dimensão X... se souber jogar, sai dessa mais forte.";
     } else if (meta.themes.includes("combate")) {
       line = pid === "orgulhoso" || pid === "estoico"
-        ? "Encare de frente. Fugir agora só vai manchar seu nome."
-        : "Não se arrisque à toa — ainda precisamos estar inteiros para o Lobby.";
-    } else if (meta.themes.includes("inocentes")) {
+        ? "Encare de frente. Recuar agora só vai pesar na sua consciência depois."
+        : "Não se arrisque à toa — ainda precisamos estar inteiros quando a guerra chegar.";
+    } else if (meta.themes.includes("inocentes") || meta.themes.includes("vinculo")) {
       line = pid === "protetor" || pid === "leal"
         ? "Faça a coisa certa aqui. Eu sei que você não é como eles."
-        : "Ajudar estranhos custa caro, mas às vezes rende aliados inesperados.";
-    } else if (meta.themes.includes("lucro")) {
+        : "Vínculos custam caro por aqui, mas às vezes são a única coisa que impede alguém de enlouquecer.";
+    } else if (meta.themes.includes("lucro") || meta.themes.includes("cotidiano")) {
       line = pid === "ambicioso" || pid === "ironico"
-        ? "Se tem Unidades sobrando na mesa, não deixe na mão de idiota."
-        : "Dinheiro fácil na Dimensão X sempre vem com coleira.";
+        ? "Se há vantagem na mesa, não deixe cair no colo de quem não merece."
+        : "Até nos dias comuns vale prestar atenção em quem está ouvindo a conversa.";
     }
     if (!line) return null;
     return {
-      speaker: `${member.personality?.icon || "💬"} ${member.name} (${member.relation})`,
+      speaker: `${member.personality?.icon || "💬"} ${member.name}`,
       text: `"${line}"`,
       color: "#67e8f9"
     };

@@ -1414,6 +1414,7 @@
   }
 
   function renderRunStage() {
+    try { window.MVLife?.LivingWorld?.syncDiaryButton?.(RUN); } catch (_) {}
     if (!runStage) return;
     if (!RUN) {
       stopTimeline();

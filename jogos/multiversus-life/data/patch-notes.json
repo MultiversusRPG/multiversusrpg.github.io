@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.17.0 — Biografia Viva, Continentes Vivos, Rumores & Atmosfera Limpa",
+  "version": "Beta v2.18.0 — Foco Anual no RP, Classificador Calibrado & Diário Full Interpretativo",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.18.0",
+      "date": "17/12/2026",
+      "title": "Foco Anual no RP, Classificador Calibrado & Diário Full Interpretativo",
+      "changes": [
+        "[living-world.js] Foco anual do ciclo conectado à passagem de tempo, ao clima do Continente Vivo e às reações dos NPCs do Elenco.",
+        "[living-world.js / app.js] Novo botão '📖 Diário' (Full Interpretativo) que compila o Prólogo, os capítulos anuais, vínculos e rumores em leitura corrida sem meta-jogo.",
+        "[reactive-middleware.js] Auto-Classificador calibrado para os 291 eventos da base (novos temas 'vinculo' e 'cotidiano') e Vozes Internas literárias sem números crus."
+      ]
+    },
     {
       "id": "v2.17.0",
       "date": "17/12/2026",
