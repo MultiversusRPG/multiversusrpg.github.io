@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.24.0 — Fix Dossiê, Sincronia da Ficha & NX Real no Combate + Saneamento do Diário",
+  "version": "Beta v2.25.0 — Buffs Nomeados, Epílogo com 3ª Escolha Reativa & Diário em 1ª Pessoa",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.25.0",
+      "date": "17/12/2026",
+      "title": "Buffs Nomeados, Epílogo com 3ª Escolha Reativa & Diário em 1ª Pessoa",
+      "changes": [
+        "[combat-core.js / endgame.js] Ações Bônus e Joia da Matéria agora registram nome, origem e contexto real nos buffs/debuffs táticos (fim do 'origem não registrada').",
+        "[epilogue.js] Adicionado botão direto 'Continuar Epílogo' (evitando confusão visual entre temas e capítulos) e 3ª escolha reativa do Middleware em todo capítulo do Epílogo.",
+        "[living-world.js / reactive-middleware.js / endgame.js] Diário reescrito em 1ª pessoa consistente com contexto real dos eventos, deduplicação de capítulos e formatação limpa de IDs de Quest na tela final."
+      ]
+    },
     {
       "id": "v2.24.0",
       "date": "17/12/2026",

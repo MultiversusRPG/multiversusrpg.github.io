@@ -668,7 +668,7 @@ window.MVLife.Endgame = (() => {
       `<div style="font-size:12px;color:#e2e8f0;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">🕸️ <b>${info?.label || qid}</b> <span style="color:#94a3b8;">(rota: ${info?.route || "concluída"})</span></div>`
     ).join("");
     if (qActiveId && !state?.questState?.completed?.[qActiveId]) {
-      arcsRows += `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">⏳ <b>Arco em andamento (${qActiveId})</b> — <span style="color:#fbbf24;">${isDeadRun ? "interrompido pela morte" : "ecoa além do fim da run"}</span></div>`;
+      arcsRows += `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">⏳ <b>Arco em andamento (${String(qActiveId).replace(/^q\d+_/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())})</b> — <span style="color:#fbbf24;">${isDeadRun ? "interrompido pela morte" : "ecoa além do fim da run"}</span></div>`;
     }
     unlockedEnds.forEach((ue) => {
       arcsRows += `<div style="font-size:12px;color:#fde68a;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">🏅 <b>${ue.title}</b>${ue.desc ? ` — <span style="color:#cbd5e1;">${ue.desc}</span>` : ""}</div>`;
@@ -1155,6 +1155,14 @@ window.MVLife.Endgame = (() => {
     combat._matterForgeTurn[tKey] = true;
     combat.usedMatterForgeTurn = combat.turn;
     combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
+    combat.pendingPlayerEffects = Array.isArray(combat.pendingPlayerEffects) ? combat.pendingPlayerEffects : [];
+    combat.pendingPlayerEffects.push({
+      name: "Forja da Matéria",
+      effectType: "buff",
+      source: "Joia da Matéria (Destino)",
+      context: "+25% dano, +1▲ postura e +20% Def nesta rodada",
+      turns: 1
+    });
     combat.pendingPlayerDmgMult = 1.25;
 
     const p = combat.player || combat.fighter;

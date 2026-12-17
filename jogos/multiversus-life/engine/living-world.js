@@ -128,6 +128,16 @@ window.MVLife.LivingWorld = (() => {
     };
   }
 
+  function toFirstPersonProse(str) {
+    return safeSentence(str, 175)
+      .replace(/^Você e /i, "Eu e ")
+      .replace(/^Você /i, "Eu ")
+      .replace(/\bvocê\b/gi, "eu")
+      .replace(/\bsua própria\b/gi, "minha própria")
+      .replace(/\bseu próprio\b/gi, "meu próprio")
+      .replace(/\bsuas costas\b/gi, "minhas costas");
+  }
+
   function ensureState(state) {
     if (!state) return null;
     state.livingWorld = state.livingWorld || {
@@ -288,19 +298,31 @@ window.MVLife.LivingWorld = (() => {
     const mainTag = intentTags[0] || (evMeta.themes || [])[0] || "cotidiano";
     const cm = getContinentMoodLabel(state);
     const shortBeat = beatMap[mainTag] || "atravessar um episódio marcante";
-    const rawLog = String(ch?.log || "");
-    const isFragment = /^(você escapou por pouco|você observou as lutas|você e [a-z]+ [a-z]+$)/i.test(rawLog.trim());
-    const cleanLog = isFragment ? "" : safeSentence(rawLog, 150);
-    const prose = cleanLog && cleanLog.length >= 14 ? cleanLog : safeSentence(`Em ${cm.locName}, você decidiu ${shortBeat}.`, 150);
+    const rawLog = String(ch?.log || "").trim();
+    const rawLabel = String(ch?.label || "").replace(/^[^a-zA-ZÀ-ÿ0-9]+/, "").replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, "").trim();
+    const isFragment = /^(você escapou por pouco|você observou as lutas|você e [a-z]+ [a-z]+$)/i.test(rawLog);
+    const cleanLog = isFragment ? "" : toFirstPersonProse(rawLog);
+    const npcHint = evMeta?.npcName ? String(evMeta.npcName).replace(/\([^)]*\)/g, "").trim() : "";
+    let prose = "";
+    if (cleanLog && cleanLog.length >= 16) {
+      prose = cleanLog;
+    } else if (rawLabel && rawLabel.length >= 12) {
+      prose = toFirstPersonProse(`Diante de ${npcHint || "um impasse em " + cm.locName}, optei por ${rawLabel.charAt(0).toLowerCase() + rawLabel.slice(1)}.`);
+    } else {
+      prose = toFirstPersonProse(`Em ${cm.locName}, decidi ${shortBeat}.`);
+    }
 
-    lw.biography.unshift({
-      cycle: Number(state.cycle || 0),
-      age: Number(state.age || state.cycle || 1),
-      loc: cm.locName,
-      focusProse: fMeta.yearProse,
-      shortBeat,
-      text: prose
-    });
+    // Evita gravar dois capítulos seguidos com o mesmo texto
+    if (lw.biography[0]?.text !== prose) {
+      lw.biography.unshift({
+        cycle: Number(state.cycle || 0),
+        age: Number(state.age || state.cycle || 1),
+        loc: cm.locName,
+        focusProse: fMeta.yearProse,
+        shortBeat,
+        text: prose
+      });
+    }
     if (lw.biography.length > 18) lw.biography.length = 18;
   }
 
@@ -331,9 +353,9 @@ window.MVLife.LivingWorld = (() => {
     if (looksBroken) {
       const loc = b?.loc || "Dimensão X";
       const beat = b?.shortBeat || "atravessar um episódio marcante";
-      return `Em ${loc}, decidi ${beat}.`;
+      return toFirstPersonProse(`Em ${loc}, decidi ${beat}.`);
     }
-    return safeSentence(raw, 180);
+    return toFirstPersonProse(raw);
   }
 
   function buildDiaryInnerHtml(state) {

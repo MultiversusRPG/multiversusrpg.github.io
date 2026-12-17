@@ -122,6 +122,13 @@ window.MVLife.CombatCore = (() => {
   // =========================================================================
   // REGISTRO MODULAR DE AÇÕES BÔNUS (Expansível • Desbloqueio por Ficha)
   // =========================================================================
+  function pushPendingEffect(combat, side, eff) {
+    if (!combat) return;
+    const key = side === "player" ? "pendingPlayerEffects" : "pendingEnemyEffects";
+    if (!Array.isArray(combat[key])) combat[key] = [];
+    combat[key].push({ ...eff, turns: eff.turns || 1 });
+  }
+
   const BONUS_ACTIONS = [
     {
       id: "core_second_wind",
@@ -151,6 +158,7 @@ window.MVLife.CombatCore = (() => {
         p.infoKnown = Math.min(100, (p.infoKnown || 30) + 25);
         if (combat.rivalRef) combat.rivalRef.infoKnown = Math.min(100, (combat.rivalRef.infoKnown || 30) + 25);
         combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
+        pushPendingEffect(combat, "player", { name: "Leitura de Combate", effectType: "buff", source: "Ação Bônus", context: "+1▲ postura e +25% Info nesta rodada" });
         return "🔍 [Leitura de Combate] Brechas mapeadas (+25% Info e +1▲ postura nesta rodada)!";
       }
     },
@@ -166,6 +174,7 @@ window.MVLife.CombatCore = (() => {
         const p = hydrateFighter(combat.player);
         p.nexus = Math.min(p.nexusMax, p.nexus + 10);
         combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
+        pushPendingEffect(combat, "player", { name: "Sobrecarga de Nexus", effectType: "buff", source: "Ação Bônus", context: "+1▲ postura e +10 NX nesta rodada" });
         return "⚡ [Sobrecarga de Nexus] Fluxo acelerado (+10 NX e +1▲ postura nesta rodada)!";
       }
     },
@@ -181,6 +190,7 @@ window.MVLife.CombatCore = (() => {
         const e = hydrateFighter(combat.enemy);
         e.def = Math.max(0, Math.round((e.def || 8) * 0.8));
         combat.pendingEnemyArrow = Math.max(-3, (Number(combat.pendingEnemyArrow) || 0) - 1);
+        pushPendingEffect(combat, "enemy", { name: "Postura Quebra-Guarda", effectType: "debuff", source: "Ação Bônus", context: "-1▼ postura e -20% Def nesta rodada" });
         return `🛡️ [Postura Quebra-Guarda] A defesa de ${e.name} rachou (-20% Def e -1▼ postura)!`;
       }
     },
@@ -195,6 +205,7 @@ window.MVLife.CombatCore = (() => {
       execute: (combat) => {
         const e = hydrateFighter(combat.enemy);
         combat.pendingEnemyArrow = Math.max(-3, (Number(combat.pendingEnemyArrow) || 0) - 1);
+        pushPendingEffect(combat, "enemy", { name: "Pressão Psicológica", effectType: "debuff", source: "Ação Bônus", context: "-1▼ postura e -8% PG nesta rodada" });
         if (e.pg) e.pg = Math.max(15, Math.round(e.pg * 0.92));
         return `🎭 [Pressão Psicológica] ${e.name} hesitou sob sua presença (-1▼ postura)!`;
       }

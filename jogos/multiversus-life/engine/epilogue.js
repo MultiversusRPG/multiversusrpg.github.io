@@ -416,14 +416,61 @@
     return list;
   }
 
+  function buildReactiveEpilogueChoice(state, ev) {
+    if (!state || !ev) return null;
+    const ep = state?.worldPulse?.activeEpithet;
+    const t = state?.temperament || {};
+    const topTemp = Object.entries(t).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+    if (ep?.title) {
+      return {
+        label: `${ep.icon || "✨"} [Lenda: ${ep.title}] Impor o peso do seu nome sobre este desfecho`,
+        scoreDelta: { poder: 2, legado: 2 },
+        log: `Como ${ep.title}, você moldou este capítulo nos seus próprios termos, deixando sua marca definitiva na Dimensão X.`
+      };
+    }
+    if (topTemp && (topTemp[1] || 0) >= 4) {
+      const map = {
+        obsessao: { label: "🔥 [Obsessão] Recusar meias-medidas e levar essa decisão ao extremo", scoreDelta: { poder: 2 }, log: "Sua obsessão falou mais alto — você não aceitou menos do que o controle total desse desfecho." },
+        ambicao:  { label: "👑 [Ambição] Transformar este momento em influência duradoura", scoreDelta: { poder: 1, legado: 2 }, log: "Você leu o tabuleiro adiante e converteu o momento em prestígio duradouro." },
+        justica:  { label: "⚖️ [Justiça] Firmar um compromisso justo que proteja quem vem depois", scoreDelta: { paz: 1, legado: 2 }, log: "Você escolheu o caminho mais difícil, porém justo, garantindo respeito nas gerações seguintes." },
+        compaixao:{ label: "🕊️ [Compaixão] Priorizar as pessoas acima de títulos ou fronteiras", scoreDelta: { paz: 2, familia: 1 }, log: "Você colocou quem importa acima de qualquer ambição, encontrando paz verdadeira." }
+      };
+      if (map[topTemp[0]]) return map[topTemp[0]];
+    }
+    return {
+      label: "🧭 [Instinto Próprio] Seguir um terceiro caminho longe das expectativas alheias",
+      scoreDelta: { legado: 1, paz: 1 },
+      log: "Você recusou os caminhos prontos e escreveu o capítulo à sua própria maneira."
+    };
+  }
+
   function chooseFocus(state, focus) {
     const ep = ensureState(state);
     if (!ep.active || ep.done) return null;
-    const specials = getEligibleSpecialEvents(state, focus);
-    const chosen = specials.length ? specials[0] : pick(getBaseEvents(state, focus));
+    let resolvedFocus = focus;
+    let specials = [];
+    if (focus === "auto") {
+      const themes = ["familia", "ordem", "fenda", "legado"];
+      for (const th of themes) {
+        const list = getEligibleSpecialEvents(state, th).filter((ev) => ev.when && Object.keys(ev.when).length > 0);
+        if (list.length) { resolvedFocus = th; specials = list; break; }
+      }
+      if (!specials.length) {
+        resolvedFocus = pick(themes);
+        specials = getEligibleSpecialEvents(state, resolvedFocus);
+      }
+    } else {
+      specials = getEligibleSpecialEvents(state, focus);
+    }
+    const chosen = specials.length ? specials[0] : pick(getBaseEvents(state, resolvedFocus));
     if (chosen) {
       const validChoices = (chosen.choices || []).filter((ch) => checkWhen(ch.when, state));
-      ep.currentEvent = { ...chosen, choices: validChoices.length ? validChoices : chosen.choices };
+      const finalChoices = (validChoices.length ? validChoices : (chosen.choices || [])).slice();
+      if (finalChoices.length < 3) {
+        const reactiveCh = buildReactiveEpilogueChoice(state, chosen);
+        if (reactiveCh) finalChoices.push(reactiveCh);
+      }
+      ep.currentEvent = { ...chosen, choices: finalChoices };
     }
     return ep.currentEvent;
   }
@@ -711,7 +758,9 @@
         <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${ep.chapter}/${ep.maxChapters}</span>
         <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 8px;">🌅 Vida Após a Guerra</h3>
         <div style="padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#060a14;color:#e2e8f0;line-height:1.6;">${lastLog}</div>
-        <div class="action-grid" style="margin-top:12px;">
+        <button type="button" class="btn btn-green" data-mv-ep-focus="auto" style="width:100%;margin-top:12px;font-weight:700;">✨ Continuar Epílogo (Capítulo ${ep.chapter} de ${ep.maxChapters})</button>
+        <div style="font-size:11px;color:#94a3b8;margin-top:10px;margin-bottom:4px;">Ou escolha um tema específico para este capítulo:</div>
+        <div class="action-grid" style="margin-top:4px;">
           <button type="button" class="btn" data-mv-ep-focus="familia">❤️ Vínculos &amp; Família${badge("familia")}</button>
           <button type="button" class="btn" data-mv-ep-focus="ordem">⚖️ Ordem &amp; Poder${badge("ordem")}</button>
           <button type="button" class="btn" data-mv-ep-focus="fenda">🌀 Mistérios da Fenda${badge("fenda")}</button>
