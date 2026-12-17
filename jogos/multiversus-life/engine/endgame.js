@@ -258,79 +258,54 @@ window.MVLife.Endgame = (() => {
   // Evento de Emboscada dos Cães de Caça da CPJAUR (dispara quando Recompensa >= 250K)
   function buildCpjaurHoundsEvent(state) {
     const eg = ensureEndgameState(state);
-    eg.houndsFought = (eg.houndsFought || 0) + 1;
     const bounty = Number(eg.bounty || 0);
-    const tierOrder = bounty >= 500000000
-      ? ["ev_cpjaur_hunt_6_imperador", "ev_cpjaur_hunt_5_primarca", "ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
-      : bounty >= 100000000
-        ? ["ev_cpjaur_hunt_5_primarca", "ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
-        : bounty >= 25000000
-          ? ["ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
-          : bounty >= 5000000
-            ? ["ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
-            : bounty >= 1000000
-              ? ["ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
-              : ["ev_cpjaur_hunt_1_delta100", "ev_cpjaur_hunt_2_delta4"];
+    const tierOrder = [
+      { id: "ev_cpjaur_hunt_6_imperador", min: 500000000 },
+      { id: "ev_cpjaur_hunt_5_primarca", min: 100000000 },
+      { id: "ev_cpjaur_hunt_4_capitulo", min: 25000000 },
+      { id: "ev_cpjaur_hunt_3_caes", min: 5000000 },
+      { id: "ev_cpjaur_hunt_2_delta4", min: 1000000 },
+      { id: "ev_cpjaur_hunt_1_delta100", min: 50000 }
+    ];
 
-    let pool = [];
-    try {
-      const raw = fs.readFileSync(path.join(__dirname, "..", "data", "eventos-final.json"), "utf8");
-      const parsed = JSON.parse(raw);
-      const list = Array.isArray(parsed) ? parsed : (parsed.events || Object.values(parsed).find(Array.isArray) || []);
-      pool = list.filter((e) => e && /^ev_cpjaur_hunt_/.test(e.id || ""));
-    } catch (_) {}
-
+    const catalog = window.MVLife?.EventDirector?.getCatalog?.() || [];
+    const pool = catalog.filter((e) => e && /^ev_cpjaur_hunt_/.test(e.id || ""));
     const used = new Set(state?.usedEventIds || []);
-    const flags = state?._flags || state?.eventDirector?.flags || {};
+    const flags = { ...(state?._flags || {}), ...(state?.eventDirector?.flags || {}) };
+
     let picked = null;
-    for (const id of tierOrder) {
-      const found = pool.find((e) => e.id === id && !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f]));
+    for (const t of tierOrder) {
+      if (bounty < t.min) continue;
+      const found = pool.find((e) => e.id === t.id && !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f]));
       if (found) { picked = found; break; }
     }
-    if (!picked && pool.length) {
-      picked = pool.find((e) => !used.has(e.id)) || pool[Math.min(pool.length - 1, Math.max(0, (eg.houndsFought || 1) - 1))];
+    if (!picked) {
+      picked = pool.find((e) => !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f])) || null;
     }
+    if (!picked) return null;
 
-    const locLabel = state?.locationName || state?.zone || state?.locationId || "sua região";
+    eg.houndsFought = (eg.houndsFought || 0) + 1;
+    const locLabel = state?.locationName || state?.currentZone || state?.locationId || "sua região";
     const bountyLabel = formatBounty(bounty);
 
-    if (picked) {
-      const baseText = String(picked.renderedText || picked.text || picked.title || "");
-      const bodyText = baseText
-        .replace(/{LOCAL}/gi, locLabel)
-        .replace(/{bounty}|{cartaz}/gi, bountyLabel);
-      const choices = (picked.choices || []).map((ch) => {
-        const mapped = { ...ch };
-        const winBounty = ch?.questCombat?.onWin?.questRewards?.bountyAdd || ch?.questRewards?.bountyAdd || 0;
-        if (winBounty && !mapped.endgameHook) {
-          mapped.endgameHook = { bountyAdd: winBounty, ach: "cpjaur_hounds" };
-        }
-        return mapped;
-      });
-      return {
-        ...picked,
-        id: `${picked.id}_${state.cycle || 0}_${eg.houndsFought}`,
-        npcName: `${picked.npcName || "Caçada CPJAUR"} (Cartaz: ${bountyLabel})`,
-        renderedText: picked.title ? `<b>${picked.title}</b><br/><br/>${bodyText}` : bodyText,
-        choices
-      };
-    }
-
+    const baseText = String(picked.renderedText || picked.text || picked.title || "");
+    const bodyText = baseText
+      .replace(/{LOCAL}/gi, locLabel)
+      .replace(/{bounty}|{cartaz}/gi, bountyLabel);
+    const choices = (picked.choices || []).map((ch) => {
+      const mapped = { ...ch };
+      const winBounty = ch?.questCombat?.onWin?.questRewards?.bountyAdd || ch?.questRewards?.bountyAdd || 0;
+      if (winBounty && !mapped.endgameHook) {
+        mapped.endgameHook = { bountyAdd: winBounty, ach: "cpjaur_hounds" };
+      }
+      return mapped;
+    });
     return {
-      id: `ev_cpjaur_hunt_1_delta100_${state.cycle || 0}`,
-      npcName: `Pelotão Delta 100 (Cartaz: ${bountyLabel})`,
-      renderedText: `<b>🚨 [Caçada CPJAUR • Nível 1] Emboscada da Delta 100</b><br/><br/>Seu cartaz atingiu ${bountyLabel}! Um pelotão da Delta 100 cerca o quarteirão em ${locLabel}.`,
-      choices: [
-        {
-          label: "⚔️ Romper o cerco do Pelotão Delta 100! (+250.000 Recompensa)",
-          questCombat: {
-            enemy: { name: "Pelotão Delta 100 (Clones)", icon: "🪖", hp: 165, pg: 50, def: 10, xp: 95, uni: 22 },
-            onWin: { effects: { atletismo: 5, experiencia: 5, unidades: 16 }, log: "Você varreu a Delta 100! +250.000 U de cartaz!" }
-          },
-          endgameHook: { bountyAdd: 250000, ach: "cpjaur_hounds" },
-          log: "Os clones da Delta 100 abrem fogo — combate de rua!"
-        }
-      ]
+      ...picked,
+      id: picked.id,
+      npcName: `${picked.npcName || "Caçada CPJAUR"} (Cartaz: ${bountyLabel})`,
+      renderedText: picked.title ? `<b>${picked.title}</b><br/><br/>${bodyText}` : bodyText,
+      choices
     };
   }
   function buildDataAndDevilsEvent(state) {

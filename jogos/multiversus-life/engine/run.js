@@ -646,6 +646,19 @@ window.MVLife.Run = (() => {
     const focusEv = applyCycleFocusAction(state, focus, rules, eventsData, namesData, liveSync, expansionData);
     if (focusEv) return state;
 
+    // PRIORIDADE_AGENDADOS_ED: consequências agendadas pelo EventDirector têm prioridade sobre sorteios
+    const edTop = window.MVLife?.EventDirector;
+    if (state.cycle >= 7 && edTop?.hasScheduledDue?.(state, "life")) {
+      const npcObjTop = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
+      const dueEv = edTop.pickEvent(state, "life", { locName: loc.name, npcName: npcObjTop.name, npcImg: npcObjTop.img || "" });
+      if (dueEv) {
+        state.hadEvent = true;
+        state.pendingEvent = dueEv;
+        saveRun(state);
+        return state;
+      }
+    }
+
     // Pacote I: Operação Dados & Diabos (Saúde < 25%), Cães de Caça CPJAUR (Cartaz >= 250K) e Relíquia de Vida Passada
     if (window.MVLife?.Endgame && state.cycle >= 7) {
       const eg = window.MVLife.Endgame.ensureEndgameState(state);
@@ -654,10 +667,13 @@ window.MVLife.Run = (() => {
         saveRun(state);
         return state;
       }
-      if ((eg.bounty || 0) >= 50000 && (eg.houndsFought || 0) < 6 && Math.random() < 0.28) {
-        state.pendingEvent = window.MVLife.Endgame.buildCpjaurHoundsEvent(state);
-        saveRun(state);
-        return state;
+      if ((eg.bounty || 0) >= 50000 && (eg.houndsFought || 0) < 6 && Math.random() < 0.18) {
+        const huntEv = window.MVLife.Endgame.buildCpjaurHoundsEvent(state);
+        if (huntEv) {
+          state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(huntEv, state) : huntEv;
+          saveRun(state);
+          return state;
+        }
       }
       // Chance de achar uma Relíquia Nomeada de uma Vida Passada!
       try {
@@ -678,12 +694,12 @@ window.MVLife.Run = (() => {
     if (window.MVLife?.Quests && state.cycle >= 7) {
       const qs = window.MVLife.Quests.ensureQuestState(state);
       // 1) Se tem Quest Teia ativa, 45% de chance de avançar a próxima etapa
-      if (qs.activeId && Math.random() < 0.45) {
+      if (qs.activeId && qs._lastWebQuestCycle !== state.cycle - 1 && Math.random() < 0.30) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
-        if (qEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
+        if (qEv) { qs._lastWebQuestCycle = state.cycle; state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
       // 2) Se ainda não começou Quest Teia, 22% de chance de abrir uma
-      if (!qs.activeId && Object.keys(qs.completed || {}).length < 2 && Math.random() < 0.22) {
+      if (!qs.activeId && Object.keys(qs.completed || {}).length < 3 && Math.random() < 0.20) {
         const qEv = window.MVLife.Quests.getNextWebQuestEvent(state);
         if (qEv) { state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(qEv, state) : qEv; saveRun(state); return state; }
       }
@@ -721,7 +737,7 @@ window.MVLife.Run = (() => {
     if (edScheduledDue || ((mustTrigger || Math.random() < 0.82) && (pool.length || ed?.getCatalog?.().length))) {
       state.hadEvent = true;
       const npcObj = pickLocalNpc(loc.id, loc.name, state.usedNames || [], liveSync, namesData);
-      const tryDirector = ed && (edScheduledDue || Math.random() < 0.55);
+      const tryDirector = ed && (edScheduledDue || Math.random() < 0.78);
       const dirEv = tryDirector ? ed.pickEvent(state, "life", { locName: loc.name, npcName: npcObj.name, npcImg: npcObj.img || "" }) : null;
       if (dirEv) {
         state.pendingEvent = dirEv;

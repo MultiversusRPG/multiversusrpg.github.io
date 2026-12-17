@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.46 — Responsividade Imediata das Ações de Joia",
+  "version": "Beta v2.10.47 — Rebalanceamento do Funil de Eventos, Reativos & Caçada CPJAUR",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.47",
+      "date": "17/12/2026",
+      "title": "Rebalanceamento do Funil de Eventos, Reativos & Caçada CPJAUR",
+      "changes": [
+        "[endgame.js] buildCpjaurHoundsEvent agora lê os 6 níveis (ev_cpjaur_hunt_1..6) direto do EventDirector.getCatalog() no navegador, eliminando o fallback antigo.",
+        "[run.js] Eventos agendados do EventDirector sobem para prioridade máxima; limite de Quests Teia ajustado para 3 com respiro de 1 ciclo; participação dos Eventos Reativos elevada de 55% para 78%."
+      ]
+    },
     {
       "id": "v2.10.46",
       "date": "17/12/2026",
