@@ -615,11 +615,33 @@ window.MVLife.Endgame = (() => {
     const eg = ensureEndgameState(state);
     const jMap = eg?.jewelsMap || [];
     const ownedCount = (eg?.jewelsOwned || []).length;
-    const crownVerdict = ownedCount >= 4
-      ? "👑 TODAS AS 4 JOIAS FORAM REUNIDAS! A Coroa de Karsus despertou em suas mãos!"
-      : (jMap.some((j) => j.claimedBy)
-        ? "⚠️ A Coroa nunca se reuniu — fragmentos terminaram divididos entre sobreviventes da guerra."
-        : "🌌 A Coroa de Karsus permaneceu fragmentada — parte das Joias se perdeu no colapso ou retornou ao Universo Nexus.");
+    const ownedIds = (eg?.jewelsOwned || []).map((x) => (typeof x === "string" ? x : x?.id)).filter(Boolean);
+    const tObj = state?.temperament || {};
+    const domTemp = Object.entries(tObj).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0]?.[0] || "justica";
+    let crownVerdict = "🌌 A Coroa de Karsus permaneceu fragmentada — parte das Joias se perdeu no colapso ou retornou ao Universo Nexus.";
+    if (ownedCount >= 4) {
+      const fullByTemp = {
+        ambicao: "👑 [Coroa Completa • Soberania] Você fundiu as 4 Joias e impôs uma nova ordem absoluta sobre a Dimensão X.",
+        justica: "⚖️ [Coroa Completa • Equilíbrio] Com as 4 Joias reunidas, você quebrou as correntes do Lobby e reescreveu as leis do Nexus.",
+        compaixao: "🕊️ [Coroa Completa • Redenção] Você usou a Coroa de Karsus para curar as cicatrizes da guerra e abrir portais de volta para casa.",
+        obsessao: "🔥 [Coroa Completa • Ascensão] A Coroa despertou além dos limites mortais — seu nome ecoa como uma anomalia divina no Multiverso."
+      };
+      crownVerdict = fullByTemp[domTemp] || fullByTemp.justica;
+    } else if (ownedCount === 3) {
+      crownVerdict = "⚡ [3/4 Joias • Quase Divindade] A Coroa quase se completou em suas mãos — a Joia faltante tornou-se a maior lenda caçada da próxima era.";
+    } else if (ownedCount === 2) {
+      crownVerdict = "💎 [2/4 Joias • Eixo de Poder] Duas Joias ressoaram em sincronia sob seu controle, criando um território intocável pela CPJAUR.";
+    } else if (ownedCount === 1) {
+      const singleMap = {
+        jewel_eternity: "⏳ [Joia da Eternidade] Guardião do tempo fragmentado — você viveu décadas extras observando o destino da Dimensão X.",
+        jewel_matter: "🪨 [Joia da Matéria] Arquiteto indomável — sua forja e fortalezas redefiniram o equilíbrio militar do continente.",
+        jewel_energy: "⚡ [Joia da Energia] Portador da Raiz — nenhum muro ou bloqueio da CPJAUR jamais conseguiu conter seus passos.",
+        jewel_reality: "🌟 [Joia da Realidade] Tecelão do Desejo — você remodelou paisagens inteiras e deixou marcas permanentes na realidade."
+      };
+      crownVerdict = singleMap[ownedIds[0]] || "💎 [1/4 Joia] Uma única Joia Multiversal bastou para transformar seu nome em mito.";
+    } else if (jMap.some((j) => j.claimedBy)) {
+      crownVerdict = "⚠️ A Coroa nunca se reuniu — fragmentos terminaram divididos entre sobreviventes da guerra.";
+    }
 
     const jewelRows = jMap.length ? jMap.map((j) => {
       const st = j.claimed ? "✔ Com você" : (j.claimedBy ? `⚠️ Levada por ${j.claimedBy}` : (j.despawned ? "🌀 Despawnou para o Nexus" : (j.lost ? `💔 Perdida no colapso de ${j.zone}` : `📍 Abandonada em ${j.zone}`)));

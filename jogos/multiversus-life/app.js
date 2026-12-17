@@ -1220,6 +1220,7 @@
       const oriDisabled = (run.originId === "divindade" && ws.miracleUsed) || (run.originId === "humano" && ws.humanCrafted);
       const isDayClassAct = !["sombra", "arcanista", "berserker"].includes(run.classId);
       mainBtns =
+        ((window.MVLife?.PendingAffairs?.getPendingList?.(run) || []).length > 0 ? '<button type="button" class="btn" id="btn-pending-affairs" style="border-color:#facc15;background:linear-gradient(135deg,rgba(234,179,8,0.28),rgba(15,23,42,0.9));color:#fef08a;font-weight:700;" title="Resolva consequências pendentes da sua run antes de avançar no Lobby">📋 Assuntos Pendentes (' + window.MVLife.PendingAffairs.getPendingList(run).length + ')</button>' : '') +
         '<button type="button" class="btn btn-cyan" data-day="investigar" title="Consome Manhã: coleta pistas de rivais próximos ou rastreia as 4 Joias ocultas">🔍 Investigar Pistas</button>' +
         '<button type="button" class="btn btn-cyan" data-day="procurar_base" title="Consome Manhã: descobre esconderijo de um rival para invadir à noite">🗺️ Procurar Esconderijo</button>' +
         '<button type="button" class="btn btn-green" data-day="conversar" title="Consome Manhã: aproxima-se de um rival para elevar Afinidade/Aliança">💬 Conversar (+Afin.)</button>' +
@@ -3056,6 +3057,10 @@ ${RUN.classId ? `<div class="skill-list-item">
         window.MVLife.Run.saveRun(RUN);
         renderRunStage();
       }
+      return;
+    }
+    if (e.target.closest("#btn-pending-affairs") && RUN) {
+      window.MVLife?.PendingAffairs?.openModal?.(RUN, () => renderRunStage());
       return;
     }
     if (e.target.closest("#btn-explore-finite") && RUN) {

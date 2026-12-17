@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.12.0 — Expansão Elenco da Run, Personalidades & Vínculos Reativos",
+  "version": "Beta v2.13.0 — Assuntos Pendentes no Lobby & Expansão de Destinos Finais",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.13.0",
+      "date": "17/12/2026",
+      "title": "Assuntos Pendentes no Lobby & Expansão de Destinos Finais",
+      "changes": [
+        "[pending-affairs.js / app.js] Novo botão '📋 Assuntos Pendentes (N)' no Lobby com contador e modal interativo para resolver consequências da run (fuga da CPJAUR, entrada de aliado/rival do elenco, combos de Prólogo + Alinhamento e ecos de Quests Teia).",
+        "[endgame.js] Expansão dos destinos das 4 Joias Multiversais (textos exclusivos por Joia isolada, duplas, 3 Joias e 4 variações da Coroa de Karsus conforme o temperamento dominante).",
+        "[npc-cast.js] Destinos do Elenco no Fim da Run agora cruzam Personalidade × Relação × Sobrevivência."
+      ]
+    },
     {
       "id": "v2.12.0",
       "date": "17/12/2026",

@@ -330,10 +330,26 @@ window.MVLife.NpcCast = (() => {
     const isDead = Boolean(state?.epilogueV3?.posthumous || state?.dead || state?.deathCause || (state?.stats?.saude <= 0));
     const rows = cast.map((m) => {
       let fate = "seguiu o próprio caminho na Dimensão X.";
-      if (m.relation === "romance") fate = isDead ? "guardou sua memória como o grande amor que a guerra levou." : "permaneceu ao seu lado após o fim dos ciclos.";
-      else if (m.relation === "amigo") fate = isDead ? "honrou sua amizade contando seus feitos pelos continentes." : "continuou como seu aliado mais fiel na Dimensão X.";
-      else if (m.relation === "rival") fate = isDead ? "lamentou nunca ter tido o duelo final contra você." : "seguiu treinando para superar seu nome.";
-      else if (m.relation === "inimigo") fate = "jurou nunca esquecer a rixa entre vocês.";
+      const pid = m.personality?.id || "leal";
+      const persFlavor = {
+        estoico: { romance: "construiu ao seu lado uma paz silenciosa e inabalável.", amigo: "tornou-se o pilar mais firme da sua retaguarda.", rival: "manteve uma disciplina implacável esperando a revanche.", inimigo: "guardou um rancor frio e paciente contra seu nome." },
+        ambicioso: { romance: "dividiu o trono e a influência com você na Dimensão X.", amigo: "expandiu seus negócios e influência usando sua aliança.", rival: "jurou tomar o topo que você conquistou.", inimigo: "conspirou nos bastidores para derrubar seu legado." },
+        leal: { romance: "nunca soltou sua mão, mesmo quando o mundo desabou.", amigo: "defendeu seu nome em cada continente por onde passou.", rival: "respeitou sua força como um verdadeiro guerreiro.", inimigo: "rompeu todos os juramentos antigos por causa da rixa." },
+        ironico: { romance: "continuou fazendo piada do perigo, mas sempre ao seu lado.", amigo: "virou seu parceiro favorito para quebrar as regras do sistema.", rival: "transformou a rivalidade de vocês na história mais comentada dos bares.", inimigo: "espalhou boatos ácidos sobre você pela Dimensão X." },
+        visionario: { romance: "disse que você era o único futuro que realmente valia a pena.", amigo: "ajudou a mapear as fendas e segredos da nova era.", rival: "estudou cada movimento seu para prever o próximo encontro.", inimigo: "passou a ver você como a maior anomalia a ser corrigida." },
+        orgulhoso: { romance: "admitiu ao mundo que só você esteve à sua altura.", amigo: "carregou seu brasão com orgulho nas batalhas seguintes.", rival: "recusou-se a aceitar a derrota e treinou até o limite.", inimigo: "jurou lavar a própria honra num acerto de contas definitivo." },
+        caotico: { romance: "viveu ao seu lado uma vida imprevisível e lendária.", amigo: "causou o dobro de confusão contra a CPJAUR em seu nome.", rival: "apareceu nos momentos mais improváveis só para testar você.", inimigo: "virou um agente do caos dedicado a sabotar seus planos." },
+        protetor: { romance: "transformou o refúgio de vocês no lugar mais seguro da Dimensão X.", amigo: "protegeu os territórios que você deixou para trás.", rival: "vigiou seus passos para garantir que você não cruzasse a linha.", inimigo: "jurou proteger os inocentes contra a sua sombra." }
+      };
+      const pf = persFlavor[pid] || persFlavor.leal;
+      if (isDead) {
+        if (m.relation === "romance") fate = "guardou sua memória como o grande amor que a guerra levou.";
+        else if (m.relation === "amigo") fate = "honrou sua amizade contando seus feitos pelos continentes.";
+        else if (m.relation === "rival") fate = "lamentou nunca ter tido o duelo final contra você.";
+        else fate = "continuou citando seu nome mesmo após a sua queda.";
+      } else {
+        fate = pf[m.relation] || "seguiu o próprio caminho na Dimensão X.";
+      }
       return `<div style="font-size:12px;color:#e2e8f0;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);">
         ${m.personality?.icon || "👤"} <b>${m.name}</b> <span style="color:#94a3b8;">(${m.personality?.name || "NPC"} • ${m.relation})</span> — <span style="color:#cbd5e1;">${fate}</span>
       </div>`;
