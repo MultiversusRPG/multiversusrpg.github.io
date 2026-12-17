@@ -630,6 +630,43 @@ window.MVLife.Endgame = (() => {
 
     const questEpHtml = window.MVLife?.Quests?.buildQuestEpiloguesHtml ? window.MVLife.Quests.buildQuestEpiloguesHtml(state) : "";
 
+    // Bloco acumulado: Quests Teia + Finais Especiais + Condensador (D.R.A.G.O.N. × CPJAUR)
+    const cond = window.MVLife?.EventDirector?.evaluateCondenser?.(state)?.cpjaur_vs_dragon || null;
+    const condLabels = {
+      estrela_esperanca: "🌟 Estrela da Esperança — A D.R.A.G.O.N. e os Arcanos viraram a guerra contra a CPJAUR.",
+      cpjaur_recua_nexus: "🦅 Recuo da CPJAUR — A resistência forçou a CPJAUR a ceder setores no Nexus.",
+      dragon_cai: "🚨 Queda da D.R.A.G.O.N. — A CPJAUR esmagou a resistência e consolidou o controle.",
+      traicao_dragon: "🗡️ Traição na Resistência — Suas ações racharam a D.R.A.G.O.N. por dentro.",
+      equilibrio: "⚖️ Guerra Fria — D.R.A.G.O.N. e CPJAUR seguem em impasse tenso pela Dimensão X."
+    };
+    const qDoneEntries = Object.entries(state?.questState?.completed || {});
+    const qActiveId = state?.questState?.activeId || null;
+    const unlockedEnds = Array.isArray(state?.epilogueV3?.unlockedEndings) ? state.epilogueV3.unlockedEndings : [];
+    const isDeadRun = Boolean(state?.epilogueV3?.posthumous || state?.dead || state?.deathCause || (state?.stats?.saude <= 0));
+
+    let arcsRows = qDoneEntries.map(([qid, info]) =>
+      `<div style="font-size:12px;color:#e2e8f0;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">🕸️ <b>${info?.label || qid}</b> <span style="color:#94a3b8;">(rota: ${info?.route || "concluída"})</span></div>`
+    ).join("");
+    if (qActiveId && !state?.questState?.completed?.[qActiveId]) {
+      arcsRows += `<div style="font-size:12px;color:#cbd5e1;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">⏳ <b>Arco em andamento (${qActiveId})</b> — <span style="color:#fbbf24;">${isDeadRun ? "interrompido pela morte" : "ecoa além do fim da run"}</span></div>`;
+    }
+    unlockedEnds.forEach((ue) => {
+      arcsRows += `<div style="font-size:12px;color:#fde68a;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);">🏅 <b>${ue.title}</b>${ue.desc ? ` — <span style="color:#cbd5e1;">${ue.desc}</span>` : ""}</div>`;
+    });
+
+    const condenserHtml = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">
+        <div class="ca-box">
+          <div class="ca-title">⚖️ DESTINO POLÍTICO • D.R.A.G.O.N. × CPJAUR</div>
+          <p style="font-size:12.5px;color:#e2e8f0;margin:4px 0 8px;">${condLabels[cond?.outcome || "equilibrio"] || condLabels.equilibrio}</p>
+          <div style="font-size:11.5px;color:#94a3b8;">Cartaz CPJAUR: <b style="color:#fda4af;">${formatBounty(eg?.bounty || 0)}</b> • Força D.R.A.G.O.N.: <b style="color:#7dd3fc;">${cond?.dragonScore ?? 0}</b> • Força CPJAUR: <b style="color:#fca5a5;">${cond?.cpjaurScore ?? 0}</b></div>
+        </div>
+        <div class="ca-box">
+          <div class="ca-title">${isDeadRun ? "💀 LEGADO PÓSTUMO & ARCOS TOCADOS" : "📜 ARCOS & FINAIS ACUMULADOS DA RUN"}</div>
+          ${arcsRows || '<div style="font-size:12px;color:#94a3b8;">Nenhum arco secundário concluído nesta run.</div>'}
+        </div>
+      </div>`;
+
     const rivals = state.rivals || [];
     const casRows = rivals.length ? rivals.map((r) => {
       const st = r.surrendered
@@ -642,6 +679,7 @@ window.MVLife.Endgame = (() => {
 
     if (!questEpHtml && !jewelRows && !casRows) return "";
     return `
+      ${condenserHtml}
       ${questEpHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">
         ${jewelRows ? `<div class="ca-box"><div class="ca-title">💎 DESTINO DAS 4 JOIAS MULTIVERSAIS</div><p style="color:#fde68a;margin-bottom:6px;">${crownVerdict}</p>${jewelRows}</div>` : ""}
@@ -709,7 +747,7 @@ window.MVLife.Endgame = (() => {
     const dr = getDragonRankObj(eg.dragonPts);
     const tarot = eg.tarotCard || awakenTarotIfEligible(state);
     const topBond = (state.worldBonds || []).find((b) => b.relationType === "amante") || (state.worldBonds || [])[0];
-    const endingTitle = state.epilogue?.title || state.questState?.epilogue?.finalTitle || "Lenda da Dimensão X";
+    const endingTitle = state.epilogueV3?.finalEnding?.title || state.epilogue?.title || state.questState?.epilogue?.finalTitle || "Lenda da Dimensão X";
 
     // Fundo Cyberpunk-Ouro
     const bgGrad = ctx.createLinearGradient(0, 0, 1080, 620);

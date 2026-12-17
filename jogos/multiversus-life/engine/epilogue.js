@@ -177,7 +177,8 @@
         active: false,
         done: false,
         chapter: 1,
-        maxChapters: 4,
+        maxChapters: Math.min(10, Math.max(4, 3 + Object.keys(state?.questState?.completed || {}).length + ((state?.endgame?.bounty || 0) >= 250000 ? 1 : 0) + ((state?.endgame?.dragonPts || 0) >= 30 ? 1 : 0))),
+      unlockedEndings: [],
         world: buildWorldSnapshot(state),
         family: {
           partner: top ? top.name : null,
@@ -226,7 +227,36 @@
     return true;
   }
 
+  function isRunDead(state) {
+    if (!state) return false;
+    const hpDead = state.fighter && Number(state.fighter.hp) <= 0;
+    const healthDead = state.stats && Number(state.stats.saude) <= 0;
+    return Boolean(state.dead || state.isDead || state.died || state.deathCause || hpDead || healthDead || state.phase === "dead");
+  }
+
+  function buildPosthumousEnding(state) {
+    const qDone = Object.values(state?.questState?.completed || {});
+    const qNames = qDone.map((q) => q.label || q.route || "Arco Concluído").filter(Boolean);
+    const cond = window.MVLife?.EventDirector?.evaluateCondenser?.(state)?.cpjaur_vs_dragon;
+    const cause = state?.deathCause || "caiu antes do fim da jornada na Dimensão X";
+    const baseTitle = state?.epilogueV3?.finalEnding?.title || (qNames[0] ? `Legado Póstumo: ${qNames[0]}` : "Ecos de uma Vida Interrompida");
+    const descParts = [`Você ${cause}. Mesmo após sua morte, as escolhas feitas em vida continuaram moldando a Dimensão X.`];
+    if (qNames.length) descParts.push(`Arcos deixados em legado: ${qNames.join(" • ")}.`);
+    if (cond?.outcome && cond.outcome !== "equilibrio") descParts.push(`Reflexo na guerra CPJAUR × D.R.A.G.O.N.: ${cond.outcome.replace(/_/g, " ")}.`);
+    return { title: baseTitle, desc: descParts.join(" "), posthumous: true };
+  }
+
   function startEpilogue(state) {
+    if (isRunDead(state)) {
+      const post = buildPosthumousEnding(state);
+      state.epilogueV3 = state.epilogueV3 || {};
+      state.epilogueV3.completed = true;
+      state.epilogueV3.posthumous = true;
+      state.epilogueV3.finalEnding = post;
+      state.epilogueV3.unlockedEndings = Object.values(state?.questState?.completed || {}).map((q) => ({ title: q.label || q.route, desc: "Concluída em vida." }));
+      state.phase = "ended";
+      return state;
+    }
     if (!canEnterEpilogue(state)) return { ok: false, reason: "dead" };
     const ep = ensureState(state);
     ep.active = true;

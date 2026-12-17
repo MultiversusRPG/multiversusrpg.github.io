@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.48 — Joia da Realidade em Combate & Explorar em Áreas Trocadas",
+  "version": "Beta v2.10.49 — Epílogo Cumulativo, Legado Póstumo & Card PNG Sincronizado",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.49",
+      "date": "17/12/2026",
+      "title": "Epílogo Cumulativo, Legado Póstumo & Card PNG Sincronizado",
+      "changes": [
+        "[epilogue.js] Mortos não disparam mais escolhas no epílogo: recebem resumo automático de Legado Póstumo com progresso e arcos tocados.",
+        "[epilogue.js] Epílogo destravado do corte seco em 4 capítulos e acumulando todos os finais especiais desbloqueados na run.",
+        "[endgame.js] Tela de Fim da Run agora exibe o veredito do Condensador (D.R.A.G.O.N. × CPJAUR) + todos os arcos/Quests Teia acumulados; Card PNG agora imprime o Final Canônico real."
+      ]
+    },
     {
       "id": "v2.10.48",
       "date": "17/12/2026",
