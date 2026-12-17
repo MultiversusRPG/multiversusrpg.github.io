@@ -654,7 +654,7 @@ window.MVLife.Run = (() => {
         saveRun(state);
         return state;
       }
-      if ((eg.bounty || 0) >= 250000 && (eg.houndsFought || 0) < 2 && Math.random() < 0.22) {
+      if ((eg.bounty || 0) >= 50000 && (eg.houndsFought || 0) < 6 && Math.random() < 0.28) {
         state.pendingEvent = window.MVLife.Endgame.buildCpjaurHoundsEvent(state);
         saveRun(state);
         return state;

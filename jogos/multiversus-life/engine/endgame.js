@@ -259,53 +259,80 @@ window.MVLife.Endgame = (() => {
   function buildCpjaurHoundsEvent(state) {
     const eg = ensureEndgameState(state);
     eg.houndsFought = (eg.houndsFought || 0) + 1;
-    const myPow = Math.round(((state.stats?.atletismo || 20) + (state.stats?.arcanismo || 20) + (state.stats?.vontade || 20)) / 3);
-    const req = Math.min(85, 38 + eg.houndsFought * 12);
-    const strong = myPow >= req;
+    const bounty = Number(eg.bounty || 0);
+    const tierOrder = bounty >= 500000000
+      ? ["ev_cpjaur_hunt_6_imperador", "ev_cpjaur_hunt_5_primarca", "ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
+      : bounty >= 100000000
+        ? ["ev_cpjaur_hunt_5_primarca", "ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
+        : bounty >= 25000000
+          ? ["ev_cpjaur_hunt_4_capitulo", "ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
+          : bounty >= 5000000
+            ? ["ev_cpjaur_hunt_3_caes", "ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
+            : bounty >= 1000000
+              ? ["ev_cpjaur_hunt_2_delta4", "ev_cpjaur_hunt_1_delta100"]
+              : ["ev_cpjaur_hunt_1_delta100", "ev_cpjaur_hunt_2_delta4"];
+
+    let pool = [];
+    try {
+      const raw = fs.readFileSync(path.join(__dirname, "..", "data", "eventos-final.json"), "utf8");
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : (parsed.events || Object.values(parsed).find(Array.isArray) || []);
+      pool = list.filter((e) => e && /^ev_cpjaur_hunt_/.test(e.id || ""));
+    } catch (_) {}
+
+    const used = new Set(state?.usedEventIds || []);
+    const flags = state?._flags || state?.eventDirector?.flags || {};
+    let picked = null;
+    for (const id of tierOrder) {
+      const found = pool.find((e) => e.id === id && !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f]));
+      if (found) { picked = found; break; }
+    }
+    if (!picked && pool.length) {
+      picked = pool.find((e) => !used.has(e.id)) || pool[Math.min(pool.length - 1, Math.max(0, (eg.houndsFought || 1) - 1))];
+    }
+
+    const locLabel = state?.locationName || state?.zone || state?.locationId || "sua região";
+    const bountyLabel = formatBounty(bounty);
+
+    if (picked) {
+      const baseText = String(picked.renderedText || picked.text || picked.title || "");
+      const bodyText = baseText
+        .replace(/{LOCAL}/gi, locLabel)
+        .replace(/{bounty}|{cartaz}/gi, bountyLabel);
+      const choices = (picked.choices || []).map((ch) => {
+        const mapped = { ...ch };
+        const winBounty = ch?.questCombat?.onWin?.questRewards?.bountyAdd || ch?.questRewards?.bountyAdd || 0;
+        if (winBounty && !mapped.endgameHook) {
+          mapped.endgameHook = { bountyAdd: winBounty, ach: "cpjaur_hounds" };
+        }
+        return mapped;
+      });
+      return {
+        ...picked,
+        id: `${picked.id}_${state.cycle || 0}_${eg.houndsFought}`,
+        npcName: `${picked.npcName || "Caçada CPJAUR"} (Cartaz: ${bountyLabel})`,
+        renderedText: picked.title ? `<b>${picked.title}</b><br/><br/>${bodyText}` : bodyText,
+        choices
+      };
+    }
+
     return {
-      id: `ev_cpjaur_hounds_${state.cycle}`,
-      npcName: `🚨 Cães de Caça da CPJAUR (Cartaz: ${formatBounty(eg.bounty)})`,
-      renderedText: `🚨 [BOLETIM X-FLASH • CAÇADA ATIVA] Sua recompensa de ${formatBounty(eg.bounty)} atraiu um esquadrão de Cães de Caça da Divisão Delta! Eles cercam o quarteirão com armas de contenção.`,
+      id: `ev_cpjaur_hunt_1_delta100_${state.cycle || 0}`,
+      npcName: `Pelotão Delta 100 (Cartaz: ${bountyLabel})`,
+      renderedText: `<b>🚨 [Caçada CPJAUR • Nível 1] Emboscada da Delta 100</b><br/><br/>Seu cartaz atingiu ${bountyLabel}! Um pelotão da Delta 100 cerca o quarteirão em ${locLabel}.`,
       choices: [
         {
-          label: "⚔️ Enfrentar os Cães de Caça de frente (Combate Real • Loot + Fama)",
+          label: "⚔️ Romper o cerco do Pelotão Delta 100! (+250.000 Recompensa)",
           questCombat: {
-            enemy: {
-              name: "Esquadrão Cães de Caça (CPJAUR • Divisão Delta)", icon: "🐕",
-              hp: Math.min(230, 120 + (eg.houndsFought || 1) * 35), pg: Math.min(68, 44 + (eg.houndsFought || 1) * 8), def: 10, xp: 95, uni: 32,
-              skills: [
-                { name: "Rede de Contenção Nexus", mult: 1.32, aoe: false, log: "Os Cães de Caça disparam correntes anti-anomalia!" },
-                { name: "Fogo Cruzado Delta", mult: 1.38, aoe: true, log: "Rajada coordenada do esquadrão cerca a rua inteira!" }
-              ]
-            },
-            onWin: {
-              effects: { atletismo: 8, vontade: 8, unidades: 30 },
-              temp: { obsessao: 2 },
-              log: "Você derrotou os Cães de Caça em combate real — sua recompensa disparou no X-Flash (+30 Uni)!"
-            }
+            enemy: { name: "Pelotão Delta 100 (Clones)", icon: "🪖", hp: 165, pg: 50, def: 10, xp: 95, uni: 22 },
+            onWin: { effects: { atletismo: 5, experiencia: 5, unidades: 16 }, log: "Você varreu a Delta 100! +250.000 U de cartaz!" }
           },
-          endgameHook: { bountyAdd: 320000, ach: "cpjaur_hounds" },
-          log: "Você encarou os Cães de Caça da CPJAUR — combate iniciado!"
-        },
-        {
-          label: "🦅 Acionar extração da D.R.A.G.O.N. (-14 Uni de taxa • -8 Saúde • +120K Cartaz CPJAUR)",
-          effects: { experiencia: 6, unidades: -14, saude: -8 },
-          temp: { justica: 1 },
-          endgameHook: { dragonAdd: 16, bountyAdd: 120000 },
-          log: "Agentes da D.R.A.G.O.N. abriram um Portal Nexus e tiraram você do cerco (+Patente D.R.A.G.O.N.)."
-        },
-        {
-          label: "💰 Subornar informantes da Divisão Gama (-22 Uni) e desaparecer",
-          effects: { unidades: -22, experiencia: 6 },
-          temp: { ambicao: 1 },
-          endgameHook: { bountyAdd: -120000 },
-          log: "Você comprou silêncio temporário nos arquivos da CPJAUR (-22 Uni)."
+          endgameHook: { bountyAdd: 250000, ach: "cpjaur_hounds" },
+          log: "Os clones da Delta 100 abrem fogo — combate de rua!"
         }
       ]
     };
   }
-
-  // Quest Secundária: OPERAÇÃO DADOS & DIABOS (Rafael / O Maioral — CPJAUR vs D.R.A.G.O.N. vs Pacto Faustiano)
   function buildDataAndDevilsEvent(state) {
     const eg = ensureEndgameState(state);
     eg.devilsTriggered = true;

@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.44 — Fix questEpHtml no Epílogo do Endgame",
+  "version": "Beta v2.10.45 — Caçada CPJAUR Escalonada (ev_cpjaur_hunt_1..6)",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.45",
+      "date": "17/12/2026",
+      "title": "Caçada CPJAUR Escalonada (ev_cpjaur_hunt_1..6)",
+      "changes": [
+        "[endgame.js] buildCpjaurHoundsEvent agora puxa os eventos ev_cpjaur_hunt_1..6 de data/eventos-final.json com {LOCAL}, filtros e recompensas alinhadas.",
+        "[run.js] Ajustado gatilho de caçada CPJAUR para acompanhar os níveis escalonados."
+      ]
+    },
     {
       "id": "v2.10.44",
       "date": "17/12/2026",
