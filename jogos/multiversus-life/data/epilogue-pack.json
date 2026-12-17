@@ -1767,6 +1767,39 @@
           "log": "Você observou a queda da resistência."
         }
       ]
+    },
+    {
+      "id": "ep_q7_luta_digna",
+      "focus": "legado",
+      "priority": 88,
+      "title": "👑 [A Luta Digna] O Cinturão Forjado no Continente Negro",
+      "when": {
+        "hasQuest": "q7_luta_digna"
+      },
+      "text": "Mesmo após as batalhas mais duras, o eco das arenas sem regras do Continente Negro acompanha seus passos: a Besta Anciã e o clã guardam seu nome entre aqueles que venceram o vale-tudo até o fim e chegaram prontos ao Lobby.",
+      "choices": [
+        {
+          "label": "👑 Manter o título de Campeão da Luta Digna como marca eterna da sua linhagem",
+          "scoreDelta": {
+            "legado": 4,
+            "ordem": 3
+          },
+          "specialEnding": {
+            "id": "q7_luta_digna_champ",
+            "title": "Campeão da Luta Digna",
+            "desc": "Você superou o Taguero, os Mini Bosses do Continente Negro e o desafio final para conquistar o respeito das feras e levar sua força ao Lobby."
+          },
+          "log": "Seu nome ficou gravado como Campeão da Luta Digna."
+        },
+        {
+          "label": "🐺 Seguir como Fera Tática, guiando novos lutadores pela própria experiência",
+          "scoreDelta": {
+            "legado": 3,
+            "familia": 2
+          },
+          "log": "Você transformou a brutalidade da arena em disciplina e legado."
+        }
+      ]
     }
   ]
 }

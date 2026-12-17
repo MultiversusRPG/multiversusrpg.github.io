@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.42 — Quest Teia: A Luta Digna (Clã do Continente Negro & Cards de Mini Bosses)",
+  "version": "Beta v2.10.43 — Variações de A Luta Digna, Epílogo & Integração ao Condensador",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.43",
+      "date": "17/12/2026",
+      "title": "Variações de A Luta Digna, Epílogo & Integração ao Condensador",
+      "changes": [
+        "[quests.js] Adicionadas variações de decisão (Rota Brutal vs. Técnica/Tática e desfechos de Campeão ou Fera Tática) na Quest Teia q7_luta_digna.",
+        "[epilogue-pack.json / event-director.js] Criado o epílogo ep_q7_luta_digna e conectada a conclusão da missão ao Condensador."
+      ]
+    },
     {
       "id": "v2.10.42",
       "date": "17/12/2026",

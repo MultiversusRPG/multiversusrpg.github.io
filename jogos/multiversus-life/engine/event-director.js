@@ -91,6 +91,7 @@ window.MVLife.EventDirector = (() => {
     if (qEndings.has("q4_tartaro_free")) { dragonScore += 10; arcanosHopeScore += 12; }
     if (qEndings.has("q6_kidnapped_free") || qIds.includes("q6_kidnapped")) { dragonScore += 8; arcanosHopeScore += 8; }
     if (qIds.includes("q2_dragon")) { dragonScore += 8; arcanosHopeScore += 8; }
+    if (qIds.includes("q7_luta_digna")) { dragonScore += 10; arcanosHopeScore += 6; }
     if (qEndings.has("q1_cpjaur")) { cpjaurScore += 18; }
     if (bounty >= 5000000) dragonScore += 8;
     let outcome = "impasse";
