@@ -279,9 +279,7 @@ window.MVLife.Endgame = (() => {
       const found = pool.find((e) => e.id === t.id && !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f]));
       if (found) { picked = found; break; }
     }
-    if (!picked) {
-      picked = pool.find((e) => !used.has(e.id) && !(e.when?.notFlags || []).some((f) => flags[f])) || null;
-    }
+    // Estrito por faixa de cartaz: nunca puxa tier acima do cartaz atual do jogador
     if (!picked) return null;
 
     eg.houndsFought = (eg.houndsFought || 0) + 1;
@@ -1118,22 +1116,30 @@ window.MVLife.Endgame = (() => {
     return { ok: true, msg: `🪨 [Joia da Matéria] Você moldou uma Fortaleza Completa (Nível Máx.) instantaneamente em ${zone}!` };
   }
   function useMatterCombatForge(combat) {
-    if (!combat?.player || !hasJewel(combat.player, "jewel_matter")) return { ok: false, msg: "Joia da Matéria indisponível." };
-    const turn = combat.turn || 1;
-    if (combat._matterUsedTurn === turn) return { ok: false, msg: "Forja da Matéria já usada nesta rodada." };
-    combat._matterUsedTurn = turn;
-    combat.pendingPlayerArrow = (combat.pendingPlayerArrow || 0) + 1;
-    combat.pendingPlayerPgMult = Math.max(1.18, Number(combat.pendingPlayerPgMult || 1));
-    combat.pendingPlayerEffects = combat.pendingPlayerEffects || [];
-    combat.pendingPlayerEffects.push({
-      name: "Forja da Matéria",
-      effectType: "buff",
-      turns: 1,
-      source: "🪨 Joia da Matéria",
-      context: "Ação livre (+▲ de poder nesta rodada)"
-    });
-    (combat.history = combat.history || []).push("🪨 [Joia da Matéria] Ação livre: você condensou matéria pura em torno do golpe (+▲)!");
-    return { ok: true, msg: "Forja da Matéria ativada (+▲)." };
+    if (!combat) return { ok: false, msg: "Combate indisponível para Forja da Matéria." };
+    const tKey = String(combat.turn ?? 0);
+    combat._matterForgeTurn = combat._matterForgeTurn || {};
+    if (combat._matterForgeTurn[tKey] || combat.usedMatterForgeTurn === combat.turn) {
+      return { ok: false, msg: "Forja da Matéria já usada nesta rodada." };
+    }
+    combat._matterForgeTurn[tKey] = true;
+    combat.usedMatterForgeTurn = combat.turn;
+    combat.pendingPlayerArrow = (Number(combat.pendingPlayerArrow) || 0) + 1;
+    combat.pendingPlayerDmgMult = 1.2;
+
+    const p = combat.player || combat.fighter;
+    if (p && typeof p === "object") {
+      p.buffArrow = (Number(p.buffArrow) || 0) + 1;
+      if (p.pg != null) p.pg = Math.round(Number(p.pg) * 1.15);
+      if (p.def != null) p.def = Math.round(Number(p.def) * 1.2) + 4;
+      if (p.defense != null) p.defense = Math.round(Number(p.defense) * 1.2) + 4;
+      p.matterForgedTurn = combat.turn;
+    }
+
+    combat.log = combat.log || [];
+    const msg = "🪨 [Forja da Matéria] Armamento e armadura remodelados na hora (+1▲ postura, +15% PG e +20% Def)!";
+    combat.log.push(msg);
+    return { ok: true, msg };
   }
 
   // 4) Joia da Realidade (Desejo): Mudança de Realidade (debuff em área) + Trocar Área permanente

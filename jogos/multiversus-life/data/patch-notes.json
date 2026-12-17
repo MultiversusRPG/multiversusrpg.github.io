@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.11.0 — Rework do Início de Jogo: Micro-Aventura do Prólogo (6 Etapas)",
+  "version": "Beta v2.11.1 — Prólogo RPG (Origens + Triangulação + Tags), Fix CPJAUR & Joia da Matéria",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.11.1",
+      "date": "17/12/2026",
+      "title": "Prólogo RPG (Origens + Triangulação + Tags), Fix CPJAUR & Joia da Matéria",
+      "changes": [
+        "[endgame.js] Caçada CPJAUR agora respeita estritamente a faixa mínima do cartaz (não dispara mais evento de 5M com 1.2M).",
+        "[endgame.js] Ação bônus da Joia da Matéria (Forja da Matéria) agora aplica +15% PG, +20% Def e +1▲ postura diretamente no combate.",
+        "[prologue.js] Adicionada 1 opção exclusiva por Origem em cada uma das 6 etapas, triangulação narrativa entre as etapas e sistema de Tags de Background (bg_*) + Dossiê de Background."
+      ]
+    },
     {
       "id": "v2.11.0",
       "date": "17/12/2026",
