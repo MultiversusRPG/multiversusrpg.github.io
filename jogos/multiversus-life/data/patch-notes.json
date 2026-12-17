@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.25.0 — Buffs Nomeados, Epílogo com 3ª Escolha Reativa & Diário em 1ª Pessoa",
+  "version": "Beta v2.26.0 — Epílogo Reativo (Middleware Completo) & Visual Editorial",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.26.0",
+      "date": "17/12/2026",
+      "title": "Epílogo Reativo (Middleware Completo) & Visual Editorial",
+      "changes": [
+        "[epilogue.js] Middleware integrado aos Epílogos: cada capítulo exibe um Eco da Jornada (Prólogo, Continente Vivo, Rumor ou Nêmesis), 1 Sussurro único (Aliado sobrevivente ou Voz Interna) e 3ª escolha reativa destacada (Joias, Relógios do Mundo, Epíteto ou Temperamento).",
+        "[epilogue.js] Novo visual editorial do Epílogo com linha do tempo de capítulos, faixa 'O Mundo Lembra de Você', cards de escolha limpos e Crônica Final dos capítulos concluídos."
+      ]
+    },
     {
       "id": "v2.25.0",
       "date": "17/12/2026",

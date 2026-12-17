@@ -418,30 +418,164 @@
 
   function buildReactiveEpilogueChoice(state, ev) {
     if (!state || !ev) return null;
-    const ep = state?.worldPulse?.activeEpithet;
+    const flags = { ...(state._flags || {}), ...(state.eventDirector?.flags || {}) };
+    const epTag = state?.worldPulse?.activeEpithet;
+    const clocks = state?.worldPulse?.clocks || {};
+    const jewels = getJewelsCount(state);
     const t = state?.temperament || {};
     const topTemp = Object.entries(t).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
-    if (ep?.title) {
+
+    // Prioridade 1: Joias Multiversais ou Relógios do Mundo no limite
+    if (jewels >= 2 && Math.random() < 0.45) {
       return {
-        label: `${ep.icon || "✨"} [Lenda: ${ep.title}] Impor o peso do seu nome sobre este desfecho`,
-        scoreDelta: { poder: 2, legado: 2 },
-        log: `Como ${ep.title}, você moldou este capítulo nos seus próprios termos, deixando sua marca definitiva na Dimensão X.`
+        label: `💎 [Portador de ${jewels} Joias] Reescrever este desfecho com o peso da Coroa de Karsus`,
+        scoreDelta: { poder: 3, legado: 2 },
+        _isReactiveEpChoice: true,
+        log: "O brilho das Joias Multiversais silenciou qualquer objeção — o mundo se dobrou à sua vontade neste capítulo."
       };
     }
+    if ((clocks.dragon_offensive || 0) >= 5 && flags.bg_rebelde_cpjaur) {
+      return {
+        label: "🦅 [Eco: Rebelde da D.R.A.G.O.N.] Convocar a resistência para selar uma nova ordem",
+        scoreDelta: { legado: 3, poder: 1 },
+        _isReactiveEpChoice: true,
+        log: "Desde a nave da CPJAUR no Prólogo até aqui, a resistência marchou ao seu chamado e mudou o destino do continente."
+      };
+    }
+    if ((clocks.cpjaur_clamp || 0) >= 5) {
+      return {
+        label: "🚨 [Sob o Cerco da CPJAUR] Usar sua fama como escudo e impor respeito pela força",
+        scoreDelta: { poder: 2, legado: 2 },
+        _isReactiveEpChoice: true,
+        log: "Nem mesmo o cerco total da CPJAUR ousou cruzar seu caminho — seu nome bastou para encerrar a disputa."
+      };
+    }
+
+    // Prioridade 2: Epíteto (Lenda)
+    if (epTag?.title) {
+      return {
+        label: `${epTag.icon || "✨"} [Lenda: ${epTag.title}] Impor o peso do seu nome sobre este desfecho`,
+        scoreDelta: { poder: 2, legado: 2 },
+        _isReactiveEpChoice: true,
+        log: `Como ${epTag.title}, você moldou este capítulo nos seus próprios termos, deixando sua marca definitiva na Dimensão X.`
+      };
+    }
+
+    // Prioridade 3: Temperamento Dominante
     if (topTemp && (topTemp[1] || 0) >= 4) {
       const map = {
-        obsessao: { label: "🔥 [Obsessão] Recusar meias-medidas e levar essa decisão ao extremo", scoreDelta: { poder: 2 }, log: "Sua obsessão falou mais alto — você não aceitou menos do que o controle total desse desfecho." },
-        ambicao:  { label: "👑 [Ambição] Transformar este momento em influência duradoura", scoreDelta: { poder: 1, legado: 2 }, log: "Você leu o tabuleiro adiante e converteu o momento em prestígio duradouro." },
-        justica:  { label: "⚖️ [Justiça] Firmar um compromisso justo que proteja quem vem depois", scoreDelta: { paz: 1, legado: 2 }, log: "Você escolheu o caminho mais difícil, porém justo, garantindo respeito nas gerações seguintes." },
-        compaixao:{ label: "🕊️ [Compaixão] Priorizar as pessoas acima de títulos ou fronteiras", scoreDelta: { paz: 2, familia: 1 }, log: "Você colocou quem importa acima de qualquer ambição, encontrando paz verdadeira." }
+        obsessao: { label: "🔥 [Obsessão] Recusar meias-medidas e levar essa decisão ao extremo", scoreDelta: { poder: 2 }, _isReactiveEpChoice: true, log: "Sua obsessão falou mais alto — você não aceitou menos do que o controle total desse desfecho." },
+        ambicao:  { label: "👑 [Ambição] Transformar este momento em influência duradoura", scoreDelta: { poder: 1, legado: 2 }, _isReactiveEpChoice: true, log: "Você leu o tabuleiro adiante e converteu o momento em prestígio duradouro." },
+        justica:  { label: "⚖️ [Justiça] Firmar um compromisso justo que proteja quem vem depois", scoreDelta: { paz: 1, legado: 2 }, _isReactiveEpChoice: true, log: "Você escolheu o caminho mais difícil, porém justo, garantindo respeito nas gerações seguintes." },
+        compaixao:{ label: "🕊️ [Compaixão] Priorizar as pessoas acima de títulos ou fronteiras", scoreDelta: { paz: 2, familia: 1 }, _isReactiveEpChoice: true, log: "Você colocou quem importa acima de qualquer ambição, encontrando paz verdadeira." }
       };
       if (map[topTemp[0]]) return map[topTemp[0]];
     }
+
     return {
       label: "🧭 [Instinto Próprio] Seguir um terceiro caminho longe das expectativas alheias",
       scoreDelta: { legado: 1, paz: 1 },
+      _isReactiveEpChoice: true,
       log: "Você recusou os caminhos prontos e escreveu o capítulo à sua própria maneira."
     };
+  }
+
+  // Middleware narrativo para o Epílogo: Eco da Run + Sussurro Único (Elenco ou Voz Interna)
+  function enrichEpilogueEvent(state, ev) {
+    if (!state || !ev) return ev;
+    const cm = window.MVLife?.LivingWorld?.getContinentMoodLabel?.(state);
+    const rumors = state?.livingWorld?.rumors || [];
+    const nems = (Array.isArray(state.nemeses) ? state.nemeses : []);
+    const cast = (Array.isArray(state.npcCast) ? state.npcCast : []).filter((m) => m && m.stage >= 1 && m.relation !== "inimigo");
+    const flags = { ...(state._flags || {}), ...(state.eventDirector?.flags || {}) };
+
+    // 1) Eco da Jornada (1 linha limpa conectando passado -> presente)
+    const echoes = [];
+    if (cm?.locName && cm?.moodLabel) {
+      echoes.push(`Em <b>${cm.locName}</b>, o mundo ainda respira sob <i>${cm.moodLabel}</i> após tudo o que você provocou.`);
+    }
+    if (rumors[0]?.text) {
+      echoes.push(`Pelas estradas ainda corre o eco de que <i>"${rumors[0].text}"</i>.`);
+    }
+    if (flags.bg_rebelde_cpjaur) {
+      echoes.push("A marca de quem desafiou a nave da CPJAUR no Prólogo ainda precede cada passo seu.");
+    } else if (flags.bg_salvador_colmeia) {
+      echoes.push("Quem escapou com você do Planeta Colmeia nunca esqueceu a mão que você estendeu.");
+    }
+    if (nems.length) {
+      const n = nems[0];
+      echoes.push(n.alive
+        ? `Mesmo após o Lobby, a sombra de <b>${n.name}</b> ainda paira sobre suas escolhas.`
+        : `O peso de ter encerrado a dívida de sangue com <b>${n.name}</b> ainda molda o respeito ao seu redor.`);
+    }
+    ev._epEchoLine = echoes.length ? echoes[(Number(state.epilogue?.chapter || 1) - 1) % echoes.length] : "";
+
+    // 2) Sussurro Único (Aliado sobrevivente ou Voz Interna)
+    const ally = cast.sort((a, b) => (b.affinity || 0) - (a.affinity || 0))[0];
+    if (ally && Math.random() < 0.55) {
+      const allyLines = {
+        romance: `"Depois de tudo o que atravessamos juntos, eu confio no caminho que você escolher agora."`,
+        amigo: `"Você chegou longe demais para duvidar de si agora. Feche essa história do seu jeito."`,
+        rival: `"Quero ver que tipo de lenda você vai deixar gravada quando a poeira baixar."`
+      };
+      ev._epWhisper = {
+        speaker: `${ally.personality?.icon || "💬"} ${ally.name}`,
+        text: allyLines[ally.relation] || `"O mundo inteiro está olhando para o seu próximo passo."`,
+        color: "#67e8f9",
+        bg: "rgba(8,51,68,0.28)",
+        border: "rgba(34,211,238,0.32)"
+      };
+    } else {
+      const t = state?.temperament || {};
+      const top = Object.entries(t).sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
+      const vMap = {
+        obsessao:  { sp: "🔥 Obsessão",  tx: "Tudo o que você sacrificou nos ciclos e no Lobby foi para ter o controle deste instante." },
+        ambicao:   { sp: "👑 Ambição",   tx: "A guerra acabou, mas o verdadeiro legado se decide em como o mundo vai lembrar do seu nome." },
+        justica:   { sp: "⚖️ Justiça",   tx: "Olhe para trás sem arrependimento: cada escolha agora define a paz de quem ficou." },
+        compaixao: { sp: "🕊️ Compaixão", tx: "Depois de tantas batalhas, talvez a maior vitória seja finalmente proteger o que restou." }
+      };
+      const picked = top && vMap[top[0]] ? vMap[top[0]] : { sp: "🧭 Memória da Jornada", tx: "Cada ciclo, cada cicatriz e cada rosto no caminho trouxeram você até esta decisão." };
+      ev._epWhisper = {
+        speaker: picked.sp,
+        text: picked.tx,
+        color: "#c4b5fd",
+        bg: "rgba(88,28,135,0.22)",
+        border: "rgba(167,139,250,0.32)"
+      };
+    }
+    return ev;
+  }
+
+  function buildWorldMemoryStripHtml(state) {
+    const epTag = state?.worldPulse?.activeEpithet;
+    const cm = window.MVLife?.LivingWorld?.getContinentMoodLabel?.(state);
+    const cast = (Array.isArray(state.npcCast) ? state.npcCast : []).filter((m) => m && m.stage >= 1);
+    const topBond = cast.sort((a, b) => (b.affinity || 0) - (a.affinity || 0))[0];
+    const rumor = (state?.livingWorld?.rumors || [])[0];
+    const pills = [];
+    if (epTag?.title) pills.push(`<span style="padding:3px 9px;border-radius:999px;background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.38);color:#fde68a;font-size:11px;">${epTag.icon || "✨"} ${epTag.title}</span>`);
+    if (cm?.locName) pills.push(`<span style="padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.32);color:#bae6fd;font-size:11px;">🌍 ${cm.locName}: ${cm.moodLabel}</span>`);
+    if (topBond) pills.push(`<span style="padding:3px 9px;border-radius:999px;background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.32);color:#67e8f9;font-size:11px;">🤝 ${topBond.name} (${topBond.relation})</span>`);
+    if (rumor?.short) pills.push(`<span style="padding:3px 9px;border-radius:999px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.32);color:#e9d5ff;font-size:11px;">🗣️ Rumor: ${rumor.short}</span>`);
+    if (!pills.length) return "";
+    return `<div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.18);">
+      <div style="font-size:10.5px;letter-spacing:.09em;color:#94a3b8;font-weight:700;margin-bottom:6px;">O MUNDO LEMBRA DE VOCÊ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${pills.join("")}</div>
+    </div>`;
+  }
+
+  function buildStepperHtml(chapter, maxChapters) {
+    const dots = [];
+    for (let i = 1; i <= maxChapters; i++) {
+      const done = i < chapter;
+      const cur = i === chapter;
+      const bg = cur ? "#facc15" : (done ? "#4ade80" : "rgba(148,163,184,0.28)");
+      dots.push(`<span style="display:inline-block;width:${cur ? 22 : 9}px;height:9px;border-radius:999px;background:${bg};transition:all .2s;"></span>`);
+    }
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${chapter} DE ${maxChapters}</span>
+      <div style="display:flex;align-items:center;gap:5px;">${dots.join("")}</div>
+    </div>`;
   }
 
   function chooseFocus(state, focus) {
@@ -470,7 +604,7 @@
         const reactiveCh = buildReactiveEpilogueChoice(state, chosen);
         if (reactiveCh) finalChoices.push(reactiveCh);
       }
-      ep.currentEvent = { ...chosen, choices: finalChoices };
+      ep.currentEvent = enrichEpilogueEvent(state, { ...chosen, choices: finalChoices });
     }
     return ep.currentEvent;
   }
@@ -721,29 +855,44 @@
       const kids = ep.family.children.length
         ? ep.family.children.map((c) => c.name + " (" + c.trait + ")").join(", ")
         : "Nenhum";
+      const histHtml = (ep.history || []).length
+        ? `<div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(4,8,20,0.85);border:1px solid rgba(148,163,184,0.18);">
+            <div style="font-size:11px;letter-spacing:.08em;color:#fde68a;font-weight:700;margin-bottom:8px;">📖 CRÔNICA DOS SEUS ÚLTIMOS CAPÍTULOS</div>
+            ${ep.history.map((h) => `<div style="padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-family:Georgia,serif;font-size:13.5px;line-height:1.6;color:#e2e8f0;"><b style="color:#93c5fd;">Cap. ${h.chapter} • ${h.title}:</b> ${h.log}</div>`).join("")}
+          </div>`
+        : "";
       return `
         <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),#060c1b);">
           <span class="beta-badge">EPÍLOGO COMPLETO • LEGADO</span>
           <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 6px;">✨ ${ep.finalEnding.title}</h3>
-          <p style="color:#e2e8f0;line-height:1.6;">${ep.finalEnding.desc}</p>
-          <div style="margin-top:10px;padding:10px;border:1px solid rgba(56,189,248,.25);border-radius:9px;background:#040814;">
+          <p style="color:#e2e8f0;line-height:1.7;font-family:Georgia,serif;font-size:14.5px;">${ep.finalEnding.desc}</p>
+          ${buildWorldMemoryStripHtml(state)}
+          ${histHtml}
+          <div style="margin-top:10px;padding:10px 12px;border:1px solid rgba(56,189,248,.25);border-radius:9px;background:#040814;font-size:12.5px;">
             <b>Família &amp; Vínculos:</b> Cônjuge: ${ep.family.married ? ep.family.partner : "Solteiro(a)"} • Filhos/Herdeiros: ${kids}
           </div>
         </div>`;
     }
 
     if (ep.currentEvent) {
-      const ev = ep.currentEvent;
+      const ev = ep.currentEvent._epEchoLine !== undefined ? ep.currentEvent : enrichEpilogueEvent(state, ep.currentEvent);
+      const w = ev._epWhisper;
       return `
-        <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(155deg,rgba(15,23,42,.98),rgba(5,9,20,.98));">
-          <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${ep.chapter}/${ep.maxChapters}</span>
-          <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 8px;">${ev.title}</h3>
-          <div style="padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#060a14;color:#e2e8f0;line-height:1.6;">${ev.text}</div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-            ${(ev.choices || []).map((ch, idx) => `
-              <button type="button" class="btn" data-mv-ep-choice="${idx}" style="text-align:left;border:1px solid #334155;background:#111827;color:#f8fafc;padding:11px 12px;">
-                ${ch.label}
-              </button>`).join("")}
+        <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(155deg,rgba(15,23,42,.98),rgba(5,9,20,.98));box-shadow:0 0 24px rgba(250,204,21,0.12);">
+          ${buildStepperHtml(ep.chapter, ep.maxChapters)}
+          <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:6px 0 10px;font-size:18px;">${ev.title}</h3>
+          ${ev._epEchoLine ? `<div style="margin-bottom:10px;padding:8px 11px;border-left:3px solid #38bdf8;border-radius:6px;background:rgba(15,23,42,0.8);font-size:12.5px;color:#bae6fd;line-height:1.5;">${ev._epEchoLine}</div>` : ""}
+          <div style="padding:14px 16px;border:1px solid rgba(148,163,184,.18);border-radius:10px;background:#060a14;color:#f1f5f9;line-height:1.75;font-family:Georgia,serif;font-size:14.5px;">${ev.text}</div>
+          ${w ? `<div style="margin-top:10px;padding:8px 11px;border-radius:8px;background:${w.bg};border:1px solid ${w.border};font-size:12.5px;color:#e2e8f0;"><b style="color:${w.color};">${w.speaker}:</b> <i>${w.text}</i></div>` : ""}
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px;">
+            ${(ev.choices || []).map((ch, idx) => {
+              const isReact = Boolean(ch._isReactiveEpChoice);
+              const borderCol = isReact ? "rgba(250,204,21,0.65)" : "#334155";
+              const bgCol = isReact ? "linear-gradient(90deg,rgba(234,179,8,0.14),rgba(17,24,39,0.96))" : "#111827";
+              return `<button type="button" class="btn" data-mv-ep-choice="${idx}" style="text-align:left;border:1px solid ${borderCol};background:${bgCol};color:#f8fafc;padding:12px 14px;border-radius:10px;line-height:1.45;">
+                <span style="display:inline-block;width:20px;color:${isReact ? "#fde047" : "#94a3b8"};font-weight:700;">${idx + 1}.</span> ${ch.label}
+              </button>`;
+            }).join("")}
           </div>
         </div>`;
     }
@@ -755,18 +904,19 @@
     const lastLog = ep.history.length ? ep.history[ep.history.length - 1].log : ep.world.summary;
     return `
       <div class="side-card" style="border-color:#f59e0b;background:linear-gradient(155deg,rgba(15,23,42,.98),rgba(5,9,20,.98));">
-        <span class="beta-badge">EPÍLOGO JOGÁVEL • CAPÍTULO ${ep.chapter}/${ep.maxChapters}</span>
-        <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:10px 0 8px;">🌅 Vida Após a Guerra</h3>
-        <div style="padding:12px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#060a14;color:#e2e8f0;line-height:1.6;">${lastLog}</div>
-        <button type="button" class="btn btn-green" data-mv-ep-focus="auto" style="width:100%;margin-top:12px;font-weight:700;">✨ Continuar Epílogo (Capítulo ${ep.chapter} de ${ep.maxChapters})</button>
-        <div style="font-size:11px;color:#94a3b8;margin-top:10px;margin-bottom:4px;">Ou escolha um tema específico para este capítulo:</div>
-        <div class="action-grid" style="margin-top:4px;">
+        ${buildStepperHtml(ep.chapter, ep.maxChapters)}
+        <h3 style="font-family:Orbitron,sans-serif;color:#fde68a;margin:6px 0 8px;">🌅 Vida Após a Guerra</h3>
+        <div style="padding:13px 15px;border:1px solid rgba(148,163,184,.18);border-radius:10px;background:#060a14;color:#e2e8f0;line-height:1.7;font-family:Georgia,serif;font-size:14px;">${lastLog}</div>
+        ${buildWorldMemoryStripHtml(state)}
+        <button type="button" class="btn btn-green" data-mv-ep-focus="auto" style="width:100%;margin-top:8px;padding:11px;font-weight:700;font-size:13.5px;">✨ Continuar Epílogo (Capítulo ${ep.chapter} de ${ep.maxChapters})</button>
+        <div style="font-size:11px;color:#94a3b8;margin-top:10px;margin-bottom:5px;">Ou direcione o foco deste capítulo:</div>
+        <div class="action-grid" style="margin-top:2px;">
           <button type="button" class="btn" data-mv-ep-focus="familia">❤️ Vínculos &amp; Família${badge("familia")}</button>
           <button type="button" class="btn" data-mv-ep-focus="ordem">⚖️ Ordem &amp; Poder${badge("ordem")}</button>
           <button type="button" class="btn" data-mv-ep-focus="fenda">🌀 Mistérios da Fenda${badge("fenda")}</button>
           <button type="button" class="btn" data-mv-ep-focus="legado">🏛️ Legado &amp; Descanso${badge("legado")}</button>
         </div>
-        <button type="button" id="mv-ep-finish-now" class="btn" style="width:100%;margin-top:10px;color:#94a3b8;">Concluir Epílogo</button>
+        <button type="button" id="mv-ep-finish-now" class="btn" style="width:100%;margin-top:10px;color:#94a3b8;">Concluir Epílogo Agora</button>
       </div>`;
   }
 
