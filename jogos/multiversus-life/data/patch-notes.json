@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.13.0 — Assuntos Pendentes no Lobby & Expansão de Destinos Finais",
+  "version": "Beta v2.14.0 — Reatividade das Quests Teia (Prólogo & Combates Burlados) + Nemesis System",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.14.0",
+      "date": "17/12/2026",
+      "title": "Reatividade das Quests Teia (Prólogo & Combates Burlados) + Nemesis System",
+      "changes": [
+        "[nemesis.js / quests.js] Novo middleware nas Quests Teia: injeta opções bônus baseadas nas tags do Prólogo (bg_*) e rastreia combates burlados automaticamente.",
+        "[nemesis.js / run.js] Novo Nemesis System: inimigos evitados em Quests Teia ou da Nave da CPJAUR viram Arqui-Inimigos com Patente evolutiva e Traço Adaptativo, emboscam nos ciclos e invadem o Lobby.",
+        "[pending-affairs.js / endgame.js] Nêmesis ativos geram Assuntos Pendentes no Lobby e bloco dedicado no Fim da Run."
+      ]
+    },
     {
       "id": "v2.13.0",
       "date": "17/12/2026",

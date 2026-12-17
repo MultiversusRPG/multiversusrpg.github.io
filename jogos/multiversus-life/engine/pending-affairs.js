@@ -225,6 +225,39 @@ window.MVLife.PendingAffairs = (() => {
       });
     }
 
+    // 6) Ameaça de Nêmesis vivo rastreando sua entrada no Lobby
+    const activeNems = window.MVLife?.Nemesis?.getActiveList?.(state) || [];
+    if (activeNems.length && !resolved.nemesis_threat) {
+      const topNem = activeNems[0];
+      list.push({
+        id: "nemesis_threat",
+        icon: "💀",
+        title: `Sombra de Nêmesis: ${topNem.name}`,
+        desc: `Seu Arqui-Inimigo ${topNem.name} (${topNem.trait?.name || "Adaptado"}) descobriu sua entrada no Lobby. Como você se prepara?`,
+        choices: [
+          {
+            id: "counter_study",
+            label: "🧠 Estudar a adaptação dele antes do Dia 1 (+8 Experiência • -15% PG do Nêmesis no Lobby)",
+            apply: (st) => {
+              st.stats.experiencia = (st.stats.experiencia || 0) + 8;
+              const riv = (st.rivals || []).find((r) => r.nemesisId === topNem.id);
+              if (riv && riv.pg) riv.pg = Math.max(30, Math.round(riv.pg * 0.85));
+              return `Você estudou o padrão de ${topNem.name} e anulou parte da vantagem dele na arena!`;
+            }
+          },
+          {
+            id: "bounty_trap",
+            label: "🔥 Marcar um encontro frontal na arena (+12 PG inicial • +12 Exposição)",
+            apply: (st) => {
+              if (st.fighter) st.fighter.pg = (st.fighter.pg || 50) + 12;
+              st.exposure = Math.min(100, (st.exposure || 0) + 12);
+              return `Você aceitou a caçada de ${topNem.name} de peito aberto (+12 PG)!`;
+            }
+          }
+        ]
+      });
+    }
+
     return list;
   }
 

@@ -704,6 +704,18 @@ window.MVLife.Run = (() => {
       } catch (_) {}
     }
 
+    // Nemesis System: emboscadas de Arqui-Inimigos (Ciclos 8+)
+    if (window.MVLife?.Nemesis && state.cycle >= 8 && state._lastNemesisCycle !== state.cycle - 1 && Math.random() < 0.16) {
+      const nemEv = window.MVLife.Nemesis.pickAmbushEvent(state, loc);
+      if (nemEv) {
+        state._lastNemesisCycle = state.cycle;
+        state.hadEvent = true;
+        state.pendingEvent = window.MVLife?.EventDirector?.stampEventFirstTime ? window.MVLife.EventDirector.stampEventFirstTime(nemEv, state) : nemEv;
+        saveRun(state);
+        return state;
+      }
+    }
+
     // Expansão Elenco da Run: 3 NPCs recorrentes com foto, personalidade e progressão de vínculo
     if (window.MVLife?.NpcCast && state.cycle >= 7) {
       window.MVLife.NpcCast.ensureCast(state, liveSync, namesData, loc);
@@ -812,6 +824,9 @@ window.MVLife.Run = (() => {
     state.prologue = state.prologue || { universe: null, style: null, done: false };
     state.searchProgress = state.searchProgress || { master: 0, master50: false, masterTheme: null, item: 0, item50: false, itemTheme: null };
 
+    if (window.MVLife?.Nemesis?.handleChoiceOutcome) {
+      window.MVLife.Nemesis.handleChoiceOutcome(state, ch);
+    }
     if (ch.npcCastAction && window.MVLife?.NpcCast?.applyChoice) {
       window.MVLife.NpcCast.applyChoice(state, ch);
     }
@@ -1311,6 +1326,7 @@ window.MVLife.Run = (() => {
     state.totalDays = 14;
     state.phase = "adventure_day";
     if (window.MVLife?.NpcCast?.maybeBringToLobby) window.MVLife.NpcCast.maybeBringToLobby(state);
+    if (window.MVLife?.Nemesis?.maybeInvadeLobby) window.MVLife.Nemesis.maybeInvadeLobby(state);
     state.totalDays = 14;
     if (window.MVLife?.WarV2?.initWarV2State) window.MVLife.WarV2.initWarV2State(state);
     if (state.mapAreas && state.feastZones) state.mapAreas._feastZones = state.feastZones;

@@ -38,7 +38,8 @@ window.MVLife.Quests = (() => {
     const qs = ensureQuestState(state);
     // Se já há uma quest em andamento, continua a próxima etapa!
     if (qs.activeId) {
-      return buildWebQuestStage(state, qs.activeId, qs.stage);
+      const ev = buildWebQuestStage(state, qs.activeId, qs.stage);
+      return window.MVLife?.Nemesis?.enrichWebQuestEvent ? window.MVLife.Nemesis.enrichWebQuestEvent(state, ev, qs.activeId, qs.stage) : ev;
     }
     // Escolhe uma quest nova compatível com o continente ou aleatória entre as não feitas
     const loc = state.locationId || "";
@@ -54,7 +55,8 @@ window.MVLife.Quests = (() => {
     const chosen = (prefMap[loc] && allIds.includes(prefMap[loc]) && Math.random() < 0.7) ? prefMap[loc] : pick(allIds);
     qs.activeId = chosen;
     qs.stage = 1;
-    return buildWebQuestStage(state, chosen, 1);
+    const ev1 = buildWebQuestStage(state, chosen, 1);
+    return window.MVLife?.Nemesis?.enrichWebQuestEvent ? window.MVLife.Nemesis.enrichWebQuestEvent(state, ev1, chosen, 1) : ev1;
   }
 
   function buildWebQuestStage(state, qId, stage) {
