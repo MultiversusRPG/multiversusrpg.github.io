@@ -3349,6 +3349,924 @@
           "log": "Você ergue a guarda diante dos moradores — combate pela liberdade mortal!"
         }
       ]
+    },
+    {
+      "id": "ev_cp_clinica_cromo_1",
+      "category": "regional",
+      "title": "[Cyberpunk] A Primeira Cirurgia de Cromo",
+      "npcName": "Doutor Ripper",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "cidade_progresso",
+          "eltoriel",
+          "fissuras"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 13,
+        "notFlags": [
+          "cromo_nv1"
+        ]
+      },
+      "text": "Sob luzes cirúrgicas frias em {LOCAL}, o Ripper gira um bisturi a laser: 'Carne falha no Lobby. Com um pouco de Unidades, eu instalo sua primeira interface cibernética — o primeiro passo pra virar uma lenda cromada.'",
+      "choices": [
+        {
+          "label": "🦾 Instalar Óptica Kiroshi + Interface Cromada (-12 Uni, ganha Passiva Cromado)",
+          "effects": {
+            "experiencia": 6,
+            "atletismo": 4,
+            "unidades": -12,
+            "saude": -5
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "grantItem": "it_cp_olhos_kiroshi",
+          "grantPassive": "pas_cp_cromado",
+          "setFlags": [
+            "cromo_nv1"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_clinica_cromo_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "O aço fundiu-se aos seus nervos (-5 Saúde). Você agora é CROMADO — o mundo inteiro aparece em camadas de dados."
+        },
+        {
+          "label": "[Mago] Fundir runas de Eltoriel às Lâminas Mantis (-12 Uni, ganha Passiva Cromado)",
+          "when": {
+            "origins": [
+              "mago"
+            ]
+          },
+          "effects": {
+            "arcanismo": 6,
+            "atletismo": 5,
+            "unidades": -12,
+            "saude": -5
+          },
+          "temp": {
+            "obsessao": 2
+          },
+          "grantItem": "it_cp_laminas_mantis",
+          "grantPassive": "pas_cp_cromado",
+          "setFlags": [
+            "cromo_nv1"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_clinica_cromo_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Seus circuitos arcanos abraçaram as Lâminas Mantis! Uma fusão rara de magia e cromo."
+        },
+        {
+          "label": "[Monstro] Forçar sua biologia a engolir as Lâminas Mantis (-10 Uni, ganha Passiva Cromado)",
+          "when": {
+            "origins": [
+              "monstro"
+            ]
+          },
+          "effects": {
+            "atletismo": 7,
+            "vontade": 4,
+            "unidades": -10,
+            "saude": -4
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "grantItem": "it_cp_laminas_mantis",
+          "grantPassive": "pas_cp_cromado",
+          "setFlags": [
+            "cromo_nv1"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_clinica_cromo_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Sua carne monstruosa cicatrizou em segundos ao redor do metal — garras de aço vivo!"
+        },
+        {
+          "label": "[Divindade] Recusar o cromo — sua Centelha rejeita implantes mortais",
+          "when": {
+            "origins": [
+              "divindade"
+            ]
+          },
+          "effects": {
+            "vontade": 7,
+            "arcanismo": 5
+          },
+          "temp": {
+            "justica": 1
+          },
+          "log": "O Ripper deu de ombros diante da sua aura dourada: 'Deuses nunca entendem a pressa dos mortais.'"
+        },
+        {
+          "label": "Recusar a cirurgia e manter seu corpo 100% orgânico",
+          "effects": {
+            "vontade": 5,
+            "saude": 6
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "log": "Você saiu da clínica inteiro — sem metal sob a pele."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_clinica_cromo_2",
+      "category": "continuation",
+      "title": "[Cyberpunk] Upgrade Pesado: Meio-Máquina",
+      "npcName": "Doutor Ripper",
+      "weight": 25,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "cidade_progresso",
+          "eltoriel",
+          "fissuras"
+        ],
+        "hasFlags": [
+          "cromo_nv1"
+        ],
+        "notFlags": [
+          "cromo_nv2"
+        ]
+      },
+      "text": "O Ripper te chama aos fundos com um estojo blindado militar: 'Consegui um Sandevistan de coluna vertebral. Se tiver riqueza pra bancar, você vai deixar qualquer rival em câmera lenta — mas já aviso: seu sistema nervoso tá chegando perto do limite.'",
+      "choices": [
+        {
+          "label": "⚡ Instalar o Sandevistan militar (-18 Uni, Cromo Nível 2 — risco de sobrecarga)",
+          "effects": {
+            "atletismo": 8,
+            "experiencia": 5,
+            "unidades": -18,
+            "saude": -8
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 2
+          },
+          "grantItem": "it_cp_sandevistan_spine",
+          "grantActive": "act_cp_sandevistan",
+          "setFlags": [
+            "cromo_nv2"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_clinica_cromo_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Quando o Sandevistan ligou pela primeira vez, até a poeira parou no ar (-8 Saúde). O zumbido na sua cabeça não desliga mais."
+        },
+        {
+          "label": "Estabilizar os implantes atuais sem cruzar a linha vermelha",
+          "effects": {
+            "vontade": 6,
+            "saude": 8
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "cromo_controlado"
+          ],
+          "log": "Você escolheu manter a sanidade acima da obsessão por mais aço."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_clinica_cromo_3",
+      "category": "continuation",
+      "title": "[Cyberpunk] A Beira dos 100% Cromado",
+      "npcName": "Doutor Ripper",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "cidade_progresso",
+          "eltoriel",
+          "fissuras"
+        ],
+        "hasFlags": [
+          "cromo_nv2"
+        ],
+        "notFlags": [
+          "cromo_nv3",
+          "cyberpsicose_resistida"
+        ]
+      },
+      "text": "Suas mãos tremem em estática. Um fornecedor da Akatsuki oferece o último lote: blindagem subdérmica total e Lâminas Mantis de grau bélico. Instalar isso vai te levar a quase 100% cromado — poder absoluto, mas a Cyberpsicose está batendo à porta.",
+      "choices": [
+        {
+          "label": "☣️ Bancar a conversão total para quase 100% CROMADO (-20 Uni — dispara Cyberpsicose!)",
+          "effects": {
+            "atletismo": 9,
+            "vontade": -4,
+            "unidades": -20,
+            "saude": -10
+          },
+          "temp": {
+            "obsessao": 3,
+            "ambicao": 2
+          },
+          "grantActive": "act_cp_mantis_frenzy",
+          "setFlags": [
+            "cromo_nv3"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_cyberpsicose",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Quase não resta carne em você. As vozes de rádio e o cheiro de ozônio invadem sua mente..."
+        },
+        {
+          "label": "Parar aqui e comprar imunossupressores pesados (-8 Uni)",
+          "effects": {
+            "vontade": 6,
+            "saude": 10,
+            "unidades": -8
+          },
+          "setFlags": [
+            "cromo_controlado"
+          ],
+          "log": "Você recusou o passo final e manteve o controle antes da mente estilhaçar."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_cyberpsicose",
+      "category": "continuation",
+      "title": "☣️ SURTO DE CYBERPSICOSE",
+      "npcName": "Mente Fraturada",
+      "weight": 35,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "cromo_nv3"
+        ],
+        "notFlags": [
+          "cyberpsicopata",
+          "cyberpsicose_resistida"
+        ]
+      },
+      "text": "As luzes de {LOCAL} distorcem em vermelho sangue. Rostos de amigos parecem alvos de código. A pressão dos implantes próximos de 100% está esmagando sua consciência — a Cyberpsicose chegou!",
+      "choices": [
+        {
+          "label": "🧠 Resistir ao surto e arrancar os cromos excedentes na clínica de emergência (Teste Vontade 62)",
+          "statCheck": {
+            "stat": "vontade",
+            "target": 62,
+            "onFail": {
+              "effects": {
+                "atletismo": 10,
+                "amizade": -25,
+                "saude": -10
+              },
+              "temp": {
+                "obsessao": 5,
+                "ambicao": 3
+              },
+              "questRewards": {
+                "bountyAdd": 600000,
+                "dragonAdd": -999
+              },
+              "grantPassive": "pas_cp_cyberpsicopata",
+              "setFlags": [
+                "cyberpsicopata"
+              ],
+              "log": "SUA MENTE QUEBROU! Você massacrou a patrulha inteira em fúria cega. Ganhou a passiva CYBERPSICOPATA (+600.000 Cartaz CPJAUR, reconhecimento D.R.A.G.O.N. zerado, vínculos arruinados e opções bondosas bloqueadas)!"
+            }
+          },
+          "effects": {
+            "vontade": 8,
+            "saude": -12,
+            "unidades": -12
+          },
+          "temp": {
+            "justica": 2
+          },
+          "setFlags": [
+            "cyberpsicose_resistida",
+            "cromo_controlado"
+          ],
+          "log": "Você segurou a própria sanidade no limite e arrancou os módulos letais a tempo (-12 Saúde). Sobreviveu à Cyberpsicose!"
+        },
+        {
+          "label": "☣️ Abraçar a máquina e liberar o monstro — virar CYBERPSICOPATA!",
+          "effects": {
+            "atletismo": 12,
+            "amizade": -25
+          },
+          "temp": {
+            "obsessao": 5,
+            "ambicao": 3
+          },
+          "questRewards": {
+            "bountyAdd": 600000,
+            "dragonAdd": -999
+          },
+          "grantPassive": "pas_cp_cyberpsicopata",
+          "setFlags": [
+            "cyberpsicopata"
+          ],
+          "log": "Você desligou o último resto de empatia. Agora é um CYBERPSICOPATA: poder bruto monstruoso, +600.000 de cartaz na CPJAUR, D.R.A.G.O.N. zerada e nenhum caminho bom restante!"
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_netrun_1",
+      "category": "regional",
+      "title": "[Cyberpunk] Mergulho na Rede de New Tokyo",
+      "npcName": "Fantasma da Rede",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "cidade_progresso",
+          "eltoriel",
+          "fissuras"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 14,
+        "notFlags": [
+          "netrunner_ativo"
+        ]
+      },
+      "text": "Uma mensagem criptografada pisca no seu terminal em {LOCAL}: um coletivo de Netrunners está recrutando alguém capaz de cruzar os servidores da Cidade do Progresso e de New Tokyo sem fritar o cérebro.",
+      "choices": [
+        {
+          "label": "💻 Aceitar o Cyberdeck Mk.V e aprender Netrunning (-8 Uni)",
+          "effects": {
+            "experiencia": 6,
+            "arcanismo": 5,
+            "unidades": -8
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "grantItem": "it_cp_cyberdeck_fenda",
+          "grantPassive": "pas_cp_netrunner",
+          "setFlags": [
+            "netrunner_ativo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_netrun_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Você conectou o Cyberdeck Mk.V e despertou como Netrunner da Fenda!"
+        },
+        {
+          "label": "[Mago] Usar seus circuitos arcanos como firewall natural para entrar de graça",
+          "when": {
+            "origins": [
+              "mago"
+            ]
+          },
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 5
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "grantPassive": "pas_cp_netrunner",
+          "setFlags": [
+            "netrunner_ativo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_netrun_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Os hackers ficaram boquiabertos vendo sua magia dobrar o firewall sem precisar de hardware!"
+        },
+        {
+          "label": "[Humano] Negociar acesso em troca de contatos nas ruas",
+          "when": {
+            "origins": [
+              "humano"
+            ]
+          },
+          "effects": {
+            "experiencia": 6,
+            "amizade": 5
+          },
+          "grantPassive": "pas_cp_netrunner",
+          "setFlags": [
+            "netrunner_ativo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_netrun_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Engenharia social de rua abriu as portas do coletivo — você agora é Netrunner!"
+        },
+        {
+          "label": "Ignorar a rede clandestina e ficar no mundo físico",
+          "effects": {
+            "vontade": 4,
+            "atletismo": 4
+          },
+          "log": "Você apagou a mensagem antes que a CPJAUR rastreasse o sinal."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_netrun_2",
+      "category": "continuation",
+      "title": "[Cyberpunk] O Gelo Negro da Akatsuki",
+      "npcName": "Rede Profunda",
+      "weight": 24,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "netrunner_ativo"
+        ],
+        "notFlags": [
+          "netrun_gelo_fim"
+        ]
+      },
+      "text": "Mergulhado na rede profunda, você esbarra na muralha de Gelo Negro que protege os servidores da megacorporação Akatsuki (a antiga Arasaka). Um daemon de defesa já está rastreando sua sinapse!",
+      "choices": [
+        {
+          "label": "📡 Quebrar o Gelo Negro e extrair dados de segurança da Torre Akatsuki",
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 6,
+            "unidades": 14,
+            "saude": -6
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "grantActive": "act_cp_blackwall_hack",
+          "setFlags": [
+            "dados_torre_akatsuki",
+            "netrun_gelo_fim"
+          ],
+          "log": "Seu nariz sangrou (-6 Saúde), mas você baixou as plantas da Torre Akatsuki e dominou a Invasão de Quebra-Gelo!"
+        },
+        {
+          "label": "Desconectar em emergência preservando sua saúde e anonimato",
+          "effects": {
+            "experiencia": 5,
+            "saude": 6
+          },
+          "setFlags": [
+            "netrun_gelo_fim"
+          ],
+          "log": "Você puxou o cabo no último milissegundo, escapando ileso do rastreador."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_akatsuki_1",
+      "category": "regional",
+      "title": "[Quest Cyberpunk 1/5] O Contrato Impossível: Torre Akatsuki",
+      "npcName": "Fixer das Backstreets",
+      "weight": 20,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locations": [
+          "cidade_progresso",
+          "eltoriel",
+          "fissuras"
+        ],
+        "cycleMin": 3,
+        "cycleMax": 13,
+        "notFlags": [
+          "akatsuki_quest_fim"
+        ]
+      },
+      "text": "Num reservado escuro de {LOCAL}, um Fixer veterano projeta o holograma do maior arranha-céu da Cidade do Progresso: a Torre Akatsuki — a megacorporação que, antes do Reset, dizem ter se chamado Arasaka. 'Quem invadir o cofre deles e roubar o Relic Protótipo vira lenda eterna. Tá dentro?'",
+      "choices": [
+        {
+          "label": "Aceitar o golpe impossível — vamos fazer história na Cidade do Progresso",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 5
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "akatsuki_contrato_ativo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "O contrato foi selado. A partir de agora, o seu nome entra na rota de colisão da Akatsuki."
+        },
+        {
+          "label": "[Cromado] Mostrar seus implantes e exigir corte maior no pagamento",
+          "when": {
+            "hasFlags": [
+              "cromo_nv1"
+            ]
+          },
+          "effects": {
+            "vontade": 6,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "akatsuki_contrato_ativo",
+            "akatsuki_respeito_cromo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "O Fixer sorriu ao ver seu cromo brilhando no escuro e adiantou 14 Unidades na hora!"
+        },
+        {
+          "label": "Recusar — enfrentar a maior megacorp da cidade é suicídio",
+          "effects": {
+            "saude": 6,
+            "experiencia": 4
+          },
+          "setFlags": [
+            "akatsuki_quest_fim"
+          ],
+          "log": "Você deixou o copo intacto na mesa e escolheu continuar vivo."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_akatsuki_2",
+      "category": "continuation",
+      "title": "[Quest Cyberpunk 2/5] Preparação nas Backstreets",
+      "npcName": "Equipe do Golpe",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "akatsuki_contrato_ativo"
+        ],
+        "notFlags": [
+          "akatsuki_quest_fim"
+        ]
+      },
+      "text": "A noite da invasão à Torre Akatsuki está marcada. Você precisa definir como a equipe vai romper o perímetro blindado da antiga Arasaka.",
+      "choices": [
+        {
+          "label": "[Netrunner] Invadir as torres de segurança e desligar as câmeras de dentro da rede",
+          "when": {
+            "hasAnyFlag": [
+              "netrunner_ativo",
+              "dados_torre_akatsuki"
+            ]
+          },
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 5
+          },
+          "setFlags": [
+            "akatsuki_rota_netrun"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_3",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Você abriu uma porta traseira limpa no sistema da Akatsuki — o primeiro andar caiu sem um tiro!"
+        },
+        {
+          "label": "[Cromado] Ir pela porta da frente em sobrecarga total de cromo",
+          "when": {
+            "hasFlags": [
+              "cromo_nv1"
+            ]
+          },
+          "effects": {
+            "atletismo": 7,
+            "vontade": 5
+          },
+          "setFlags": [
+            "akatsuki_rota_cromo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_3",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Sem discrição: você vai abrir caminho no saguão no puro metal."
+        },
+        {
+          "label": "[Divindade / Mago] Mascarar a equipe com aura arcana pelos dutos de energia Nexus",
+          "when": {
+            "origins": [
+              "divindade",
+              "mago"
+            ]
+          },
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 4
+          },
+          "setFlags": [
+            "akatsuki_rota_arcana"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_3",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Sensores corporativos não foram feitos para ler magia pura — vocês passaram como fantasmas."
+        },
+        {
+          "label": "Infiltrar-se disfarçado entre operários noturnos das Backstreets",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 4
+          },
+          "setFlags": [
+            "akatsuki_rota_furtiva"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_3",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 2
+          },
+          "log": "Disfarce simples, acesso garantido ao elevador de carga."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_akatsuki_3",
+      "category": "continuation",
+      "title": "[Quest Cyberpunk 3/5] Alerta Vermelho na Torre Akatsuki",
+      "npcName": "Esquadrão Tático Akatsuki",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasAnyFlag": [
+          "akatsuki_rota_netrun",
+          "akatsuki_rota_cromo",
+          "akatsuki_rota_arcana",
+          "akatsuki_rota_furtiva"
+        ],
+        "notFlags": [
+          "akatsuki_quest_fim"
+        ]
+      },
+      "text": "No 80º andar da Torre Akatsuki, as sirenes vermelhas disparam! O Esquadrão Tático corporativo fecha o corredor do cofre com escudos energéticos e rifles inteligentes!",
+      "choices": [
+        {
+          "label": "⚔️ Romper o bloqueio do Esquadrão Tático Akatsuki em combate real!",
+          "questCombat": {
+            "enemy": {
+              "name": "Esquadrão Tático Akatsuki",
+              "icon": "🤖",
+              "hp": 185,
+              "pg": 56,
+              "def": 12,
+              "xp": 110,
+              "uni": 24,
+              "skills": [
+                {
+                  "name": "Rajada Inteligente Arasaka",
+                  "mult": 1.38,
+                  "aoe": false,
+                  "log": "Projéteis teleguiados cercam sua posição!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 6,
+                "experiencia": 6,
+                "unidades": 16
+              },
+              "setFlags": [
+                "akatsuki_andar_limpo"
+              ],
+              "scheduleNext": {
+                "eventId": "ev_cp_akatsuki_4",
+                "phase": "life",
+                "delayMin": 1,
+                "delayMax": 2
+              },
+              "log": "O esquadrão caiu entre faíscas e vidro quebrado! A porta do Cofre da Antiga Arasaka se abre."
+            }
+          },
+          "log": "Sirenes no máximo — combate no 80º andar da Torre Akatsuki!"
+        },
+        {
+          "label": "🏃 Abortar o golpe e saltar de paraquedas pelas janelas (+experiência, sai vivo)",
+          "effects": {
+            "experiencia": 5,
+            "saude": -4
+          },
+          "setFlags": [
+            "akatsuki_quest_fim"
+          ],
+          "log": "Você saltou na chuva ácida das Backstreets e escapou vivo da Torre."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_akatsuki_4",
+      "category": "continuation",
+      "title": "[Quest Cyberpunk 4/5] O Cofre da Antiga Arasaka",
+      "npcName": "Núcleo Relic",
+      "weight": 30,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "akatsuki_andar_limpo"
+        ],
+        "notFlags": [
+          "akatsuki_quest_fim"
+        ]
+      },
+      "text": "Dentro da câmara criogênica brilha o Relic Protótipo — junto com arquivos secretos provando como a Akatsuki herdou os experimentos da antiga Arasaka na Cidade do Progresso. O que você faz antes que o Boss da segurança chegue?",
+      "choices": [
+        {
+          "label": "💾 Tomar o Relic Protótipo para si e virar a maior lenda das ruas",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 6
+          },
+          "temp": {
+            "ambicao": 3
+          },
+          "setFlags": [
+            "akatsuki_pegou_relic"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_5",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 1
+          },
+          "log": "O Relic desliza para o seu bolso. Um estrondo metálico sacode o elevador atrás de você..."
+        },
+        {
+          "label": "🔥 Vazar os crimes da Akatsuki no Nexus HUB e explodir os servidores (Rota Rebelde)",
+          "when": {
+            "notFlags": [
+              "cyberpsicopata"
+            ]
+          },
+          "effects": {
+            "vontade": 7,
+            "amizade": 6
+          },
+          "temp": {
+            "justica": 3
+          },
+          "setFlags": [
+            "akatsuki_vazou_dados",
+            "akatsuki_pegou_relic"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_5",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 1
+          },
+          "log": "Todos os telões da Cidade do Progresso exibem os segredos da Akatsuki ao vivo! Mas o Executor chegou."
+        },
+        {
+          "label": "📡 Enviar uma cópia criptografada para Seto Kaiba (The Robot / D.R.A.G.O.N.)",
+          "when": {
+            "notFlags": [
+              "cyberpsicopata"
+            ]
+          },
+          "effects": {
+            "experiencia": 6,
+            "unidades": 14
+          },
+          "questRewards": {
+            "dragonAdd": 18
+          },
+          "setFlags": [
+            "akatsuki_dados_kaiba",
+            "akatsuki_pegou_relic"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_cp_akatsuki_5",
+            "phase": "life",
+            "delayMin": 1,
+            "delayMax": 1
+          },
+          "log": "Seto Kaiba confirmou o recebimento pela linha da The Robot — mas sair do terraço ainda é por sua conta."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_akatsuki_5",
+      "category": "continuation",
+      "title": "[Quest Cyberpunk 5/5] Terraço em Chamas: Smash-09, o Executor",
+      "npcName": "Smash-09 (Akatsuki)",
+      "weight": 32,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "hasFlags": [
+          "akatsuki_pegou_relic"
+        ],
+        "notFlags": [
+          "akatsuki_quest_fim"
+        ]
+      },
+      "text": "No heliponto sob a chuva de neon, um colosso 98% cibernético aterrissa esmagando o concreto: Smash-09, o Executor Supremo da Akatsuki! 'Ninguém sai da minha torre vivo!'",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar Smash-09 e se tornar uma LENDA da Cidade do Progresso!",
+          "questCombat": {
+            "enemy": {
+              "name": "Smash-09 — Executor da Akatsuki",
+              "icon": "🦾",
+              "hp": 235,
+              "pg": 64,
+              "def": 13,
+              "xp": 160,
+              "uni": 40,
+              "skills": [
+                {
+                  "name": "Esmagamento Cibernético",
+                  "mult": 1.46,
+                  "aoe": true,
+                  "log": "Pistões hidráulicos destroem o chão do heliponto!"
+                },
+                {
+                  "name": "Barragem de Mísseis de Ombro",
+                  "mult": 1.42,
+                  "aoe": false,
+                  "log": "Mísseis iluminam a noite chuvosa!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 8,
+                "unidades": 28
+              },
+              "temp": {
+                "ambicao": 3
+              },
+              "grantItem": "it_cp_chip_arasaka",
+              "setFlags": [
+                "lenda_akatsuki",
+                "akatsuki_quest_fim"
+              ],
+              "log": "LENDÁRIO! Smash-09 caiu em curto-circuito diante de toda a Cidade do Progresso! Você escapou com o Relic Protótipo Akatsuki e virou mito vivo das Backstreets!"
+            }
+          },
+          "log": "Sob holofotes e chuva ácida, o duelo final contra Smash-09 começa!"
+        }
+      ]
     }
   ]
 }

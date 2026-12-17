@@ -288,6 +288,128 @@
           "nightExposureMod": -0.1
         }
       }
+    },
+    {
+      "id": "it_cp_olhos_kiroshi",
+      "name": "Óptica Kiroshi-Nexus",
+      "icon": "🧿",
+      "rarity": "B+",
+      "universe": "Cyberpunk • Cidade do Progresso",
+      "pg": 9,
+      "nx": 14,
+      "rpText": "Lentes cibernéticas calibradas com Cristais Nexus capazes de escanear fraquezas e rotas em frações de segundo.",
+      "rpDesc": "Lentes cibernéticas calibradas com Cristais Nexus capazes de escanear fraquezas e rotas em frações de segundo.",
+      "effectText": "✨ +15% ganho de Info no Lobby e +12% treino de Experiência nos ciclos.",
+      "desc": "Implante óptico de precisão (+9 PG, +14 NX).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "experiencia": 0.12
+          }
+        },
+        "war": {
+          "infoGainBonus": 0.15
+        }
+      }
+    },
+    {
+      "id": "it_cp_cyberdeck_fenda",
+      "name": "Cyberdeck Mk.V de New Tokyo",
+      "icon": "💻",
+      "rarity": "A",
+      "universe": "Cyberpunk • New Tokyo",
+      "pg": 12,
+      "nx": 28,
+      "rpText": "Deck neural montado nos porões da Estação 9 3/4 para fritar firewalls corporativos e drones da CPJAUR.",
+      "rpDesc": "Deck neural montado nos porões da Estação 9 3/4 para fritar firewalls corporativos e drones da CPJAUR.",
+      "effectText": "✨ -2 NX no custo das habilidades ativas, +18% Info no Lobby e -10% Exposição noturna.",
+      "desc": "Interface avançada de Netrunning (+12 PG, +28 NX).",
+      "hooks": {
+        "war": {
+          "infoGainBonus": 0.18,
+          "nightExposureMod": -0.1
+        },
+        "combat": {
+          "costFlatDelta": -2
+        }
+      }
+    },
+    {
+      "id": "it_cp_laminas_mantis",
+      "name": "Lâminas Mantis de Eltoriel",
+      "icon": "🦾",
+      "rarity": "A",
+      "universe": "Cyberpunk • Eltoriel",
+      "pg": 16,
+      "pierce": 0.15,
+      "rpText": "Lâminas articuladas embutidas nos antebraços com fio revestido de energia Nexus — letais em curta distância.",
+      "rpDesc": "Lâminas articuladas embutidas nos antebraços com fio revestido de energia Nexus — letais em curta distância.",
+      "effectText": "✨ +12% treino de Atletismo e +10% PG contra alvos abaixo de 40% HP.",
+      "desc": "Implante bélico de combate fechado (+16 PG, Perfura 15%).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "atletismo": 0.12
+          }
+        },
+        "combat": {
+          "dmgVsLowHp": {
+            "threshold": 0.4,
+            "pgPct": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "it_cp_sandevistan_spine",
+      "name": "Implante Espinhal Sandevistan",
+      "icon": "⚡",
+      "rarity": "S",
+      "universe": "Cyberpunk • Backstreets",
+      "pg": 19,
+      "hp": 16,
+      "pierce": 0.14,
+      "rpText": "Acelerador militar de coluna vertebral que comprime segundos em eternidade — cada uso cobra um pedaço da sua mente.",
+      "rpDesc": "Acelerador militar de coluna vertebral que comprime segundos em eternidade — cada uso cobra um pedaço da sua mente.",
+      "effectText": "✨ +10% PG em combate e +12% PG adicional contra alvos abaixo de 40% HP.",
+      "desc": "Cromo militar de altíssimo grau (+19 PG, +16 HP, Perfura 14%).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.1,
+          "dmgVsLowHp": {
+            "threshold": 0.4,
+            "pgPct": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "it_cp_chip_arasaka",
+      "name": "Relic Protótipo Akatsuki (ex-Arasaka)",
+      "icon": "💾",
+      "rarity": "S",
+      "universe": "Cyberpunk • Torre Akatsuki",
+      "pg": 18,
+      "def": 10,
+      "nx": 24,
+      "rpText": "Biochip selado no cofre da antiga Arasaka antes da fusão com a Akatsuki — contém ecos táticos de lendas que já partiram.",
+      "rpDesc": "Biochip selado no cofre da antiga Arasaka antes da fusão com a Akatsuki — contém ecos táticos de lendas que já partiram.",
+      "effectText": "✨ +4 Def fixa, +1▲ de postura abaixo de 40% HP e +15% treino de Vontade.",
+      "desc": "Biochip lendário roubado da Torre Akatsuki (+18 PG, +10 Def, +24 NX).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "vontade": 0.15
+          }
+        },
+        "combat": {
+          "defFlat": 4,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     }
   ],
   "passives": [
@@ -433,6 +555,76 @@
         },
         "war": {
           "infoGainBonus": 0.1
+        }
+      }
+    },
+    {
+      "id": "pas_cp_cromado",
+      "name": "Cromado (Interface Cibernética)",
+      "icon": "🦾",
+      "rank": "A",
+      "universe": "Cyberpunk • Cromo",
+      "pg": 8,
+      "nx": 12,
+      "tag": "tatico",
+      "rpText": "Seu corpo agora mescla carne, aço e circuitos Nexus — abrindo portas e interações no submundo cromado.",
+      "rpDesc": "Seu corpo agora mescla carne, aço e circuitos Nexus — abrindo portas e interações no submundo cromado.",
+      "effectText": "✨ +10% treino de Experiência, +10% Info no Lobby e libera opções exclusivas de Cromo nas quests.",
+      "desc": "Interface neural instalada (+8 PG, +12 NX).",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "experiencia": 0.1
+          }
+        },
+        "war": {
+          "infoGainBonus": 0.1
+        }
+      }
+    },
+    {
+      "id": "pas_cp_netrunner",
+      "name": "Netrunner da Fenda",
+      "icon": "🌐",
+      "rank": "A",
+      "universe": "Cyberpunk • New Tokyo",
+      "nx": 18,
+      "tag": "arcano",
+      "rpText": "Você lê redes corporativas, drones da CPJAUR e barreiras de New Tokyo como código aberto.",
+      "rpDesc": "Você lê redes corporativas, drones da CPJAUR e barreiras de New Tokyo como código aberto.",
+      "effectText": "✨ -2 NX no custo de habilidades ativas, +18% Info no Lobby e -12% Exposição noturna.",
+      "desc": "Domínio completo de invasão digital e sensores (+18 NX).",
+      "hooks": {
+        "war": {
+          "infoGainBonus": 0.18,
+          "nightExposureMod": -0.12
+        },
+        "combat": {
+          "costFlatDelta": -2
+        }
+      }
+    },
+    {
+      "id": "pas_cp_cyberpsicopata",
+      "name": "Cyberpsicopata (Limite Quebrado)",
+      "icon": "☣️",
+      "rank": "S",
+      "universe": "Cyberpunk • Limite do Cromo",
+      "pg": 24,
+      "hp": 20,
+      "pierce": 0.16,
+      "tag": "ofensivo",
+      "rpText": "Quase 100% cromo, zero empatia. Sua mente fraturou sob o peso dos implantes — só restou violência pura.",
+      "rpDesc": "Quase 100% cromo, zero empatia. Sua mente fraturou sob o peso dos implantes — só restou violência pura.",
+      "effectText": "✨ +16% PG em combate e +1▲ abaixo de 50% HP. Trava opções bondosas, destrói vínculos e atrai a CPJAUR.",
+      "desc": "Porradaria extrema ao custo da própria humanidade (+24 PG, +20 HP, Perfura 16%).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.16,
+          "onLowHp": {
+            "threshold": 0.5,
+            "arrow": 1
+          }
         }
       }
     }
@@ -628,6 +820,69 @@
           "applyDebuffArrow": -1,
           "nxDrain": 8,
           "breakGuard": true,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "act_cp_blackwall_hack",
+      "name": "Invasão de Quebra-Gelo (Netrunning)",
+      "icon": "📡",
+      "rank": "A",
+      "universe": "Cyberpunk • Netrunning",
+      "cost": 13,
+      "mult": 1.32,
+      "nxDrain": 10,
+      "rpText": "Envia um daemon agressivo direto nos implantes ou circuitos do rival, fritando energia e postura.",
+      "rpDesc": "Envia um daemon agressivo direto nos implantes ou circuitos do rival, fritando energia e postura.",
+      "effectText": "✨ Drena 10 NX do alvo e aplica -1▼ de postura na rodada (CD 2).",
+      "desc": "Ataque cibernético de sobrecarga neural.",
+      "hooks": {
+        "active": {
+          "nxDrain": 10,
+          "applyDebuffArrow": -1,
+          "cooldown": 2
+        }
+      }
+    },
+    {
+      "id": "act_cp_mantis_frenzy",
+      "name": "Frenesi das Lâminas Mantis",
+      "icon": "🩸",
+      "rank": "S",
+      "universe": "Cyberpunk • Cromo",
+      "cost": 15,
+      "mult": 1.44,
+      "lifesteal": 0.12,
+      "rpText": "Rajada frenética de cortes cibernéticos que rasga blindagens e mantém você de pé no calor da luta.",
+      "rpDesc": "Rajada frenética de cortes cibernéticos que rasga blindagens e mantém você de pé no calor da luta.",
+      "effectText": "✨ Quebra guarda e recupera vida com 12% de Roubo de Vida (CD 3).",
+      "desc": "Sequência brutal com lâminas de antebraço.",
+      "hooks": {
+        "active": {
+          "breakGuard": true,
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "act_cp_sandevistan",
+      "name": "Sobrecarga Sandevistan",
+      "icon": "⚡",
+      "rank": "S",
+      "universe": "Cyberpunk • Cromo Militar",
+      "cost": 16,
+      "mult": 1.5,
+      "pierce": 0.16,
+      "rpText": "O mundo congela em rastros de neon enquanto você desfere cinco golpes antes do oponente piscar.",
+      "rpDesc": "O mundo congela em rastros de neon enquanto você desfere cinco golpes antes do oponente piscar.",
+      "effectText": "✨ Quebra guarda e aplica +22% de dano de execução abaixo de 35% HP (CD 3).",
+      "desc": "Aceleração temporal cibernética de pico.",
+      "hooks": {
+        "active": {
+          "breakGuard": true,
+          "executeThreshold": 0.35,
+          "executeBonus": 0.22,
           "cooldown": 3
         }
       }

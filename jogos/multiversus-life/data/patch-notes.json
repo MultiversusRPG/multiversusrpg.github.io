@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.35 — GM Inspector v3.0 (Epílogos, Filtros de Arsenal Final & Recentes)",
+  "version": "Beta v2.10.36 — Expansão #2: Cyberpunk (Cromo, Netrunning, Cyberpsicose & Torre Akatsuki)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.36",
+      "date": "16/12/2026",
+      "title": "Expansão #2: Cyberpunk (Cromo, Netrunning, Cyberpsicose & Torre Akatsuki)",
+      "changes": [
+        "Adicionada Expansão Cyberpunk completa voltada para Cidade do Progresso, Eltoriel e Fissuras (New Tokyo), com interações exclusivas de Raça (Humano, Mago, Monstro, Divindade).",
+        "Criado sistema de progressão de Cromo (cromo_nv1 -> cromo_nv3) com passiva especial 'Cromado' e evento crítico de Cyberpsicose: resistir remove o excesso; sucumbir concede a passiva 'Cyberpsicopata' (alto poder de combate, +600.000 cartaz CPJAUR, D.R.A.G.O.N. zerada, vínculos destruídos e opções bondosas travadas).",
+        "Adicionada Quest Teia Cyberpunk de 5 etapas (O Golpe Impossível na Torre Akatsuki / antiga Arasaka com Boss Smash-09), Trilha de Netrunning, 9 eventos normais de local, 11 peças no arsenal-final.json e 5 epílogos especiais."
+      ]
+    },
     {
       "id": "v2.10.35",
       "date": "16/12/2026",

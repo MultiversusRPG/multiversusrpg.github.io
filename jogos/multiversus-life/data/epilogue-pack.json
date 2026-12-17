@@ -1154,6 +1154,175 @@
           "log": "Sempre que um milagre discreto acontece sem explicação, os moradores sabem quem passou por ali."
         }
       ]
+    },
+    {
+      "id": "ep_cp_lenda_akatsuki",
+      "focus": "legado",
+      "priority": 92,
+      "title": "[Cyberpunk] Lenda da Torre Akatsuki (ex-Arasaka)",
+      "when": {
+        "hasFlags": [
+          "lenda_akatsuki"
+        ]
+      },
+      "text": "Mesmo depois da Guerra do Lobby, todos os bares das Backstreets e de New Tokyo têm um drinque com o seu nome. Você fez o impossível: invadiu a Torre Akatsuki, derrubou Smash-09 e saiu vivo com o Relic da antiga Arasaka.",
+      "choices": [
+        {
+          "label": "🌆 Assumir o posto de maior lenda de neon da Cidade do Progresso",
+          "scoreDelta": {
+            "legado": 4,
+            "ordem": 2
+          },
+          "specialEnding": {
+            "id": "cp_lenda_neon",
+            "title": "Lenda de Neon da Cidade do Progresso",
+            "desc": "Seu assalto à Torre Akatsuki (antiga Arasaka) reescreveu as ruas. Entre o Ninho, Eltoriel e New Tokyo, seu nome virou sinônimo de que nenhuma megacorporação é intocável."
+          },
+          "log": "Nos telões quebrados das Backstreets, sua silhueta virou símbolo eterno de rebeldia."
+        },
+        {
+          "label": "Desaparecer com os espólios e curtir uma aposentadoria de luxo fora do radar",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Os melhores mercenários sabem exatamente a hora de sair do palco."
+        }
+      ]
+    },
+    {
+      "id": "ep_cp_cyberpsicopata",
+      "focus": "ordem",
+      "priority": 96,
+      "title": "☣️ [Cyberpunk] O Fantasma de Cromo (Cyberpsicopata)",
+      "when": {
+        "hasFlags": [
+          "cyberpsicopata"
+        ]
+      },
+      "text": "A Guerra acabou, mas o ruído metálico na sua cabeça nunca silenciou. Quase 100% cromado, sem aliados, renegado pela D.R.A.G.O.N. e com um cartaz absurdo na CPJAUR, você vaga pelos distritos como uma tempestade de aço vivo.",
+      "choices": [
+        {
+          "label": "☣️ Continuar como a ameaça suprema que nem a CPJAUR nem a Akatsuki conseguem conter",
+          "scoreDelta": {
+            "ordem": 4,
+            "fenda": 2
+          },
+          "specialEnding": {
+            "id": "cp_maquina_sem_alma",
+            "title": "A Máquina Sem Alma (Cyberpsicopata)",
+            "desc": "Você trocou cada laço humano por cromo militar de ponta. Temido por esquadrões inteiros da CPJAUR e da Akatsuki, tornou-se a lenda mais sangrenta das noites de neon da Dimensão X."
+          },
+          "log": "Sempre que as luzes de um distrito piscam em vermelho, todos sabem que o Fantasma de Cromo chegou."
+        },
+        {
+          "label": "Isolar-se nas ruínas da Fissura longe de qualquer ser vivo",
+          "scoreDelta": {
+            "legado": 2,
+            "fenda": 2
+          },
+          "log": "No silêncio absoluto das ruínas, o zumbido dos implantes finalmente deu trégua."
+        }
+      ]
+    },
+    {
+      "id": "ep_cp_netrunner_fantasma",
+      "focus": "fenda",
+      "priority": 82,
+      "title": "[Cyberpunk] Fantasma da Rede de New Tokyo",
+      "when": {
+        "hasFlags": [
+          "netrunner_ativo"
+        ]
+      },
+      "text": "Dos porões da Estação 9 3/4 até os servidores do Oráculo na Cidade do Progresso, nenhuma câmera, drone ou contrato da CPJAUR escapa mais do seu Cyberdeck.",
+      "choices": [
+        {
+          "label": "🌐 Tornar-se o arquiteto invisível da rede clandestina da Dimensão X",
+          "scoreDelta": {
+            "fenda": 3,
+            "ordem": 3
+          },
+          "specialEnding": {
+            "id": "cp_senhor_rede",
+            "title": "Fantasma da Rede Clandestina",
+            "desc": "Sem disparar uma bala sequer no pós-guerra, você derrubou esquemas da CPJAUR e da Akatsuki direto das sombras digitais de New Tokyo."
+          },
+          "log": "Seu pseudônimo virou sussurro obrigatório em cada terminal conectado ao Nexus."
+        },
+        {
+          "label": "Desconectar o deck e viver no mundo real ao lado de quem importa",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 1
+          },
+          "log": "Você fechou o terminal e escolheu o calor do mundo fora das telas."
+        }
+      ]
+    },
+    {
+      "id": "ep_cp_cromo_equilibrado",
+      "focus": "familia",
+      "priority": 78,
+      "title": "[Cyberpunk] O Corpo do Amanhã",
+      "when": {
+        "hasAnyFlag": [
+          "cromo_controlado",
+          "cyberpsicose_resistida"
+        ],
+        "notFlags": [
+          "cyberpsicopata"
+        ]
+      },
+      "text": "Você provou que é possível carregar cromo sem perder a alma. Rippers de Eltoriel e da Cidade do Progresso estudam seu caso como o padrão-ouro de adaptação neural.",
+      "choices": [
+        {
+          "label": "Abrir uma clínica segura para ajudar outros cromados a não caírem na Cyberpsicose",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 3
+          },
+          "log": "Sua clínica salvou dezenas de jovens que teriam se perdido no aço."
+        },
+        {
+          "label": "Viver em paz aproveitando a longevidade dos seus implantes calibrados",
+          "scoreDelta": {
+            "familia": 3,
+            "ordem": 1
+          },
+          "log": "Equilíbrio raro entre carne, metal e tranquilidade."
+        }
+      ]
+    },
+    {
+      "id": "ep_cp_kaiba_the_robot",
+      "focus": "ordem",
+      "priority": 84,
+      "title": "[Cyberpunk] Parceria com Seto Kaiba (The Robot)",
+      "when": {
+        "hasFlags": [
+          "akatsuki_dados_kaiba"
+        ]
+      },
+      "text": "Impressionado com os dados que você arrancou da Torre Akatsuki, Seto Kaiba te convoca pessoalmente para a divisão The Robot na D.R.A.G.O.N.: 'A Akatsuki brinca de tecnologia. Com o que você trouxe, vamos deixar a CPJAUR comendo poeira.'",
+      "choices": [
+        {
+          "label": "Assumir a diretoria de protótipos de campo da The Robot ao lado de Kaiba",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 2
+          },
+          "log": "Sob o comando de Kaiba, você equipou a nova geração da D.R.A.G.O.N. com tecnologia de ponta."
+        },
+        {
+          "label": "Cobrar um pagamento milionário em Unidades e seguir carreira solo",
+          "scoreDelta": {
+            "legado": 3,
+            "familia": 1
+          },
+          "log": "Kaiba riu da sua audácia e assinou o cheque sem piscar."
+        }
+      ]
     }
   ]
 }

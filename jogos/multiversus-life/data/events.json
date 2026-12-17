@@ -245,6 +245,166 @@
             "log": "Todos saíram ilesos graças a você (+10 Vontade, +10 Amizade)."
           }
         ]
+      },
+      {
+        "id": "loc_cp_clinica_distrito_d",
+        "tone": "serio",
+        "text": "[Cidade do Progresso] Nas Backstreets sob o neon verde, um cirurgião clandestino oferece calibração rápida de implantes baratos feitos com sobras da Akatsuki.",
+        "choices": [
+          {
+            "label": "Pagar por um ajuste físico de reflexos (-6 Uni)",
+            "effects": {
+              "atletismo": 7,
+              "experiencia": 4,
+              "unidades": -6
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Os nervos zumbiram por horas, mas seus reflexos ficaram bem mais rápidos."
+          },
+          {
+            "label": "[Mago] Recalibrar os condutores usando seus próprios circuitos arcanos",
+            "when": {
+              "origins": [
+                "mago"
+              ]
+            },
+            "effects": {
+              "arcanismo": 8,
+              "unidades": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "O cirurgião pagou bem pela sua sintonia arcana — magia e cromo trabalhando juntos!"
+          },
+          {
+            "label": "[Monstro] Testar a resistência do aço contra suas próprias garras",
+            "when": {
+              "origins": [
+                "monstro"
+              ]
+            },
+            "effects": {
+              "atletismo": 8,
+              "vontade": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "O metal cedeu antes da sua pele — o médico te olhou entre o medo e o fascínio."
+          },
+          {
+            "label": "Recusar o bisturi e ajudar a limpar o estoque por pagamento seguro",
+            "effects": {
+              "unidades": 12,
+              "amizade": 4
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Dinheiro limpo no bolso sem arriscar uma infecção cibernética."
+          }
+        ]
+      },
+      {
+        "id": "loc_cp_contrabando_nexus",
+        "tone": "serio",
+        "text": "[Cidade do Progresso] Um comboio de Cristais Nexus da megacorporação Akatsuki fica travado por causa de um apagão nas tubulações do Distrito D.",
+        "choices": [
+          {
+            "label": "Aproveitar o caos para surrupiar um cristal de reserva",
+            "effects": {
+              "unidades": 16,
+              "arcanismo": 4,
+              "saude": -5
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Você escapou dos drones com um raspão (-5 Saúde), mas o cristal vale uma pequena fortuna."
+          },
+          {
+            "label": "[Humano] Usar engenharia improvisada para desviar energia do comboio sem disparar alarmes",
+            "when": {
+              "origins": [
+                "humano"
+              ]
+            },
+            "effects": {
+              "experiencia": 7,
+              "unidades": 14
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Sem magia nem superforça — apenas malícia urbana e cabos bem ligados."
+          },
+          {
+            "label": "[Divindade] Estabilizar o reator superaquecido antes que exploda o quarteirão",
+            "when": {
+              "origins": [
+                "divindade"
+              ]
+            },
+            "effects": {
+              "vontade": 7,
+              "amizade": 7
+            },
+            "temp": {
+              "compaixao": 2,
+              "justica": 1
+            },
+            "log": "Sua Centelha conteve a sobrecarga e salvou dezenas de operários das Backstreets."
+          },
+          {
+            "label": "Sair de perto antes que os executores da Akatsuki cheguem",
+            "effects": {
+              "experiencia": 5,
+              "saude": 6
+            },
+            "log": "Sobreviver nas Backstreets exige saber quais brigas ignorar."
+          }
+        ]
+      },
+      {
+        "id": "loc_cp_beco_fixers",
+        "tone": "neutro",
+        "text": "[Cidade do Progresso] No balcão de um bar lotado de Fixers e mercenários cromados, contratos correm sob a mesa entre fumaça e hologramas.",
+        "choices": [
+          {
+            "label": "Pegar um bico rápido de escolta de dados até o Ninho",
+            "effects": {
+              "unidades": 14,
+              "experiencia": 5
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Entrega limpa, pagamento em dia e boa fama entre os Fixers."
+          },
+          {
+            "label": "Pagar uma rodada para ouvir fofocas sobre a Akatsuki e a antiga Arasaka",
+            "effects": {
+              "amizade": 6,
+              "experiencia": 6,
+              "unidades": -4
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Você descobriu rotas ocultas e nomes de oficiais da megacorp."
+          },
+          {
+            "label": "Treinar reflexos na sala de simulação tática do porão",
+            "effects": {
+              "atletismo": 6,
+              "vontade": 5
+            },
+            "log": "Simuladores antigos ainda deixam qualquer novato mais afiado."
+          }
+        ]
       }
     ],
     "continente_negro": [
@@ -306,6 +466,165 @@
               "justica": 2
             },
             "log": "Você evitou que a fissura engolisse a rua (+12 Vontade, +10 Exp)."
+          }
+        ]
+      },
+      {
+        "id": "loc_fis_lanhouse_netrun",
+        "tone": "misterio",
+        "text": "[Fissuras • New Tokyo] Num porão iluminado por telas azuis perto da Estação 9 3/4, netrunners jovens furam câmeras da quarentena e apostam créditos digitais.",
+        "choices": [
+          {
+            "label": "Entrar numa disputa de invasão de firewall com os locais",
+            "effects": {
+              "experiencia": 7,
+              "unidades": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Você quebrou três camadas de gelo em minutos e ganhou respeito no porão."
+          },
+          {
+            "label": "[Mago] Mesclar telemetria digital com percepção arcana da Fissura",
+            "when": {
+              "origins": [
+                "mago"
+              ]
+            },
+            "effects": {
+              "arcanismo": 8,
+              "experiencia": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "A rede de New Tokyo brilhou diante dos seus olhos como um grande círculo mágico."
+          },
+          {
+            "label": "[Humano] Fechar parceria de informações com os netrunners da rua",
+            "when": {
+              "origins": [
+                "humano"
+              ]
+            },
+            "effects": {
+              "amizade": 6,
+              "unidades": 12
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Ter olhos digitais em New Tokyo vale mais que uma armadura."
+          },
+          {
+            "label": "Tomar um lámen quente e descansar longe das anomalias lá fora",
+            "effects": {
+              "saude": 12,
+              "amizade": 4
+            },
+            "log": "Um respiro raro no meio da cidade mais agitada da Fissura."
+          }
+        ]
+      },
+      {
+        "id": "loc_fis_mercado_cromo",
+        "tone": "serio",
+        "text": "[Fissuras • New Tokyo] No mercado noturno sob os trilhos da Estação 9 3/4, sucateiros vendem implantes recuperados de mercenários que não voltaram da Fissura.",
+        "choices": [
+          {
+            "label": "Comprar componentes para turbinar sua resistência (-6 Uni)",
+            "effects": {
+              "atletismo": 6,
+              "saude": 10,
+              "unidades": -6
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Peças reforçadas que deixaram seu corpo pronto para o pior."
+          },
+          {
+            "label": "[Monstro] Farejar peças ainda impregnadas de energia da Fissura",
+            "when": {
+              "origins": [
+                "monstro"
+              ]
+            },
+            "effects": {
+              "arcanismo": 6,
+              "atletismo": 6
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "Seu instinto achou o único núcleo vivo no meio de toneladas de sucata."
+          },
+          {
+            "label": "[Divindade] Purificar um implante amaldiçoado e devolvê-lo à família do dono",
+            "when": {
+              "origins": [
+                "divindade"
+              ]
+            },
+            "effects": {
+              "vontade": 7,
+              "amizade": 7
+            },
+            "temp": {
+              "compaixao": 2,
+              "justica": 1
+            },
+            "log": "Um gesto raro de misericórdia sob o neon frio de New Tokyo."
+          },
+          {
+            "label": "Vender mapas de rotas seguras que você decorou",
+            "effects": {
+              "unidades": 14,
+              "experiencia": 4
+            },
+            "log": "Turistas e mercadores pagam bem para não pisar fora da zona segura."
+          }
+        ]
+      },
+      {
+        "id": "loc_fis_corrida_neon",
+        "tone": "neutro",
+        "text": "[Fissuras • New Tokyo] Motos magnéticas rasgam as avenidas elevadas de New Tokyo numa corrida clandestina antes do toque de recolher.",
+        "choices": [
+          {
+            "label": "Entrar na corrida apostando alto nos seus reflexos (-5 Saúde se raspar)",
+            "effects": {
+              "atletismo": 7,
+              "unidades": 14,
+              "saude": -5
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Adrenalina pura sob o neon — você cruzou a linha de chegada no limite!"
+          },
+          {
+            "label": "Apostar na arquibancada analisando os motores de cada piloto",
+            "effects": {
+              "experiencia": 6,
+              "unidades": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Leitura fria rendeu lucro certo sem arranhar um osso."
+          },
+          {
+            "label": "Curtir a noite com outros corredores e fazer aliados na rua",
+            "effects": {
+              "amizade": 7,
+              "vontade": 4
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "A noite terminou em risadas sobre os telhados de New Tokyo."
           }
         ]
       }
@@ -400,6 +719,159 @@
               "ambicao": 1
             },
             "log": "Você otimizou o fluxo sem se desgastar (+12 Exp, +10 Arcanismo)."
+          }
+        ]
+      },
+      {
+        "id": "loc_elt_oficina_tecnoarcana",
+        "tone": "misterio",
+        "text": "[Eltoriel] Numa oficina suspensa que une runas de Eltoriel a próteses do Universo Nexus, um artífice busca voluntários para testar um acoplamento neural.",
+        "choices": [
+          {
+            "label": "[Mago] Sincronizar o implante com seus circuitos sem perda de mana",
+            "when": {
+              "origins": [
+                "mago"
+              ]
+            },
+            "effects": {
+              "arcanismo": 8,
+              "experiencia": 5
+            },
+            "temp": {
+              "obsessao": 1
+            },
+            "log": "A fusão tecno-arcana respondeu instantaneamente ao seu fluxo!"
+          },
+          {
+            "label": "[Humano] Adaptar a interface para uso tático sem precisar de mana",
+            "when": {
+              "origins": [
+                "humano"
+              ]
+            },
+            "effects": {
+              "experiencia": 7,
+              "atletismo": 5
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "O artífice ficou impressionado com a sua adaptação prática."
+          },
+          {
+            "label": "Testar o protótipo em carga máxima (-7 Saúde, alto ganho)",
+            "effects": {
+              "arcanismo": 7,
+              "unidades": 12,
+              "saude": -7
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "O choque quase te apagou (-7 Saúde), mas o pagamento e o aprendizado compensaram."
+          },
+          {
+            "label": "Apenas observar os esquemas e conversar com os aprendizes",
+            "effects": {
+              "amizade": 5,
+              "experiencia": 5
+            },
+            "temp": {
+              "compaixao": 1
+            },
+            "log": "Você anotou segredos valiosos sobre próteses sem virar cobaia."
+          }
+        ]
+      },
+      {
+        "id": "loc_elt_leilao_chips",
+        "tone": "neutro",
+        "text": "[Eltoriel] Mercadores vindos dos portais Nexus exibem chips de combate contrabandeados da Cidade do Progresso num terraço discreto.",
+        "choices": [
+          {
+            "label": "Negociar um chip de memória marcial (-6 Uni)",
+            "effects": {
+              "atletismo": 7,
+              "experiencia": 5,
+              "unidades": -6
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Rotinas inteiras de esgrima e esquiva foram gravadas na sua memória."
+          },
+          {
+            "label": "[Divindade] Exigir respeito e revelar quais chips estão corrompidos pela Fenda",
+            "when": {
+              "origins": [
+                "divindade"
+              ]
+            },
+            "effects": {
+              "vontade": 7,
+              "unidades": 12
+            },
+            "temp": {
+              "justica": 2
+            },
+            "log": "Sua percepção desmascarou peças defeituosas e os mercadores te recompensaram pelo aviso."
+          },
+          {
+            "label": "Revender informações sobre o leilão para rivais",
+            "effects": {
+              "unidades": 14,
+              "experiencia": 4
+            },
+            "temp": {
+              "ambicao": 2
+            },
+            "log": "Informação em Eltoriel sempre vale ouro."
+          }
+        ]
+      },
+      {
+        "id": "loc_elt_drones_torre",
+        "tone": "serio",
+        "text": "[Eltoriel] Drones de patrulha rúnica entram em pane durante uma tempestade de mana, travando a ponte aérea principal.",
+        "choices": [
+          {
+            "label": "[Monstro] Destroçar o drone desgovernado no ar antes que caia sobre civis",
+            "when": {
+              "origins": [
+                "monstro"
+              ]
+            },
+            "effects": {
+              "atletismo": 8,
+              "amizade": 6
+            },
+            "temp": {
+              "compaixao": 2
+            },
+            "log": "Você esmagou o metal em pleno salto — e pela primeira vez os magos te aplaudiram!"
+          },
+          {
+            "label": "Desligar os drones pela caixa de controle da ponte",
+            "effects": {
+              "experiencia": 6,
+              "unidades": 10
+            },
+            "temp": {
+              "justica": 1
+            },
+            "log": "A ponte foi liberada sem baixas e a guarda pagou sua ajuda."
+          },
+          {
+            "label": "Aproveitar a distração para recolher núcleos caídos",
+            "effects": {
+              "arcanismo": 6,
+              "unidades": 10
+            },
+            "temp": {
+              "ambicao": 1
+            },
+            "log": "Peças intactas de drone sempre encontram comprador."
           }
         ]
       }
