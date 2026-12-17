@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.34 — Expansão de 24 Eventos Normais Exclusivos por Raça & Fix do Banner",
+  "version": "Beta v2.10.35 — GM Inspector v3.0 (Epílogos, Filtros de Arsenal Final & Recentes)",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.35",
+      "date": "16/12/2026",
+      "title": "GM Inspector v3.0 (Epílogos, Filtros de Arsenal Final & Recentes)",
+      "changes": [
+        "Conectado data/epilogue-pack.json ao GM Inspector na aba 'Quests & Finais' com tag 'Epílogo v3.0' e sub-filtros dedicados.",
+        "Organizada a aba 'Arsenal (Unificado)' separando visualmente itens, ativas e passivas de 'Arsenal Final (v3.0)' com sub-filtros rápidos e destaque dourado nos registros recentes.",
+        "Adicionado botão '🕒 Recentes Primeiro' no GM Inspector para listar rapidamente os conteúdos novos no topo."
+      ]
+    },
     {
       "id": "v2.10.34",
       "date": "16/12/2026",

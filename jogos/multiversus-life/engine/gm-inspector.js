@@ -45,18 +45,20 @@ window.MVLife.GMInspector = (() => {
     if (forceFetch && typeof fetch === "function") {
       const ts = Date.now();
       const loadJson = async (url) => { try { const r = await fetch(url + "?v=" + ts); return r.ok ? await r.json() : null; } catch { return null; } };
-      const [pa, pc, pd, ph, ef, af] = await Promise.all([
+      const [pa, pc, pd, ph, ef, af, ep] = await Promise.all([
         loadJson("./data/quests-pack-a.json"),
         loadJson("./data/events-pack-c.json"),
         loadJson("./data/arsenal-pack-d.json"),
         loadJson("./data/pve-pack-h.json"),
         loadJson("./data/eventos-final.json"),
-        loadJson("./data/arsenal-final.json")
+        loadJson("./data/arsenal-final.json"),
+        loadJson("./data/epilogue-pack.json")
       ]);
       if (pa) window.MVLife._PACK_A = pa;
       if (pc) window.MVLife._PACK_C = pc;
       if (ph) window.MVLife._PACK_H = ph;
       if (ef) window.MVLife._EVENTOS_FINAL = ef;
+      if (ep) window.MVLife._EPILOGUE_PACK = ep;
       if (af) {
         window.MVLife._ARSENAL_FINAL = af;
         if (window.MVLife?.SystemEffects?.mergeArsenalFinal) {
@@ -68,6 +70,12 @@ window.MVLife.GMInspector = (() => {
       if (af && window.MVLife?.Arsenal?.mergePackD) {
         window.MVLife.Arsenal.mergePackD(rules, exp, af);
       }
+    }
+    if (!window.MVLife._EPILOGUE_PACK && typeof fetch === "function") {
+      try {
+        const rEp = await fetch("./data/epilogue-pack.json?v=" + Date.now());
+        if (rEp.ok) window.MVLife._EPILOGUE_PACK = await rEp.json();
+      } catch (_) {}
     }
     await ensurePatchNotes(forceFetch);
   }
@@ -604,9 +612,28 @@ window.MVLife.GMInspector = (() => {
       push("quests", "Pacote A", "Final • " + (e.category || "Geral"), e.id, e.title, e.desc || "", e);
     });
 
-    (rules?.actives || []).forEach((a) => push("arsenal", "v2.4 Bal.", "Ativa (" + (a.cost || 22) + " NX)", a.id, a.name, (a.universe || "Base") + " • " + (a.desc || ""), a));
-    (rules?.passives || []).forEach((pa) => push("arsenal", "v2.4 Bal.", "Passiva", pa.id, pa.name, (pa.universe || pa.category || "Base") + " • PG+" + (pa.pg || 0) + " HP+" + (pa.hp || 0) + " Def+" + (pa.def || 0), pa));
-    (expansionData?.items || []).forEach((it) => push("arsenal", "v2.4 Bal.", "Item • Rank " + (it.rarity || "B"), it.id, it.name, (it.universe || "Base") + " • PG+" + (it.pg || 0) + " HP+" + (it.hp || 0) + " Def+" + (it.def || 0) + " NX+" + (it.nx || 0), it));
+    // Epílogos Jogáveis v3.0 (data/epilogue-pack.json)
+    const epPackEvents = window.MVLife?._EPILOGUE_PACK?.events || [];
+    epPackEvents.forEach((ev) => {
+      const conds = ev.when && Object.keys(ev.when).length ? " • Condições: " + Object.keys(ev.when).join(", ") : "";
+      push("quests", "Epílogo v3.0", "✨ Epílogo • " + (ev.focus || "geral"), ev.id, ev.title || ev.id, (ev.text || "").slice(0, 125) + conds, ev);
+    });
+
+    // Identifica origem real de cada peça do Arsenal (Arsenal Final v3.0 vs Pacote D vs Base)
+    const afRaw = window.MVLife?._ARSENAL_FINAL || {};
+    const pdRaw = window.MVLife?._PACK_D || {};
+    const afActIds = new Set((afRaw.actives || []).map((x) => x.id));
+    const afPasIds = new Set((afRaw.passives || []).map((x) => x.id));
+    const afItIds  = new Set((afRaw.items || []).map((x) => x.id));
+    const pdActIds = new Set((pdRaw.actives || []).map((x) => x.id));
+    const pdPasIds = new Set((pdRaw.passives || []).map((x) => x.id));
+    const pdItIds  = new Set((pdRaw.items || []).map((x) => x.id));
+    const tagArsenalPatch = (id, afSet, pdSet) => afSet.has(id) ? "Arsenal Final (v3.0)" : (pdSet.has(id) ? "Pacote D (v2.4)" : "Base / Expansão");
+    const fxHint = (obj) => (obj?.hooks ? " • ⚙️ Hooks" : "") + (obj?.effectText ? " • " + obj.effectText : (obj?.desc ? " • " + obj.desc : ""));
+
+    (rules?.actives || []).forEach((a) => push("arsenal", tagArsenalPatch(a.id, afActIds, pdActIds), "⚡ Ativa (" + (a.cost || 22) + " NX)", a.id, a.name, (a.universe || "Base") + fxHint(a), a));
+    (rules?.passives || []).forEach((pa) => push("arsenal", tagArsenalPatch(pa.id, afPasIds, pdPasIds), "🛡️ Passiva", pa.id, pa.name, (pa.universe || pa.category || "Base") + fxHint(pa), pa));
+    (expansionData?.items || []).forEach((it) => push("arsenal", tagArsenalPatch(it.id, afItIds, pdItIds), "🎒 Item • Rank " + (it.rarity || "B"), it.id, it.name, (it.universe || "Base") + fxHint(it), it));
 
     Object.values(window.MVLife?.Bonds?.PERSONALITIES || {}).forEach((p) => {
       push("personalidades", "Pacote B", "Personalidade", p.id, p.icon + " " + p.name, "Traição: " + Math.round((p.betray || 0) * 100) + "% • Rendição: " + Math.round((p.surrender || 0) * 100) + "%", p);
@@ -806,6 +833,9 @@ window.MVLife.GMInspector = (() => {
     let curPatch = "ALL";
     let curQuery = "";
     let curEvScope = "ALL";
+    let curArsScope = "ALL";
+    let curQuestScope = "ALL";
+    let sortRecent = false;
     let sbOutput = container._gmSbOutput || "";
     let verifyOut = container._gmVerifyOut || "";
     const openIds = new Set();
@@ -829,7 +859,7 @@ window.MVLife.GMInspector = (() => {
       container._gmSbOutput = sbOutput;
       container._gmVerifyOut = verifyOut;
       const patches = [...new Set(rows.map((r) => r.patch))];
-      const filtered = rows.filter((r) => {
+      let filtered = rows.filter((r) => {
         if (curTab !== "overview" && curTab !== "patches" && curTab !== "sandbox" && r.tab !== curTab) return false;
         if (curPatch !== "ALL" && r.patch !== curPatch) return false;
         if (curTab === "eventos" && curEvScope !== "ALL") {
@@ -842,8 +872,32 @@ window.MVLife.GMInspector = (() => {
           if (curEvScope === "director" && !kl.includes("reativo")) return false;
         }
         if (curQuery && !r.searchBlob.includes(curQuery)) return false;
+        if (curTab === "arsenal" && curArsScope !== "ALL") {
+          if (curArsScope === "final" && r.patch !== "Arsenal Final (v3.0)") return false;
+          if (curArsScope === "item" && !String(r.kind).includes("Item")) return false;
+          if (curArsScope === "ativa" && !String(r.kind).includes("Ativa")) return false;
+          if (curArsScope === "passiva" && !String(r.kind).includes("Passiva")) return false;
+        }
+        if (curTab === "quests" && curQuestScope !== "ALL") {
+          if (curQuestScope === "ep3" && r.patch !== "Epílogo v3.0") return false;
+          if (curQuestScope === "teia" && r.kind !== "Quest Teia") return false;
+          if (curQuestScope === "global" && r.kind !== "Evento Global") return false;
+          if (curQuestScope === "legacy" && !String(r.kind).startsWith("Final •")) return false;
+        }
         return true;
       });
+
+      if (sortRecent) {
+        const recentWeight = (r) => {
+          if (r.patch === "Arsenal Final (v3.0)" || r.patch === "Epílogo v3.0" || r.patch === "EventDirector (eventos-final.json)") return 3;
+          if (String(r.patch || "").includes("Deep Quest") || String(r.patch || "").includes("Pacote")) return 2;
+          return 1;
+        };
+        filtered = filtered
+          .map((item, idx) => ({ item, idx }))
+          .sort((a, b) => (recentWeight(b.item) - recentWeight(a.item)) || (b.idx - a.idx))
+          .map((x) => x.item);
+      }
 
       const countsByTab = {};
       rows.forEach((r) => { countsByTab[r.tab] = (countsByTab[r.tab] || 0) + 1; });
@@ -863,16 +917,23 @@ window.MVLife.GMInspector = (() => {
       } else {
         bodyHtml = `
           ${curTab === "eventos" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","📜 Todos"],["geral","🎭 Cotidianos/Gerais"],["continente","🌍 Por Continente"],["origem","🧬 Por Origem"],["big4","⚡ Big 4"],["guerra","⚔️ Guerra"],["director","✨ Reativos (MV)"]].map(([eid, elbl]) => '<button type="button" class="gm-tab-pill ' + (curEvScope === eid ? "active" : "") + '" data-gm-evscope="' + eid + '">' + elbl + '</button>').join("") + '</div>' : ""}
-          <div class="gm-list-bar">
+          ${curTab === "arsenal" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","⚔️ Todos"],["final","✨ Arsenal Final (v3.0)"],["item","🎒 Itens"],["ativa","⚡ Ativas"],["passiva","🛡️ Passivas"]].map(([aid, albl]) => '<button type="button" class="gm-tab-pill ' + (curArsScope === aid ? "active" : "") + '" data-gm-arsscope="' + aid + '">' + albl + '</button>').join("") + '</div>' : ""}
+          ${curTab === "quests" ? '<div class="gm-tab-strip" style="margin-bottom:8px;">' + [["ALL","🕸️ Todos"],["ep3","✨ Epílogos v3.0"],["teia","🧵 Quests Teia"],["global","🌍 Globais"],["legacy","📜 Finais Base"]].map(([qid, qlbl]) => '<button type="button" class="gm-tab-pill ' + (curQuestScope === qid ? "active" : "") + '" data-gm-questscope="' + qid + '">' + qlbl + '</button>').join("") + '</div>' : ""}
+          <div class="gm-list-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <small style="color:#94a3b8;">Exibindo <b>${filtered.length}</b> registro(s) — clique em qualquer card para expandir:</small>
-            <button type="button" id="btn-gm-exp-all" class="btn" style="padding:5px 10px;font-size:11px;">↕ Expandir / Recolher Todos</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="btn-gm-sort-recent" class="btn" style="padding:5px 10px;font-size:11px;${sortRecent ? "border-color:#f59e0b;color:#fcd34d;" : ""}">${sortRecent ? "🕒 Recentes Primeiro: ON" : "🕒 Recentes Primeiro"}</button>
+              <button type="button" id="btn-gm-exp-all" class="btn" style="padding:5px 10px;font-size:11px;">↕ Expandir / Recolher Todos</button>
+            </div>
           </div>
           <div class="gm-cards-list">
             ${filtered.map((r) => {
               const key = r.tab + ":" + r.id;
               const isOpen = openIds.has(key);
+              const isNewV3 = r.patch === "Arsenal Final (v3.0)" || r.patch === "Epílogo v3.0" || r.patch === "EventDirector (eventos-final.json)";
+              const cardStyle = isNewV3 ? 'style="border-color:rgba(245,158,11,0.45);box-shadow:inset 3px 0 0 #f59e0b;"' : "";
               return `
-                <div class="gm-item-card ${isOpen ? "open" : ""}">
+                <div class="gm-item-card ${isOpen ? "open" : ""}" ${cardStyle}>
                   <div class="gm-item-head" data-gm-toggle="${esc(key)}">
                     <div>
                       <strong class="gm-item-title">${isOpen ? "▾" : "▸"} ${esc(r.name)}</strong>
@@ -910,6 +971,9 @@ window.MVLife.GMInspector = (() => {
       container.querySelector("#gm-patch-sel")?.addEventListener("change", (e) => { curPatch = e.target.value; draw(); });
       container.querySelectorAll("[data-gm-tab]").forEach((b) => b.addEventListener("click", () => { curTab = b.dataset.gmTab; draw(); }));
       container.querySelectorAll("[data-gm-evscope]").forEach((b) => b.addEventListener("click", () => { curEvScope = b.dataset.gmEvscope; draw(); }));
+      container.querySelectorAll("[data-gm-arsscope]").forEach((b) => b.addEventListener("click", () => { curArsScope = b.dataset.gmArsscope; draw(); }));
+      container.querySelectorAll("[data-gm-questscope]").forEach((b) => b.addEventListener("click", () => { curQuestScope = b.dataset.gmQuestscope; draw(); }));
+      container.querySelector("#btn-gm-sort-recent")?.addEventListener("click", () => { sortRecent = !sortRecent; draw(); });
       container.querySelectorAll("[data-gm-jump]").forEach((b) => b.addEventListener("click", () => { curTab = b.dataset.gmJump; draw(); }));
       container.querySelectorAll("[data-gm-toggle]").forEach((h) => h.addEventListener("click", () => { const k = h.dataset.gmToggle; if (openIds.has(k)) openIds.delete(k); else openIds.add(k); draw(); }));
       container.querySelector("#btn-gm-exp-all")?.addEventListener("click", () => {
