@@ -304,8 +304,9 @@ window.MVLife.NpcCast = (() => {
     const chance = chosen.relation === "romance" ? 1.0 : 0.65;
     if (Math.random() > chance) return;
 
-    // Substitui o último rival genérico pelo NPC do seu elenco, já começando como Aliado!
-    const slot = state.rivals[state.rivals.length - 1];
+    // Se o NPC já existir nos rivais (ex: mesma pessoa), atualiza o existente em vez de duplicar!
+    const existingSlot = state.rivals.find((r) => r && norm(r.name) === norm(chosen.name));
+    const slot = existingSlot || state.rivals[state.rivals.length - 1];
     if (!slot) return;
     slot.name = chosen.name;
     if (chosen.img) slot.img = chosen.img;
@@ -313,6 +314,8 @@ window.MVLife.NpcCast = (() => {
     slot.infoKnown = 100;
     slot.personality = chosen.personality?.name || slot.personality;
     slot.fromNpcCast = true;
+    slot.allied = true;
+    if (slot.fighter) { slot.fighter.hpMax = Math.round((slot.fighter.hpMax || 150) * 1.15); slot.fighter.hp = slot.fighter.hpMax; }
     slot.castRelation = chosen.relation;
     chosen.joinedLobby = true;
 

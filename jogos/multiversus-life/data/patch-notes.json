@@ -1,7 +1,19 @@
 {
-  "version": "Beta v2.21.0 — Ficha Completa com Foto de Corpo Inteiro, Rework do Dossiê & XP fora do Lobby",
+  "version": "Beta v2.22.0 — Fix Joia da Matéria, Filtro de Tags, Pré-Guerra Dia 1 & Recuperação Pós-Luta",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.22.0",
+      "date": "17/12/2026",
+      "title": "Fix Joia da Matéria, Filtro de Tags, Pré-Guerra Dia 1 & Recuperação Pós-Luta",
+      "changes": [
+        "[endgame.js / combat.js / app.js] Forjar Poder (Joia da Matéria) agora aplica +25% de dano real na rodada, +1▲ postura, +20% Def, +10% HP e +8 NX com feedback imediato.",
+        "[reactive-middleware.js / world-pulse.js / living-world.js] Bloqueada injeção de tags/rumores/epítetos em Joias Multiversais, Quests estruturadas e no Lobby; adicionado cooldown de 3 ciclos.",
+        "[npc-cast.js / reactive-middleware.js] NPCs dos ciclos só comentam no Lobby se realmente entraram e estiverem vivos; corrigida duplicação de aliado no Lobby.",
+        "[pending-affairs.js / app.js] Assuntos Pendentes travados ao Dia 1 (com abertura automática na chegada ao Lobby) e recompensas amplificadas (Selos de Comando e enfraquecimento real de Nêmesis).",
+        "[run.js] Descanso no Lobby fortalecido (28% HP / 32% NX; 42% / 48% na Base) e recuperação automática pós-luta (+15% HP / +20% NX)."
+      ]
+    },
     {
       "id": "v2.21.0",
       "date": "17/12/2026",

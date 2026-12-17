@@ -237,7 +237,9 @@ window.MVLife.Combat = (() => {
     const seAtkMods = window.MVLife?.SystemEffects?.getCombatModifiers
       ? window.MVLife.SystemEffects.getCombatModifiers(attacker, defender)
       : (window.MVLife?.Endgame?.getKarsusCombatMods ? window.MVLife.Endgame.getKarsusCombatMods(attacker) : { pgMult: 1, defFlat: 0, arrowBonus: 0 });
-    const karsusAtkMult = seAtkMods.pgMult || 1;
+    const _matterMult = (attacker?.matterForgedTurn != null && attacker.matterForgedTurn === (arguments[0]?.turn ?? attacker.matterForgedTurn)) ? 1.25 : 1.0;
+    if (_matterMult > 1) { totalArrows += 1; notes.push("🪨 Forja da Matéria (+25%)"); }
+    const karsusAtkMult = (seAtkMods.pgMult || 1) * _matterMult;
     const base = 20 + (atribAtac * 2.8) + activeScaled + passivePg + itemPgBonus;
     const fatorAtrib = clamp(1 + (atribAtac - atribReat) / 20, 0.65, 1.60);
     const rankMult = 1 + (attacker.rank.bonusPct || 0) * 0.32;
@@ -318,6 +320,7 @@ window.MVLife.Combat = (() => {
     state.pendingEnemyActiveReaction = null;
     state.pendingSpMode = "";
     state.usedFreeThisTurn = false;
+    if (state.player) state.player.matterForgedTurn = null;
     if (window.MVLife?.CombatCore?.tickCooldowns) window.MVLife.CombatCore.tickCooldowns(state);
     state.nextAiIntent = null;
 

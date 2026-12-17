@@ -187,7 +187,9 @@ window.MVLife.WorldPulse = (() => {
 
   // Opção bônus desbloqueada pelo Epíteto Ativo em eventos compatíveis
   function maybeInjectEpithetChoice(state, ev, meta) {
-    if (!state || !ev || ev.isPrologue || !Array.isArray(ev.choices) || ev.choices.length >= 5) return;
+    if (!state || !ev || !Array.isArray(ev.choices) || ev.choices.length >= 5) return;
+    if (window.MVLife?.ReactiveMiddleware?.isStructuredOrLobbyEvent?.(state, ev)) return;
+    if ((Number(state.cycle || 0) - Number(state._lastInjectedChoiceCycle || -99)) < 3) return;
     if (ev.choices.some((c) => c?._isEpithetInjected)) return;
     const wp = ensureState(state);
     const ep = wp?.activeEpithet;
@@ -238,7 +240,7 @@ window.MVLife.WorldPulse = (() => {
       };
     }
 
-    if (extra) ev.choices.push(extra);
+    if (extra) { ev.choices.push(extra); state._lastInjectedChoiceCycle = Number(state.cycle || 0); }
   }
 
   // Micro-faixa compacta no modal mostrando Epíteto + Relógios em andamento

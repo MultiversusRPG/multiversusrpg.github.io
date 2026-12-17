@@ -20,6 +20,16 @@ window.MVLife.ReactiveMiddleware = (() => {
   }
 
   // Auto-Classificador de qualquer evento da base (sem precisar editar JSONs antigos)
+  function isStructuredOrLobbyEvent(state, ev) {
+    if (!state || !ev) return true;
+    if (state.phase !== "cycles") return true;
+    if (ev.isPrologue || ev.isNpcCastEvent || ev.isNemesisEvent || ev.isJewelEvent) return true;
+    const raw = `${ev.id || ""} ${ev.npcName || ""} ${ev.renderedText || ""}`.toLowerCase();
+    if (/joia multiversal|jewel_|coroa de karsus|quest teia|^q\d+_|teste de |cpjaur_hound/.test(raw)) return true;
+    if ((ev.choices || []).some((c) => c && (c.questAdvance || c.questFinish || c.questCombat || c.jewelStep || c.statCheck))) return true;
+    return false;
+  }
+
   function classifyEvent(ev) {
     const raw = `${ev?.id || ""} ${ev?.title || ""} ${ev?.npcName || ""} ${ev?.text || ""} ${ev?.renderedText || ""} ${(ev?.choices || []).map((c) => c?.label || "").join(" ")}`.toLowerCase();
     const themes = [];
@@ -133,7 +143,14 @@ window.MVLife.ReactiveMiddleware = (() => {
   }
 
   function buildCastWhisper(state, meta) {
-    const cast = (Array.isArray(state?.npcCast) ? state.npcCast : []).filter((m) => m && m.stage >= 1 && m.relation !== "inimigo");
+    const inLobby = state?.phase !== "cycles";
+    const cast = (Array.isArray(state?.npcCast) ? state.npcCast : []).filter((m) => {
+      if (!m || m.stage < 1 || m.relation === "inimigo") return false;
+      if (inLobby) {
+        return Boolean(m.joinedLobby) && (state.rivals || []).some((r) => r && r.alive && !r.surrendered && r.name === m.name);
+      }
+      return true;
+    });
     if (!cast.length) return null;
     const member = cast.sort((a, b) => (b.affinity || 0) - (a.affinity || 0))[0];
     if (!member) return null;
@@ -203,7 +220,8 @@ window.MVLife.ReactiveMiddleware = (() => {
   }
 
   function maybeInjectReactiveChoice(state, ev, meta) {
-    if (ev?.isPrologue || ev?.isNpcCastEvent || ev?.isNemesisEvent || meta.isWebQuest) return;
+    if (isStructuredOrLobbyEvent(state, ev) || meta.isWebQuest) return;
+    if ((Number(state.cycle || 0) - Number(state._lastInjectedChoiceCycle || -99)) < 3) return;
     if (!Array.isArray(ev.choices) || ev.choices.length >= 5) return;
     if (ev.choices.some((c) => c?._isReactiveInjected)) return;
 
@@ -240,7 +258,7 @@ window.MVLife.ReactiveMiddleware = (() => {
       };
     }
 
-    if (injected) ev.choices.push(injected);
+    if (injected) { ev.choices.push(injected); state._lastInjectedChoiceCycle = Number(state.cycle || 0); }
   }
 
   // =========================================================================
@@ -401,5 +419,5 @@ window.MVLife.ReactiveMiddleware = (() => {
     }
   }
 
-  return { enrichEvent, afterResolveChoice, classifyEvent, classifyChoice, ensureMemory };
+  return { enrichEvent, afterResolveChoice, classifyEvent, classifyChoice, ensureMemory, isStructuredOrLobbyEvent };
 })();

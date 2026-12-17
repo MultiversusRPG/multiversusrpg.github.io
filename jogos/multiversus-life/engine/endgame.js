@@ -1154,21 +1154,31 @@ window.MVLife.Endgame = (() => {
     }
     combat._matterForgeTurn[tKey] = true;
     combat.usedMatterForgeTurn = combat.turn;
-    combat.pendingPlayerArrow = (Number(combat.pendingPlayerArrow) || 0) + 1;
-    combat.pendingPlayerDmgMult = 1.2;
+    combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
+    combat.pendingPlayerDmgMult = 1.25;
 
     const p = combat.player || combat.fighter;
+    let healVal = 0;
     if (p && typeof p === "object") {
       p.buffArrow = (Number(p.buffArrow) || 0) + 1;
-      if (p.pg != null) p.pg = Math.round(Number(p.pg) * 1.15);
-      if (p.def != null) p.def = Math.round(Number(p.def) * 1.2) + 4;
-      if (p.defense != null) p.defense = Math.round(Number(p.defense) * 1.2) + 4;
+      if (p.pg != null) p.pg = Math.round(Number(p.pg) * 1.15) + 4;
+      if (p.def != null) p.def = Math.round(Number(p.def) * 1.2) + 5;
+      if (p.defense != null) p.defense = Math.round(Number(p.defense) * 1.2) + 5;
+      if (p.hpMax) {
+        healVal = Math.max(8, Math.round(p.hpMax * 0.10));
+        p.hp = Math.min(p.hpMax, (Number(p.hp) || 0) + healVal);
+      }
+      if (p.nexusMax) {
+        p.nexus = Math.min(p.nexusMax, (Number(p.nexus) || 0) + 8);
+      }
       p.matterForgedTurn = combat.turn;
     }
 
+    const msg = `🪨 [Forja da Matéria] Armamento e armadura remodelados (+25% dano, +1▲ postura, +20% Def${healVal ? `, +${healVal} HP, +8 NX` : ""})!`;
     combat.log = combat.log || [];
-    const msg = "🪨 [Forja da Matéria] Armamento e armadura remodelados na hora (+1▲ postura, +15% PG e +20% Def)!";
     combat.log.push(msg);
+    combat.history = combat.history || [];
+    combat.history.push(msg);
     return { ok: true, msg };
   }
 

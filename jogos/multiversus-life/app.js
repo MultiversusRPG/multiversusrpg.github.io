@@ -1415,6 +1415,13 @@
 
   function renderRunStage() {
     try { window.MVLife?.LivingWorld?.syncDiaryButton?.(RUN); } catch (_) {}
+    if (RUN && RUN.phase === "adventure_day" && Number(RUN.day || 1) === 1 && !RUN._pendingAffairsAutoOpened && !RUN.pendingEvent && !RUN.activeCombat) {
+      const _paList = window.MVLife?.PendingAffairs?.getPendingList?.(RUN) || [];
+      if (_paList.length > 0) {
+        RUN._pendingAffairsAutoOpened = true;
+        setTimeout(() => window.MVLife?.PendingAffairs?.openModal?.(RUN, () => renderRunStage()), 120);
+      }
+    }
     if (!runStage) return;
     if (!RUN) {
       stopTimeline();

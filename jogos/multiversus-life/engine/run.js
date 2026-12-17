@@ -1436,8 +1436,8 @@ window.MVLife.Run = (() => {
       pushChron(state, `💬 Conversou com ${localRival.infoKnown >= 25 ? localRival.name : "um Ser"} durante o dia.`, [`Afinidade ${localRival.affinity > 0 ? "+" : ""}${localRival.affinity}`]);
     } else if (action === "preparar") {
       const inBase = state.playerBase?.zone === state.currentZone;
-      const hpP = inBase ? 0.17 : 0.12;
-      const nxP = inBase ? 0.20 : 0.14;
+      const hpP = inBase ? 0.42 : 0.28;
+      const nxP = inBase ? 0.48 : 0.32;
       state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * hpP));
       state.fighter.nexus = Math.min(state.fighter.nexusMax, state.fighter.nexus + Math.round(state.fighter.nexusMax * nxP));
       pushChron(state, `⛺ Descansou ${inBase ? "na sua Base fortalecida" : "no setor"} em ${state.currentZone}.`, [`HP +${Math.round(hpP * 100)}%`, `NX +${Math.round(nxP * 100)}%`]);
@@ -1799,6 +1799,14 @@ window.MVLife.Run = (() => {
       state.fighter.hp = Math.max(Math.round(state.fighter.hpMax * 0.25), state.fighter.hp);
       c.enemy.hp = Math.max(Math.round(c.enemy.hpMax * 0.25), c.enemy.hp);
       if (c.winner === "player") {
+      if (state.fighter && !c._postCombatBreath) {
+        c._postCombatBreath = true;
+        const recHp = Math.round((state.fighter.hpMax || 100) * 0.15);
+        const recNx = Math.round((state.fighter.nexusMax || 50) * 0.20);
+        state.fighter.hp = Math.min(state.fighter.hpMax, (state.fighter.hp || 0) + recHp);
+        state.fighter.nexus = Math.min(state.fighter.nexusMax, (state.fighter.nexus || 0) + recNx);
+        pushChron(state, `🩹 [Fôlego Pós-Combate] Você recuperou +${recHp} HP e +${recNx} NX após a vitória.`, ["Recuperação"]);
+      }
         state.fighter.systemPoints += 1;
         pushChron(state, `😈 [Shamium — Sem Morte!] Você esmagou ${c.enemy.name} e tomou +1 Selo, mas o Diabo não deixou ninguém morrer!`, ["Shamium", "+1 Selo"]);
       } else {

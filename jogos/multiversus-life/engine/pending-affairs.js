@@ -12,6 +12,8 @@ window.MVLife.PendingAffairs = (() => {
 
   function getPendingList(state) {
     if (!state) return [];
+    // Pré-Guerra só aparece no Dia 1 da entrada do Lobby (nunca no Dia 4!)
+    if (state.phase !== "adventure_day" || Number(state.day || 1) > 1) return [];
     const resolved = ensureResolvedMap(state);
     const flags = getFlags(state);
     const eg = state.endgame || {};
@@ -84,13 +86,14 @@ window.MVLife.PendingAffairs = (() => {
           },
           {
             id: "outer_support",
-            label: `📦 Pedir que ${allyCast.name} fique fora da arena enviando suprimentos (+25% HP, +25% NX, +25 Uni)`,
+            label: `📦 Cobertura externa de ${allyCast.name} (+1 Selo de Comando • +30% HP/NX • +40 Uni)`,
             apply: (st) => {
               if (st.fighter) {
                 st.fighter.hp = Math.min(st.fighter.hpMax || 100, (st.fighter.hp || 100) + Math.round((st.fighter.hpMax || 100) * 0.25));
                 st.fighter.nexus = Math.min(st.fighter.nexusMax || 100, (st.fighter.nexus || 50) + Math.round((st.fighter.nexusMax || 50) * 0.25));
               }
-              st.stats.unidades = (st.stats.unidades || 0) + 25;
+              if (st.fighter) st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+              st.stats.unidades = (st.stats.unidades || 0) + 40;
               return `${allyCast.name} garantiu sua retaguarda fora da arena com suprimentos de emergência.`;
             }
           }
@@ -168,11 +171,15 @@ window.MVLife.PendingAffairs = (() => {
         choices: [
           {
             id: "dragon_boost",
-            label: "⚡ Aceitar selo tático da resistência (+15 PG • +10 Pontos D.R.A.G.O.N.)",
+            label: "⚡ Aceitar apoio total da D.R.A.G.O.N. (+1 Selo de Comando • +18 PG • -20 Exposição • +20 pts D.R.A.G.O.N.)",
             apply: (st) => {
-              if (st.fighter) st.fighter.pg = (st.fighter.pg || 50) + 15;
+              if (st.fighter) {
+                st.fighter.pg = (st.fighter.pg || 50) + 18;
+                st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+              }
+              st.exposure = Math.max(0, (st.exposure || 0) - 20);
               st.endgame = st.endgame || {};
-              st.endgame.dragonPts = (st.endgame.dragonPts || 0) + 10;
+              st.endgame.dragonPts = (st.endgame.dragonPts || 0) + 20;
               return "A D.R.A.G.O.N. entregou um selo clandestino que elevou seu PG em +15!";
             }
           },
@@ -237,11 +244,18 @@ window.MVLife.PendingAffairs = (() => {
         choices: [
           {
             id: "counter_study",
-            label: "🧠 Estudar a adaptação dele antes do Dia 1 (+8 Experiência • -15% PG do Nêmesis no Lobby)",
+            label: "🧠 Emboscar suprimentos do Nêmesis antes do Dia 1 (+1 Selo • -25% HP e -20% PG dele no Lobby)",
             apply: (st) => {
               st.stats.experiencia = (st.stats.experiencia || 0) + 8;
               const riv = (st.rivals || []).find((r) => r.nemesisId === topNem.id);
-              if (riv && riv.pg) riv.pg = Math.max(30, Math.round(riv.pg * 0.85));
+              if (st.fighter) st.fighter.systemPoints = (st.fighter.systemPoints || 0) + 1;
+              if (riv) {
+                if (riv.pg) riv.pg = Math.max(30, Math.round(riv.pg * 0.80));
+                if (riv.fighter?.hpMax) {
+                  riv.fighter.hpMax = Math.max(60, Math.round(riv.fighter.hpMax * 0.75));
+                  riv.fighter.hp = Math.min(riv.fighter.hp || riv.fighter.hpMax, riv.fighter.hpMax);
+                }
+              }
               return `Você estudou o padrão de ${topNem.name} e anulou parte da vantagem dele na arena!`;
             }
           },

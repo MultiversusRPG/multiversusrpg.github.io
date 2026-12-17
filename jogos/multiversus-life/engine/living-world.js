@@ -194,7 +194,9 @@ window.MVLife.LivingWorld = (() => {
   }
 
   function maybeInjectRumorChoice(state, ev, meta) {
-    if (!state || !ev || ev.isPrologue || ev.isNemesisEvent || meta.isWebQuest) return;
+    if (!state || !ev || meta.isWebQuest) return;
+    if (window.MVLife?.ReactiveMiddleware?.isStructuredOrLobbyEvent?.(state, ev)) return;
+    if ((Number(state.cycle || 0) - Number(state._lastInjectedChoiceCycle || -99)) < 3) return;
     if (!Array.isArray(ev.choices) || ev.choices.length >= 5) return;
     if (ev.choices.some((c) => c?._isRumorChoice)) return;
 
