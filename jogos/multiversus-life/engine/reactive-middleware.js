@@ -226,6 +226,9 @@ window.MVLife.ReactiveMiddleware = (() => {
 
     // Injeta opção reativa de background em eventos gerais compatíveis
     maybeInjectReactiveChoice(state, ev, meta);
+    if (window.MVLife?.WorldPulse?.maybeInjectEpithetChoice) {
+      window.MVLife.WorldPulse.maybeInjectEpithetChoice(state, ev, meta);
+    }
 
     // Anexa metadados leves em cada escolha para o gancho pós-escolha funcionar sem depender de estado externo
     (ev.choices || []).forEach((c) => {
@@ -241,10 +244,11 @@ window.MVLife.ReactiveMiddleware = (() => {
     });
 
     // Framing contextual (abertura narrativa)
+    const pulseStrip = (!ev.isPrologue && window.MVLife?.WorldPulse?.buildHudStripHtml) ? window.MVLife.WorldPulse.buildHudStripHtml(state) : "";
     const framing = buildDynamicFraming(state, ev, meta);
-    ev._mwFramingHtml = framing
+    ev._mwFramingHtml = pulseStrip + (framing
       ? `<div style="margin:6px 0 10px;padding:7px 10px;border-left:3px solid #38bdf8;background:rgba(15,23,42,0.55);border-radius:0 8px 8px 0;font-size:12.5px;color:#cbd5e1;">${framing}</div>`
-      : "";
+      : "");
 
     // Voz Interna + Sussurro do Elenco (não polui o Prólogo)
     if (!ev.isPrologue) {
@@ -277,6 +281,9 @@ window.MVLife.ReactiveMiddleware = (() => {
 
     const intentTags = classifyChoice(ch);
     if (!intentTags.length) return;
+    if (window.MVLife?.WorldPulse?.onChoiceResolved) {
+      window.MVLife.WorldPulse.onChoiceResolved(state, ch, intentTags, evMeta);
+    }
 
     // 1) Gravar na Memória Narrativa de curto prazo
     const summaryMap = {

@@ -700,9 +700,11 @@ window.MVLife.Endgame = (() => {
     if (!questEpHtml && !jewelRows && !casRows) return "";
     const castEpHtml = window.MVLife?.NpcCast?.buildCastEpilogueHtml ? window.MVLife.NpcCast.buildCastEpilogueHtml(state) : "";
     const nemEpHtml = window.MVLife?.Nemesis?.buildNemesisEpilogueHtml ? window.MVLife.Nemesis.buildNemesisEpilogueHtml(state) : "";
+    const wpEpHtml = window.MVLife?.WorldPulse?.buildEpilogueHtml ? window.MVLife.WorldPulse.buildEpilogueHtml(state) : "";
     return `
       ${castEpHtml}
       ${nemEpHtml}
+      ${wpEpHtml}
       ${condenserHtml}
       ${questEpHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">

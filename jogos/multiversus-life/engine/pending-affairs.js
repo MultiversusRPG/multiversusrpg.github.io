@@ -258,6 +258,94 @@ window.MVLife.PendingAffairs = (() => {
       });
     }
 
+    // 7) Clímax dos Relógios do Mundo (6/6) cobrando consequência na entrada do Lobby
+    if (flags.clock_cpjaur_martial_law && !resolved.clock_climax_cpjaur) {
+      list.push({
+        id: "clock_climax_cpjaur",
+        icon: "🚨",
+        title: "Relógio 6/6: Lei Marcial da CPJAUR",
+        desc: "O Cerco da CPJAUR atingiu o limite antes da Guerra. Bloqueios orbitais estão escaneando cada competidor que entra no Lobby.",
+        choices: [
+          {
+            id: "break_blockade",
+            label: "🔥 Romper o bloqueio à força (+14 PG inicial • +15 Exposição)",
+            apply: (st) => {
+              if (st.fighter) st.fighter.pg = (st.fighter.pg || 50) + 14;
+              st.exposure = Math.min(100, (st.exposure || 0) + 15);
+              return "Você atravessou o bloqueio orbital da CPJAUR sob fogo pesado (+14 PG)!";
+            }
+          },
+          {
+            id: "smuggle_route",
+            label: "🕶️ Pagar rota clandestina de entrada (-30 Unidades • Sem Exposição extra)",
+            apply: (st) => {
+              st.stats.unidades = Math.max(0, (st.stats.unidades || 0) - 30);
+              return "Contrabandistas infiltraram você no Lobby longe dos radares da Lei Marcial.";
+            }
+          }
+        ]
+      });
+    }
+    if (flags.clock_dragon_uprising && !resolved.clock_climax_dragon) {
+      list.push({
+        id: "clock_climax_dragon",
+        icon: "🦅",
+        title: "Relógio 6/6: Levante da D.R.A.G.O.N.",
+        desc: "A Ofensiva D.R.A.G.O.N. atingiu 6/6! Células rebeldes abriram um canal de suprimentos direto para o seu setor no Lobby.",
+        choices: [
+          {
+            id: "rebel_arsenal",
+            label: "⚡ Receber recarga tática da Resistência (+20% HP Máx • +15 NX Máx)",
+            apply: (st) => {
+              if (st.fighter) {
+                const addHp = Math.round((st.fighter.hpMax || 100) * 0.2);
+                st.fighter.hpMax += addHp; st.fighter.hp += addHp;
+                st.fighter.nexusMax = (st.fighter.nexusMax || 50) + 15;
+                st.fighter.nexus = Math.min(st.fighter.nexusMax, (st.fighter.nexus || 50) + 15);
+              }
+              return "O Levante da D.R.A.G.O.N. reforçou seu vigor e Nexus para a Guerra!";
+            }
+          },
+          {
+            id: "rebel_intel",
+            label: "📡 Receber varredura tática completa (+40% Info de todos os rivais)",
+            apply: (st) => {
+              (st.rivals || []).forEach((r) => { r.infoKnown = Math.min(100, (r.infoKnown || 15) + 40); });
+              return "Os operadores da D.R.A.G.O.N. vazaram as posições e fichas dos rivais no Lobby!";
+            }
+          }
+        ]
+      });
+    }
+    if (flags.clock_rift_storm && !resolved.clock_climax_rift) {
+      list.push({
+        id: "clock_climax_rift",
+        icon: "🌌",
+        title: "Relógio 6/6: Tempestade do Nexus",
+        desc: "A Instabilidade das Fissuras chegou ao ápice — a arena do Lobby está carregada de energia dimensional bruta.",
+        choices: [
+          {
+            id: "channel_storm",
+            label: "✨ Canalizar a Tempestade no seu núcleo (+12 PG • +12 Arcanismo)",
+            apply: (st) => {
+              if (st.fighter) st.fighter.pg = (st.fighter.pg || 50) + 12;
+              st.stats.arcanismo = (st.stats.arcanismo || 0) + 12;
+              return "Você absorveu o excesso dimensional da Tempestade do Nexus!";
+            }
+          },
+          {
+            id: "stabilize_self",
+            label: "🛡️ Usar a anomalia para mascarar sua assinatura (-15 Exposição • +10 Vontade)",
+            apply: (st) => {
+              st.exposure = Math.max(0, (st.exposure || 0) - 15);
+              st.stats.vontade = (st.stats.vontade || 0) + 10;
+              return "A estática do Nexus ocultou completamente seus rastros no Lobby.";
+            }
+          }
+        ]
+      });
+    }
+
     return list;
   }
 

@@ -2191,7 +2191,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         ${RUN.pendingEvent._mwWhispersHtml || ""}
         <div>
           ${RUN.pendingEvent.choices.map((c, i) => `
-            <button type="button" class="mv-popup-choice" data-evch="${i}" style="${c._isReactiveInjected || c._isPrologueBridge ? 'border-color:rgba(250,204,21,0.65);background:linear-gradient(135deg,rgba(234,179,8,0.16),rgba(15,23,42,0.9));' : ''}">
+            <button type="button" class="mv-popup-choice" data-evch="${i}" style="${c._isReactiveInjected || c._isPrologueBridge || c._isEpithetInjected ? 'border-color:rgba(250,204,21,0.65);background:linear-gradient(135deg,rgba(234,179,8,0.16),rgba(15,23,42,0.9));' : ''}">
               <span class="mv-choice-num">${i + 1}</span>
               <span>${window.MVLife.Run.sanitizeChoiceLabel(c.label)}</span>
             </button>
