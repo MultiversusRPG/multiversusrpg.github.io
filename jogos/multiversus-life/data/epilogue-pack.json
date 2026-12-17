@@ -1,0 +1,508 @@
+{
+  "version": "3.0-C",
+  "title": "Coroa de Karsus, Quests Teia & Ecos Reativos",
+  "events": [
+    {
+      "id": "ep_karsus_luz_verde",
+      "focus": "fenda",
+      "priority": 100,
+      "title": "A Luz Verde e a Coroa de Karsus",
+      "when": {
+        "jewelsMin": 3
+      },
+      "text": "No instante em que o céu da Dimensão X arde e o ciclo da Guerra se parte, as Joias reunidas convergem em uma cúpula de luz verde. O peso divino da Coroa de Karsus ameaça consumir qualquer mente mortal. Como na lenda dos primeiros jogadores, alguém precisa assumir o fardo antes que o colapso feche o Lobby para sempre.",
+      "choices": [
+        {
+          "label": "👑 Entregar a Coroa ao Doutor Dumbledore (ou aliado de confiança) para libertar a todos [Final Canônico]",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 3
+          },
+          "setFlags": [
+            "ep_coroa_npc_canon"
+          ],
+          "specialEnding": {
+            "id": "karsus_luz_verde_canon",
+            "title": "A Escolha da Luz Verde (Final Canônico)",
+            "desc": "Dentro da luz verde, você recusou o trono divino e confiou a Coroa de Karsus a um sábio aliado — assim como os antigos jogadores escolheram o Doutor Dumbledore. A ascensão rasgou as grades do Lobby e libertou os prisioneiros, mesmo sabendo que as Joias voltariam a se dissipar e o Imperador ainda vigiaria do Trono de Ouro."
+          },
+          "log": "Dentro da luz verde, você entregou a Coroa de Karsus para libertar os presos do Lobby — um sacrifício de poder que ecoou por toda a Dimensão X."
+        },
+        {
+          "label": "⚡ Vestir a Coroa de Karsus pessoalmente e reivindicar a soberania absoluta",
+          "scoreDelta": {
+            "fenda": 4,
+            "ordem": 2
+          },
+          "setFlags": [
+            "ep_coroa_propria"
+          ],
+          "specialEnding": {
+            "id": "karsus_soberano",
+            "title": "Soberano da Coroa de Karsus",
+            "desc": "Você suportou a pressão das Quatro Entidades e tomou a Coroa de Karsus para si. Mesmo com o Imperador da Humanidade regendo três Joias do Desejo no Trono de Ouro, uma nova força divina agora equilibra o tabuleiro da Dimensão X."
+          },
+          "log": "Você vestiu a Coroa de Karsus. A realidade dobrou-se à sua vontade enquanto o Lobby desmoronava."
+        },
+        {
+          "label": "🌀 Estilhaçar a convergência e dissipar as 4 Joias pelo Multiverso",
+          "scoreDelta": {
+            "fenda": 3,
+            "ordem": 2
+          },
+          "setFlags": [
+            "ep_coroa_dissipada"
+          ],
+          "specialEnding": {
+            "id": "karsus_quebrador",
+            "title": "O Quebrador de Coroas",
+            "desc": "Em vez de criar outro tirano, você forçou a dispersão das 4 Joias por cantos inacessíveis da Dimensão X e do Universo Nexus — negando ao Imperador a peça que faltava para fechar o destino de todos."
+          },
+          "log": "Você rompeu o foco da Coroa e lançou as 4 Joias em direções opostas pelo Multiverso."
+        }
+      ]
+    },
+    {
+      "id": "ep_karsus_tres_desejos",
+      "focus": "ordem",
+      "priority": 65,
+      "title": "O Trono de Ouro e as Três Joias do Desejo",
+      "when": {},
+      "text": "Relatórios clandestinos confirmam o que poucos sobreviventes sabem: as 4 Joias da Guerra acabaram se dissipando novamente após o fim do ciclo, mas o Imperador da Humanidade ainda rege 3 Joias do Desejo (Realidade) no Trono de Ouro, sustentando o domínio da CPJAUR sobre a Unidade.",
+      "choices": [
+        {
+          "label": "Organizar uma rede silenciosa com a D.R.A.G.O.N. para vigiar o Trono de Ouro",
+          "scoreDelta": {
+            "ordem": 3,
+            "fenda": 1
+          },
+          "setFlags": [
+            "ep_vigilia_imperador"
+          ],
+          "log": "Você passou a mapear movimentações da CPJAUR e da Unidade, preparando a Dimensão X para o dia em que o Imperador agir."
+        },
+        {
+          "label": "Vender suas informações sobre a dissipação das Joias e viver longe do radar",
+          "scoreDelta": {
+            "legado": 2,
+            "familia": 1
+          },
+          "setFlags": [
+            "ep_fora_do_radar"
+          ],
+          "log": "Você entregou as coordenadas que conhecia e apagou o próprio rastro antes que a CPJAUR notassem sua sobrevivência."
+        }
+      ]
+    },
+    {
+      "id": "ep_karsus_dispersao",
+      "focus": "fenda",
+      "priority": 60,
+      "title": "Os Fragmentos Espalhados da Coroa",
+      "when": {},
+      "text": "Nos meses pós-guerra, estudiosos sussurram o mapa oculto das Joias dissipadas: fragmentos selados de Dumbledore sob Eltoriel e a Cidade dos Humanos, a sombra de Rafael (O Diabo), o Castelo Invertido de Alexa ('Só o Tempo Dirá') e portadores dispersos como Ryujin e Teal.",
+      "choices": [
+        {
+          "label": "Viajar até os subterrâneos de Eltoriel para ouvir os ecos do Arquimago Dumbledore",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 1
+          },
+          "setFlags": [
+            "ep_visitou_dumbledore"
+          ],
+          "log": "Você encontrou o rastro do fragmento de Dumbledore em Eltoriel e registrou enigmas vitais sobre as Quatro Entidades."
+        },
+        {
+          "label": "Selar seus registros e proibir que novos caçadores despertem o Cataclisma",
+          "scoreDelta": {
+            "fenda": 2,
+            "ordem": 2
+          },
+          "setFlags": [
+            "ep_selou_registros_karsus"
+          ],
+          "log": "Você enterrou mapas e grimórios da Coroa para dar à Dimensão X alguns anos de respiro."
+        }
+      ]
+    },
+    {
+      "id": "ep_q1_viego",
+      "focus": "familia",
+      "priority": 85,
+      "title": "A Cicatriz Verde e a Promessa de Alenys",
+      "when": {
+        "hasQuest": "q1_viego"
+      },
+      "text": "Acima das montanhas de Shamium, a cicatriz rasgada por Viego na Estrela Azul ainda brilha no horizonte. Graças ao que você fez na Quest Teia, Alenys e a jovem Milena sobreviveram ao caos da Guerra.",
+      "choices": [
+        {
+          "label": "💞 Reencontrar Alenys além de Shamium e construir um lar longe dos Primordiais",
+          "when": {
+            "notMarried": true
+          },
+          "scoreDelta": {
+            "familia": 4,
+            "legado": 1
+          },
+          "marryPartner": "Alenys",
+          "setFlags": [
+            "ep_viego_lar_alenys"
+          ],
+          "log": "Você e Alenys escolheram uma vida calma ao lado de Milena, provando que o amor sobrevive até à sombra do Fim."
+        },
+        {
+          "label": "🕊️ Entregar a prova viva ao Aliado para deter a loucura de Viego",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 2
+          },
+          "setFlags": [
+            "ep_viego_redencao_final"
+          ],
+          "specialEnding": {
+            "id": "viego_centelha",
+            "title": "A Centelha que Deteve o Fim",
+            "desc": "Ao proteger o segredo de Alenys e Milena, você deu ao Aliado a única prova capaz de alcançar o coração de Viego. A cicatriz verde nos céus da Dimensão X parou de se expandir."
+          },
+          "log": "A verdade sobre Isobel chegou ao Primordial do Fim — e pela primeira vez em eras, a Névoa recuou."
+        }
+      ]
+    },
+    {
+      "id": "ep_q2_dragon",
+      "focus": "ordem",
+      "priority": 80,
+      "title": "O Conselho da D.R.A.G.O.N.",
+      "when": {
+        "hasQuest": "q2_dragon"
+      },
+      "text": "A D.R.A.G.O.N., fundada pelo Aliado para proteger e integrar transcritos contra a tirania da CPJAUR, convoca você após sua história com os dragões e o fim da Guerra.",
+      "choices": [
+        {
+          "label": "Assumir um posto estratégico na D.R.A.G.O.N. para treinar novos transcritos",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 2
+          },
+          "setFlags": [
+            "ep_comandante_dragon"
+          ],
+          "log": "Você se tornou um dos pilares da D.R.A.G.O.N., equilibrando a balança contra os excessos da CPJAUR."
+        },
+        {
+          "label": "Atuar como agente livre nas fronteiras da Dimensão X",
+          "scoreDelta": {
+            "ordem": 2,
+            "fenda": 1
+          },
+          "setFlags": [
+            "ep_agente_livre_dragon"
+          ],
+          "log": "Mantendo autonomia total, você passou a responder apenas aos chamados de nível Entidade."
+        }
+      ]
+    },
+    {
+      "id": "ep_q3_fenrir",
+      "focus": "legado",
+      "priority": 75,
+      "title": "O Uivo das Fronteiras de Fenrir",
+      "when": {
+        "hasQuest": "q3_fenrir"
+      },
+      "text": "Com o fim do ciclo de Guerra, as matilhas ligadas a Fenrir observam se o tratado ou a caçada que você iniciou será mantido na nova era.",
+      "choices": [
+        {
+          "label": "Firmar paz duradoura e transformar as fronteiras em santuário",
+          "scoreDelta": {
+            "legado": 3,
+            "familia": 1
+          },
+          "setFlags": [
+            "ep_santuario_fenrir"
+          ],
+          "log": "As matilhas passaram a guardar as rotas próximas ao seu refúgio em sinal de respeito."
+        },
+        {
+          "label": "Encerrar a ameaça das feras remanescentes de uma vez por todas",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "setFlags": [
+            "ep_cacador_fenrir"
+          ],
+          "log": "Seu nome virou lenda entre os caçadores das fronteiras externas."
+        }
+      ]
+    },
+    {
+      "id": "ep_q4_maestro",
+      "focus": "fenda",
+      "priority": 80,
+      "title": "Ecos da Kyoka Suigetsu e a Guilda Tártaro",
+      "when": {
+        "hasQuest": "q4_maestro"
+      },
+      "text": "Nos limites do Continente Negro, os sobreviventes da Guilda Tártaro — Miwa, Bella Trix, Omellum e Sebastião — reorganizam suas forças enquanto a sombra serena de Aizen ainda observa à distância.",
+      "choices": [
+        {
+          "label": "Aliar-se à Guilda Tártaro para blindar a mente dos sobreviventes contra ilusões",
+          "scoreDelta": {
+            "ordem": 2,
+            "fenda": 2
+          },
+          "setFlags": [
+            "ep_aliado_tartaro"
+          ],
+          "log": "A Guilda Tártaro reconheceu sua coragem e passou a compartilhar inteligência sobre o Continente Negro."
+        },
+        {
+          "label": "Estudar os resquícios da Kyoka Suigetsu para dominar a estratégia absoluta",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 1
+          },
+          "setFlags": [
+            "ep_eco_maestro"
+          ],
+          "log": "Você transformou o trauma da selva amaldiçoada em maestria tática temida em toda a Dimensão X."
+        }
+      ]
+    },
+    {
+      "id": "ep_q5_infernalis",
+      "focus": "ordem",
+      "priority": 75,
+      "title": "Os Becos de Infernalis Após a Guerra",
+      "when": {
+        "hasQuest": "q5_infernalis"
+      },
+      "text": "Os becos de Infernalis, onde você sobreviveu antes do Lobby, agora buscam liderança para não serem engolidos por sindicatos da CPJAUR.",
+      "choices": [
+        {
+          "label": "Reconstruir os becos como um porto seguro para sobreviventes e fugitivos",
+          "scoreDelta": {
+            "ordem": 2,
+            "familia": 2
+          },
+          "setFlags": [
+            "ep_porto_infernalis"
+          ],
+          "log": "Infernalis deixou de ser apenas um campo de sobrevivência e virou comunidade protegida pelo seu nome."
+        },
+        {
+          "label": "Assumir o controle silencioso das rotas subterrâneas",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 1
+          },
+          "setFlags": [
+            "ep_rei_becos"
+          ],
+          "log": "Nenhuma carga cruza os becos sem o seu aval."
+        }
+      ]
+    },
+    {
+      "id": "ep_q6_kidnapped",
+      "focus": "familia",
+      "priority": 85,
+      "title": "O Reencontro Fora da Simulação",
+      "when": {
+        "hasQuest": "q6_kidnapped"
+      },
+      "text": "O aliado que você resgatou da simulação do Lobby aparece à sua porta na Dimensão X, livre do protocolo da CPJAUR: 'Você me tirou daquela gaiola. Não vou deixar você enfrentar o resto da vida sozinho.'",
+      "choices": [
+        {
+          "label": "❤️ Começar uma nova família juntos e deixar a Guerra no passado",
+          "when": {
+            "notMarried": true
+          },
+          "scoreDelta": {
+            "familia": 4
+          },
+          "marryPartner": "__KIDNAPPED__",
+          "setFlags": [
+            "ep_casou_resgatado"
+          ],
+          "log": "Quem você salvou da simulação tornou-se seu lar verdadeiro na Dimensão X."
+        },
+        {
+          "label": "🤝 Fundar juntos uma ordem de resgate para outros sequestrados do Lobby",
+          "scoreDelta": {
+            "familia": 2,
+            "ordem": 2,
+            "legado": 1
+          },
+          "setFlags": [
+            "ep_ordem_resgate"
+          ],
+          "log": "Vocês dedicaram os anos seguintes a resgatar almas perdidas nas margens do Universo Nexus."
+        }
+      ]
+    },
+    {
+      "id": "ep_react_cpjaur_carga",
+      "focus": "ordem",
+      "priority": 72,
+      "title": "O Destino da Maleta Sem Selo",
+      "when": {
+        "hasAnyFlag": [
+          "aliado_corretor",
+          "abriu_carga_cpjaur",
+          "rastro_carga_cpjaur",
+          "entregou_carga_dragon"
+        ]
+      },
+      "text": "Aquela maleta lacrada da CPJAUR que cruzou seu caminho antes da Guerra volta a cobrar consequências no pós-guerra: o corretor clandestino e agentes da Divisão Ômega ainda seguem o rastro do código.",
+      "choices": [
+        {
+          "label": "Usar seus contatos para encerrar o dossiê e lucrar com a paz",
+          "scoreDelta": {
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "O caso da maleta foi arquivado definitivamente — e você saiu dele mais rico e intocável."
+        },
+        {
+          "label": "Queimar os módulos restantes e recomeçar sob novo nome",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 1
+          },
+          "log": "Sem rastreadores ativos, você garantiu tranquilidade para quem ama."
+        }
+      ]
+    },
+    {
+      "id": "ep_react_dragon_olheiro",
+      "focus": "ordem",
+      "priority": 70,
+      "title": "A Frequência do Olheiro da D.R.A.G.O.N.",
+      "when": {
+        "hasAnyFlag": [
+          "apoio_dragon_lobby",
+          "copiou_dossie_dragon",
+          "traiu_olheiro_dragon"
+        ]
+      },
+      "text": "O comunicador criptografado do olheiro volta a piscar meses depois da Guerra. Os arquivos que vocês trocaram sobre o Experimento do Lobby podem mudar a política da Cidade do Progresso.",
+      "choices": [
+        {
+          "label": "Publicar os relatórios sobre o Experimento para despertar a população",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 2
+          },
+          "log": "A verdade sobre as réplicas do Lobby vazou pelos distritos, abalando a narrativa oficial da CPJAUR."
+        },
+        {
+          "label": "Entregar os dados em sigilo à liderança da D.R.A.G.O.N.",
+          "scoreDelta": {
+            "ordem": 3
+          },
+          "log": "O dossiê virou trunfo estratégico nos arquivos centrais da D.R.A.G.O.N."
+        }
+      ]
+    },
+    {
+      "id": "ep_react_fenda_silenciosa",
+      "focus": "fenda",
+      "priority": 72,
+      "title": "Ressonância da Fenda Silenciosa",
+      "when": {
+        "hasAnyFlag": [
+          "ressonancia_fenda_ativa",
+          "selou_fenda_local",
+          "marcado_pela_fenda"
+        ]
+      },
+      "text": "A marca deixada pela Fenda Silenciosa volta a pulsar sob sua pele agora que a Dimensão X se curva em direção ao Vazio.",
+      "choices": [
+        {
+          "label": "Usar a ressonância para estabilizar microfendas perto de cidades habitadas",
+          "scoreDelta": {
+            "fenda": 3,
+            "ordem": 1
+          },
+          "log": "Sua marca se tornou bússola para impedir que novos colapsos engolissem distritos inteiros."
+        },
+        {
+          "label": "Purgar a marca em um ritual tranquilo e recuperar uma vida comum",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 2
+          },
+          "log": "Você silenciou o chamado da Fenda e devolveu paz ao próprio corpo."
+        }
+      ]
+    },
+    {
+      "id": "ep_react_mercado_cinzento",
+      "focus": "legado",
+      "priority": 70,
+      "title": "Contas Acertadas no Mercado Cinzento",
+      "when": {
+        "hasAnyFlag": [
+          "favor_submundo",
+          "divida_mercado_cinzento"
+        ]
+      },
+      "text": "Um mensageiro do Mercado Cinzento encontra seu refúgio trazendo o livro-caixa de antes da Guerra.",
+      "choices": [
+        {
+          "label": "Cobrar os favores acumulados e investir em um legado duradouro",
+          "scoreDelta": {
+            "legado": 3,
+            "familia": 1
+          },
+          "log": "Os recursos do Mercado Cinzento financiaram sua nova vida — e garantiram proteção vitalícia."
+        },
+        {
+          "label": "Quitar o passado e cortar laços com o submundo",
+          "scoreDelta": {
+            "familia": 2,
+            "ordem": 1
+          },
+          "log": "Nenhuma dívida antiga restou para assombrar seus herdeiros."
+        }
+      ]
+    },
+    {
+      "id": "ep_react_promessa_arquivo",
+      "focus": "familia",
+      "priority": 74,
+      "title": "A Promessa Cumprida Antes do Chamado",
+      "when": {
+        "hasAnyFlag": [
+          "promessa_antes_do_lobby",
+          "leu_arquivo_lobby"
+        ]
+      },
+      "text": "Você sobreviveu à Guerra carregando a lembrança da promessa feita antes do chamado — e sabendo a verdade oculta nos arquivos do Experimento.",
+      "choices": [
+        {
+          "label": "💍 Cumprir a promessa e oficializar a união com quem esperou por você",
+          "when": {
+            "notMarried": true
+          },
+          "scoreDelta": {
+            "familia": 4
+          },
+          "marryPartner": "__TOP_BOND__",
+          "log": "A promessa feita antes do Lobby foi cumprida: vocês ergueram juntos uma nova história."
+        },
+        {
+          "label": "📖 Escrever a crônica verdadeira do Lobby para que nenhum sobrevivente seja apagado",
+          "scoreDelta": {
+            "legado": 3,
+            "fenda": 1
+          },
+          "log": "Seu relato tornou-se a memória viva dos sequestrados e jogadores que atravessaram a Guerra."
+        }
+      ]
+    }
+  ]
+}

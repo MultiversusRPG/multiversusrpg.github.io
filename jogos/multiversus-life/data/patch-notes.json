@@ -1,7 +1,16 @@
 {
-  "version": "Beta v2.10.28 — Botão e Gatilho do Epílogo Jogável Conectados ao app.js",
+  "version": "Beta v2.10.29 — Pacote 3.0-C: Coroa de Karsus, Epílogos das Quests Teia & Reativos",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.29",
+      "date": "16/12/2026",
+      "title": "Pacote 3.0-C: Coroa de Karsus, Epílogos das Quests Teia & Reativos",
+      "changes": [
+        "Criado data/epilogue-pack.json com 14 eventos especiais de Epílogo: lore canônica da Coroa de Karsus (dissipação das 4 Joias, as 3 Joias do Desejo com o Imperador no Trono de Ouro, fragmentos de Dumbledore e a escolha da Luz Verde entregando a Coroa a um NPC), além de desfechos jogáveis das 6 Quests Teia e das cadeias reativas.",
+        "Atualizado engine/epilogue.js para carregar data/epilogue-pack.json, avaliar condições declarativas (when), indicar eventos especiais por foco na UI e aceitar epílogos de futuros Pacotes Temáticos de Expansão via JSON."
+      ]
+    },
     {
       "id": "v2.10.28",
       "date": "16/12/2026",

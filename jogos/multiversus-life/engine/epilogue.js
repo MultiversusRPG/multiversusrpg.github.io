@@ -1,7 +1,7 @@
 // ============================================================================
-// MULTIVERSUS LIFE — ENGINE DE EPÍLOGO JOGÁVEL (v3.0 Base)
-// Pós-guerra jogável na Dimensão X: estado do mundo, vínculos, casamento,
-// filhos/herdeiros, reflexos de Quests Teia & EventDirector e finais dinâmicos.
+// MULTIVERSUS LIFE — ENGINE DE EPÍLOGO JOGÁVEL (v3.0-C)
+// Pós-guerra jogável na Dimensão X: Coroa de Karsus, Quests Teia, Eventos Reativos,
+// vínculos, casamento, filhos/herdeiros e suporte declarativo a Pacotes de Expansão.
 // ============================================================================
 (function () {
   window.MVLife = window.MVLife || {};
@@ -15,25 +15,58 @@
   ];
 
   const externalEvents = [];
+  let packLoaded = false;
+
+  function loadDefaultPack() {
+    if (packLoaded || typeof fetch !== "function") return;
+    packLoaded = true;
+    fetch("./data/epilogue-pack.json?v=2.10.29")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.events)) {
+          registerExternalEvents(data.events);
+        }
+      })
+      .catch(() => {});
+  }
+  loadDefaultPack();
 
   function pick(arr) {
     return arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
   }
 
   function hasFlag(state, flag) {
-    return Boolean(state?._flags?.[flag] || state?.eventDirector?.flags?.[flag]);
+    return Boolean(
+      state?._flags?.[flag] ||
+      state?.eventDirector?.flags?.[flag] ||
+      state?.epilogue?.flags?.[flag]
+    );
   }
 
-  function getCompletedQuests(state) {
-    const out = [];
-    const qs = state?.quests || state?.questState || {};
-    if (Array.isArray(qs.completed)) out.push(...qs.completed);
-    if (qs.states && typeof qs.states === "object") {
-      Object.entries(qs.states).forEach(([k, v]) => {
-        if (v === "done" || v === "completed" || v?.completed) out.push(k);
+  function getCompletedQuestsMap(state) {
+    const map = {};
+    const comp = state?.quests?.completed || state?.questState?.completed;
+    if (Array.isArray(comp)) {
+      comp.forEach((id) => { if (id) map[id] = { endingId: id, label: id }; });
+    } else if (comp && typeof comp === "object") {
+      Object.entries(comp).forEach(([k, v]) => { map[k] = v || {}; });
+    }
+    const states = state?.quests?.states || state?.questState?.states;
+    if (states && typeof states === "object") {
+      Object.entries(states).forEach(([k, v]) => {
+        if (v === "done" || v === "completed" || v?.completed) {
+          map[k] = map[k] || (typeof v === "object" ? v : { endingId: k, label: k });
+        }
       });
     }
-    return [...new Set(out)];
+    return map;
+  }
+
+  function getJewelsCount(state) {
+    const direct = Number(state?.jewelsOwned || state?.endgame?.jewels || 0);
+    const items = [...(state?.acquiredItems || []), ...(state?.items || []), ...(state?.fighter?.items || [])];
+    const fromItems = items.filter((it) => String(it?.id || "").startsWith("jewel_") || String(it?.universe || "").includes("Coroa de Karsus")).length;
+    return Math.max(direct, fromItems);
   }
 
   function canEnterEpilogue(state) {
@@ -53,32 +86,29 @@
   }
 
   function buildWorldSnapshot(state) {
-    const outcome = String(state.warOutcome || state.endingType || "sobrevivente").toLowerCase();
-    const jewels = Number(state.jewelsOwned || state.endgame?.jewels || 0);
+    const outcome = state.playerSurrenderedWar
+      ? "rendicao_tatica"
+      : String(state.warOutcome || state.endingType || "sobrevivente").toLowerCase();
+    const jewels = getJewelsCount(state);
     const bounty = Number(state.endgame?.bounty || 0);
-    const dragonRank = Number(state.endgame?.dragonPoints || state.dragonPoints || 0);
-    const quests = getCompletedQuests(state);
+    const dragonRank = Number(state.endgame?.dragonPts || state.endgame?.dragonPoints || state.dragonPoints || 0);
+    const qMap = getCompletedQuestsMap(state);
+    const quests = Object.keys(qMap);
     const notes = [];
 
     if (outcome.includes("conquistador") || jewels >= 4) {
-      notes.push("A Coroa de Karsus ecoa sob seu domínio; a Dimensão X observa cada passo seu.");
+      notes.push("A Coroa de Karsus convergiu em suas mãos — mas o Imperador ainda rege 3 Joias do Desejo no Trono de Ouro.");
     } else if (outcome.includes("campe") || outcome.includes("win") || outcome.includes("vitor")) {
-      notes.push("Sua vitória no Feast ecoou pelos distritos; facções disputam sua aliança.");
+      notes.push("Sua vitória no Feast ecoou pelos distritos enquanto as 4 Joias voltaram a se dissipar pela Dimensão X.");
     } else if (outcome.includes("rend") || outcome.includes("recu") || outcome.includes("surrender")) {
-      notes.push("Você recuou vivo da Guerra. Longe do holofote mortal, reconstruir sua vida agora é possível.");
+      notes.push("Você recuou vivo da Guerra. Longe do holofote mortal, reconstruir sua vida na Dimensão X agora é possível.");
     } else {
-      notes.push("A poeira da Guerra começa a baixar sobre a Dimensão X, abrindo um novo capítulo.");
+      notes.push("A poeira da Guerra baixa sobre a Dimensão X enquanto as Joias se dissipam e o Imperador vigia do Trono de Ouro.");
     }
 
     if (bounty >= 200000) notes.push("A CPJAUR mantém seu cartaz ativo nas fronteiras.");
     if (dragonRank >= 40) notes.push("A D.R.A.G.O.N. reconhece sua patente e oferece abrigo tático.");
-    if (quests.length) notes.push("Consequências das suas Quests Teia (" + quests.length + ") ainda moldam os setores.");
-    if (hasFlag(state, "apoio_dragon_lobby") || hasFlag(state, "entregou_carga_dragon")) {
-      notes.push("Contatos antigos da D.R.A.G.O.N. mantêm canais discretos abertos para você.");
-    }
-    if (hasFlag(state, "abriu_carga_cpjaur") || hasFlag(state, "rastro_carga_cpjaur")) {
-      notes.push("Corretores clandestinos sussurram sobre a carga da CPJAUR que passou por suas mãos.");
-    }
+    if (quests.length) notes.push("Consequências das suas Quests Teia (" + quests.length + ") moldam o pós-guerra.");
 
     return {
       outcome,
@@ -86,6 +116,7 @@
       bounty,
       dragonRank,
       quests,
+      questsMap: qMap,
       summary: notes.join(" ")
     };
   }
@@ -111,18 +142,41 @@
           married: false,
           children: []
         },
-        scores: {
-          familia: 0,
-          ordem: 0,
-          fenda: 0,
-          legado: 0
-        },
+        scores: { familia: 0, ordem: 0, fenda: 0, legado: 0 },
+        flags: {},
+        usedEventIds: [],
+        specialEndingOverride: null,
         history: [],
         currentEvent: null,
         finalEnding: null
       };
     }
+    state.epilogue.flags = state.epilogue.flags || {};
+    state.epilogue.usedEventIds = state.epilogue.usedEventIds || [];
     return state.epilogue;
+  }
+
+  function checkWhen(when, state) {
+    if (!when || typeof when !== "object") return true;
+    const ep = ensureState(state);
+    const qMap = getCompletedQuestsMap(state);
+    const jewels = getJewelsCount(state);
+
+    if (when.jewelsMin != null && jewels < when.jewelsMin) return false;
+    if (when.jewelsMax != null && jewels > when.jewelsMax) return false;
+    if (when.married === true && !ep.family.married) return false;
+    if (when.notMarried === true && ep.family.married) return false;
+    if (when.surrendered === true && !state.playerSurrenderedWar) return false;
+    if (when.wonWar === true && state.playerSurrenderedWar) return false;
+    if (when.hasQuest && !qMap[when.hasQuest]) return false;
+    if (when.hasQuestEnding) {
+      const matched = Object.values(qMap).some((v) => v?.endingId === when.hasQuestEnding);
+      if (!matched) return false;
+    }
+    if (Array.isArray(when.hasFlags) && when.hasFlags.some((f) => !hasFlag(state, f))) return false;
+    if (Array.isArray(when.hasAnyFlag) && !when.hasAnyFlag.some((f) => hasFlag(state, f))) return false;
+    if (Array.isArray(when.notFlags) && when.notFlags.some((f) => hasFlag(state, f))) return false;
+    return true;
   }
 
   function startEpilogue(state) {
@@ -141,6 +195,18 @@
     return { ok: true, epilogue: ep };
   }
 
+  function getEligibleSpecialEvents(state, focus) {
+    const ep = ensureState(state);
+    const used = new Set(ep.usedEventIds || []);
+    const all = [
+      ...externalEvents,
+      ...(Array.isArray(window.MVLife?._EPILOGUE_EVENTS) ? window.MVLife._EPILOGUE_EVENTS : [])
+    ];
+    return all
+      .filter((ev) => ev && !used.has(ev.id) && (!ev.focus || ev.focus === focus) && checkWhen(ev.when, state))
+      .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+  }
+
   function getBaseEvents(state, focus) {
     const ep = ensureState(state);
     const partnerName = ep.family.partner || pick(PARTNER_FALLBACKS);
@@ -154,24 +220,15 @@
           text: "Em um refúgio tranquilo da Dimensão X, você reencontra " + partnerName + ". Longe da contagem regressiva da Guerra, o silêncio entre vocês pede uma decisão.",
           choices: [
             {
-              label: "Pedir " + partnerName + " em casamento e construir um lar",
-              onSelect: (st) => {
-                st.epilogue.family.partner = partnerName;
-                st.epilogue.family.married = true;
-                st.epilogue.family.partnerAffinity = Math.min(10, (st.epilogue.family.partnerAffinity || 3) + 4);
-                st.epilogue.scores.familia += 3;
-                return "Vocês selaram votos simples sob o céu da Dimensão X. " + partnerName + " agora é seu cônjuge.";
-              }
+              label: "💍 Pedir " + partnerName + " em casamento e construir um lar",
+              scoreDelta: { familia: 3 },
+              marryPartner: partnerName,
+              log: "Vocês selaram votos simples sob o céu da Dimensão X. " + partnerName + " agora é seu cônjuge."
             },
             {
               label: "Manter uma parceria livre de viajantes e aliados",
-              onSelect: (st) => {
-                st.epilogue.family.partner = partnerName;
-                st.epilogue.family.partnerAffinity = Math.min(10, (st.epilogue.family.partnerAffinity || 2) + 2);
-                st.epilogue.scores.familia += 1;
-                st.epilogue.scores.legado += 1;
-                return "Vocês prometeram cuidar um do outro sem amarras fixas.";
-              }
+              scoreDelta: { familia: 1, legado: 1 },
+              log: "Vocês prometeram cuidar um do outro sem amarras fixas."
             }
           ]
         });
@@ -182,26 +239,16 @@
           text: "A vida ao lado de " + ep.family.partner + " trouxe paz rara após tantos ciclos de batalha. Vocês conversam sobre deixar uma nova geração na Dimensão X.",
           choices: [
             {
-              label: "Ter um filho e passar seus ensinamentos adiante",
-              onSelect: (st) => {
-                const used = new Set(st.epilogue.family.children.map((c) => c.name));
-                const name = CHILD_NAMES.find((n) => !used.has(n)) || ("Herdeiro " + (st.epilogue.family.children.length + 1));
-                st.epilogue.family.children.push({ name, trait: st.originId || "desperto" });
-                st.epilogue.scores.familia += 3;
-                st.epilogue.scores.legado += 1;
-                return "Nasceu " + name + ", carregando a centelha da sua linhagem na Dimensão X.";
-              }
+              label: "👶 Ter um filho e passar seus ensinamentos adiante",
+              scoreDelta: { familia: 3, legado: 1 },
+              addChild: { trait: state.originId || "desperto" },
+              log: "Uma nova vida nasceu, carregando a centelha da sua linhagem na Dimensão X."
             },
             {
-              label: "Adotar e treinar um órfão da Guerra como herdeiro",
-              onSelect: (st) => {
-                const used = new Set(st.epilogue.family.children.map((c) => c.name));
-                const name = CHILD_NAMES.find((n) => !used.has(n)) || ("Discípulo " + (st.epilogue.family.children.length + 1));
-                st.epilogue.family.children.push({ name, trait: "adotado" });
-                st.epilogue.scores.familia += 2;
-                st.epilogue.scores.ordem += 1;
-                return "Vocês acolheram " + name + ", transformando cicatrizes da Guerra em futuro.";
-              }
+              label: "🛡️ Adotar e treinar um órfão da Guerra como herdeiro",
+              scoreDelta: { familia: 2, ordem: 1 },
+              addChild: { trait: "adotado" },
+              log: "Vocês acolheram um jovem sobrevivente, transformando cicatrizes da Guerra em futuro."
             }
           ]
         });
@@ -216,18 +263,13 @@
         choices: [
           {
             label: "Apoiar a reconstrução e mediar a paz entre os distritos",
-            onSelect: (st) => {
-              st.epilogue.scores.ordem += 3;
-              return "Sua reputação ajudou a estabilizar rotas comerciais e reduzir abusos nos distritos.";
-            }
+            scoreDelta: { ordem: 3 },
+            log: "Sua reputação ajudou a estabilizar rotas comerciais e reduzir abusos nos distritos."
           },
           {
             label: "Consolidar sua própria rede independente de poder",
-            onSelect: (st) => {
-              st.epilogue.scores.ordem += 2;
-              st.epilogue.scores.legado += 1;
-              return "Sem jurar bandeira a ninguém, seu nome passou a valer mais que decretos oficiais.";
-            }
+            scoreDelta: { ordem: 2, legado: 1 },
+            log: "Sem jurar bandeira a ninguém, seu nome passou a valer mais que decretos oficiais."
           }
         ]
       });
@@ -237,24 +279,17 @@
       list.push({
         id: "ep_base_fenda_karsus",
         title: "Ecos da Coroa de Karsus",
-        text: ep.world.jewels >= 2
-          ? "As Joias que cruzaram seu caminho ainda vibram em ressonância com fissuras distantes da Dimensão X."
-          : "Mesmo sem todas as Joias, rumores sobre a Coroa de Karsus voltam a circular entre estudiosos da Fenda.",
+        text: "Mesmo com as Joias dissipadas pelo Multiverso, anomalias próximas à Fissura Principal e ao Vazio exigem vigilância constante.",
         choices: [
           {
             label: "Investigar as fissuras e selar anomalias perigosas",
-            onSelect: (st) => {
-              st.epilogue.scores.fenda += 3;
-              return "Você mapeou fendas instáveis e impediu um colapso silencioso nos arredores.";
-            }
+            scoreDelta: { fenda: 3 },
+            log: "Você mapeou fendas instáveis e impediu um colapso silencioso nos arredores."
           },
           {
             label: "Registrar os segredos da Coroa para a próxima era",
-            onSelect: (st) => {
-              st.epilogue.scores.fenda += 2;
-              st.epilogue.scores.legado += 1;
-              return "Seus manuscritos sobre a Coroa de Karsus se tornaram referência oculta.";
-            }
+            scoreDelta: { fenda: 2, legado: 1 },
+            log: "Seus manuscritos sobre a Coroa de Karsus se tornaram referência oculta."
           }
         ]
       });
@@ -268,39 +303,31 @@
         choices: [
           {
             label: "Fundar uma escola discreta para novos despertos",
-            onSelect: (st) => {
-              st.epilogue.scores.legado += 3;
-              return "Jovens de vários setores passaram a treinar sob seus princípios.";
-            }
+            scoreDelta: { legado: 3 },
+            log: "Jovens de vários setores passaram a treinar sob seus princípios."
           },
           {
             label: "Desaparecer do mapa e viver em paz anônima",
-            onSelect: (st) => {
-              st.epilogue.scores.legado += 2;
-              st.epilogue.scores.familia += 1;
-              return "Você deixou as armas de lado e conquistou o luxo raro do anonimato.";
-            }
+            scoreDelta: { legado: 2, familia: 1 },
+            log: "Você deixou as armas de lado e conquistou o luxo raro do anonimato."
           }
         ]
       });
     }
 
-    // Mescla eventos externos (futuro JSON da 3.0) filtrados por foco e condições
-    const extPool = [
-      ...externalEvents,
-      ...(Array.isArray(window.MVLife?._EPILOGUE_EVENTS) ? window.MVLife._EPILOGUE_EVENTS : [])
-    ].filter((ev) => (!ev.focus || ev.focus === focus));
-
-    return [...extPool, ...list];
+    return list;
   }
 
   function chooseFocus(state, focus) {
     const ep = ensureState(state);
     if (!ep.active || ep.done) return null;
-    const pool = getBaseEvents(state, focus);
-    const chosen = pick(pool);
-    ep.currentEvent = chosen;
-    return chosen;
+    const specials = getEligibleSpecialEvents(state, focus);
+    const chosen = specials.length ? specials[0] : pick(getBaseEvents(state, focus));
+    if (chosen) {
+      const validChoices = (chosen.choices || []).filter((ch) => checkWhen(ch.when, state));
+      ep.currentEvent = { ...chosen, choices: validChoices.length ? validChoices : chosen.choices };
+    }
+    return ep.currentEvent;
   }
 
   function applyChoice(state, choiceIndex) {
@@ -309,9 +336,47 @@
     if (!ev || !ev.choices || !ev.choices[choiceIndex]) return null;
     const ch = ev.choices[choiceIndex];
     let log = ch.log || "Você tomou sua decisão neste capítulo.";
+
+    if (ev.id && !ep.usedEventIds.includes(ev.id)) ep.usedEventIds.push(ev.id);
+
+    if (ch.scoreDelta && typeof ch.scoreDelta === "object") {
+      Object.entries(ch.scoreDelta).forEach(([k, v]) => {
+        ep.scores[k] = (ep.scores[k] || 0) + Number(v || 0);
+      });
+    }
+
+    if (Array.isArray(ch.setFlags)) {
+      ch.setFlags.forEach((f) => {
+        ep.flags[f] = true;
+        state._flags = state._flags || {};
+        state._flags[f] = true;
+      });
+    }
+
+    if (ch.marryPartner) {
+      let partnerName = ch.marryPartner;
+      if (partnerName === "__KIDNAPPED__") partnerName = state.kidnappedAlly?.name || ep.family.partner || pick(PARTNER_FALLBACKS);
+      if (partnerName === "__TOP_BOND__") partnerName = ep.family.partner || pick(PARTNER_FALLBACKS);
+      ep.family.partner = partnerName;
+      ep.family.married = true;
+      ep.family.partnerAffinity = Math.min(10, (ep.family.partnerAffinity || 4) + 4);
+    }
+
+    if (ch.addChild) {
+      const used = new Set(ep.family.children.map((c) => c.name));
+      const name = CHILD_NAMES.find((n) => !used.has(n)) || ("Herdeiro " + (ep.family.children.length + 1));
+      ep.family.children.push({ name, trait: ch.addChild.trait || state.originId || "desperto" });
+      log = log + " (Herdeiro: " + name + ")";
+    }
+
+    if (ch.specialEnding && ch.specialEnding.title) {
+      ep.specialEndingOverride = ch.specialEnding;
+    }
+
     if (typeof ch.onSelect === "function") {
       log = ch.onSelect(state) || log;
     }
+
     ep.history.push({ chapter: ep.chapter, title: ev.title, choice: ch.label, log });
     ep.currentEvent = null;
     ep.chapter += 1;
@@ -329,17 +394,23 @@
 
     const s = ep.scores;
     let title = "Sobrevivente da Dimensão X";
-    let desc = "Você atravessou a Guerra e escreveu seu próprio caminho após o fim do ciclo.";
+    let desc = "Você atravessou a Guerra e escreveu seu próprio caminho após a dissipação das Joias.";
 
-    if (ep.world.jewels >= 4 || ep.world.outcome.includes("conquistador")) {
+    if (ep.specialEndingOverride) {
+      title = ep.specialEndingOverride.title;
+      desc = ep.specialEndingOverride.desc;
+    } else if (ep.world.jewels >= 4 || ep.world.outcome.includes("conquistador")) {
       title = "Soberano da Coroa de Karsus";
-      desc = "Com a Coroa de Karsus e a sobrevivência absoluta, seu nome redefiniu as leis da Dimensão X.";
+      desc = "Com a Coroa de Karsus e a sobrevivência absoluta, seu nome redefiniu as leis da Dimensão X diante do Trono de Ouro.";
     } else if (ep.family.married && ep.family.children.length > 0 && s.familia >= s.ordem && s.familia >= s.fenda) {
       title = "Patriarca / Matriarca de Uma Nova Era";
       desc = "Ao lado de " + ep.family.partner + " e de " + ep.family.children.map((c) => c.name).join(", ") + ", você provou que sobreviver vale mais do que qualquer glória sangrenta.";
+    } else if (ep.family.married && s.familia >= 4) {
+      title = "Refúgio Além da Guerra";
+      desc = "Você e " + ep.family.partner + " construíram um lar sólido na Dimensão X, longe das ambições do Imperador.";
     } else if (s.fenda >= s.ordem && s.fenda >= s.legado && s.fenda >= 3) {
       title = "Guardião das Fendas";
-      desc = "Você dedicou seus anos pós-guerra a decifrar a Coroa de Karsus e proteger a realidade de novos colapsos.";
+      desc = "Você dedicou seus anos pós-guerra a decifrar a Coroa de Karsus, os fragmentos de Dumbledore e as fissuras da realidade.";
     } else if (s.ordem >= s.legado && s.ordem >= 3) {
       title = "Arquiteto da Nova Ordem";
       desc = "Entre a D.R.A.G.O.N., a CPJAUR e os distritos livres, sua influência moldou a política da Dimensão X.";
@@ -353,7 +424,8 @@
       desc,
       family: ep.family,
       worldSummary: ep.world.summary,
-      chaptersPlayed: ep.history.length
+      chaptersPlayed: ep.history.length,
+      questsCompleted: ep.world.quests
     };
 
     state.finalEndingTitle = title;
@@ -362,10 +434,16 @@
   }
 
   function registerExternalEvents(arr) {
-    if (Array.isArray(arr)) externalEvents.push(...arr);
+    if (!Array.isArray(arr)) return;
+    const existing = new Set(externalEvents.map((e) => e.id));
+    arr.forEach((ev) => {
+      if (ev && ev.id && !existing.has(ev.id)) {
+        externalEvents.push(ev);
+        existing.add(ev.id);
+      }
+    });
   }
 
-  // UI auto-contida para jogar o Epílogo diretamente sobre a tela do jogo
   function openUI(state, onFinish) {
     if (typeof document === "undefined") return;
     const ep = ensureState(state);
@@ -375,7 +453,7 @@
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "mv-epilogue-modal";
-      modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(8,10,18,0.92);color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;";
+      modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(8,10,18,0.92);color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;overflow:auto;";
       document.body.appendChild(modal);
     }
 
@@ -384,15 +462,19 @@
         const kids = ep.family.children.length
           ? ep.family.children.map((c) => c.name + " (" + c.trait + ")").join(", ")
           : "Nenhum";
+        const questHtml = window.MVLife?.Quests?.buildQuestEpiloguesHtml
+          ? window.MVLife.Quests.buildQuestEpiloguesHtml(state)
+          : "";
         modal.innerHTML =
-          '<div style="max-width:640px;width:100%;background:#131829;border:1px solid #3b4a7a;border-radius:14px;padding:22px;">' +
+          '<div style="max-width:680px;width:100%;max-height:90vh;overflow:auto;background:#131829;border:1px solid #3b4a7a;border-radius:14px;padding:22px;">' +
           '<div style="font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:1px;">Final Canônico da Run</div>' +
           '<h2 style="margin:6px 0 10px;color:#fcd34d;">✨ ' + ep.finalEnding.title + '</h2>' +
           '<p style="line-height:1.5;margin-bottom:14px;">' + ep.finalEnding.desc + '</p>' +
-          '<div style="background:#0d111f;padding:12px;border-radius:10px;font-size:13px;margin-bottom:16px;">' +
+          '<div style="background:#0d111f;padding:12px;border-radius:10px;font-size:13px;margin-bottom:14px;">' +
           '<div><strong>Estado do Mundo:</strong> ' + ep.world.summary + '</div>' +
           '<div style="margin-top:6px;"><strong>Cônjuge:</strong> ' + (ep.family.married ? ep.family.partner : "Solteiro(a)") + ' | <strong>Filhos/Herdeiros:</strong> ' + kids + '</div>' +
           '</div>' +
+          (questHtml ? '<div style="margin-bottom:14px;">' + questHtml + '</div>' : '') +
           '<button id="mv-ep-close" style="width:100%;padding:10px 14px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer;">Encerrar Run e Salvar Legado</button>' +
           '</div>';
         modal.querySelector("#mv-ep-close").onclick = () => {
@@ -426,16 +508,20 @@
       }
 
       const lastLog = ep.history.length ? ep.history[ep.history.length - 1].log : ep.world.summary;
+      const badge = (f) => {
+        const n = getEligibleSpecialEvents(state, f).length;
+        return n > 0 ? ' <span style="font-size:11px;color:#fcd34d;">(✨ ' + n + ')</span>' : '';
+      };
       modal.innerHTML =
         '<div style="max-width:640px;width:100%;background:#131829;border:1px solid #3b4a7a;border-radius:14px;padding:22px;">' +
         '<div style="font-size:12px;opacity:.75;">Epílogo na Dimensão X • Capítulo ' + ep.chapter + '/' + ep.maxChapters + '</div>' +
         '<h2 style="margin:6px 0 10px;color:#fcd34d;">🌅 Vida Após a Guerra</h2>' +
         '<p style="line-height:1.5;background:#0d111f;padding:12px;border-radius:10px;font-size:14px;">' + lastLog + '</p>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">' +
-        '<button data-focus="familia" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">❤️ Vínculos & Família</button>' +
-        '<button data-focus="ordem" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">⚖️ Ordem & Poder</button>' +
-        '<button data-focus="fenda" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">🌀 Mistérios da Fenda</button>' +
-        '<button data-focus="legado" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">🏛️ Legado & Descanso</button>' +
+        '<button data-focus="familia" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">❤️ Vínculos & Família' + badge("familia") + '</button>' +
+        '<button data-focus="ordem" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">⚖️ Ordem & Poder' + badge("ordem") + '</button>' +
+        '<button data-focus="fenda" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">🌀 Coroa & Fenda' + badge("fenda") + '</button>' +
+        '<button data-focus="legado" style="padding:12px;border:1px solid #475569;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">🏛️ Legado & Descanso' + badge("legado") + '</button>' +
         '</div>' +
         '<button id="mv-ep-finish-now" style="margin-top:12px;width:100%;padding:8px;border:0;border-radius:8px;background:transparent;color:#94a3b8;cursor:pointer;font-size:12px;">Concluir Epílogo agora</button>' +
         '</div>';
@@ -454,7 +540,6 @@
 
     render();
   }
-
 
   function syncEpilogueButton(state, onAfterFinish) {
     if (typeof document === "undefined") return;
@@ -508,6 +593,7 @@
     applyChoice,
     finalizeEpilogue,
     registerExternalEvents,
+    getEligibleSpecialEvents,
     openUI,
     syncEpilogueButton
   };
