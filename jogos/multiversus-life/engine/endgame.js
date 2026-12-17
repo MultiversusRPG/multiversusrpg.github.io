@@ -125,7 +125,9 @@ window.MVLife.Endgame = (() => {
       ],
       item: { id: "it_jewel_eternity", title: "Joia da Eternidade (Tempo)", name: "Joia da Eternidade (Tempo)", icon: "⏳", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 22, nx: 36, def: 12,
-        desc: "1/4 Joias Multiversais: controla o fluxo temporal (+22 PG, +36 NX, +12 Def)."
+        desc: "1/4 Joias Multiversais: controla o fluxo temporal (+22 PG, +36 NX, +12 Def).",
+        rpText: "Fragmento primordial do Tempo, capaz de dobrar o fluxo de um dia inteiro no Lobby.",
+        effectText: "⏳ Ação Livre (Dia/Noite, 1x/dia): +1 Turno Extra sem avançar o período. 💚 Passiva: +33% de regeneração de HP e Nexus ao descansar."
       }
     },
     { id: "jewel_matter", title: "Joia da Matéria (Destino)", name: "Joia da Matéria (Destino)",
@@ -140,7 +142,9 @@ window.MVLife.Endgame = (() => {
       ],
       item: { id: "it_jewel_matter", title: "Joia da Matéria (Destino)", name: "Joia da Matéria (Destino)", icon: "🪨", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 20, hp: 48, def: 16,
-        desc: "1/4 Joias Multiversais: molda a matéria física (+20 PG, +48 HP, +16 Def)."
+        desc: "1/4 Joias Multiversais: molda a matéria física (+20 PG, +48 HP, +16 Def).",
+        rpText: "Fragmento primordial do Destino e da Matéria, forjando defesas e poder do nada.",
+        effectText: "🏰 Ação Livre (Lobby): ergue Fortaleza Instantânea (Nível 4). 🪨 Ação Bônus (Combate): Forjar Poder (buff de PG/▲ todo turno)."
       }
     },
     { id: "jewel_energy", title: "Joia da Energia (Hōgyoku / A Raiz)", name: "Joia da Energia (Hōgyoku / A Raiz)",
@@ -155,7 +159,9 @@ window.MVLife.Endgame = (() => {
       ],
       item: { id: "it_jewel_energy", title: "Joia da Energia (Hōgyoku)", name: "Joia da Energia (Hōgyoku)", icon: "🟣", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 26, nx: 48, pierce: 0.18,
-        desc: "1/4 Joias Multiversais: essência de energia infinita (+26 PG, +48 NX, +18% Perfuração)."
+        desc: "1/4 Joias Multiversais: essência de energia infinita (+26 PG, +48 NX, +18% Perfuração).",
+        rpText: "Fragmento primordial da Energia (Hōgyoku), uma das 4 chaves da Coroa de Karsus.",
+        effectText: "⚡ Passiva: -50% de custo de Energia Nexus em habilidades ativas. 🌀 Lobby: libera Teleporte Livre para qualquer área aberta do mapa."
       }
     },
     { id: "jewel_reality", title: "Joia da Realidade (Desejo)", name: "Joia da Realidade (Desejo)",
@@ -170,7 +176,9 @@ window.MVLife.Endgame = (() => {
       ],
       item: { id: "it_jewel_reality", title: "Joia da Realidade (Desejo)", name: "Joia da Realidade (Desejo)", icon: "🌟", rarity: "MV",
         universe: "Coroa de Karsus • Joia", pg: 24, hp: 30, nx: 30, pierce: 0.15,
-        desc: "1/4 Joias Multiversais: altera o tecido da realidade (+24 PG, +30 HP, +30 NX, +15% Perfuração)."
+        desc: "1/4 Joias Multiversais: altera o tecido da realidade (+24 PG, +30 HP, +30 NX, +15% Perfuração).",
+        rpText: "Fragmento primordial do Desejo, capaz de reescrever o terreno e quebrar posturas.",
+        effectText: "🌍 Ação Livre (Dia): Trocar Área (substitui permanentemente a zona atual por outra). 🌟 Ação Bônus (Combate): Mudança de Realidade (debuff ▼ no rival)."
       }
     }
   ];
@@ -1121,9 +1129,20 @@ window.MVLife.Endgame = (() => {
   api.getNexusCostMult = getNexusCostMult;
   api.canFreeTeleportWithEnergyJewel = canFreeTeleportWithEnergyJewel;
   api.getEternityRegenMult = getEternityRegenMult;
-  api.useEternityExtraTurn = useEternityExtraTurn;
-  api.useMatterInstantBase = useMatterInstantBase;
+
+  function _notifyJewelFreeAction(state, res, tag) {
+    if (!res) return res;
+    if (res.ok && state && Array.isArray(state.chronicle)) {
+      state.chronicle.unshift({ text: "💎 " + res.msg, chips: [tag || "Ação Livre • Joia"] });
+    }
+    try { window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok)); } catch (_) {}
+    try { if (res.ok) window.MVLife?._renderRun?.(); } catch (_) {}
+    return res;
+  }
+
+  api.useEternityExtraTurn = (st) => _notifyJewelFreeAction(st, useEternityExtraTurn(st), '⏳ Joia da Eternidade');
+  api.useMatterInstantBase = (st) => _notifyJewelFreeAction(st, useMatterInstantBase(st), '🪨 Joia da Matéria');
   api.useMatterCombatForge = useMatterCombatForge;
   api.useRealityShift = useRealityShift;
-  api.useRealitySwapArea = useRealitySwapArea;
+  api.useRealitySwapArea = (st, cat) => _notifyJewelFreeAction(st, useRealitySwapArea(st, cat), '🌟 Joia da Realidade');
 })();

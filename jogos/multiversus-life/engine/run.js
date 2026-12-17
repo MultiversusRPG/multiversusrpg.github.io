@@ -2384,7 +2384,7 @@ window.MVLife.Run = (() => {
     state.activeCombat = null;
     pushChron(state, `🏳️ [Rendição] Você abaixou sua guarda diante de ${c.rivalRef?.name || "seu rival"} para sobreviver à Guerra do Lobby.`, ["Rendição"]);
     if (window.MVLife?.Quests?.startPlayableEpilogue) {
-      window.MVLife.Quests.startPlayableEpilogue(state, "");
+      if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) { window.MVLife.Epilogue.startEpilogue(state); } else { window.MVLife.Quests.startPlayableEpilogue(state, ""); }
     } else {
       state.phase = "ended";
     }
@@ -2401,7 +2401,7 @@ window.MVLife.Run = (() => {
     };
     pushChron(state, msgs[wishAct] || msgs.fulfill, ["Clímax do Desejo"]);
     if (window.MVLife?.Quests?.startPlayableEpilogue) {
-      window.MVLife.Quests.startPlayableEpilogue(state, "");
+      if (window.MVLife?.Epilogue?.canEnterEpilogue?.(state)) { window.MVLife.Epilogue.startEpilogue(state); } else { window.MVLife.Quests.startPlayableEpilogue(state, ""); }
     } else {
       state.phase = "ended";
     }

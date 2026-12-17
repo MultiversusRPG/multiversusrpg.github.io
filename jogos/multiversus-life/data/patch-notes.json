@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.10.29 — Pacote 3.0-C: Coroa de Karsus, Epílogos das Quests Teia & Reativos",
+  "version": "Beta v2.10.30 — Unificação do Epílogo v3 + Visual, Combate e Feedback das 4 Joias",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.30",
+      "date": "16/12/2026",
+      "title": "Unificação do Epílogo v3 + Visual, Combate e Feedback das 4 Joias",
+      "changes": [
+        "Unificado o fluxo de Epílogo: rendição no Feast, vitória e botão de Epílogo agora abrem diretamente a Engine de Epílogo v3 (epilogueV3 + epilogue-pack.json), sem conflito com o epílogo antigo de 3 atos.",
+        "Atualizado o visual das 4 Joias no Arsenal com rpText e effectText detalhando cada mecânica.",
+        "Adicionados os botões de Ação Livre em Combate para a Joia da Matéria (Forjar Poder) e Joia do Desejo/Realidade (Mudança de Realidade).",
+        "Adicionado feedback imediato (toast + crônica + re-render automático) ao usar ações livres das Joias no Dia/Noite."
+      ]
+    },
     {
       "id": "v2.10.29",
       "date": "16/12/2026",

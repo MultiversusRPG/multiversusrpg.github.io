@@ -20,7 +20,7 @@
   function loadDefaultPack() {
     if (packLoaded || typeof fetch !== "function") return;
     packLoaded = true;
-    fetch("./data/epilogue-pack.json?v=2.10.29")
+    fetch("./data/epilogue-pack.json?v=2.10.30")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data && Array.isArray(data.events)) {
@@ -39,7 +39,7 @@
     return Boolean(
       state?._flags?.[flag] ||
       state?.eventDirector?.flags?.[flag] ||
-      state?.epilogue?.flags?.[flag]
+      state?.epilogueV3?.flags?.[flag]
     );
   }
 
@@ -71,7 +71,7 @@
 
   function canEnterEpilogue(state) {
     if (!state || typeof state !== "object") return false;
-    if (state.epilogue?.done) return false;
+    if (state.epilogueV3?.done) return false;
     if (state.playerSurrenderedWar) return true;
     const outcome = String(state.warOutcome || state.endingType || state.result || "").toLowerCase();
     const died = Boolean(
@@ -128,9 +128,9 @@
   }
 
   function ensureState(state) {
-    if (!state.epilogue) {
+    if (!state.epilogueV3) {
       const top = getTopBond(state);
-      state.epilogue = {
+      state.epilogueV3 = {
         active: false,
         done: false,
         chapter: 1,
@@ -151,9 +151,9 @@
         finalEnding: null
       };
     }
-    state.epilogue.flags = state.epilogue.flags || {};
-    state.epilogue.usedEventIds = state.epilogue.usedEventIds || [];
-    return state.epilogue;
+    state.epilogueV3.flags = state.epilogueV3.flags || {};
+    state.epilogueV3.usedEventIds = state.epilogueV3.usedEventIds || [];
+    return state.epilogueV3;
   }
 
   function checkWhen(when, state) {
@@ -544,14 +544,14 @@
   function syncEpilogueButton(state, onAfterFinish) {
     if (typeof document === "undefined") return;
     let bar = document.getElementById("mv-epilogue-banner");
-    const isEnded = state && (state.phase === "ended" || state.phase === "epilogue");
+    const isEnded = state && (state.phase === "ended" || state.phase === "epilogue" || state.phase === "epilogue_playable");
     if (!isEnded) {
       if (bar) bar.remove();
       return;
     }
 
     const canPlay = canEnterEpilogue(state);
-    const done = Boolean(state.epilogue?.done && state.epilogue?.finalEnding);
+    const done = Boolean(state.epilogueV3?.done && state.epilogueV3?.finalEnding);
     if (!canPlay && !done) {
       if (bar) bar.remove();
       return;
@@ -566,7 +566,7 @@
 
     if (done) {
       bar.innerHTML =
-        '<div style="font-size:13px;"><strong style="color:#fcd34d;">✨ Final Canônico:</strong> ' + state.epilogue.finalEnding.title + '</div>' +
+        '<div style="font-size:13px;"><strong style="color:#fcd34d;">✨ Final Canônico:</strong> ' + state.epilogueV3.finalEnding.title + '</div>' +
         '<button id="mv-ep-reopen" style="padding:7px 12px;border:0;border-radius:8px;background:#334155;color:#fff;font-weight:600;cursor:pointer;font-size:12px;">Ver Resumo</button>';
       bar.querySelector("#mv-ep-reopen").onclick = () => openUI(state, onAfterFinish);
     } else {
@@ -584,6 +584,23 @@
     }
   }
 
+
+  function showToast(msg, ok = true) {
+    if (typeof document === "undefined" || !msg) return;
+    let wrap = document.getElementById("mv-live-toast-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "mv-live-toast-wrap";
+      wrap.style.cssText = "position:fixed;top:18px;right:18px;z-index:10050;display:flex;flex-direction:column;gap:8px;max-width:360px;pointer-events:none;font-family:system-ui,sans-serif;";
+      document.body.appendChild(wrap);
+    }
+    const el = document.createElement("div");
+    el.style.cssText = "background:" + (ok ? "#111827" : "#2a1215") + ";color:#f8fafc;border:1px solid " + (ok ? "#f59e0b" : "#ef4444") + ";border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.55);";
+    el.innerHTML = (ok ? "✨ " : "⚠️ ") + String(msg);
+    wrap.appendChild(el);
+    setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; setTimeout(() => el.remove(), 320); }, 3600);
+  }
+
   window.MVLife.Epilogue = {
     canEnterEpilogue,
     buildWorldSnapshot,
@@ -595,6 +612,7 @@
     registerExternalEvents,
     getEligibleSpecialEvents,
     openUI,
-    syncEpilogueButton
+    syncEpilogueButton,
+    showToast
   };
 })();

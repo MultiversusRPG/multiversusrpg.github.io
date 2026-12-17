@@ -778,6 +778,7 @@
       }, 32);
     }
 
+    window.MVLife._renderRun = () => { try { renderRun(); } catch (_) {} };
     window.MVLife?.Epilogue?.syncEpilogueButton?.(state, () => { try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {} });
     if (isNewMessage && !state.pendingEvent && (state.phase === "adventure_day" || state.phase === "adventure_night")) {
       const featured = document.getElementById("run-featured");
@@ -1856,6 +1857,26 @@ ${RUN.classId ? `<div class="skill-list-item">
                       <span class="cb-act-desc">${owned ? def.desc : "Aprenda " + def.name + " treinando Técnicas de Memória nos ciclos."}</span>
                     </button>`;
                   }).join("")}
+                  ${(() => {
+                    const EG = window.MVLife?.Endgame;
+                    if (!EG?.hasJewel) return "";
+                    let html = "";
+                    if (EG.hasJewel(RUN, "jewel_matter") || EG.hasJewel(p, "jewel_matter")) {
+                      const disM = Boolean(c.usedMatterForgeTurn === c.turn);
+                      html += `<button type="button" class="cb-act-btn" data-jewel-combat="jewel_matter_forge" style="border-color:#f59e0b;" ${disM ? "disabled" : ""}>
+                        <div class="cb-act-top"><strong>🪨 Forjar Poder (Joia da Matéria)</strong><span class="cb-tag cost">${disM ? "Usada nesta rodada" : "Ação Livre • 0 Mana"}</span></div>
+                        <span class="cb-act-desc">Forja poder puro em combate (+PG / +▲ nesta rodada) sem gastar seu turno.</span>
+                      </button>`;
+                    }
+                    if (EG.hasJewel(RUN, "jewel_reality") || EG.hasJewel(p, "jewel_reality")) {
+                      const disR = Boolean(c.usedRealityShiftTurn === c.turn);
+                      html += `<button type="button" class="cb-act-btn" data-jewel-combat="jewel_reality_shift" style="border-color:#c084fc;" ${disR ? "disabled" : ""}>
+                        <div class="cb-act-top"><strong>🌟 Mudança de Realidade (Joia do Desejo)</strong><span class="cb-tag cost">${disR ? "Usada nesta rodada" : "Ação Livre • 0 Mana"}</span></div>
+                        <span class="cb-act-desc">Dobra a realidade ao redor do alvo, aplicando debuff ▼ no inimigo nesta rodada.</span>
+                      </button>`;
+                    }
+                    return html;
+                  })()}
                 </div>
                 </div>
               </div>
@@ -1991,7 +2012,22 @@ ${RUN.classId ? `<div class="skill-list-item">
       mainActionHtml = window.MVLife.PvE.buildPveCombatHtml(RUN);
     } else if (RUN.phase === "wish_climax" && window.MVLife?.Intel) {
       mainActionHtml = window.MVLife.Intel.buildDramaticWishSceneHtml(RUN);
-    } else if (RUN.phase === "epilogue_playable" && window.MVLife?.Quests) {
+    } else if ((RUN.phase === "epilogue" || RUN.phase === "epilogue_playable") && window.MVLife?.Epilogue) {
+      mainActionHtml = `
+        <div class="side-card" style="border:1px solid #f59e0b;background:#0f172a;padding:18px;border-radius:12px;">
+          <div style="font-size:12px;color:#fcd34d;text-transform:uppercase;letter-spacing:1px;">🌅 Epílogo Jogável v3.0 • Dimensão X</div>
+          <h3 style="margin:8px 0;color:#f8fafc;">Sua História Após a Guerra</h3>
+          <p style="color:#cbd5e1;font-size:14px;line-height:1.5;margin-bottom:14px;">${(RUN.epilogueV3?.world?.summary || window.MVLife.Epilogue.buildWorldSnapshot(RUN).summary)}</p>
+          <button type="button" id="btn-play-epilogue" class="btn btn-gold" style="width:100%;padding:12px;font-weight:700;">✨ Abrir Epílogo Jogável na Dimensão X</button>
+        </div>
+      `;
+      setTimeout(() => {
+        if (!document.getElementById("mv-epilogue-modal") && !RUN.epilogueV3?.done && !RUN._epV3AutoOpened) {
+          RUN._epV3AutoOpened = true;
+          window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); renderRun(); } catch (_) {} });
+        }
+      }, 60);
+    } else if (false && window.MVLife?.Quests) {
       const epD = window.MVLife.Quests.buildEpilogueStepData(RUN);
       mainActionHtml = `
         <div class="side-card" style="border-color:var(--gold);background:linear-gradient(155deg, rgba(16,24,48,0.96), rgba(5,9,20,0.98));">
@@ -2950,8 +2986,12 @@ ${RUN.classId ? `<div class="skill-list-item">
 
   // data-ep-choice-wired
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#btn-play-epilogue") && RUN && window.MVLife?.Quests) {
-      window.MVLife.Quests.startPlayableEpilogue(RUN, "");
+    if (e.target.closest("#btn-play-epilogue") && RUN) {
+      if (window.MVLife?.Epilogue?.canEnterEpilogue?.(RUN)) {
+        window.MVLife.Epilogue.openUI(RUN, () => { try { window.MVLife?.Run?.saveRun?.(RUN); renderRun(); } catch (_) {} });
+        return;
+      }
+      if (window.MVLife?.Quests) window.MVLife.Quests.startPlayableEpilogue(RUN, "");
       window.MVLife.Run.saveRun(RUN);
       renderRunStage();
       return;
@@ -3768,4 +3808,31 @@ ${RUN.classId ? `<div class="skill-list-item">
 // Listener desacoplado do SystemEffects (v2.10.5)
 window.addEventListener("mv:system-effect-applied", () => {
   try { if (typeof renderRunStage === "function") renderRunStage(); } catch (_) {}
+});
+
+
+document.addEventListener("click", (e) => {
+  const jcBtn = e.target.closest("[data-jewel-combat]");
+  if (!jcBtn || typeof RUN === "undefined" || !RUN?.activeCombat) return;
+  const actId = jcBtn.dataset.jewelCombat;
+  const c = RUN.activeCombat;
+  const EG = window.MVLife?.Endgame;
+  if (!EG) return;
+  // Garante que combat.player enxergue as joias do RUN
+  if (c.player && Array.isArray(RUN.acquiredItems)) {
+    c.player.items = c.player.items || RUN.acquiredItems;
+  }
+  let res = null;
+  if (actId === "jewel_matter_forge") {
+    res = EG.useMatterCombatForge(c);
+    if (res?.ok) c.usedMatterForgeTurn = c.turn;
+  } else if (actId === "jewel_reality_shift") {
+    res = EG.useRealityShift(c);
+    if (res?.ok) c.usedRealityShiftTurn = c.turn;
+  }
+  if (res) {
+    window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
+    if (res.ok && Array.isArray(c.log)) c.log.push("💎 " + res.msg);
+    try { renderRun(); } catch (_) {}
+  }
 });
