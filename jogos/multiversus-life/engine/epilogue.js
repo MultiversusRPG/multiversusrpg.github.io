@@ -260,10 +260,10 @@
       .filter((ev) => ev && !used.has(ev.id) && checkWhen(ev.when, state))
       .map((ev) => {
         const sameFocus = !ev.focus || !focus || ev.focus === focus;
-        const tag = ev.focus && focus && ev.focus !== focus ? ` [${String(ev.focus).toUpperCase()}]` : "";
+        const tag = ev.focus && focus && ev.focus !== focus ? " [" + String(ev.focus).toUpperCase() + "]" : "";
         return {
           ...ev,
-          title: tag && !String(ev.title || "").includes(tag.trim()) ? `${ev.title || ev.id}${tag}` : ev.title,
+          title: tag && !String(ev.title || "").includes(tag.trim()) ? (ev.title || ev.id) + tag : ev.title,
           _rankScore: (Number(ev.priority) || 0) + (sameFocus ? 50 : 0)
         };
       })
