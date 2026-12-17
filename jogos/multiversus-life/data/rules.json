@@ -127,7 +127,7 @@
       "id": "humano",
       "name": "Humano",
       "ageRate": 1,
-      "passive": "Adaptação Rápida (+1 Coord, +1 Sent, +1 Mente, +16 HP, +10% PG)",
+      "passive": "Adaptação & Engenhosidade (+4 Uni/ciclo, +12% treino Exp/Ami, +15% Info no Lobby, +1▲ abaixo de 40% HP)",
       "mods": {
         "coordenacao": 1,
         "sentidos": 1,
@@ -136,59 +136,124 @@
         "hpFlat": 16,
         "pgPct": 0.1
       },
-      "restrictedUnlock": []
+      "restrictedUnlock": [],
+      "effectText": "✨ +4 Uni/ciclo, +12% treino de Experiência/Amizade, +15% Info no Lobby e +1▲ em combate abaixo de 40% HP.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 4,
+          "focusBonus": {
+            "experiencia": 0.12,
+            "amizade": 0.12
+          }
+        },
+        "war": {
+          "infoGainBonus": 0.15
+        },
+        "combat": {
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
     },
     {
       "id": "mago",
       "name": "Mago",
       "ageRate": 0.85,
-      "passive": "Circuitos Arcanos (+12 HP, +18 Nexus Máx, +2 Mente, +2 Poder, +15% PG)",
+      "passive": "Circuitos Arcanos de Eltoriel (+22 NX, +15% treino Arc, -2 NX no custo das ativas, +5 NX ao Defender)",
       "mods": {
         "mente": 2,
         "poder": 2,
         "hpFlat": 12,
-        "nexusFlat": 18,
-        "pgPct": 0.15
+        "nexusFlat": 22,
+        "pgPct": 0.14
       },
       "restrictedUnlock": [
         "eltoriel"
-      ]
+      ],
+      "effectText": "✨ +15% treino de Arcanismo, -2 NX no custo das habilidades ativas e +5 NX ao Defender em combate.",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.15
+          }
+        },
+        "combat": {
+          "costFlatDelta": -2,
+          "nxOnDefend": 5
+        }
+      }
     },
     {
       "id": "monstro",
       "name": "Monstro",
       "ageRate": 0.7,
-      "passive": "Vigor Predatório (+20 HP Máximo, +1 Corpo, +1 Poder, +8% PG)",
+      "passive": "Vigor Predatório (+28 HP, -20% dano em ciclos, +15% Atl, +25% regen no Lobby, +4 Def e +12% PG vs <45% HP)",
       "mods": {
-        "corpo": 1,
+        "corpo": 2,
         "poder": 1,
-        "hpFlat": 20,
-        "pgPct": 0.08
+        "hpFlat": 28,
+        "pgPct": 0.12
       },
       "restrictedUnlock": [
         "continente_negro",
         "fissuras"
-      ]
+      ],
+      "effectText": "✨ -20% dano em eventos, +15% treino de Atletismo, +25% regen no Lobby, +4 Def e +12% PG contra alvos abaixo de 45% HP.",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.2,
+          "focusBonus": {
+            "atletismo": 0.15
+          }
+        },
+        "war": {
+          "regenMult": 1.25
+        },
+        "combat": {
+          "defFlat": 4,
+          "dmgVsLowHp": {
+            "threshold": 0.45,
+            "pgPct": 0.12
+          }
+        }
+      }
     },
     {
       "id": "divindade",
       "name": "Divindade",
       "ageRate": 0.45,
-      "passive": "Centelha Superior (+1 Poder, +1 Corpo, +1 Mente, +1 Comando, +16 HP, +12% PG)",
+      "passive": "Centelha Superior (+15% treino Vontade, -10% Exposição noturna, +6% PG e +3 Def fixa em combate)",
       "mods": {
         "poder": 1,
         "corpo": 1,
         "mente": 1,
         "comando": 1,
         "hpFlat": 16,
-        "nexusFlat": 12,
+        "nexusFlat": 14,
         "pgPct": 0.12
       },
       "restrictedUnlock": [
         "eltoriel",
         "grecia",
         "fissuras"
-      ]
+      ],
+      "effectText": "✨ +15% treino de Vontade, -10% Exposição noturna, +6% PG e +3 Def fixa em combate.",
+      "hooks": {
+        "life": {
+          "focusBonus": {
+            "vontade": 0.15
+          }
+        },
+        "war": {
+          "nightExposureMod": -0.1
+        },
+        "combat": {
+          "pgPct": 0.06,
+          "defFlat": 3
+        }
+      }
     }
   ],
   "classes": [

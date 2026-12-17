@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.10.32 — Expansão #1: Crônicas da Dimensão X (Arcos do RPG, Cotidiano & Epílogos)",
+  "version": "Beta v2.10.33 — GM Arsenal Unificado + Passivas & Campanhas Exclusivas das 4 Origens",
   "updatedAt": "2026-12-16",
   "patches": [
+    {
+      "id": "v2.10.33",
+      "date": "16/12/2026",
+      "title": "GM Arsenal Unificado + Passivas & Campanhas Exclusivas das 4 Origens",
+      "changes": [
+        "Atualizada a aba de Arsenal do GM Inspector para 'Arsenal (Unificado)', mesclando automaticamente todos os itens, ativas e passivas de arsenal-final.json.",
+        "Reformuladas as passivas base das 4 Origens (Humano, Mago, Monstro e Divindade) em rules.json com hooks reais conectados ao SystemEffects (vida, guerra e combate).",
+        "Adicionadas 4 Campanhas Exclusivas de Origem (12 eventos reativos em eventos-final.json) e 8 Finais Exclusivos de Origem em epilogue-pack.json."
+      ]
+    },
     {
       "id": "v2.10.32",
       "date": "16/12/2026",

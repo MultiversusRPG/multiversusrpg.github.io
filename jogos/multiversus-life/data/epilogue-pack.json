@@ -858,6 +858,302 @@
           "log": "A maior vitória foi não precisar mais provar nada para ninguém."
         }
       ]
+    },
+    {
+      "id": "ep_ori_hum_auge",
+      "focus": "legado",
+      "priority": 86,
+      "title": "[Humano] O Auge da Vontade Mortal",
+      "when": {
+        "hasAnyFlag": [
+          "ori_hum_vontade_pura",
+          "ori_hum_campeao",
+          "ori_hum_estrategista"
+        ]
+      },
+      "text": "Sem sangue divino, sem garras abissais e sem torres arcanas: sua sobrevivência na Guerra virou o maior símbolo de esperança para os humanos comuns da Dimensão X.",
+      "choices": [
+        {
+          "label": "Fundar a Academia dos Sem-Dons para treinar humanos comuns",
+          "scoreDelta": {
+            "legado": 4,
+            "ordem": 2
+          },
+          "specialEnding": {
+            "id": "ori_hum_ending_puro",
+            "title": "O Auge da Humanidade",
+            "desc": "Você provou diante de deuses, magos e monstros que disciplina, coragem e engenhosidade humana bastam para sobreviver ao Lobby e mudar a Dimensão X."
+          },
+          "log": "Gerações de humanos comuns passaram a treinar sob a sua bandeira."
+        },
+        {
+          "label": "Viver uma vida simples e livre — provando que ser humano já basta",
+          "scoreDelta": {
+            "familia": 3,
+            "legado": 2
+          },
+          "log": "Você deixou os holofotes e conquistou a paz que tantos imortais invejam."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_hum_tech",
+      "focus": "ordem",
+      "priority": 85,
+      "title": "[Humano] Além da Carne Mortal",
+      "when": {
+        "hasFlags": [
+          "ori_hum_cibernetico"
+        ]
+      },
+      "text": "Os implantes do Projeto Realitas sobreviveram à Guerra e evoluíram junto com você. Engenheiros da Cidade do Progresso e da D.R.A.G.O.N. disputam seu conhecimento.",
+      "choices": [
+        {
+          "label": "Liderar uma nova era de tecnologia humana acessível contra a CPJAUR",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "ori_hum_ending_tech",
+            "title": "Arquiteto do Futuro Humano",
+            "desc": "Unindo mente humana e tecnologia de ponta, você nivelou o campo de batalha da Dimensão X e tirou o monopólio bélico das mãos da CPJAUR."
+          },
+          "log": "Suas invenções transformaram o equilíbrio de poder nos distritos humanos."
+        },
+        {
+          "label": "Desativar os módulos de guerra e usar a engenharia para curar civis",
+          "scoreDelta": {
+            "familia": 2,
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "O que nasceu como arma clandestina virou esperança médica em dezenas de cidades."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_mag_arquimago",
+      "focus": "fenda",
+      "priority": 86,
+      "title": "[Mago] O Novo Conselho de Eltoriel",
+      "when": {
+        "hasAnyFlag": [
+          "ori_mag_arquimago",
+          "ori_mag_arquimago_livre",
+          "ori_mag_conselho"
+        ]
+      },
+      "text": "As torres flutuantes de Eltoriel ecoam seu nome após a Guerra. O antigo conselho, abalado pelas fissuras, oferece a você a cadeira principal para redefinir o estudo da magia.",
+      "choices": [
+        {
+          "label": "Assumir como Arquimago Reformador e abrir os arquivos selados com responsabilidade",
+          "scoreDelta": {
+            "fenda": 3,
+            "ordem": 3
+          },
+          "specialEnding": {
+            "id": "ori_mag_ending_arquimago",
+            "title": "Arquimago da Nova Era",
+            "desc": "Guiando Eltoriel além das velhas disputas e dos segredos quebrados de Dumbledore, você inaugurou uma era de magia livre e segura na Dimensão X."
+          },
+          "log": "Sob sua liderança, Eltoriel voltou a ser farol de sabedoria em vez de torre fechada."
+        },
+        {
+          "label": "Recusar o título político e dedicar-se apenas à pesquisa das Fendas",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 1
+          },
+          "log": "Você seguiu como pesquisador livre, respeitado por cada mago do continente."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_mag_herege",
+      "focus": "fenda",
+      "priority": 85,
+      "title": "[Mago] O Grimório do Herege",
+      "when": {
+        "hasAnyFlag": [
+          "ori_mag_herege",
+          "ori_mag_rebelde",
+          "ori_mag_selo_roto"
+        ]
+      },
+      "text": "Os feitiços proibidos que você dominou antes do Lobby continuam vibrando em seus circuitos. Aprendizes clandestinos atravessam continentes em busca do seu grimório.",
+      "choices": [
+        {
+          "label": "Escrever seu próprio tratado proibido e treinar magos fora do alcance da Torre",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "ori_mag_ending_herege",
+            "title": "O Herege das Fendas",
+            "desc": "Livre das correntes de Eltoriel e da CPJAUR, você decifrou leis arcanas que nem os Arquimagos antigos ousavam pronunciar."
+          },
+          "log": "Seu grimório tornou-se a relíquia mais procurada do submundo arcano."
+        },
+        {
+          "label": "Selar seus feitiços mais perigosos para proteger quem vive ao seu redor",
+          "scoreDelta": {
+            "familia": 2,
+            "fenda": 2
+          },
+          "log": "Você provou que o verdadeiro domínio arcano está em saber quando não conjurar."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_mon_soberano",
+      "focus": "ordem",
+      "priority": 86,
+      "title": "[Monstro] Trono do Continente Selvagem",
+      "when": {
+        "hasAnyFlag": [
+          "ori_mon_soberano",
+          "ori_mon_alcateia",
+          "ori_mon_predador"
+        ]
+      },
+      "text": "Após derrotar a Besta Alfa e sobreviver à Guerra, nenhuma criatura do Continente Negro ousa desafiar seu rugido — e nenhuma cidade ousa invadir suas fronteiras.",
+      "choices": [
+        {
+          "label": "Consolidar um santuário soberano onde monstros e exilados vivam sob sua lei",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "ori_mon_ending_rei",
+            "title": "Rei do Continente Selvagem",
+            "desc": "Você transformou feras caçadas em uma nação respeitada e temida. Sob seu domínio, nenhuma caçada da CPJAUR volta a cruzar o Continente Negro impune."
+          },
+          "log": "As fronteiras selvagens agora têm um soberano que ninguém ousa provocar."
+        },
+        {
+          "label": "Impor uma trégua fria com as cidades humanas em troca de paz absoluta",
+          "scoreDelta": {
+            "ordem": 3,
+            "familia": 2
+          },
+          "log": "O medo deu lugar ao respeito mútuo — e as guerras de fronteira cessaram."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_mon_ponte",
+      "focus": "familia",
+      "priority": 86,
+      "title": "[Monstro] A Fera que Quebrou o Estigma",
+      "when": {
+        "hasAnyFlag": [
+          "ori_mon_ponte",
+          "ori_mon_controle",
+          "ori_mon_solitario"
+        ]
+      },
+      "text": "Os vilarejos que um dia te receberam com lanças agora deixam as portas abertas quando você passa. Sua escolha de proteger inocentes mudou a forma como a região enxerga sua espécie.",
+      "choices": [
+        {
+          "label": "Ficar como guardião das fronteiras e construir seu próprio lar entre eles",
+          "scoreDelta": {
+            "familia": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "ori_mon_ending_ponte",
+            "title": "A Fera de Coração Humano",
+            "desc": "Você provou que a forma do corpo não define a alma. Entre humanos e criaturas, tornou-se a ponte viva que encerrou gerações de ódio."
+          },
+          "log": "Crianças crescem ouvindo histórias sobre o monstro que salvou o vale."
+        },
+        {
+          "label": "Viajar pela Dimensão X abrindo caminhos seguros para outros monstros pacíficos",
+          "scoreDelta": {
+            "familia": 2,
+            "ordem": 2,
+            "legado": 2
+          },
+          "log": "Onde você passa, o medo encolhe e novas alianças nascem."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_div_panteao",
+      "focus": "fenda",
+      "priority": 86,
+      "title": "[Divindade] O Novo Trono Celeste",
+      "when": {
+        "hasAnyFlag": [
+          "ori_div_panteao",
+          "ori_div_culto",
+          "ori_div_desafiou"
+        ]
+      },
+      "text": "Depois de derrubar o Arauto dos Velhos Deuses e sobreviver ao Lobby, sua Centelha brilha como um farol sobre a Dimensão X. Fiéis e entidades observam qual lei você vai instaurar.",
+      "choices": [
+        {
+          "label": "Erguer um Novo Panteão livre da tirania dos deuses antigos e do Imperador",
+          "scoreDelta": {
+            "fenda": 4,
+            "ordem": 2
+          },
+          "specialEnding": {
+            "id": "ori_div_ending_trono",
+            "title": "Soberano do Novo Panteão",
+            "desc": "Sua Centelha reescreveu a hierarquia celeste da Dimensão X. Sem se curvar aos Velhos Deuses nem ao Trono de Ouro, você inaugurou uma nova era divina."
+          },
+          "log": "Novos templos se acenderam sob o céu — desta vez, sob votos de proteção e liberdade."
+        },
+        {
+          "label": "Partilhar fragmentos da sua bênção com mortais merecedores e observar de longe",
+          "scoreDelta": {
+            "fenda": 2,
+            "legado": 3
+          },
+          "log": "Você se tornou a centelha silenciosa que inclina o destino quando o mundo mais precisa."
+        }
+      ]
+    },
+    {
+      "id": "ep_ori_div_mortal",
+      "focus": "familia",
+      "priority": 86,
+      "title": "[Divindade] O Deus que Caminhou na Terra",
+      "when": {
+        "hasAnyFlag": [
+          "ori_div_mortal",
+          "ori_div_humilde",
+          "ori_div_protetor"
+        ]
+      },
+      "text": "Mesmo carregando uma Centelha imortal, você escolheu recusar tronos e ficar no nível das ruas, das risadas e das cicatrizes de quem realmente vive na Dimensão X.",
+      "choices": [
+        {
+          "label": "Velar por quem você ama como um igual — eternidade nenhuma vale a solidão do céu",
+          "scoreDelta": {
+            "familia": 4,
+            "legado": 2
+          },
+          "specialEnding": {
+            "id": "ori_div_ending_terra",
+            "title": "O Deus que Escolheu a Terra",
+            "desc": "Você trocou altares frios pelo calor de uma casa simples na Dimensão X, provando que a maior divindade é aquela que sabe amar como mortal."
+          },
+          "log": "Nenhum deus antigo jamais entendeu por que você sorria tanto em uma vida tão simples."
+        },
+        {
+          "label": "Atuar anonimamente salvando vilarejos esquecidos como o 'Viajante Sem Altar'",
+          "scoreDelta": {
+            "familia": 2,
+            "legado": 3
+          },
+          "log": "Sempre que um milagre discreto acontece sem explicação, os moradores sabem quem passou por ali."
+        }
+      ]
     }
   ]
 }

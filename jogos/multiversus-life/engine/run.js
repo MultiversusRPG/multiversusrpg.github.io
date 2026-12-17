@@ -570,6 +570,7 @@ window.MVLife.Run = (() => {
       name: name || "Viajante",
       avatarUrl: (avatarUrl || "").trim(),
       originId: ori.id,
+      originBasePassive: ori.hooks ? { id: 'ori_base_' + ori.id, name: ori.name, hooks: ori.hooks } : null,
       classId: null,
       acquiredPassives: [],
       acquiredActives: [],

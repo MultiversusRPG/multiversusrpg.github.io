@@ -2462,6 +2462,893 @@
           "log": "Você ajudou no que pôde sem comprometer sua preparação para o Lobby."
         }
       ]
+    },
+    {
+      "id": "ev_ori_hum_1",
+      "category": "origin",
+      "title": "[Humano] Sem Sangue Divino, Sem Desculpas",
+      "npcName": "Veterano Sem Dons",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "humano"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "ori_hum_fim"
+        ]
+      },
+      "text": "Em um beco de treino em {LOCAL}, um veterano sem magia nem linhagem te observa: 'Neste mundo cheio de monstros e deuses, humanos só sobrevivem de dois jeitos: levando o próprio corpo ao impossível ou dobrando a tecnologia a seu favor. Qual vai ser o seu?'",
+      "choices": [
+        {
+          "label": "Escolher a disciplina pura — provar que a vontade humana não precisa de muletas",
+          "effects": {
+            "atletismo": 6,
+            "vontade": 6
+          },
+          "temp": {
+            "justica": 1,
+            "compaixao": 1
+          },
+          "setFlags": [
+            "ori_hum_caminho_puro"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_hum_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Você recusou atalhos e treinou até os nós dos dedos sangrarem."
+        },
+        {
+          "label": "Apostar na engenhosidade — estudar engenharia tática e implantes da Cidade do Progresso",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 8
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "ori_hum_caminho_tech"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_hum_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Se não nasceu com asas ou magia, você mesmo vai construir o que precisa."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_hum_2",
+      "category": "continuation",
+      "title": "[Humano] Projeto Realitas",
+      "npcName": "Engenheiro Clandestino",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "humano"
+        ],
+        "hasAnyFlag": [
+          "ori_hum_caminho_puro",
+          "ori_hum_caminho_tech"
+        ],
+        "notFlags": [
+          "ori_hum_fim"
+        ]
+      },
+      "text": "Seu ritmo de evolução chamou atenção: um laboratório ligado a dissidentes da CPJAUR oferece um protótipo do 'Projeto Realitas' — um acelerador neural capaz de igualar reflexos humanos aos de um semideus, mas com risco real de fritar sua saúde.",
+      "choices": [
+        {
+          "label": "Aceitar o implante experimental e suportar a cirurgia clandestina (-10 Saúde)",
+          "effects": {
+            "atletismo": 7,
+            "experiencia": 6,
+            "saude": -10
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "ori_hum_cibernetico"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_hum_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "A dor foi brutal (-10 Saúde), mas o mundo inteiro agora parece se mover em câmera lenta diante dos seus olhos."
+        },
+        {
+          "label": "Recusar o protótipo e quebrar o próprio limite sem perder sua humanidade",
+          "effects": {
+            "vontade": 8,
+            "amizade": 5
+          },
+          "temp": {
+            "compaixao": 1,
+            "justica": 2
+          },
+          "setFlags": [
+            "ori_hum_vontade_pura"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_hum_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Você recusou virar máquina — sua força continua sendo 100% sua."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_hum_3",
+      "category": "continuation",
+      "title": "[Humano] A Prova do Homem Comum",
+      "npcName": "Campeão Arrogante",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "humano"
+        ],
+        "hasAnyFlag": [
+          "ori_hum_cibernetico",
+          "ori_hum_vontade_pura"
+        ],
+        "notFlags": [
+          "ori_hum_fim"
+        ]
+      },
+      "text": "Na arena pública de {LOCAL}, um nobre de sangue superior zomba dos humanos comuns diante de uma multidão: 'Gente como vocês só serve para carregar suprimentos no Lobby!' Ele aponta a arma diretamente para você.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar o desafio na frente de todos e provar o valor de um Humano!",
+          "questCombat": {
+            "enemy": {
+              "name": "Campeão de Sangue Superior",
+              "icon": "🛡️",
+              "hp": 185,
+              "pg": 56,
+              "def": 11,
+              "xp": 115,
+              "uni": 26,
+              "skills": [
+                {
+                  "name": "Desprezo da Elite",
+                  "mult": 1.38,
+                  "aoe": false,
+                  "log": "Um golpe arrogante tenta esmagar sua guarda!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "vontade": 8,
+                "atletismo": 6,
+                "unidades": 18
+              },
+              "temp": {
+                "justica": 2
+              },
+              "setFlags": [
+                "ori_hum_campeao",
+                "ori_hum_fim"
+              ],
+              "log": "A multidão de humanos comuns foi ao delírio! Você derrubou a arrogância dele sem precisar de sangue divino."
+            }
+          },
+          "log": "Você dá um passo à frente sob os gritos da plateia — duelo pela honra humana!"
+        },
+        {
+          "label": "Desmontar o discurso dele com frieza tática e expor suas fraquezas sem cair na provocação",
+          "effects": {
+            "experiencia": 7,
+            "amizade": 6,
+            "vontade": 5
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_hum_estrategista",
+            "ori_hum_fim"
+          ],
+          "log": "Você humilhou o provocador com palavras e leitura fria, conquistando a admiração de todo o distrito."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mag_1",
+      "category": "origin",
+      "title": "[Mago] O Grimório Selado de Eltoriel",
+      "npcName": "Arquivista Arcano",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "mago"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "ori_mag_fim"
+        ]
+      },
+      "text": "Seus circuitos arcanos entram em ressonância súbita perto de um cofre antigo da era de Dumbledore em {LOCAL}. Há um grimório lacrado que a cúpula de Eltoriel proibiu há décadas por sobrecarregar a mana de quem o lê.",
+      "choices": [
+        {
+          "label": "Romper o selo e absorver os diagramas proibidos (-6 Saúde)",
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 5,
+            "saude": -6
+          },
+          "temp": {
+            "obsessao": 2,
+            "ambicao": 1
+          },
+          "setFlags": [
+            "ori_mag_selo_roto"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mag_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Runas queimaram sua visão (-6 Saúde), mas seus circuitos se expandiram além do padrão da academia."
+        },
+        {
+          "label": "Estudar apenas a estrutura externa do selo com rigor acadêmico",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 6
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_mag_ortodoxo"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mag_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Você dominou a matemática do selamento sem corromper sua própria mana."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mag_2",
+      "category": "continuation",
+      "title": "[Mago] O Tribunal dos Arquimagos",
+      "npcName": "Inquisidor de Eltoriel",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "mago"
+        ],
+        "hasAnyFlag": [
+          "ori_mag_selo_roto",
+          "ori_mag_ortodoxo"
+        ],
+        "notFlags": [
+          "ori_mag_fim"
+        ]
+      },
+      "text": "A assinatura anômala dos seus circuitos atraiu o Conselho de Eltoriel. Um Inquisidor aparece com um decreto: ou você entrega sua pesquisa e jura obediência à Torre, ou será marcado como Herege Arcano.",
+      "choices": [
+        {
+          "label": "Negociar um assento no Conselho e propor uma reforma do ensino arcano",
+          "effects": {
+            "arcanismo": 6,
+            "amizade": 6,
+            "unidades": 10
+          },
+          "temp": {
+            "justica": 2
+          },
+          "setFlags": [
+            "ori_mag_conselho"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mag_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "O Conselho aceitou ouvir suas teses — mas exige uma demonstração prática de domínio."
+        },
+        {
+          "label": "Rasgar o decreto — nenhum conselho vai colocar coleira na sua magia",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 6
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "ori_mag_rebelde"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mag_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Você virou alvo da Inquisição Arcana, livre para levar seus feitiços ao extremo."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mag_3",
+      "category": "continuation",
+      "title": "[Mago] A Prova do Constructo Inquisidor",
+      "npcName": "Golem da Torre",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "mago"
+        ],
+        "hasAnyFlag": [
+          "ori_mag_conselho",
+          "ori_mag_rebelde"
+        ],
+        "notFlags": [
+          "ori_mag_fim"
+        ]
+      },
+      "text": "Para selar seu destino como Mago, a Torre libera um Constructo Inquisidor alimentado por Cristais Nexus puros. Só quem dobrar ou destruir o núcleo dele conquista respeito absoluto no mundo arcano.",
+      "choices": [
+        {
+          "label": "⚔️ Sobrecarregar o Constructo Inquisidor em duelo mágico real!",
+          "questCombat": {
+            "enemy": {
+              "name": "Constructo Inquisidor de Eltoriel",
+              "icon": "🔮",
+              "hp": 190,
+              "pg": 58,
+              "def": 12,
+              "xp": 120,
+              "uni": 26,
+              "skills": [
+                {
+                  "name": "Descarga Antimagia",
+                  "mult": 1.4,
+                  "aoe": false,
+                  "log": "Um pulso azul tenta silenciar seus circuitos!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 8,
+                "vontade": 6,
+                "unidades": 18
+              },
+              "setFlags": [
+                "ori_mag_arquimago_livre",
+                "ori_mag_fim"
+              ],
+              "log": "O núcleo do Constructo rachou diante da sua magia! Seu nome agora ecoa entre os maiores magos da geração."
+            }
+          },
+          "log": "Os círculos rúnicos se acendem no chão — duelo contra o Constructo Inquisidor!"
+        },
+        {
+          "label": "Reescrever as runas de comando do Golem em silêncio (Teste Arcanismo)",
+          "statCheck": {
+            "stat": "arcanismo",
+            "target": 54,
+            "onFail": {
+              "effects": {
+                "arcanismo": 5,
+                "saude": -10
+              },
+              "setFlags": [
+                "ori_mag_herege",
+                "ori_mag_fim"
+              ],
+              "log": "O contra-feitiço explodiu (-10 Saúde), mas você escapou levando os segredos do núcleo."
+            }
+          },
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 6
+          },
+          "setFlags": [
+            "ori_mag_arquimago",
+            "ori_mag_fim"
+          ],
+          "log": "Com um único gesto, o Golem se ajoelhou diante da sua autoridade arcana!"
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mon_1",
+      "category": "origin",
+      "title": "[Monstro] O Medo nos Olhos Humanos",
+      "npcName": "Milícia Assustada",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "monstro"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "ori_mon_fim"
+        ]
+      },
+      "text": "Ao atravessar um vilarejo perto de {LOCAL}, sua presença monstruosa dispara o alarme. Moradores te cercam com lanças e rifles trêmulos — você não atacou ninguém, mas para eles a sua forma já é sentença.",
+      "choices": [
+        {
+          "label": "Conter o instinto, abaixar as garras e provar que você não é uma fera irracional",
+          "effects": {
+            "vontade": 7,
+            "amizade": 6,
+            "saude": -4
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_mon_controle"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mon_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Uma pedra te atingiu o ombro (-4 Saúde), mas você não revidou — e uma criança foi a primeira a baixar a arma."
+        },
+        {
+          "label": "Soltar sua aura predatória total e fazê-los recuar em terror absoluto",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 5
+          },
+          "temp": {
+            "ambicao": 2,
+            "obsessao": 1
+          },
+          "setFlags": [
+            "ori_mon_predador"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mon_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Ninguém ousou disparar. Eles abriram caminho tremendo — mas a fama da sua fera se espalhou."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mon_2",
+      "category": "continuation",
+      "title": "[Monstro] O Chamado do Continente Selvagem",
+      "npcName": "Emissário da Alcateia",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "monstro"
+        ],
+        "hasAnyFlag": [
+          "ori_mon_controle",
+          "ori_mon_predador"
+        ],
+        "notFlags": [
+          "ori_mon_fim"
+        ]
+      },
+      "text": "Sob a lua cheia, criaturas exiladas do Continente Negro te procuram: 'As cidades nunca vão nos aceitar. Junte-se à Alcateia, tome o território pela força e mostre quem está no topo da cadeia alimentar!'",
+      "choices": [
+        {
+          "label": "Aceitar o chamado para liderar os monstros e exigir respeito pela força",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 6
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "ori_mon_alcateia"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mon_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "A Alcateia uivou em aprovação — mas o Alfa atual exige sangue antes de ceder o comando."
+        },
+        {
+          "label": "Recusar a guerra contra inocentes e trilhar seu próprio caminho entre dois mundos",
+          "effects": {
+            "vontade": 7,
+            "amizade": 6
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_mon_solitario"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_mon_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "O emissário cuspiu no chão e avisou que o Alfa virá caçar traidores da própria espécie."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_mon_3",
+      "category": "continuation",
+      "title": "[Monstro] O Duelo pelo Sangue Alfa",
+      "npcName": "Besta Alfa do Continente",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "monstro"
+        ],
+        "hasAnyFlag": [
+          "ori_mon_alcateia",
+          "ori_mon_solitario"
+        ],
+        "notFlags": [
+          "ori_mon_fim"
+        ]
+      },
+      "text": "O Alfa ancestral das feras bloqueia sua passagem com um rugido que racha o solo. Seja para governar os monstros ou para proteger quem nunca te julgou, só um de vocês sairá de pé!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar a Besta Alfa e reivindicar a supremacia das feras!",
+          "questCombat": {
+            "enemy": {
+              "name": "Besta Alfa do Continente",
+              "icon": "🐺",
+              "hp": 205,
+              "pg": 59,
+              "def": 11,
+              "xp": 125,
+              "uni": 25,
+              "skills": [
+                {
+                  "name": "Dilaceração Primordial",
+                  "mult": 1.42,
+                  "aoe": false,
+                  "log": "Garras colossais rasgam a terra diante de você!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "atletismo": 8,
+                "vontade": 6,
+                "unidades": 16
+              },
+              "setFlags": [
+                "ori_mon_soberano",
+                "ori_mon_fim"
+              ],
+              "log": "A Besta Alfa se curvou derrotada! Seu sangue despertou o auge do vigor predatório."
+            }
+          },
+          "log": "Instinto puro contra instinto puro — duelo contra a Besta Alfa!"
+        },
+        {
+          "label": "⚔️ Derrubar o Alfa para encerrar os ataques contra vilarejos humanos!",
+          "questCombat": {
+            "enemy": {
+              "name": "Besta Alfa do Continente",
+              "icon": "🐺",
+              "hp": 205,
+              "pg": 59,
+              "def": 11,
+              "xp": 125,
+              "uni": 25,
+              "skills": [
+                {
+                  "name": "Fúria Territorial",
+                  "mult": 1.4,
+                  "aoe": false,
+                  "log": "O Alfa avança cego de raiva!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "vontade": 8,
+                "amizade": 6,
+                "unidades": 16
+              },
+              "temp": {
+                "compaixao": 2,
+                "justica": 2
+              },
+              "setFlags": [
+                "ori_mon_ponte",
+                "ori_mon_fim"
+              ],
+              "log": "Você salvou a fronteira! Humanos e criaturas passaram a pronunciar seu nome com respeito, não terror."
+            }
+          },
+          "log": "Você se coloca entre o Alfa e o vilarejo — combate decisivo!"
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_div_1",
+      "category": "origin",
+      "title": "[Divindade] Os Primeiros Fiéis",
+      "npcName": "Peregrinos de {LOCAL}",
+      "weight": 22,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "divindade"
+        ],
+        "cycleMin": 2,
+        "cycleMax": 12,
+        "notFlags": [
+          "ori_div_fim"
+        ]
+      },
+      "text": "Sua presença divina não passa despercebida em {LOCAL}. Um grupo de moradores feridos se ajoelha diante de você com velas acesas, pedindo uma bênção e oferecendo erguer um pequeno santuário em seu nome.",
+      "choices": [
+        {
+          "label": "Aceitar a devoção e canalizar a fé deles para fortalecer sua Centelha",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 6,
+            "unidades": 10
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "ori_div_culto"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_div_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "A oração dos fiéis aqueceu sua essência divina — mas atraiu olhares antigos lá de cima."
+        },
+        {
+          "label": "Erguê-los do chão e recusar altares — você quer caminhar ao lado deles, não acima",
+          "effects": {
+            "amizade": 7,
+            "vontade": 6
+          },
+          "temp": {
+            "compaixao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_div_humilde"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_div_2",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 4
+          },
+          "log": "Eles se levantaram emocionados — um deus que recusa coroas é mais raro do que qualquer milagre."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_div_2",
+      "category": "continuation",
+      "title": "[Divindade] O Decreto dos Velhos Deuses",
+      "npcName": "Arauto do Panteão Antigo",
+      "weight": 26,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "divindade"
+        ],
+        "hasAnyFlag": [
+          "ori_div_culto",
+          "ori_div_humilde"
+        ],
+        "notFlags": [
+          "ori_div_fim"
+        ]
+      },
+      "text": "O céu escurece em pleno dia. Um Arauto dos panteões antigos desce em chamas douradas: 'Nenhuma centelha menor pode reivindicar domínio na Dimensão X sem jurar vassalagem aos Velhos Deuses. Ajoelhe-se ou seja apagado.'",
+      "choices": [
+        {
+          "label": "Desafiar abertamente a arrogância dos Velhos Deuses — seu destino é seu",
+          "effects": {
+            "vontade": 8,
+            "arcanismo": 5
+          },
+          "temp": {
+            "ambicao": 2,
+            "justica": 1
+          },
+          "setFlags": [
+            "ori_div_desafiou"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_div_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Trovões responderam à sua blasfêmia. O Julgamento Celeste foi marcado."
+        },
+        {
+          "label": "Proteger os mortais ao redor enquanto prepara um contra-ritual silencioso",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 6,
+            "vontade": 4
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "setFlags": [
+            "ori_div_protetor"
+          ],
+          "scheduleNext": {
+            "eventId": "ev_ori_div_3",
+            "phase": "life",
+            "delayMin": 2,
+            "delayMax": 3
+          },
+          "log": "Você manteve o bairro inteiro seguro enquanto estudava a brecha na armadura do Arauto."
+        }
+      ]
+    },
+    {
+      "id": "ev_ori_div_3",
+      "category": "continuation",
+      "title": "[Divindade] Julgamento Celeste",
+      "npcName": "Arauto do Panteão Antigo",
+      "weight": 28,
+      "oncePerRun": true,
+      "continuationOnly": true,
+      "when": {
+        "phase": "life",
+        "origins": [
+          "divindade"
+        ],
+        "hasAnyFlag": [
+          "ori_div_desafiou",
+          "ori_div_protetor"
+        ],
+        "notFlags": [
+          "ori_div_fim"
+        ]
+      },
+      "text": "A lança dourada do Arauto rasga as nuvens acima de {LOCAL}. É o momento que define que tipo de divindade você será na Dimensão X!",
+      "choices": [
+        {
+          "label": "⚔️ Derrubar o Arauto e reivindicar seu próprio Trono Celeste!",
+          "questCombat": {
+            "enemy": {
+              "name": "Arauto do Panteão Antigo",
+              "icon": "⚡",
+              "hp": 205,
+              "pg": 60,
+              "def": 12,
+              "xp": 130,
+              "uni": 28,
+              "skills": [
+                {
+                  "name": "Lança do Decreto",
+                  "mult": 1.44,
+                  "aoe": true,
+                  "log": "Um raio divino cai sobre todo o campo!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "arcanismo": 8,
+                "vontade": 7,
+                "unidades": 20
+              },
+              "setFlags": [
+                "ori_div_panteao",
+                "ori_div_fim"
+              ],
+              "log": "O Arauto caiu de joelhos! Sua Centelha não responde mais a nenhum deus antigo."
+            }
+          },
+          "log": "Luz contra luz — o Julgamento Celeste começa!"
+        },
+        {
+          "label": "⚔️ Quebrar a lança do Arauto e renunciar à tirania divina para viver entre mortais!",
+          "questCombat": {
+            "enemy": {
+              "name": "Arauto do Panteão Antigo",
+              "icon": "⚡",
+              "hp": 205,
+              "pg": 60,
+              "def": 12,
+              "xp": 130,
+              "uni": 28,
+              "skills": [
+                {
+                  "name": "Expurgo da Centelha",
+                  "mult": 1.4,
+                  "aoe": false,
+                  "log": "O Arauto tenta extinguir sua aura!"
+                }
+              ]
+            },
+            "onWin": {
+              "effects": {
+                "amizade": 8,
+                "vontade": 7,
+                "unidades": 18
+              },
+              "temp": {
+                "compaixao": 3
+              },
+              "setFlags": [
+                "ori_div_mortal",
+                "ori_div_fim"
+              ],
+              "log": "Você venceu sem esmagar ninguém — provando que verdadeira grandeza não precisa de tronos."
+            }
+          },
+          "log": "Você ergue a guarda diante dos moradores — combate pela liberdade mortal!"
+        }
+      ]
     }
   ]
 }

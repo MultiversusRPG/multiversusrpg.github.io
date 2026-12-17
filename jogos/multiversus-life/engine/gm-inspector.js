@@ -64,6 +64,10 @@ window.MVLife.GMInspector = (() => {
         }
       }
       if (pd && window.MVLife?.Arsenal?.mergePackD) window.MVLife._PACK_D = window.MVLife.Arsenal.mergePackD(rules, exp, pd);
+      // mergeArsenalFinalIntoGM: garante que itens, ativas e passivas de arsenal-final.json apareçam na aba Arsenal e no Verificador
+      if (af && window.MVLife?.Arsenal?.mergePackD) {
+        window.MVLife.Arsenal.mergePackD(rules, exp, af);
+      }
     }
     await ensurePatchNotes(forceFetch);
   }
@@ -813,7 +817,7 @@ window.MVLife.GMInspector = (() => {
       { id: "origens",        label: "🧬 Origens & Classes" },
       { id: "eventos",        label: "📜 Eventos" },
       { id: "quests",         label: "🕸️ Quests & Finais" },
-      { id: "arsenal",        label: "⚔️ Arsenal (v2.4)" },
+      { id: "arsenal",        label: "⚔️ Arsenal (Unificado)" },
       { id: "personalidades", label: "🎭 Personalidades" },
       { id: "pve",            label: "👾 Guerra & PvE" },
       { id: "sinergias",      label: "💎 Sinergias & Joias" },

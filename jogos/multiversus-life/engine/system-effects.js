@@ -75,6 +75,8 @@ window.MVLife.SystemEffects = (() => {
     pushList(stateOrFighter.passives);
     pushList(stateOrFighter.fighter?.passives);
     if (stateOrFighter.originTrait) out.push(stateOrFighter.originTrait);
+    if (stateOrFighter.originBasePassive) out.push(stateOrFighter.originBasePassive);
+    if (stateOrFighter.fighter?.originBasePassive) out.push(stateOrFighter.fighter.originBasePassive);
     return out;
   }
 

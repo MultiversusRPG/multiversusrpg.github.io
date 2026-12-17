@@ -124,6 +124,7 @@ window.MVLife.Stats = (() => {
       passives: Array.isArray(config.passives) ? config.passives : rules.passives.slice(0, Math.min(rules.passives.length, pot.kitSlots)),
       actives: Array.isArray(config.actives) ? config.actives : rules.actives,
       items: itemsList,
+      originBasePassive: origin?.hooks ? { id: 'ori_base_' + origin.id, name: origin.name, hooks: origin.hooks } : null,
       buffs: []
     };
   }
