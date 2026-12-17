@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.16.0 — Epítetos Dinâmicos & Relógios do Mundo",
+  "version": "Beta v2.17.0 — Biografia Viva, Continentes Vivos, Rumores & Atmosfera Limpa",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.17.0",
+      "date": "17/12/2026",
+      "title": "Biografia Viva, Continentes Vivos, Rumores & Atmosfera Limpa",
+      "changes": [
+        "[living-world.js] Novo sistema de Biografia Viva & Passagem de Ano: preenche os intervalos anuais com hábitos/rotina do personagem e grava os marcos da jornada.",
+        "[living-world.js] Continentes Vivos: cada um dos 8 continentes evolui de clima/estado político conforme suas decisões, alterando chegadas de Quests Teia.",
+        "[living-world.js / reactive-middleware.js] Rumores & Reputação Distorcida (Alimentar vs Desmentir boatos) e regra anti-poluição de 1 sussurro por cena.",
+        "[app.js / endgame.js] Atmosfera Visual sutil por Tom na borda do modal e bloco 'Biografia Viva & Mundo Vivo' no Fim da Run."
+      ]
+    },
     {
       "id": "v2.16.0",
       "date": "17/12/2026",

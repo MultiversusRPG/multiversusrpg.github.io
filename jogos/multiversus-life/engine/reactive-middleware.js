@@ -229,6 +229,9 @@ window.MVLife.ReactiveMiddleware = (() => {
     if (window.MVLife?.WorldPulse?.maybeInjectEpithetChoice) {
       window.MVLife.WorldPulse.maybeInjectEpithetChoice(state, ev, meta);
     }
+    if (window.MVLife?.LivingWorld?.maybeInjectRumorChoice) {
+      window.MVLife.LivingWorld.maybeInjectRumorChoice(state, ev, meta);
+    }
 
     // Anexa metadados leves em cada escolha para o gancho pós-escolha funcionar sem depender de estado externo
     (ev.choices || []).forEach((c) => {
@@ -245,7 +248,8 @@ window.MVLife.ReactiveMiddleware = (() => {
 
     // Framing contextual (abertura narrativa)
     const pulseStrip = (!ev.isPrologue && window.MVLife?.WorldPulse?.buildHudStripHtml) ? window.MVLife.WorldPulse.buildHudStripHtml(state) : "";
-    const framing = buildDynamicFraming(state, ev, meta);
+    const yearRecap = (!ev.isPrologue && window.MVLife?.LivingWorld?.buildYearRecapLine) ? window.MVLife.LivingWorld.buildYearRecapLine(state, ev, meta) : "";
+    const framing = yearRecap || buildDynamicFraming(state, ev, meta);
     ev._mwFramingHtml = pulseStrip + (framing
       ? `<div style="margin:6px 0 10px;padding:7px 10px;border-left:3px solid #38bdf8;background:rgba(15,23,42,0.55);border-radius:0 8px 8px 0;font-size:12.5px;color:#cbd5e1;">${framing}</div>`
       : "");
@@ -253,13 +257,13 @@ window.MVLife.ReactiveMiddleware = (() => {
     // Voz Interna + Sussurro do Elenco (não polui o Prólogo)
     if (!ev.isPrologue) {
       const boxes = [];
+      const whisper = (!ev.isNpcCastEvent) ? buildCastWhisper(state, meta) : null;
       const voice = buildInnerVoice(state, meta);
-      if (voice) {
-        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(88,28,135,0.22);border:1px solid rgba(167,139,250,0.3);font-size:12px;color:#e2e8f0;"><b style="color:${voice.color};">${voice.speaker}:</b> <i>${voice.text}</i></div>`);
-      }
-      const whisper = buildCastWhisper(state, meta);
-      if (whisper && !ev.isNpcCastEvent) {
-        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(8,51,68,0.28);border:1px solid rgba(34,211,238,0.3);font-size:12px;color:#e2e8f0;"><b style="color:${whisper.color};">${whisper.speaker}:</b> ${whisper.text}</div>`);
+      // Regra editorial anti-poluição: no máximo 1 sussurro por cena (alternando Elenco e Voz Interna)
+      if (whisper && (meta.themes.includes("inocentes") || meta.themes.includes("politica") || Math.random() < 0.45)) {
+        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(8,51,68,0.24);border:1px solid rgba(34,211,238,0.28);font-size:12px;color:#e2e8f0;"><b style="color:${whisper.color};">${whisper.speaker}:</b> ${whisper.text}</div>`);
+      } else if (voice) {
+        boxes.push(`<div style="padding:7px 10px;border-radius:8px;background:rgba(88,28,135,0.20);border:1px solid rgba(167,139,250,0.28);font-size:12px;color:#e2e8f0;"><b style="color:${voice.color};">${voice.speaker}:</b> <i>${voice.text}</i></div>`);
       }
       ev._mwWhispersHtml = boxes.length
         ? `<div style="display:flex;flex-direction:column;gap:6px;margin:0 0 12px;">${boxes.join("")}</div>`
@@ -283,6 +287,9 @@ window.MVLife.ReactiveMiddleware = (() => {
     if (!intentTags.length) return;
     if (window.MVLife?.WorldPulse?.onChoiceResolved) {
       window.MVLife.WorldPulse.onChoiceResolved(state, ch, intentTags, evMeta);
+    }
+    if (window.MVLife?.LivingWorld?.recordBeatAndWorld) {
+      window.MVLife.LivingWorld.recordBeatAndWorld(state, ch, intentTags, evMeta);
     }
 
     // 1) Gravar na Memória Narrativa de curto prazo

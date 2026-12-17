@@ -2191,7 +2191,7 @@ ${RUN.classId ? `<div class="skill-list-item">
         ${RUN.pendingEvent._mwWhispersHtml || ""}
         <div>
           ${RUN.pendingEvent.choices.map((c, i) => `
-            <button type="button" class="mv-popup-choice" data-evch="${i}" style="${c._isReactiveInjected || c._isPrologueBridge || c._isEpithetInjected ? 'border-color:rgba(250,204,21,0.65);background:linear-gradient(135deg,rgba(234,179,8,0.16),rgba(15,23,42,0.9));' : ''}">
+            <button type="button" class="mv-popup-choice" data-evch="${i}" style="${c._isReactiveInjected || c._isPrologueBridge || c._isEpithetInjected || c._isRumorChoice ? 'border-color:rgba(250,204,21,0.65);background:linear-gradient(135deg,rgba(234,179,8,0.16),rgba(15,23,42,0.9));' : ''}">
               <span class="mv-choice-num">${i + 1}</span>
               <span>${window.MVLife.Run.sanitizeChoiceLabel(c.label)}</span>
             </button>
@@ -2199,6 +2199,13 @@ ${RUN.classId ? `<div class="skill-list-item">
         </div>
       `;
       if (isNewDecisionEvent) popupBody.scrollTop = 0;
+      const _mwToneBorderApplied = RUN.pendingEvent._mwTone || "padrao";
+      const _toneColors = { nemesis: "#f87171", webquest: "#facc15", bond: "#22d3ee", arcano: "#c084fc", politica: "#fb923c", padrao: "#3b4a7a" };
+      const _cardEl = popupBody.closest(".mv-popup-card") || popupBody.parentElement;
+      if (_cardEl && _cardEl.style) {
+        _cardEl.style.borderColor = _toneColors[_mwToneBorderApplied] || "#3b4a7a";
+        _cardEl.style.boxShadow = _mwToneBorderApplied === "padrao" ? "" : `0 0 24px ${_toneColors[_mwToneBorderApplied]}26`;
+      }
       renderedDecisionEventKey = decisionEventKey;
       if (popupMinimized) setPopupMinimized(true, getPopupDockLabel());
       else {
