@@ -1,7 +1,18 @@
 {
-  "version": "Beta v2.10.40 — Fix Epílogo v3, Trava Diária das Joias, Realidade em Combate & Precisão na Ação Bônus",
-  "updatedAt": "2026-12-16",
+  "version": "Beta v2.10.41 — Trava Diária das Joias, Realidade em Combate & Registro de Tags",
+  "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.10.41",
+      "date": "17/12/2026",
+      "title": "Trava Diária das Joias, Realidade em Combate & Registro de Tags",
+      "changes": [
+        "[endgame.js] Padronizada trava diária (_checkAndMarkDaily) em useEternityExtraTurn, useMatterInstantBase, useRealitySwapArea e useEnergyFreeTeleport.",
+        "[endgame.js] Alinhado useRealityShift ao contrato do combate e do teste (pendingEnemyArrow = -1, pendingEnemyDefMult = 0.8 e debuff no alvo).",
+        "[endgame.js] Extraído Quests.buildQuestEpiloguesHtml para fora do loop de Joias em buildJewelsAndCasualtiesEpilogueHtml para evitar duplicação na tela.",
+        "[index.html / patch-notes.json] Atualizada versão para v2.10.41 com registro completo das tags."
+      ]
+    },
     {
       "id": "v2.10.40",
       "date": "16/12/2026",
