@@ -185,8 +185,14 @@ window.MVLife.Combat = (() => {
     let totalArrows = (arrowMod || 0) + (spMode === "vencer" && activeSkill ? 1 : 0);
     if (spMode === "vencer") notes.push("⚡ Selo Vencer (+3 Atrib" + (activeSkill ? " +▲ Ativa" : "") + ")");
 
-    const atribAtac = (attacker.attrs[attrKey] || 10) + spBoost;
-    const atribReat = Math.max(defender.attrs[reactKey] || 8, defender.attrs.mente || 8, defender.attrs.coordenacao || 8);
+    if (window.MVLife?.CombatCore?.hydrateFighter) {
+      window.MVLife.CombatCore.hydrateFighter(attacker, "Atacante");
+      window.MVLife.CombatCore.hydrateFighter(defender, "Defensor");
+    }
+    const aAttrs = attacker?.attrs || {};
+    const dAttrs = defender?.attrs || {};
+    const atribAtac = (aAttrs[attrKey] || 10) + spBoost;
+    const atribReat = Math.max(dAttrs[reactKey] || 8, dAttrs.mente || 8, dAttrs.coordenacao || 8);
 
     // 7 Habilidades Fixas de Classe (agora ativas de verdade!)
     let classMult = 1.0;
@@ -266,6 +272,7 @@ window.MVLife.Combat = (() => {
   }
 
   function resolveTurn(state, playerChoice, aiChoiceOverride = null) {
+    if (window.MVLife?.CombatCore?.hydrateCombatState) window.MVLife.CombatCore.hydrateCombatState(state);
     if (playerChoice?.freeAction) {
       const bonus = executeFreeAction(state, playerChoice.freeAction, playerChoice.masteryLevel || 1, { chargeMana: false });
       return {
@@ -311,6 +318,7 @@ window.MVLife.Combat = (() => {
     state.pendingEnemyActiveReaction = null;
     state.pendingSpMode = "";
     state.usedFreeThisTurn = false;
+    if (window.MVLife?.CombatCore?.tickCooldowns) window.MVLife.CombatCore.tickCooldowns(state);
     state.nextAiIntent = null;
 
     // Selos de Comando (4 modos oficiais)
@@ -685,6 +693,7 @@ window.MVLife.Combat = (() => {
   }
 
   function preparePlayerTurn(state, playerChoice) {
+    if (window.MVLife?.CombatCore?.hydrateCombatState) window.MVLife.CombatCore.hydrateCombatState(state);
     if (!state || state.ended) return { ok: false, msg: "Combate já encerrado." };
     if (!playerChoice || typeof playerChoice !== "object") {
       return { ok: false, msg: "Ação principal inválida." };

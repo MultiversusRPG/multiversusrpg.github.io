@@ -1,7 +1,17 @@
 {
-  "version": "Beta v2.19.0 — Lobby RPG Vivo, Personalidades Compostas & Fix do Diário",
+  "version": "Beta v2.20.0 — Combat Engine 2.0: Fix de Crash, Ações Bônus Dinâmicas & Normalização de Ativas",
   "updatedAt": "2026-12-17",
   "patches": [
+    {
+      "id": "v2.20.0",
+      "date": "17/12/2026",
+      "title": "Combat Engine 2.0: Fix de Crash, Ações Bônus Dinâmicas & Normalização de Ativas",
+      "changes": [
+        "[combat-core.js / combat.js] Novo Hidratador Universal de lutadores: elimina o crash de attrs undefined (coordenacao/corpo) em combates de Nêmesis, Quests Teia e eventos.",
+        "[combat-core.js / app.js] Ações Bônus refatoradas em registro modular: 5 ações táticas desbloqueadas pelos atributos/classe da ficha, trava anti-acúmulo (máx. 1 por rodada) com cooldown e ocultação dos cards legados não aprendidos.",
+        "[combat-core.js / app.js] Normalização de custos de NX das habilidades ativas (eliminando '— NX') e abertura dramática de combate para Nêmesis e Personalidades Compostas."
+      ]
+    },
     {
       "id": "v2.19.0",
       "date": "17/12/2026",

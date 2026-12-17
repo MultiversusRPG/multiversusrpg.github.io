@@ -1850,7 +1850,8 @@ ${RUN.classId ? `<div class="skill-list-item">
                 <div class="mana-daily-bar"><div class="mana-daily-fill" style="width:${pct(c.masterMana ?? p.nexusMax, c.masterManaMax ?? p.nexusMax)}%"></div></div>
                 <div class="cb-sec-body ${combatCollapsed.free ? "collapsed" : ""}">
                 <div class="cb-action-cards">
-                  ${[...(window.MVLife.Run.MEMORY_TECH_DEFS || []), ...(expansionData.animeTechniques || []), ...((RUN.techniques || []).filter((t) => !(window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === t.id) && !(expansionData.animeTechniques || []).some((d) => d.id === t.id)))].filter((def, idx, arr) => arr.findIndex((x) => x.id === def.id) === idx).filter((def) => (RUN.techniques || []).some((t) => t.id === def.id) || (window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === def.id)).map((def) => {
+                  ${window.MVLife?.CombatCore?.renderBonusActionsHtml ? window.MVLife.CombatCore.renderBonusActionsHtml(c, RUN, p) : ""}
+                  ${[...(window.MVLife.Run.MEMORY_TECH_DEFS || []), ...(expansionData.animeTechniques || []), ...((RUN.techniques || []).filter((t) => !(window.MVLife.Run.MEMORY_TECH_DEFS || []).some((d) => d.id === t.id) && !(expansionData.animeTechniques || []).some((d) => d.id === t.id)))].filter((def, idx, arr) => arr.findIndex((x) => x.id === def.id) === idx).filter((def) => (RUN.techniques || []).some((t) => t.id === def.id)).map((def) => {
                     const owned = (RUN.techniques || []).find((t) => t.id === def.id);
                     const mLvl = owned?.mastery || 0;
                     const mTxt = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : (mLvl === 1 ? "Iniciação" : "Não aprendida"));
@@ -3869,6 +3870,16 @@ window.addEventListener("mv:system-effect-applied", () => {
 
 
 document.addEventListener("click", (e) => {
+  const cbBonusBtn = e.target.closest("[data-core-bonus]");
+  if (cbBonusBtn && typeof RUN !== "undefined" && RUN?.activeCombat) {
+    const res = window.MVLife?.CombatCore?.executeBonusAction?.(RUN.activeCombat, RUN, cbBonusBtn.dataset.coreBonus);
+    if (res) {
+      window.MVLife?.Epilogue?.showToast?.(res.msg, Boolean(res.ok));
+      try { window.MVLife?.Run?.saveRun?.(RUN); } catch (_) {}
+      if (typeof renderRunStage === "function") renderRunStage();
+    }
+    return;
+  }
   const jcBtn = e.target.closest("[data-jewel-combat]");
   if (!jcBtn || typeof RUN === "undefined" || !RUN?.activeCombat) return;
   const actId = jcBtn.dataset.jewelCombat;
