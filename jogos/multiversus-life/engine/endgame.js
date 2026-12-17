@@ -638,6 +638,7 @@ window.MVLife.Endgame = (() => {
 
     if (!jewelRows && !casRows) return "";
     return `
+      ${questEpHtml}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;">
         ${jewelRows ? `<div class="ca-box"><div class="ca-title">💎 DESTINO DAS 4 JOIAS MULTIVERSAIS</div><p style="color:#fde68a;margin-bottom:6px;">${crownVerdict}</p>${jewelRows}</div>` : ""}
         ${casRows ? `<div class="ca-box"><div class="ca-title">📜 DESTINO DOS COMPETIDORES DA GUERRA</div>${casRows}</div>` : ""}
@@ -1050,10 +1051,9 @@ window.MVLife.Endgame = (() => {
 
   function useEternityExtraTurn(state) {
     if (!state || !hasJewel(state, "jewel_eternity")) return { ok: false, msg: "Você não possui a Joia da Eternidade." };
+    const lk = _checkAndMarkDaily(state, "eternity_turn");
+    if (!lk.ok) return lk;
     state.endgame = state.endgame || {};
-    if (state.endgame.eternityUsedDay === state.day) {
-      return { ok: false, msg: "A Joia da Eternidade já concedeu seu turno extra hoje." };
-    }
     state.endgame.eternityUsedDay = state.day;
     state.extraTurnsAvailable = (Number(state.extraTurnsAvailable) || 0) + 1;
     return { ok: true, msg: "⏳ [Joia da Eternidade] O tempo se dobrou ao seu redor: +1 turno extra liberado neste dia!" };
@@ -1115,6 +1115,8 @@ window.MVLife.Endgame = (() => {
     return { ok: true, msg: "Mudança de Realidade aplicada: -1▼ de postura e -20% Def no rival nesta rodada!" };
   }
   function useEnergyFreeTeleport(state, allAreasCatalog = []) {
+    const lk = _checkAndMarkDaily(state, "energy_tp");
+    if (!lk.ok) return lk;
     if (!state || !hasJewel(state, "jewel_energy")) return { ok: false, msg: "Você não possui a Joia da Energia." };
     const map = state.mapAreas || state.adventureMap || [];
     const open = map.filter((a) => a && !a.collapsed && (a.id !== state.currentAreaId));
