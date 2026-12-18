@@ -922,6 +922,113 @@
           "oncePerCombat": true
         }
       }
+    },
+    {
+      "id": "fa_fin_finta_quebra",
+      "name": "Finta Quebra-Guarda",
+      "icon": "💥",
+      "rarity": "B",
+      "tags": [
+        "fisica",
+        "tatica"
+      ],
+      "desc": "Ação livre: expõe a guarda inimiga aplicando Quebra-Guarda (2t) e -1▼ na rodada (Recarga: 3 turnos).",
+      "hooks": {
+        "freeAction": {
+          "arrowEnemy": 1,
+          "applyStatus": {
+            "id": "guard_break",
+            "name": "Quebra-Guarda",
+            "turns": 2,
+            "value": 1
+          },
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "fa_fin_sangria_cirurgica",
+      "name": "Sangria Cirúrgica",
+      "icon": "🩸",
+      "rarity": "A",
+      "tags": [
+        "fisica",
+        "stealth"
+      ],
+      "desc": "Ação livre: corte preciso que aplica Sangramento (8% HP/t por 2t) sem gastar o turno (Recarga: 3 turnos).",
+      "hooks": {
+        "freeAction": {
+          "applyStatus": {
+            "id": "bleed",
+            "name": "Sangramento",
+            "turns": 2,
+            "value": 0.08
+          },
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "fa_fin_egide_instantanea",
+      "name": "Égide Instantânea",
+      "icon": "🛡️",
+      "rarity": "A",
+      "tags": [
+        "defesa",
+        "nexus"
+      ],
+      "desc": "Ação livre: condensa uma Barreira tática (14% HP Máx por 2t) antes do choque (Recarga: 3 turnos).",
+      "hooks": {
+        "freeAction": {
+          "selfStatus": {
+            "id": "barrier",
+            "name": "Égide Tática",
+            "turns": 2,
+            "pctHp": 0.14
+          },
+          "cooldown": 3
+        }
+      }
+    },
+    {
+      "id": "fa_fin_foco_zona",
+      "name": "Foco da Zona",
+      "icon": "🔥",
+      "rarity": "S",
+      "tags": [
+        "tatica",
+        "combate"
+      ],
+      "desc": "Ação livre: entra em estado de Zona (+25% PG, +20% penetração por 2t) — 1x por combate.",
+      "hooks": {
+        "freeAction": {
+          "selfStatus": {
+            "id": "zone",
+            "name": "Zona",
+            "turns": 2,
+            "value": 1
+          },
+          "oncePerCombat": true
+        }
+      }
+    },
+    {
+      "id": "fa_fin_sifao_tatico",
+      "name": "Sifão Tático",
+      "icon": "⚡",
+      "rarity": "A",
+      "tags": [
+        "nexus",
+        "arcano"
+      ],
+      "desc": "Ação livre: drena 10 NX do rival e recupera +10 NX próprio sem perder o turno (Recarga: 3 turnos).",
+      "hooks": {
+        "freeAction": {
+          "healNx": 10,
+          "drainNx": 10,
+          "cooldown": 3
+        }
+      }
     }
   ],
   "actives": [

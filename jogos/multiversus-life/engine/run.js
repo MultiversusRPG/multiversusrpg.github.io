@@ -354,7 +354,7 @@ window.MVLife.Run = (() => {
     { id: "trabalho",        icon: "💰", label: "Fazer Trabalhos",      short: "Riqueza (Uni)",      desc: "Cumpre contratos, serviços e bicos para acumular Unidades.", gain: "++Unidades (Riqueza), +Experiência leve (-Saúde leve)." },
     { id: "procurar_mestre", icon: "🥋", label: "Procurar Mestre",      short: "Skills & Técnicas",  desc: "Procura mentores para aprender novas habilidades e técnicas de memória.", gain: "Alta chance de Passiva/Ativa (Rank C..MV) ou nova Técnica + Exp leve." },
     { id: "procurar_itens",  icon: "🎒", label: "Procurar Itens",       short: "Relíquias & Itens",  desc: "Explora mercados clandestinos e ruínas atrás de equipamentos.", gain: "Chance de achar Item Equipável (Base/Big 4) ou Unidades extras." },
-    { id: "descansar",       icon: "🩺", label: "Descansar",            short: "+Saúde",             desc: "Recupera o vigor físico e mental acumulado entre os ciclos.", gain: "++Saúde (+14 a +20) e +Vontade leve." }
+    { id: "descansar",       icon: "🩺", label: "Descansar",            short: "+Saúde",             desc: "Recupera o vigor físico e mental acumulado entre os ciclos.", gain: "+Saúde (+9 a +14) e +Vontade leve." }
   ];
 
   function setRunFocus(state, focus) {
@@ -1694,7 +1694,7 @@ window.MVLife.Run = (() => {
       pushChron(state, `⚔️ [Noite ${state.day}] Você invadiu o esconderijo de ${target.infoKnown >= 25 ? target.name : "um Ser"} em ${target.zone}!`, ["Invasão Noturna"]);
       const startBark = window.MVLife?.Bonds?.getCombatBark ? window.MVLife.Bonds.getCombatBark((typeof rival !== "undefined" ? rival : (typeof target !== "undefined" ? target : (typeof foe !== "undefined" ? foe : null))), "start") : "";
       if (state.feastDominated && state.fighter) {
-        state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.15));
+        state.fighter.hp = Math.min(state.fighter.hpMax, state.fighter.hp + Math.round(state.fighter.hpMax * 0.08));
       }
       state.activeCombat = {
         masterMana: state.masterMana ?? state.fighter.nexusMax ?? 100,
@@ -1854,8 +1854,8 @@ window.MVLife.Run = (() => {
       if (c.winner === "player") {
       if (state.fighter && !c._postCombatBreath) {
         c._postCombatBreath = true;
-        const recHp = Math.round((state.fighter.hpMax || 100) * 0.15);
-        const recNx = Math.round((state.fighter.nexusMax || 50) * 0.20);
+        const recHp = Math.round((state.fighter.hpMax || 100) * 0.06);
+        const recNx = Math.round((state.fighter.nexusMax || 50) * 0.10);
         state.fighter.hp = Math.min(state.fighter.hpMax, (state.fighter.hp || 0) + recHp);
         state.fighter.nexus = Math.min(state.fighter.nexusMax, (state.fighter.nexus || 0) + recNx);
         pushChron(state, `🩹 [Fôlego Pós-Combate] Você recuperou +${recHp} HP e +${recNx} NX após a vitória.`, ["Recuperação"]);
@@ -1943,7 +1943,7 @@ window.MVLife.Run = (() => {
         channelExposureTargets += 1;
       });
     }
-    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.18, 0.10 + (f.attrs?.corpo || 10) * 0.004) + (_inBaseRest ? 0.05 : 0) + postureRecovery) * fator * _travPen));
+    f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * (Math.min(0.10, 0.05 + (f.attrs?.corpo || 10) * 0.002) + (_inBaseRest ? 0.04 : 0) + postureRecovery) * fator * _travPen));
     f.nexus = Math.min(f.nexusMax, f.nexus + Math.round(f.nexusMax * (0.13 + (_inBaseRest ? 0.05 : 0) + postureRecovery) * fator * _travPen));
     window.MVLife?.ClassActions?.onPlayerRestOrDawn?.(state, false);
     if (!window.MVLife._SIM_MODE && !state._isSim) {
@@ -1959,7 +1959,7 @@ window.MVLife.Run = (() => {
     state.masterMana = state.masterManaMax;
     state.rivals.forEach((r) => {
       if (!r.alive) return;
-      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.12));
+      r.hp = Math.min(r.hpMax, r.hp + Math.round(r.hpMax * 0.08));
       r.nexus = Math.min(r.nexusMax, r.nexus + Math.round(r.nexusMax * 0.16));
     });
 

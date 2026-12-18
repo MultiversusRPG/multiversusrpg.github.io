@@ -412,14 +412,32 @@ window.MVLife.PvE = (() => {
     const logs = [];
     const aliveEnemies = () => cb.enemies.filter((e) => e.alive && e.hp > 0);
 
-    // 1. Recuar (salva todo o dano causado nos inimigos/Mini-Boss/Boss para parcelar em outro dia!)
+    // 1. Recuar com Consequências Reais (Golpe de Oportunidade + Cura parcial do inimigo + NX + Exposição)
     if (actionType === "retreat") {
+      const liveNow = aliveEnemies();
+      const chaser = liveNow.slice().sort((a, b) => (b.pg || 30) - (a.pg || 30))[0];
+      let oppDmg = 0;
+      if (chaser) {
+        const raw = Math.max(8, Math.round((chaser.pg || 35) * 0.36) - Math.round((f.defense || 6) * 0.35));
+        oppDmg = window.MVLife?.CombatCore?.absorbWithBarrier ? window.MVLife.CombatCore.absorbWithBarrier(f, raw, logs) : raw;
+        f.hp = Math.max(1, (f.hp || 1) - oppDmg);
+      }
+      // Inimigos vivos recuperam 15% do HP Máximo ao perderem pressão
+      liveNow.forEach((en) => {
+        const heal = Math.max(8, Math.round((en.hpMax || en.hp || 100) * 0.15));
+        en.hp = Math.min(en.hpMax || en.hp, en.hp + heal);
+      });
+      const nxLoss = Math.min(f.nexus || 0, Math.max(6, Math.round((f.nexus || 0) * 0.15)));
+      f.nexus = Math.max(0, (f.nexus || 0) - nxLoss);
+      if (state.day) state.playerExposure = Math.min(100, (state.playerExposure || 0) + 18);
+
       cb.finished = true;
       cb.outcome = "retreat";
+      state.chronicle = state.chronicle || [];
       state.chronicle.unshift({
-        meta: `Dia ${state.day || 1}`,
-        text: `🏃 [Recuo Tático — ${cb.title}] Você recuou vivo! Todo o dano causado permanece salvo nos inimigos.`,
-        chips: ["Dano Mantido"]
+        meta: state.day ? `Dia ${state.day}` : `Ano ${state.cycle || 1}`,
+        text: `🏃 [Fuga Sob Pressão — ${cb.title}] Você recuou, mas sofreu -${oppDmg} HP de golpe de oportunidade, perdeu -${nxLoss} NX${state.day ? " (+18% Exposição)" : ""} e o inimigo recuperou parte do fôlego (+15% HP).`,
+        chips: ["Fuga Custosa", `-${oppDmg} HP`]
       });
       const retP = cb.returnPhase || "adventure_day";
       state.activePve = null;
@@ -448,9 +466,11 @@ window.MVLife.PvE = (() => {
         actionType = "basic";
       } else {
         cb.usedTechThisFight = true;
+        tech.prof = Math.min(Number(tech.profMax || 10), Number(tech.prof || 1) + 1);
+        const profBonus = 1 + (Math.max(1, tech.prof) - 1) * 0.08;
         const CC = window.MVLife?.CombatCore;
         if (tech.freeAction === "heal_emerg" || /cura|regenera/i.test(tech.name || "")) {
-          const heal = Math.round((f.hpMax || 150) * 0.22);
+          const heal = Math.round((f.hpMax || 150) * 0.14 * profBonus);
           f.hp = Math.min(f.hpMax || 150, (f.hp || 0) + heal);
           logs.push(`✨ [Técnica: ${tech.name}] Você estabilizou +${heal} HP!`);
         } else if (tech.freeAction === "debuff_enemy" || /quebra|pressao|selo/i.test(tech.name || "")) {
@@ -458,7 +478,7 @@ window.MVLife.PvE = (() => {
           logs.push(`💥 [Técnica: ${tech.name}] Você abriu a guarda de ${chosenTarget?.name || "seu alvo"} (Quebra-Guarda 2t)!`);
         } else {
           CC?.applyStatus?.(f, { id: "zone", name: "Zona", turns: 2, value: 1 });
-          CC?.applyStatus?.(f, { id: "barrier", name: "Postura Técnica", turns: 2, value: Math.round((f.hpMax || 150) * 0.14) });
+          CC?.applyStatus?.(f, { id: "barrier", name: "Postura Técnica", turns: 2, value: Math.round((f.hpMax || 150) * 0.12 * profBonus) });
           logs.push(`🔥 [Técnica: ${tech.name}] Você entrou em Zona (+25% PG, +20% penetração) e ergueu Barreira!`);
         }
       }
@@ -577,18 +597,18 @@ window.MVLife.PvE = (() => {
         if (state.fighter) {
           const hpMax = Math.max(1, Number(state.fighter.hpMax || 100));
           const nxMax = Math.max(1, Number(state.fighter.nexusMax || 50));
-          const recHp = Math.round(hpMax * 0.20);
-          const recNx = Math.round(nxMax * 0.25);
+          const recHp = Math.round(hpMax * 0.08);
+          const recNx = Math.round(nxMax * 0.12);
           state.fighter.hp = Math.min(hpMax, Math.round(state.fighter.hp ?? hpMax) + recHp);
           state.fighter.nexus = Math.min(nxMax, Math.round(state.fighter.nexus ?? nxMax) + recNx);
         }
         if (state.stats) {
-          state.stats.saude = Math.min(100, Math.round(state.stats.saude ?? 80) + 8);
+          state.stats.saude = Math.min(100, Math.round(state.stats.saude ?? 80) + 3);
         }
         state.chronicle = state.chronicle || [];
         state.chronicle.unshift({
           meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
-          text: "🩹 [Recuperação Pós-Luta] Após vencer o confronto, você retomou o fôlego (+20% HP, +25% NX, +8 Saúde).",
+          text: "🩹 [Recuperação Pós-Luta] Após vencer o confronto, você retomou o fôlego (+8% HP, +12% NX, +3 Saúde).",
           chips: ["Recuperação"]
         });
       }
