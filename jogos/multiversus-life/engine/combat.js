@@ -804,7 +804,17 @@ window.MVLife.Combat = (() => {
     aegis_pulse: 22,
     nexus_siphon: 18,
     counter_read: 20,
-    tactical_zone: 26
+    tactical_zone: 26,
+    z_zenkai_pulse: 22,
+    z_zanzoken: 20,
+    bleach_shunpo_step: 20,
+    bleach_kido_bakudo: 22,
+    op_kenbunshoku: 20,
+    op_haoshoku_glare: 26,
+    naruto_kawarimi: 22,
+    naruto_genjutsu_glint: 22,
+    cyber_sandevistan_flash: 24,
+    cyber_quickhack_breach: 20
   };
   function getMasterActionCost(freeType, masteryLevel = 1) {
     const base = MASTER_BASE_COSTS[freeType] || 25;
@@ -900,6 +910,75 @@ window.MVLife.Combat = (() => {
       window.MVLife?.CombatCore?.applyStatus?.(p, { id: "zone", name: "Zona", turns, value: 1 });
       if (mLvl >= 2) state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
       msg = `🔥 [Fluxo da Zona • ${mName}] ${p.name} despertou Zona (+25% PG, +20% penetração por ${turns}t${mLvl >= 2 ? " + ▲" : ""})!`;
+    } else if (freeType === "z_zenkai_pulse") {
+      const lowHp = (p.hp || 0) < (p.hpMax || 150) * 0.5;
+      if (lowHp) {
+        const nxGain = Math.round((p.nexusMax || 80) * (mLvl === 3 ? 0.28 : (mLvl === 2 ? 0.20 : 0.14)));
+        state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 2;
+        p.nexus = Math.min(p.nexusMax || 80, (p.nexus || 0) + nxGain);
+        msg = `🟠 [Pulso Zenkai • ${mName}] ${p.name} converteu a dor em poder (+▲▲ e +${nxGain} NX)!`;
+      } else {
+        window.MVLife?.CombatCore?.applyStatus?.(p, { id: "zone", name: "Zona Zenkai", turns: mLvl === 3 ? 3 : 2, value: 1 });
+        msg = `🟠 [Pulso Zenkai • ${mName}] ${p.name} elevou o Ki e entrou em Zona (${mLvl === 3 ? 3 : 2}t)!`;
+      }
+    } else if (freeType === "z_zanzoken") {
+      const arrows = mLvl >= 2 ? 2 : 1;
+      const bar = Math.round((p.hpMax || 150) * (mLvl === 3 ? 0.18 : (mLvl === 2 ? 0.14 : 0.10)));
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "barrier", name: "Zanzoken", turns: 2, value: bar });
+      msg = `💨 [Zanzoken • ${mName}] ${p.name} deixou uma imagem residual (-${"▼".repeat(arrows)} em ${e.name} + Barreira ${bar} HP)!`;
+    } else if (freeType === "bleach_shunpo_step") {
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      window.MVLife?.CombatCore?.applyStatus?.(e, { id: "guard_break", name: "Quebra-Guarda", turns: mLvl === 3 ? 3 : 2, value: 1 });
+      if (mLvl >= 3) p.nexus = Math.min(p.nexusMax || 80, (p.nexus || 0) + 10);
+      msg = `⚔️ [Shunpo • ${mName}] ${p.name} surgiu no ponto cego de ${e.name} (+▲ + Quebra-Guarda${mLvl >= 3 ? " + 10 NX" : ""})!`;
+    } else if (freeType === "bleach_kido_bakudo") {
+      const drain = mLvl === 3 ? 20 : (mLvl === 2 ? 15 : 10);
+      const arrows = mLvl >= 3 ? 2 : 1;
+      const stolen = Math.min(e.nexus || 0, drain);
+      e.nexus = Math.max(0, (e.nexus || 0) - stolen);
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      msg = `⛓️ [Bakudō • ${mName}] ${p.name} selou ${e.name} (-${stolen} NX e -${"▼".repeat(arrows)})!`;
+    } else if (freeType === "op_kenbunshoku") {
+      const infoG = mLvl === 3 ? 35 : (mLvl === 2 ? 26 : 18);
+      const bar = Math.round((p.hpMax || 150) * (mLvl === 3 ? 0.18 : (mLvl === 2 ? 0.14 : 0.10)));
+      p.infoKnown = clamp((p.infoKnown || 0) + infoG, 0, 100);
+      e.infoKnown = p.infoKnown;
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "barrier", name: "Visão do Futuro", turns: 2, value: bar });
+      msg = `👁️ [Haki da Observação • ${mName}] ${p.name} previu o ataque (+${infoG}% Info, +▲ e Barreira ${bar} HP)!`;
+    } else if (freeType === "op_haoshoku_glare") {
+      const arrows = mLvl >= 3 ? 2 : 1;
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      window.MVLife?.CombatCore?.applyStatus?.(e, { id: "guard_break", name: "Quebra-Guarda", turns: 2, value: 1 });
+      if (mLvl >= 3) window.MVLife?.CombatCore?.applyStatus?.(p, { id: "zone", name: "Haki do Rei", turns: 2, value: 1 });
+      msg = `👑 [Olhar do Conquistador • ${mName}] ${p.name} oprimiu ${e.name} (Quebra-Guarda + -${"▼".repeat(arrows)}${mLvl >= 3 ? " + Zona" : ""})!`;
+    } else if (freeType === "naruto_kawarimi") {
+      const bar = Math.round((p.hpMax || 150) * (mLvl === 3 ? 0.28 : (mLvl === 2 ? 0.22 : 0.16)));
+      if (Array.isArray(p.statuses)) p.statuses = p.statuses.filter((s) => s.id !== "bleed" && s.id !== "guard_break");
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "barrier", name: "Kawarimi", turns: 2, value: bar });
+      msg = `🪵 [Substituição • ${mName}] ${p.name} limpou debuffs (Sangramento/Quebra-Guarda) e ergueu Barreira de ${bar} HP!`;
+    } else if (freeType === "naruto_genjutsu_glint") {
+      const arrows = mLvl >= 2 ? 2 : 1;
+      const pct = mLvl === 3 ? 0.10 : (mLvl === 2 ? 0.08 : 0.06);
+      state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - arrows;
+      window.MVLife?.CombatCore?.applyStatus?.(e, { id: "bleed", name: "Sangramento Psíquico", turns: 2, value: pct });
+      msg = `🌀 [Genjutsu Ocular • ${mName}] ${p.name} prendeu ${e.name} em ilusão (-${"▼".repeat(arrows)} + Sangramento ${Math.round(pct * 100)}%/t)!`;
+    } else if (freeType === "cyber_sandevistan_flash") {
+      const selfDmg = mLvl >= 3 ? 0 : Math.round((p.hpMax || 150) * (mLvl === 2 ? 0.03 : 0.05));
+      if (selfDmg > 0) p.hp = Math.max(1, (p.hp || 1) - selfDmg);
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "zone", name: "Sandevistan", turns: mLvl === 3 ? 3 : 2, value: 1 });
+      msg = `⚡ [Sandevistan • ${mName}] ${p.name} acelerou o tempo neural (Zona + ▲${selfDmg > 0 ? `, sobrecarga -${selfDmg} HP` : ", sem sobrecarga"})!`;
+    } else if (freeType === "cyber_quickhack_breach") {
+      const drain = mLvl === 3 ? 24 : (mLvl === 2 ? 18 : 12);
+      const infoG = mLvl === 3 ? 30 : (mLvl === 2 ? 22 : 15);
+      const stolen = Math.min(e.nexus || 0, drain);
+      e.nexus = Math.max(0, (e.nexus || 0) - stolen);
+      p.infoKnown = clamp((p.infoKnown || 0) + infoG, 0, 100);
+      e.infoKnown = p.infoKnown;
+      window.MVLife?.CombatCore?.applyStatus?.(e, { id: "guard_break", name: "Brecha de Sistema", turns: 2, value: 1 });
+      msg = `💻 [Quickhack: Brecha • ${mName}] ${p.name} invadiu ${e.name} (Quebra-Guarda, -${stolen} NX e +${infoG}% Info)!`;
     } else if (freeType === "chakra_clone") {
       const infoG = mLvl === 3 ? 24 : (mLvl === 2 ? 16 : 12);
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;

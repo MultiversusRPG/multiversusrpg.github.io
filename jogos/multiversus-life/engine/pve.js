@@ -475,7 +475,45 @@ window.MVLife.PvE = (() => {
           const heal = Math.round((f.hpMax || 150) * pct);
           f.hp = Math.min(f.hpMax || 150, (f.hp || 0) + heal);
           logs.push(`✨ [${tech.name} • ${mName}] Você estabilizou +${heal} HP!`);
-        } else if (fa === "bleed_cut") {
+        } else if (fa === "naruto_kawarimi") {
+          const bar = Math.round((f.hpMax || 150) * (mLvl === 3 ? 0.28 : (mLvl === 2 ? 0.22 : 0.16)));
+          if (Array.isArray(f.statuses)) f.statuses = f.statuses.filter((s) => s.id !== "bleed" && s.id !== "guard_break");
+          CC?.applyStatus?.(f, { id: "barrier", name: "Kawarimi", turns: 2, value: bar });
+          logs.push(`🪵 [${tech.name} • ${mName}] Debuffs limpos e Barreira de ${bar} HP erguida!`);
+        } else if (fa === "z_zenkai_pulse") {
+          if ((f.hp || 0) < (f.hpMax || 150) * 0.5) {
+            const gainNx = Math.round((f.nexusMax || 80) * (mLvl === 3 ? 0.28 : (mLvl === 2 ? 0.20 : 0.14)));
+            f.nexus = Math.min(f.nexusMax || 80, (f.nexus || 0) + gainNx);
+            CC?.applyStatus?.(f, { id: "zone", name: "Zona Zenkai", turns: 2, value: 1 });
+            logs.push(`🟠 [${tech.name} • ${mName}] Poder Zenkai despertado (+${gainNx} NX + Zona)!`);
+          } else {
+            CC?.applyStatus?.(f, { id: "zone", name: "Zona Zenkai", turns: mLvl === 3 ? 3 : 2, value: 1 });
+            logs.push(`🟠 [${tech.name} • ${mName}] Zona Zenkai ativada!`);
+          }
+        } else if (fa === "z_zanzoken" || fa === "op_kenbunshoku") {
+          const bar = Math.round((f.hpMax || 150) * (mLvl === 3 ? 0.18 : (mLvl === 2 ? 0.14 : 0.10)));
+          CC?.applyStatus?.(f, { id: "barrier", name: tech.name, turns: 2, value: bar });
+          logs.push(`👁️ [${tech.name} • ${mName}] Barreira de antecipação (${bar} HP) ativada!`);
+        } else if (fa === "naruto_genjutsu_glint" || fa === "bleed_cut") {
+          const pct = mLvl === 3 ? 0.10 : (mLvl === 2 ? 0.08 : 0.06);
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "bleed", name: fa === "naruto_genjutsu_glint" ? "Sangramento Psíquico" : "Sangramento", turns: mLvl === 3 ? 3 : 2, value: pct });
+          logs.push(`🩸 [${tech.name} • ${mName}] Sangramento (${Math.round(pct * 100)}%/t) aplicado em ${chosenTarget?.name || "alvo"}!`);
+        } else if (fa === "bleach_shunpo_step" || fa === "op_haoshoku_glare" || fa === "cyber_quickhack_breach") {
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "guard_break", name: "Quebra-Guarda", turns: mLvl === 3 ? 3 : 2, value: 1 });
+          if (fa === "op_haoshoku_glare" && mLvl >= 3) CC?.applyStatus?.(f, { id: "zone", name: "Haki do Rei", turns: 2, value: 1 });
+          if (fa === "bleach_shunpo_step" && mLvl >= 3) f.nexus = Math.min(f.nexusMax || 80, (f.nexus || 0) + 10);
+          logs.push(`💥 [${tech.name} • ${mName}] Quebra-Guarda aplicada em ${chosenTarget?.name || "alvo"}!`);
+        } else if (fa === "bleach_kido_bakudo") {
+          const gainNx = mLvl === 3 ? 20 : (mLvl === 2 ? 15 : 10);
+          f.nexus = Math.min(f.nexusMax || 80, (f.nexus || 0) + gainNx);
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "guard_break", name: "Selo Bakudō", turns: 2, value: 1 });
+          logs.push(`⛓️ [${tech.name} • ${mName}] Selo Bakudō aplicado (+${gainNx} NX + Quebra-Guarda)!`);
+        } else if (fa === "cyber_sandevistan_flash") {
+          const selfDmg = mLvl >= 3 ? 0 : Math.round((f.hpMax || 150) * (mLvl === 2 ? 0.03 : 0.05));
+          if (selfDmg > 0) f.hp = Math.max(1, (f.hp || 1) - selfDmg);
+          CC?.applyStatus?.(f, { id: "zone", name: "Sandevistan", turns: mLvl === 3 ? 3 : 2, value: 1 });
+          logs.push(`⚡ [${tech.name} • ${mName}] Overclock Sandevistan ativado (${selfDmg > 0 ? `-${selfDmg} HP` : "sem sobrecarga"})!`);
+        } else if (fa === "__bleed_cut_handled__") {
           const pct = mLvl === 3 ? 0.10 : (mLvl === 2 ? 0.08 : 0.06);
           if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "bleed", name: "Sangramento", turns: mLvl === 3 ? 3 : 2, value: pct });
           logs.push(`🩸 [${tech.name} • ${mName}] Sangramento (${Math.round(pct * 100)}%/t) aplicado em ${chosenTarget?.name || "alvo"}!`);
