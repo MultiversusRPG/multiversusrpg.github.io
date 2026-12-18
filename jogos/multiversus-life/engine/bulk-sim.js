@@ -1164,31 +1164,81 @@ window.MVLife.BulkSim = (() => {
     ].join("\n");
   }
 
-  async function runAntiPowerCreepSummary(deps = {}) {
-    const evRep = await runEventBalanceAudit(deps);
-    const pveRep = await runPveBalanceAudit(deps);
-    let qRep = "";
-    try {
-      qRep = await runQuestBalanceAudit(deps);
-    } catch (_) {
-      qRep = "Quests: indisponível sem packs carregados.";
+  async function runAntiPowerCreepSummary(deps = {}, onProgress = null) {
+    if (window.MVLife?.PacksLoader?.ensureLoaded) {
+      await window.MVLife.PacksLoader.ensureLoaded(deps.rules || window.MVLife?._RULES || {}, deps.expansionData || window.MVLife?._EXPANSION || {});
     }
-    const pickAlerts = (txt) => String(txt || "").split("\n").filter((l) => l.includes("🔴") || l.includes("🔵"));
-    const evAlerts = pickAlerts(evRep);
-    const qAlerts = pickAlerts(qRep);
-    const pveAlerts = pickAlerts(pveRep);
+    const t0 = performance.now();
+    const extractAlerts = (txt, regex) => String(txt || "").split("\n").filter((l) => regex.test(l));
+
+    onProgress?.(10, "Auditando Eventos...");
+    const evTxt = await runEventBalanceAudit(deps);
+    const evOp = extractAlerts(evTxt, /🔴/);
+    const evWeak = extractAlerts(evTxt, /🔵/);
+
+    onProgress?.(28, "Auditando Habilidades (Ativas & Passivas c/ Hooks)...");
+    const skTxt = await runSkillBalanceAudit({ rules: deps.rules || window.MVLife?._RULES || {}, expansionData: deps.expansionData || window.MVLife?._EXPANSION || {} });
+    const skOp = extractAlerts(skTxt, /🔴/);
+    const skWeak = extractAlerts(skTxt, /🔵/);
+
+    onProgress?.(48, "Auditando Itens (Rank & Efeitos)...");
+    const itTxt = await runItemBalanceAudit({ rules: deps.rules || window.MVLife?._RULES || {}, expansionData: deps.expansionData || window.MVLife?._EXPANSION || {} });
+    const itOp = extractAlerts(itTxt, /🔴/);
+    const itWeak = extractAlerts(itTxt, /🔵/);
+
+    onProgress?.(64, "Auditando Quests & PvE...");
+    const qTxt = await runQuestBalanceAudit(deps);
+    const qAlerts = extractAlerts(qTxt, /🔴|🔵|⚠/);
+    const pveTxt = await runPveBalanceAudit(deps);
+    const pveAlerts = extractAlerts(pveTxt, /🔴|🔵|⚠/);
+
+    onProgress?.(80, "Rodando Termômetro Real de Guerra (30 Guerras v3.0)...");
+    let warSummaryLine = "• Simulação de Guerra indisponível (dependências incompletas).";
+    let warAlerts = [];
+    try {
+      const warDeps = {
+        rules: deps.rules || window.MVLife?._RULES || {},
+        eventsData: deps.eventsData || window.MVLife?._EVENTS || {},
+        namesData: deps.namesData || window.MVLife?._NAMES || {},
+        liveSync: deps.liveSync || null,
+        areasData: deps.areasData || window.MVLife?._AREAS || {},
+        expansionData: deps.expansionData || window.MVLife?._EXPANSION || {}
+      };
+      if ((warDeps.rules.origins || []).length && (warDeps.rules.locations || []).length) {
+        const warTxt = await runBulkWarAnalysis(warDeps, 30);
+        const champLine = String(warTxt || "").split("\n").find((l) => l.includes("Campeão do Feast:"));
+        if (champLine) warSummaryLine = champLine.trim();
+        warAlerts = extractAlerts(warTxt, /^⚠/);
+      }
+    } catch (e) {
+      warSummaryLine = `• Termômetro de Guerra falhou: ${e.message}`;
+    }
+
+    onProgress?.(100, "Radar Unificado concluído!");
+    const ms = Math.round(performance.now() - t0);
+
     return [
-      "=== ⚖️ RADAR ANTI-POWER-CREEP — RESUMO EXECUTIVO ===",
-      `Alertas em Eventos Normais: ${evAlerts.length} | Alertas em Quests: ${qAlerts.length} | Alertas em PvE: ${pveAlerts.length}`,
+      `=== ⚖️ RADAR ANTI-POWER-CREEP UNIFICADO v3.0 (${ms}ms) ===`,
+      `Resumo de Alertas: Eventos (${evOp.length} OP / ${evWeak.length} Fracos) | Habilidades (${skOp.length} OP / ${skWeak.length} Fracas) | Itens (${itOp.length} OP / ${itWeak.length} Fracos) | Quests (${qAlerts.length}) | PvE (${pveAlerts.length}) | Guerra (${warAlerts.length})`,
       "",
-      "--- EVENTOS FORA DA CURVA ---",
-      ...(evAlerts.length ? evAlerts.slice(0, 18) : ["• Nenhum outlier crítico detectado."]),
+      "--- 1. TERMÔMETRO REAL DE GUERRA (30 GUERRAS v3.0) ---",
+      warSummaryLine,
+      ...(warAlerts.length ? warAlerts : ["• ✔ Todas as Classes e Origens dentro da curva na amostra."]),
       "",
-      "--- QUESTS FORA DA CURVA ---",
-      ...(qAlerts.length ? qAlerts : ["• Todas as Quests dentro da faixa equilibrada."]),
+      "--- 2. HABILIDADES FORA DA CURVA (ATIVAS & PASSIVAS c/ HOOKS) ---",
+      ...(skOp.length || skWeak.length ? [...skOp.slice(0, 14), ...skWeak.slice(0, 8)] : ["• ✔ Todas as Habilidades dentro da faixa equilibrada."]),
+      ...(skOp.length > 14 ? [`  ... e mais ${skOp.length - 14} habilidade(s) OP (abra 'Balancear Habilidades' para lista completa).`] : []),
       "",
-      "--- PvE FORA DA CURVA ---",
-      ...(pveAlerts.length ? pveAlerts.slice(0, 15) : ["• Todos os encontros PvE dentro da faixa equilibrada."])
+      "--- 3. ITENS FORA DA CURVA (RANK & EFEITOS) ---",
+      ...(itOp.length || itWeak.length ? [...itOp, ...itWeak] : ["• ✔ Todos os Itens dentro da faixa esperada para seu Rank."]),
+      "",
+      "--- 4. EVENTOS FORA DA CURVA (TOP POWER CREEP) ---",
+      ...(evOp.length ? evOp.slice(0, 12) : ["• ✔ Nenhum Evento com Power Creep detectado."]),
+      ...(evOp.length > 12 ? [`  ... e mais ${evOp.length - 12} evento(s) OP (abra 'Balancear Eventos' para lista completa).`] : []),
+      "",
+      "--- 5. QUESTS & PvE FORA DA CURVA ---",
+      ...(qAlerts.length ? qAlerts : ["• ✔ Todas as Quests dentro da faixa equilibrada."]),
+      ...(pveAlerts.length ? pveAlerts : ["• ✔ Todos os encontros PvE / Bosses dentro da faixa equilibrada."])
     ].join("\n");
   }
 
