@@ -413,6 +413,20 @@ window.MVLife.PvE = (() => {
     const aliveEnemies = () => cb.enemies.filter((e) => e.alive && e.hp > 0);
 
     // 1. Recuar com Consequências Reais (Golpe de Oportunidade + Cura parcial do inimigo + NX + Exposição)
+    if (actionType === "emergency_extract") {
+      const consumed = window.MVLife?.Run?.consumeEmergencyButton?.(state, cb.title || "Combate CPJAUR/Imperador");
+      if (!consumed) {
+        logs.push("⚠️ Você não possui o Botão de Emergência (Extração CPJAUR) no inventário!");
+      } else {
+        cb.finished = true;
+        cb.outcome = "extracted";
+        const retP = cb.returnPhase || "adventure_day";
+        state.activePve = null;
+        state.phase = retP;
+        return state;
+      }
+    }
+
     if (actionType === "retreat") {
       const liveNow = aliveEnemies();
       const chaser = liveNow.slice().sort((a, b) => (b.pg || 30) - (a.pg || 30))[0];
@@ -861,6 +875,7 @@ window.MVLife.PvE = (() => {
         ${(!cb.usedTechThisFight && Array.isArray(state.techniques) && state.techniques.length) ? state.techniques.slice(0, 2).map((t, ti) => `<button type="button" class="btn btn-amber" data-pve-act="tech" data-pve-idx="${ti}">🔥 Técnica: ${t.name}</button>`).join("") : ""}
             ${actBtns}
             <button type="button" class="btn" data-pve-act="retreat" title="Sai vivo e mantém o dano já causado salvo nos inimigos!">🏃 Recuar (Parcelar Luta)</button>
+        ${(window.MVLife?.Run?.hasEmergencyButton?.(state) && /cpjaur|imperador|ca[çc]ada|c[aã]es/i.test(String(cb.title || cb.kind || ""))) ? "<button type=\"button\" class=\"btn btn-rose\" data-pve-act=\"emergency_extract\">🚨 Extração CPJAUR (Gasta Botão)</button>" : ""}
           </div>
         `}
         <div class="pve-log-box">${cb.logs.slice(0, 8).map((l) => `<div>• ${l}</div>`).join("")}</div>

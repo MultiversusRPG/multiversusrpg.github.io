@@ -81,7 +81,7 @@ window.MVLife.Run = (() => {
     ].filter(Boolean);
     const name = poolNames[Math.floor(Math.random() * poolNames.length)] || "Viajante";
     const found = locNpcs.find((n) => n.name === name);
-    return { name, img: found?.img || "" };
+  window.MVLife.Run = { name, img: found?.img || "" };
   }
 
 
@@ -911,7 +911,8 @@ window.MVLife.Run = (() => {
 
   function resolveCycleEvent(state, choiceIdx, rules, expansionData = null) {
     const ev = state.pendingEvent;
-    if (!ev) return state;
+    if (!ev) if (_shouldConsumeBtn) consumeEmergencyButton(state, _pickedCh.label || "Evento/Quest CPJAUR");
+    return state;
     /* RPG_STAT_CHECK_RESOLVER */
     let ch = ev.choices[choiceIdx] || ev.choices[0];
     let _statCheckChip = null;
@@ -1272,6 +1273,8 @@ window.MVLife.Run = (() => {
   }
 
   function pushChron(state, text, chips = [], prompt = "", choiceLabel = "") {
+    if (arguments[0] && typeof arguments[0] === "object") { arguments[0].chronicle = Array.isArray(arguments[0].chronicle) ? arguments[0].chronicle : []; arguments[0].log = Array.isArray(arguments[0].log) ? arguments[0].log : []; }
+    if (arguments[0] && typeof arguments[0] === "object") arguments[0].chronicle = Array.isArray(arguments[0].chronicle) ? arguments[0].chronicle : [];
     if (!Array.isArray(state.chronicle)) state.chronicle = [];
     const meta = state.phase === "cycles" ? `${state.age}a • C${state.cycle}` : `Dia ${state.day}`;
     state.chronicle.unshift({ meta, text, chips, prompt, choiceLabel });
@@ -2734,18 +2737,127 @@ window.MVLife.Run = (() => {
   function _advanceToLobbyAlias(state, rules, eventsData, namesData, liveSync, areasData, expansionData) {
     if (rules) window.MVLife._RULES = rules;
     if (expansionData) window.MVLife._EXPANSION = expansionData;
-    return enterAdventure(state, rules, eventsData, namesData, liveSync, null, areasData);
   }
 
-  return { makeTechInstance, advanceTechProficiency, 
-    advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getNarrativeReadDelayMs, getCycleDisplayMs, sanitizeChoiceLabel, releaseQueuedEvent, advanceToLobby: _advanceToLobbyAlias,
-    queueLobbyResult, getPendingLobbyResult, dismissLobbyResult, canShowLobbyResult,
-    canLootCorpse, consumeCorpseLootPeriod, setRunFocus,
-    NIGHT_POSTURES, ensureNightPosture, setNightPosture,
+  function _isEmergLabel(label) {
+    return /bot[aã]o de emerg[eê]ncia/i.test(String(label || ""));
+  }
+  function _isEmergItem(it) {
+    if (!it) return false;
+    const ids = ["it_cpjaur_botao_emergencia", "btn_emergencia_cpjaur"];
+    return ids.includes(it.id) || /bot[aã]o de emerg[eê]ncia.*cpjaur/i.test(String(it.name || ""));
+  }
+  function hasEmergencyButton(state) {
+    if (!state) return false;
+    const bag = Array.isArray(state.acquiredItems) ? state.acquiredItems : [];
+    const fBag = Array.isArray(state.fighter?.items) ? state.fighter.items : [];
+    return bag.some(_isEmergItem) || fBag.some(_isEmergItem);
+  }
+  function consumeEmergencyButton(state, reason) {
+    const labelReason = reason || "Extração CPJAUR";
+    if (!state || !hasEmergencyButton(state)) return false;
+    if (Array.isArray(state.acquiredItems)) {
+      const idx = state.acquiredItems.findIndex(_isEmergItem);
+      if (idx >= 0) state.acquiredItems.splice(idx, 1);
+    }
+    if (Array.isArray(state.fighter?.items)) {
+      const fIdx = state.fighter.items.findIndex(_isEmergItem);
+      if (fIdx >= 0) state.fighter.items.splice(fIdx, 1);
+    }
+    state.playerExposure = Math.max(0, Number(state.playerExposure || 0) - 25);
+    pushChron(state, "🚨 [Botão de Emergência Consumido] Extração ativada (" + labelReason + ")! O dispositivo foi gasto e sua Exposição caiu em -25%.", ["Extração CPJAUR"]);
+    return true;
+  }
+  function filterEmergencyChoices(state, ev) {
+    if (!ev || !Array.isArray(ev.choices)) return ev;
+    const hasBtn = hasEmergencyButton(state);
+    ev.choices = ev.choices.filter((ch) => {
+      if (!ch) return false;
+      const gated = Boolean(ch.requiresEmergencyButton || ch.consumeEmergencyButton || _isEmergLabel(ch.label));
+      return !gated || hasBtn;
+    });
+    return ev;
+  }
 
-    simulateNpcWarClashes, surrenderPlayerCombat, resolveDramaticWish, exploreZoneFinite, proposeWarAlliance, betrayWarAlliance, startDay1FromTutorial, buildPlayerBase, travelToAdjacentZone, dominateFeastZone, FOCUS_DEFS, getTechCategory, simulateEventBatch, MEMORY_TECH_DEFS, simulateWar, determineClassFromStats, CURRENT_SCHEMA_VERSION, migrateRunState, createNewRun, saveRun, loadRun, clearRun,
-    stepCycle, resolveCycleEvent, enterAdventure, isLobbyAdventurePhase,
-    moveArea, doDayAction, resolveDayEvent, doNightAction,
-    finishCombatInRun, startFeastFight, resolveFeast, buildRunReport, simulateFullRun
+  const _origResolveCycleEvent = typeof resolveCycleEvent === "function" ? resolveCycleEvent : null;
+  function resolveCycleEventWrapped(state, choiceIdx, rules, expansionData) {
+    const picked = state && state.pendingEvent && Array.isArray(state.pendingEvent.choices)
+      ? state.pendingEvent.choices[choiceIdx]
+      : null;
+    const shouldConsume = Boolean(
+      picked && (picked.requiresEmergencyButton || picked.consumeEmergencyButton || _isEmergLabel(picked.label))
+    );
+    const res = _origResolveCycleEvent ? _origResolveCycleEvent.apply(this, arguments) : state;
+    const target = res && typeof res === "object" ? res : state;
+    if (shouldConsume && hasEmergencyButton(target)) {
+      consumeEmergencyButton(target, picked.label || "Evento/Quest CPJAUR");
+    }
+    return res;
+  }
+
+  /* EXTRA_TURN_CONSUME_V3 */
+  function _consumeEternityTurnIfNeeded(state, prevPhase, prevDay) {
+    if (!state || typeof state !== "object") return state;
+    const extra = Number(state.extraTurnsAvailable || 0);
+    if (extra > 0 && prevPhase === "adventure_day" && state.phase === "adventure_night") {
+      state.extraTurnsAvailable = extra - 1;
+      state.phase = "adventure_day";
+      state.day = prevDay;
+      pushChron(state, "⏳ [Joia da Eternidade] Turno extra consumido: você permanece em adventure_day (Dia " + prevDay + ").", ["Joia da Eternidade"]);
+    }
+    return state;
+  }
+
+  return {
+    hasEmergencyButton,
+    consumeEmergencyButton,
+    filterEmergencyChoices,
+    createNewRun,
+    stepCycle,
+    resolveCycleEvent: resolveCycleEventWrapped,
+    enterAdventure,
+    doDayAction: (state,
+    act,
+    idx) => { const p = state?.phase,
+    d = state?.day; const r = doDayAction(state,
+    idx); return _consumeEternityTurnIfNeeded(r || state,
+    p,
+    d); },
+    doNightAction,
+    finishCombatInRun,
+    startFeastFight,
+    resolveFeast,
+    buildRunReport,
+    simulateFullRun,
+    MEMORY_TECH_DEFS,
+    makeTechInstance,
+    advanceTechProficiency,
+    proposeWarAlliance,
+    betrayWarAlliance,
+    CURRENT_SCHEMA_VERSION,
+    migrateRunState,
+    isLobbyAdventurePhase,
+    moveArea,
+    resolveDayEvent,
+    saveRun,
+    loadRun,
+    clearRun,
+    buildPlayerBase,
+    travelToAdjacentZone,
+    dominateFeastZone,
+    startDay1FromTutorial,
+    exploreZoneFinite,
+    executeDossierBaseAction,
+    getEventContext,
+    releaseQueuedEvent,
+    ensureNightPosture,
+    setNightPosture,
+    NIGHT_POSTURES,
+    FOCUS_DEFS,
+    getTechCategory,
+    simulateEventBatch,
+    simulateWar,
+    determineClassFromStats
+  
   };
 })();
