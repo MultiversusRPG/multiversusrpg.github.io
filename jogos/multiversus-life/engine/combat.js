@@ -799,7 +799,12 @@ window.MVLife.Combat = (() => {
     ki_burst: 25,
     chakra_clone: 20,
     reiatsu_crush: 25,
-    haki_armor: 25
+    haki_armor: 25,
+    bleed_cut: 20,
+    aegis_pulse: 22,
+    nexus_siphon: 18,
+    counter_read: 20,
+    tactical_zone: 26
   };
   function getMasterActionCost(freeType, masteryLevel = 1) {
     const base = MASTER_BASE_COSTS[freeType] || 25;
@@ -867,6 +872,34 @@ window.MVLife.Combat = (() => {
       });
       p.nexus = Math.min(p.nexusMax, p.nexus + nxGain);
       msg = `🔥 [Ki • ${mName}] ${p.name} elevou o Ki! (${"▲".repeat(arrows)} nesta rodada e +${nxGain} NX).`;
+    } else if (freeType === "bleed_cut") {
+      const pct = mLvl === 3 ? 0.10 : (mLvl === 2 ? 0.08 : 0.06);
+      const turns = mLvl === 3 ? 3 : 2;
+      window.MVLife?.CombatCore?.applyStatus?.(e, { id: "bleed", name: "Sangramento", turns, value: pct });
+      if (mLvl >= 3) state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;
+      msg = `🩸 [Cirurgia Tática • ${mName}] ${p.name} aplicou Sangria Cirúrgica (${Math.round(pct * 100)}% HP/t por ${turns}t${mLvl >= 3 ? " + ▼" : ""})!`;
+    } else if (freeType === "aegis_pulse") {
+      const pct = mLvl === 3 ? 0.24 : (mLvl === 2 ? 0.18 : 0.12);
+      const val = Math.round((p.hpMax || 150) * pct);
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "barrier", name: "Égide Instantânea", turns: 2, value: val });
+      if (mLvl >= 3) p.nexus = Math.min(p.nexusMax || 80, (p.nexus || 0) + 10);
+      msg = `🛡️ [Arte da Égide • ${mName}] ${p.name} ergueu Barreira de ${val} HP (2t${mLvl >= 3 ? " + 10 NX" : ""})!`;
+    } else if (freeType === "nexus_siphon") {
+      const drain = mLvl === 3 ? 22 : (mLvl === 2 ? 16 : 10);
+      const stolen = Math.min(e.nexus || 0, drain);
+      e.nexus = Math.max(0, (e.nexus || 0) - stolen);
+      p.nexus = Math.min(p.nexusMax || 80, (p.nexus || 0) + drain);
+      if (mLvl >= 3) state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      msg = `⚡ [Sifão Arcano • ${mName}] ${p.name} drenou ${stolen} NX de ${e.name} e absorveu +${drain} NX${mLvl >= 3 ? " (+▲)" : ""}!`;
+    } else if (freeType === "counter_read") {
+      state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      if (mLvl >= 2) window.MVLife?.CombatCore?.applyStatus?.(e, { id: "guard_break", name: "Quebra-Guarda", turns: mLvl === 3 ? 3 : 2, value: 1 });
+      msg = `👁️ [Contra-Leitura • ${mName}] ${p.name} leu a postura de ${e.name} (+▲${mLvl >= 2 ? " + Quebra-Guarda" : ""})!`;
+    } else if (freeType === "tactical_zone") {
+      const turns = mLvl === 3 ? 3 : 2;
+      window.MVLife?.CombatCore?.applyStatus?.(p, { id: "zone", name: "Zona", turns, value: 1 });
+      if (mLvl >= 2) state.pendingPlayerArrow = (state.pendingPlayerArrow || 0) + 1;
+      msg = `🔥 [Fluxo da Zona • ${mName}] ${p.name} despertou Zona (+25% PG, +20% penetração por ${turns}t${mLvl >= 2 ? " + ▲" : ""})!`;
     } else if (freeType === "chakra_clone") {
       const infoG = mLvl === 3 ? 24 : (mLvl === 2 ? 16 : 12);
       state.pendingEnemyArrow = (state.pendingEnemyArrow || 0) - 1;

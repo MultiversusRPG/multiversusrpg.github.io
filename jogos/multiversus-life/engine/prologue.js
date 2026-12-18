@@ -60,6 +60,38 @@ window.MVLife.Prologue = (() => {
     return { ...pick(basePool) };
   }
 
+
+  function ensureStarterFreeActionTech(state) {
+    if (!state) return null;
+    state.techniques = Array.isArray(state.techniques) ? state.techniques : [];
+    if (state.techniques.length > 0) return state.techniques[0];
+
+    const defs = window.MVLife?.Run?.MEMORY_TECH_DEFS || [];
+    const ori = String(state.originId || "humano").toLowerCase();
+    const oriPref = {
+      humano: ["investigacao", "contraleitura", "militar", "cirurgia"],
+      mago: ["sifao", "alquimia", "egide"],
+      monstro: ["lutador", "fluxo_zona", "cirurgia"],
+      divindade: ["egide", "sifao", "militar"]
+    };
+    const prefIds = oriPref[ori] || ["militar", "lutador", "egide", "cirurgia"];
+    const pool = defs.filter((d) => prefIds.includes(d.id));
+    const chosen = pick(pool.length ? pool : defs);
+    if (!chosen) return null;
+
+    const inst = window.MVLife?.Run?.makeTechInstance
+      ? window.MVLife.Run.makeTechInstance(chosen, state.cycle || 6)
+      : { ...chosen, mastery: 1, prof: 0, profMax: 4, learnedCycle: state.cycle || 6 };
+    state.techniques.push(inst);
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Prólogo • Ano ${state.cycle || 6}`,
+      text: `📘 [Técnica Desperta] Sua sobrevivência no Prólogo consolidou a Ação Livre ${inst.name} (${inst.battleLabel}) — pronta para evoluir até a Maestria!`,
+      chips: ["Ação Livre", inst.name]
+    });
+    return inst;
+  }
+
   function grantRandomReward(state, kind, preferredTags = []) {
     const obj = pickFromArsenal(state, kind, preferredTags);
     if (!obj) return null;
@@ -452,6 +484,7 @@ window.MVLife.Prologue = (() => {
       });
     }
     if (act.finishPrologue) {
+      ensureStarterFreeActionTech(state);
       state.prologue.done = true;
       prof.spawnId = state.locationId || prof.spawnId;
       prof.backgroundTitle = synthesizeBackgroundTitle(prof);
@@ -467,5 +500,5 @@ window.MVLife.Prologue = (() => {
     return granted;
   }
 
-  return { ensureProfile, getProfile, buildEvent, applyChoiceHook, grantRandomReward };
+  return { ensureStarterFreeActionTech,  ensureProfile, getProfile, buildEvent, applyChoiceHook, grantRandomReward };
 })();

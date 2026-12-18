@@ -466,21 +466,36 @@ window.MVLife.PvE = (() => {
         actionType = "basic";
       } else {
         cb.usedTechThisFight = true;
-        tech.prof = Math.min(Number(tech.profMax || 10), Number(tech.prof || 1) + 1);
-        const profBonus = 1 + (Math.max(1, tech.prof) - 1) * 0.08;
+        const mLvl = Math.max(1, Math.min(3, Number(tech.mastery || 1)));
+        const mName = mLvl === 3 ? "Maestria" : (mLvl === 2 ? "Perícia" : "Iniciação");
         const CC = window.MVLife?.CombatCore;
-        if (tech.freeAction === "heal_emerg" || /cura|regenera/i.test(tech.name || "")) {
-          const heal = Math.round((f.hpMax || 150) * 0.14 * profBonus);
+        const fa = tech.freeAction || "";
+        if (fa === "heal_emerg" || /cura|regenera/i.test(tech.name || "")) {
+          const pct = mLvl === 3 ? 0.24 : (mLvl === 2 ? 0.18 : 0.12);
+          const heal = Math.round((f.hpMax || 150) * pct);
           f.hp = Math.min(f.hpMax || 150, (f.hp || 0) + heal);
-          logs.push(`✨ [Técnica: ${tech.name}] Você estabilizou +${heal} HP!`);
-        } else if (tech.freeAction === "debuff_enemy" || /quebra|pressao|selo/i.test(tech.name || "")) {
-          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "guard_break", name: "Quebra-Guarda", turns: 2, value: 1 });
-          logs.push(`💥 [Técnica: ${tech.name}] Você abriu a guarda de ${chosenTarget?.name || "seu alvo"} (Quebra-Guarda 2t)!`);
+          logs.push(`✨ [${tech.name} • ${mName}] Você estabilizou +${heal} HP!`);
+        } else if (fa === "bleed_cut") {
+          const pct = mLvl === 3 ? 0.10 : (mLvl === 2 ? 0.08 : 0.06);
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "bleed", name: "Sangramento", turns: mLvl === 3 ? 3 : 2, value: pct });
+          logs.push(`🩸 [${tech.name} • ${mName}] Sangramento (${Math.round(pct * 100)}%/t) aplicado em ${chosenTarget?.name || "alvo"}!`);
+        } else if (fa === "aegis_pulse") {
+          const val = Math.round((f.hpMax || 150) * (mLvl === 3 ? 0.24 : (mLvl === 2 ? 0.18 : 0.12)));
+          CC?.applyStatus?.(f, { id: "barrier", name: "Égide Instantânea", turns: 2, value: val });
+          logs.push(`🛡️ [${tech.name} • ${mName}] Barreira de ${val} HP condensada!`);
+        } else if (fa === "nexus_siphon") {
+          const gainNx = mLvl === 3 ? 22 : (mLvl === 2 ? 16 : 10);
+          f.nexus = Math.min(f.nexusMax || 80, (f.nexus || 0) + gainNx);
+          logs.push(`⚡ [${tech.name} • ${mName}] Sifão restaurou +${gainNx} NX!`);
+        } else if (fa === "debuff_rival" || fa === "counter_read" || /quebra|pressao|selo/i.test(tech.name || "")) {
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "guard_break", name: "Quebra-Guarda", turns: mLvl === 3 ? 3 : 2, value: 1 });
+          logs.push(`💥 [${tech.name} • ${mName}] Quebra-Guarda aplicada em ${chosenTarget?.name || "alvo"}!`);
         } else {
-          CC?.applyStatus?.(f, { id: "zone", name: "Zona", turns: 2, value: 1 });
-          CC?.applyStatus?.(f, { id: "barrier", name: "Postura Técnica", turns: 2, value: Math.round((f.hpMax || 150) * 0.12 * profBonus) });
-          logs.push(`🔥 [Técnica: ${tech.name}] Você entrou em Zona (+25% PG, +20% penetração) e ergueu Barreira!`);
+          CC?.applyStatus?.(f, { id: "zone", name: "Zona", turns: mLvl === 3 ? 3 : 2, value: 1 });
+          CC?.applyStatus?.(f, { id: "barrier", name: "Postura Técnica", turns: 2, value: Math.round((f.hpMax || 150) * (mLvl === 3 ? 0.18 : 0.12)) });
+          logs.push(`🔥 [${tech.name} • ${mName}] Zona (+25% PG, +20% penetração) + Barreira ativados!`);
         }
+        window.MVLife?.Run?.advanceTechProficiency?.(state, tech, 1);
       }
     } else if (actionType === "defend") {
       defStance = true;

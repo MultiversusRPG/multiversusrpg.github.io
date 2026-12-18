@@ -303,7 +303,7 @@ window.MVLife.Run = (() => {
     if (isMaster) {
       const poolA = (rules.actives || []).filter((a) => (theme === "Dimensão X" ? (!a.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR/i.test(a.universe)) : String(a.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredActives || []).some((x) => x.id === a.id));
       const poolP = (rules.passives || []).filter((p) => (theme === "Dimensão X" ? (!p.universe || /Dimensão X|Eltoriel|Fissuras|Cidade|Itália|CPJAUR/i.test(p.universe)) : String(p.universe || "").toLowerCase().includes(theme.split(" ")[0].toLowerCase())) && !(state.acquiredPassives || []).some((x) => x.id === p.id));
-      const allTechs = [...MEMORY_TECH_DEFS, ...(expansionData?.animeTechniques || [])].filter((t) => (theme === "Dimensão X" ? !t.universe : t.universe === theme) && !(state.techniques || []).some((x) => x.id === t.id));
+      const allTechs = [...MEMORY_TECH_DEFS, makeTechInstance, advanceTechProficiency, ...(expansionData?.animeTechniques || [])].filter((t) => (theme === "Dimensão X" ? !t.universe : t.universe === theme) && !(state.techniques || []).some((x) => x.id === t.id));
       const opts = [
         ...poolA.map((a) => ({ label: `⚡ Ativa: ${a.name} (${a.scale || "combate"})`, claimSearch: { kind: "master", sub: "active", id: a.id }, log: `Mestre de ${theme} ensinou ${a.name} com maestria rara!` })),
         ...poolP.map((p) => ({ label: `✨ Passiva: ${p.name}`, claimSearch: { kind: "master", sub: "passive", id: p.id }, log: `Mestre de ${theme} gravou a passiva ${p.name} em você!` })),
@@ -518,7 +518,12 @@ window.MVLife.Run = (() => {
     { id: "alquimia",     name: "Alquimia",     freeAction: "heal_emerg",   battleLabel: "Cura de Emergência", stat: "arcanismo",   statLabel: "Arcanismo",   reqVal2: 35, reqVal3: 65, desc: "Prepara tónicos e selos vitais para curar ferimentos em combate." },
     { id: "investigacao", name: "Investigação", freeAction: "scan",         battleLabel: "Análise Rápida",     stat: "experiencia", statLabel: "Experiência", reqVal2: 35, reqVal3: 65, desc: "Lê padrões do inimigo para revelar dossiê e recomendações táticas." },
     { id: "militar",      name: "Militar",      freeAction: "buff_self",    battleLabel: "Foco Tático",        stat: "vontade",     statLabel: "Vontade",     reqVal2: 35, reqVal3: 65, desc: "Disciplina de batalha que eleva seu poder na rodada (▲ / ▲▲)." },
-    { id: "lutador",      name: "Lutador",      freeAction: "debuff_rival", battleLabel: "Quebra de Guarda",   stat: "atletismo",   statLabel: "Atletismo",   reqVal2: 35, reqVal3: 65, desc: "Pressiona a postura do rival para reduzir o poder dele (▼ / ▼▼)." }
+    { id: "lutador",      name: "Lutador",      freeAction: "debuff_rival", battleLabel: "Quebra de Guarda",   stat: "atletismo",   statLabel: "Atletismo",   reqVal2: 35, reqVal3: 65, desc: "Pressiona a postura do rival para reduzir o poder dele (▼ / ▼▼)." },
+    { id: "cirurgia",     name: "Cirurgia Tática",   freeAction: "bleed_cut",    battleLabel: "Sangria Cirúrgica",  stat: "experiencia", statLabel: "Experiência", reqVal2: 35, reqVal3: 65, desc: "Corte preciso que aplica Sangramento contínuo (escala com Maestria)." },
+    { id: "egide",        name: "Arte da Égide",     freeAction: "aegis_pulse",  battleLabel: "Égide Instantânea",  stat: "vontade",     statLabel: "Vontade",     reqVal2: 35, reqVal3: 65, desc: "Condensa uma Barreira de Nexus imediata antes do choque." },
+    { id: "sifao",        name: "Sifão Arcano",      freeAction: "nexus_siphon", battleLabel: "Sifão de Nexus",     stat: "arcanismo",   statLabel: "Arcanismo",   reqVal2: 35, reqVal3: 65, desc: "Drena Energia Nexus do alvo e transfere para sua própria reserva." },
+    { id: "contraleitura",name: "Contra-Leitura",    freeAction: "counter_read", battleLabel: "Leitura de Brecha",  stat: "experiencia", statLabel: "Experiência", reqVal2: 35, reqVal3: 65, desc: "Lê a postura inimiga, elevando sua guarda (+▲) e aplicando Quebra-Guarda." },
+    { id: "fluxo_zona",   name: "Fluxo da Zona",     freeAction: "tactical_zone",battleLabel: "Foco da Zona",       stat: "atletismo",   statLabel: "Atletismo",   reqVal2: 35, reqVal3: 65, desc: "Desperta estado de Zona (+25% PG e +20% penetração) por 2–3 turnos." }
   ];
 
   function rollSkillRank(state, rules) {
@@ -529,6 +534,36 @@ window.MVLife.Run = (() => {
     const jitter = rnd(-16, 30);
     const pct = Math.max(0, Math.min(pot.maxPct, Math.round(avg * 0.65 + potPull + jitter)));
     return window.MVLife.Stats.getRankFromPct(pct, rules).code;
+  }
+
+
+  function advanceTechProficiency(state, techOrId, gain = 1) {
+    if (!state || !Array.isArray(state.techniques) || !state.techniques.length) return null;
+    const t = typeof techOrId === "string"
+      ? state.techniques.find((x) => x.id === techOrId || x.freeAction === techOrId)
+      : techOrId;
+    if (!t) return null;
+    t.mastery = Math.max(1, Math.min(3, Number(t.mastery || 1)));
+    t.profMax = t.mastery === 1 ? 4 : (t.mastery === 2 ? 6 : 6);
+    if (t.mastery >= 3) { t.prof = t.profMax; return { tech: t, leveledUp: false }; }
+
+    t.prof = Number(t.prof || 0) + Math.max(1, Number(gain) || 1);
+    let leveledUp = false;
+    if (t.prof >= t.profMax) {
+      t.mastery = Math.min(3, t.mastery + 1);
+      t.prof = t.mastery >= 3 ? 6 : 0;
+      t.profMax = t.mastery >= 2 ? 6 : 4;
+      leveledUp = true;
+      const mLabel = t.mastery === 3 ? "MAESTRIA (Nv. 3)" : "PERÍCIA (Nv. 2)";
+      if (Array.isArray(state.chronicle)) {
+        state.chronicle.unshift({
+          meta: state.day ? `Dia ${state.day}` : `Ano ${state.cycle || 1}`,
+          text: `📘 [Evolução Técnica] ${t.name} (${t.battleLabel || "Ação Livre"}) alcançou ${mLabel}!`,
+          chips: ["Maestria Técnica", t.name]
+        });
+      }
+    }
+    return { tech: t, leveledUp };
   }
 
   function makeTechInstance(def, cycleLearned) {
@@ -694,6 +729,16 @@ window.MVLife.Run = (() => {
     } catch { return null; }
   }
   function clearRun() { localStorage.removeItem(SAVE_KEY); }
+
+  function _tickTechTraining(state, focusId) {
+    if (!state || !Array.isArray(state.techniques) || !state.techniques.length) return;
+    const focusToStat = { treino_magico: "arcanismo", treino_fisico: "atletismo", experiencia: "experiencia", procurar_mestre: "vontade", equilibrado: null };
+    if (!(focusId in focusToStat)) return;
+    const targetStat = focusToStat[focusId];
+    const cand = state.techniques.find((t) => (t.mastery || 1) < 3 && (!targetStat || t.stat === targetStat))
+      || state.techniques.find((t) => (t.mastery || 1) < 3);
+    if (cand) advanceTechProficiency(state, cand, focusId === "procurar_mestre" ? 2 : 1);
+  }
 
   function stepCycle(state, focus, rules, eventsData, namesData, liveSync, expansionData = null) {
     if (state.phase !== "cycles") return state;
@@ -2682,7 +2727,7 @@ window.MVLife.Run = (() => {
     return enterAdventure(state, rules, eventsData, namesData, liveSync, null, areasData);
   }
 
-  return {
+  return { makeTechInstance, advanceTechProficiency, 
     advanceWarPeriod, executeDossierBaseAction, getEventContext, getNarrativeRevealMs, getNarrativeReadDelayMs, getCycleDisplayMs, sanitizeChoiceLabel, releaseQueuedEvent, advanceToLobby: _advanceToLobbyAlias,
     queueLobbyResult, getPendingLobbyResult, dismissLobbyResult, canShowLobbyResult,
     canLootCorpse, consumeCorpseLootPeriod, setRunFocus,
