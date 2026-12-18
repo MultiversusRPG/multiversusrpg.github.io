@@ -5,6 +5,14 @@
 
   let PACK = window.MVLife._PACK_MAGOS || null;
 
+  const isMage = (st) => String(st?.originId || "").toLowerCase() === "mago";
+
+  function resolveLocName(state) {
+    const locId = state?.locationId || state?.prologue?.profile?.spawnId || "";
+    const locObj = (window.MVLife?._RULES?.locations || []).find((l) => l && l.id === locId);
+    return locObj?.name || state?.locationName || locId || "Ilha dos Magos";
+  }
+
   function addUniqueById(targetArr, items) {
     if (!Array.isArray(targetArr) || !Array.isArray(items)) return;
     const seen = new Set(targetArr.map((x) => x && x.id).filter(Boolean));
@@ -14,6 +22,189 @@
         seen.add(it.id);
       }
     }
+  }
+
+  function applyFlags(state, flags) {
+    if (!state || !Array.isArray(flags) || !flags.length) return;
+    state._flags = state._flags || {};
+    state.eventDirector = state.eventDirector || { flags: {} };
+    state.eventDirector.flags = state.eventDirector.flags || {};
+    state.prologue = state.prologue || {};
+    state.prologue.profile = state.prologue.profile || {};
+    state.prologue.profile.tags = state.prologue.profile.tags || [];
+    flags.forEach((fl) => {
+      if (!fl) return;
+      const key = String(fl).toLowerCase();
+      state._flags[key] = true;
+      state.eventDirector.flags[key] = true;
+      if (!state.prologue.profile.tags.includes(fl)) state.prologue.profile.tags.push(fl);
+    });
+  }
+
+  function captureStdSummary(state) {
+    const prof = state?.prologue?.profile || {};
+    const flags = Object.keys(state?._flags || {}).filter((k) => state._flags[k]);
+    return {
+      resetStance: prof.resetStance || null,
+      portalStyle: prof.portalStyle || null,
+      cpjaurStance: prof.cpjaurStance || null,
+      hiveOutcome: prof.hiveOutcome || null,
+      dimXArrival: prof.dimXArrival || null,
+      localGoal: prof.localGoal || null,
+      backgroundTitle: prof.backgroundTitle || null,
+      universe: state?.prologue?.universe || null,
+      style: state?.prologue?.style || null,
+      tags: Array.isArray(prof.tags) ? prof.tags.slice() : [],
+      flags,
+      locationName: resolveLocName(state),
+      bounty: Number(state?.endgame?.bounty || 0)
+    };
+  }
+
+  function buildMageBridge(sum, locName) {
+    const s = sum || {};
+    const parts = [];
+    const bonus = { arcanismo: 0, experiencia: 0, amizade: 0, vontade: 0, unidades: 0 };
+    const notes = [];
+
+    if (s.portalStyle === "absorveu") {
+      parts.push("Os vestígios do Portal Vermelho ainda vibram nos seus circuitos de mana e fizeram os cristais da Academia dispararem.");
+      bonus.arcanismo += 3;
+      notes.push("+3 Arc (Eco do Portal)");
+    } else if (s.portalStyle === "adaptavel") {
+      parts.push("Sua adaptação rápida ao vácuo do Portal Vermelho chamou atenção dos instrutores durante o exame.");
+    }
+
+    if (s.cpjaurStance === "infiltrado") {
+      parts.push("Sua discrição diante da CPJAUR impressionou especialmente os observadores da Casa Lennister.");
+      bonus.experiencia += 4;
+      notes.push("+4 Exp (Passado discreto na CPJAUR)");
+    } else if (s.cpjaurStance === "rebelde" || s.bounty > 0) {
+      parts.push("Seu confronto contra a CPJAUR já correu boca a boca nos corredores — Targerian e Patonildo adoraram a audácia.");
+      bonus.arcanismo += 4;
+      notes.push("+4 Arc (Fama rebelde)");
+    }
+
+    if (s.hiveOutcome === "salvador") {
+      parts.push("A compaixão demonstrada no Planeta Colmeia tocou a Arquimaga Lilly e a ala honrada da Casa Stark.");
+      bonus.amizade += 4;
+      notes.push("+4 Ami (Benevolência na Colmeia)");
+    } else if (s.hiveOutcome === "saqueador") {
+      parts.push("As relíquias trazidas do Planeta Colmeia financiaram seus primeiros materiais arcanos sem dívidas.");
+      bonus.unidades += 8;
+      notes.push("+8 Uni (Espólio da Colmeia)");
+    } else if (s.hiveOutcome === "cacador") {
+      parts.push("Sua frieza de caçador na Colmeia garantiu respeito automático nos pátios de duelo.");
+      bonus.vontade += 4;
+      notes.push("+4 Von (Postura de duelo)");
+    }
+
+    if (s.universe && s.universe !== "Dimensão X") {
+      parts.push(`Um eco arcano residual de ${s.universe} acompanha sua assinatura mágica desde o Reset.`);
+    }
+
+    const prevTitle = s.backgroundTitle ? ` ("${s.backgroundTitle}")` : "";
+    parts.push(`Deixando ${locName}${prevTitle} para trás após o prólogo padrão, uma carta celeste convoca você à Ilha dos Magos — onde começa seu Ano 1.`);
+
+    return { text: parts.join(" "), bonus, notes };
+  }
+
+  function buildMageExtEvent(state) {
+    if (!PACK || !PACK.prologue || !isMage(state)) return null;
+    const cyc = Number(state.cycle || 0);
+    const locName = resolveLocName(state);
+    const meta = { isPrologue: true, originExt: "mago", step: cyc };
+
+    if (cyc === 7) {
+      const node = PACK.prologue.cycle1;
+      const sum = state.prologue?.stdSummary || captureStdSummary(state);
+      const bridge = buildMageBridge(sum, locName);
+      const bridgeTag = bridge.notes.length ? `\n\n[Eco do Prólogo Padrão: ${bridge.notes.join(" • ")}]` : "";
+      return {
+        id: node.id,
+        title: "PRÓLOGO MAGO • 7/10 — TRANSIÇÃO & A ILHA NO CÉU",
+        isPrologue: true,
+        _isOriginExt: true,
+        _originExtId: "mago",
+        prologueStep: 7,
+        prologueTotal: 10,
+        renderedText: bridge.text + "\n\n" + node.text + bridgeTag,
+        choices: node.choices.map((ch) => ({
+          ...ch,
+          _mwEventMeta: meta,
+          prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [], isExtBridge: true }
+        }))
+      };
+    }
+
+    const nextId = state?.prologue?.magNextNode;
+    if (cyc === 8 && PACK.prologue.cycle2[nextId]) {
+      const node = PACK.prologue.cycle2[nextId];
+      return {
+        id: node.id,
+        title: node.title.replace("ANO 2/4", "8/10 • ANO 2"),
+        isPrologue: true,
+        _isOriginExt: true,
+        _originExtId: "mago",
+        prologueStep: 8,
+        prologueTotal: 10,
+        renderedText: node.text,
+        choices: node.choices.map((ch) => ({
+          ...ch,
+          _mwEventMeta: meta,
+          prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [] }
+        }))
+      };
+    }
+
+    if (cyc === 9 && PACK.prologue.cycle3[nextId]) {
+      const node = PACK.prologue.cycle3[nextId];
+      return {
+        id: node.id,
+        title: node.title.replace("ANO 3/4", "9/10 • ANO 3"),
+        isPrologue: true,
+        _isOriginExt: true,
+        _originExtId: "mago",
+        prologueStep: 9,
+        prologueTotal: 10,
+        renderedText: node.text,
+        choices: node.choices.map((ch) => ({
+          ...ch,
+          _mwEventMeta: meta,
+          prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [] }
+        }))
+      };
+    }
+
+    if (cyc === 10) {
+      const node = PACK.prologue.cycle4[nextId] || PACK.prologue.cycle4.mag_pro_4_01;
+      return {
+        id: node.id,
+        title: node.title.replace("ANO 4/4", "10/10 • ANO 4"),
+        isPrologue: true,
+        _isOriginExt: true,
+        _originExtId: "mago",
+        prologueStep: 10,
+        prologueTotal: 10,
+        renderedText: node.text,
+        choices: [
+          {
+            label: "🎓 Formar-se na Academia: " + node.backgroundTitle,
+            effects: node.effects || {},
+            setFlags: node.setFlags || [],
+            log: node.log,
+            _mwEventMeta: meta,
+            prologueAction: {
+              finishExtPrologue: true,
+              magBackgroundTitle: node.backgroundTitle,
+              addTags: node.setFlags || []
+            }
+          }
+        ]
+      };
+    }
+
+    return null;
   }
 
   function applyPackData(data) {
@@ -33,18 +224,22 @@
     }
 
     if (Array.isArray(data.events)) {
+      // Garante que eventos reativos de mago só disparem após o prólogo de 10 ciclos
+      const normalized = data.events.map((ev) => ({
+        ...ev,
+        when: { ...(ev.when || {}), cycleMin: Math.max(11, Number(ev.when?.cycleMin || 11)) }
+      }));
       if (Array.isArray(window.MVLife._EVENTOS_FINAL)) {
-        addUniqueById(window.MVLife._EVENTOS_FINAL, data.events);
+        addUniqueById(window.MVLife._EVENTOS_FINAL, normalized);
       } else if (window.MVLife._EVENTOS_FINAL && Array.isArray(window.MVLife._EVENTOS_FINAL.events)) {
-        addUniqueById(window.MVLife._EVENTOS_FINAL.events, data.events);
+        addUniqueById(window.MVLife._EVENTOS_FINAL.events, normalized);
       }
       if (typeof window.MVLife?.EventDirector?.registerEvents === "function") {
-        window.MVLife.EventDirector.registerEvents(data.events);
+        window.MVLife.EventDirector.registerEvents(normalized);
       }
     }
   }
 
-  // 1) Ação Bônus Exclusiva do Mago (1v1): "Caos" (Magia Única aleatória)
   const CHAOS_ROLLS = [
     {
       name: "Chama Targerian",
@@ -128,7 +323,7 @@
       costMana: 15,
       cooldown: 2,
       desc: "Exclusivo Mago: conjura uma Magia Única aleatória (sorteio de efeito único exibido no turno).",
-      isUnlocked: (run) => String(run?.originId || "").toLowerCase() === "mago",
+      isUnlocked: (run) => isMage(run),
       execute: (combat) => {
         const rolled = CHAOS_ROLLS[Math.floor(Math.random() * CHAOS_ROLLS.length)];
         const detail = rolled.apply(combat);
@@ -150,7 +345,7 @@
       const origGet = CC.getAvailableBonusActions;
       CC.getAvailableBonusActions = function (run) {
         const list = origGet.apply(this, arguments);
-        if (String(run?.originId || "").toLowerCase() !== "mago") return list;
+        if (!isMage(run)) return list;
         if (list.some((a) => a && a.id === "mag_caos")) return list;
         const magDef = {
           id: "mag_caos",
@@ -165,7 +360,6 @@
     }
   }
 
-  // 2) Botão "🌀 Ataque Caótico" no PvE (ataca sorteando uma Habilidade Ativa aleatória)
   function wrapMagePve() {
     const PvE = window.MVLife?.PvE;
     if (!PvE || PvE._magePveWrapped) return;
@@ -176,7 +370,7 @@
 
     PvE.buildPveCombatHtml = function (state) {
       let html = origHtml.apply(this, arguments);
-      if (html && String(state?.originId || "").toLowerCase() === "mago" && state?.activePve && !state.activePve.finished) {
+      if (html && isMage(state) && state?.activePve && !state.activePve.finished) {
         const anchor = "data-pve-act=\"basic\">⚔️ Ataque Básico (Alvo)</button>";
         if (html.includes(anchor) && !html.includes("data-pve-act=\"chaotic_attack\"")) {
           const btn = "<button type=\"button\" class=\"btn btn-purple\" data-pve-act=\"chaotic_attack\" title=\"Dispara um ataque com uma Habilidade Ativa aleatória do Multiverso!\">🌀 Ataque Caótico (Aleatório)</button>";
@@ -187,7 +381,7 @@
     };
 
     PvE.stepPveTurn = function (state, action) {
-      if (action === "chaotic_attack" && String(state?.originId || "").toLowerCase() === "mago" && state?.activePve) {
+      if (action === "chaotic_attack" && isMage(state) && state?.activePve) {
         const pool = [
           ...(window.MVLife?._RULES?.actives || []),
           ...(window.MVLife?._ARSENAL_FINAL?.actives || [])
@@ -217,113 +411,139 @@
     };
   }
 
-  // 3) Prólogo Exclusivo do Mago (4 Anos na Academia da Ilha dos Magos -> 16 Finais)
   function wrapMagePrologue() {
     const Pro = window.MVLife?.Prologue;
-    if (!Pro || Pro._magePrologueWrapped) return;
-    Pro._magePrologueWrapped = true;
+    if (Pro && !Pro._magePrologueWrapped) {
+      Pro._magePrologueWrapped = true;
+      const origBuild = Pro.buildEvent;
 
-    const origBuild = Pro.buildEvent;
-    const origApply = Pro.applyChoiceHook;
+      // Mantém ciclos 1–6 originais intactos e apenas atualiza o indicador visual para /10
+      Pro.buildEvent = function (state) {
+        const ev = origBuild.apply(this, arguments);
+        const cyc = Number(state?.cycle || 1);
+        if (ev && isMage(state) && cyc >= 1 && cyc <= 6) {
+          ev.prologueTotal = 10;
+          if (typeof ev.title === "string") {
+            ev.title = ev.title.replace(/(\d+)\s*\/\s*6\b/, "$1/10");
+          }
+        }
+        return ev;
+      };
+    }
 
-    Pro.buildEvent = function (state) {
-      if (!PACK || !PACK.prologue || String(state?.originId || "").toLowerCase() !== "mago") {
-        return origBuild.apply(this, arguments);
-      }
-      const cyc = Number(state.cycle || 1);
-      if (cyc < 1 || cyc > 4 || state?.prologue?.done) {
-        return origBuild.apply(this, arguments);
-      }
+    const Run = window.MVLife?.Run;
+    if (Run && !Run._mageRunWrapped) {
+      Run._mageRunWrapped = true;
+      const origStep = Run.stepCycle;
+      const origResolve = Run.resolveCycleEvent;
 
-      if (cyc === 1) {
-        const node = PACK.prologue.cycle1;
-        return {
-          id: node.id,
-          title: node.title,
-          isPrologue: true,
-          prologueStep: 1,
-          prologueTotal: 4,
-          renderedText: node.text,
-          choices: node.choices.map((ch) => ({
-            ...ch,
-            prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [] }
-          }))
+      if (typeof origStep === "function") {
+        Run.stepCycle = function (state) {
+          if (
+            state &&
+            isMage(state) &&
+            !state.pendingEvent &&
+            !state.prologue?.extDone &&
+            state.cycle >= 7 &&
+            state.cycle <= 10 &&
+            (state.prologue?.extPending || state.prologue?.magNextNode)
+          ) {
+            const ev = buildMageExtEvent(state);
+            if (ev) {
+              state.pendingEvent = ev;
+              if (typeof Run.saveRun === "function") Run.saveRun(state);
+              return state;
+            }
+          }
+          return origStep.apply(this, arguments);
         };
       }
 
-      const nextId = state?.prologue?.magNextNode;
-      if (cyc === 2 && PACK.prologue.cycle2[nextId]) {
-        const node = PACK.prologue.cycle2[nextId];
-        return {
-          id: node.id,
-          title: node.title,
-          isPrologue: true,
-          prologueStep: 2,
-          prologueTotal: 4,
-          renderedText: node.text,
-          choices: node.choices.map((ch) => ({
-            ...ch,
-            prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [] }
-          }))
-        };
-      }
+      if (typeof origResolve === "function") {
+        Run.resolveCycleEvent = function (state, choiceIdx) {
+          const prevPending = state?.pendingEvent;
+          const prevCycle = Number(state?.cycle || 1);
+          const picked = prevPending && Array.isArray(prevPending.choices) ? prevPending.choices[choiceIdx] : null;
+          const isExtMag = Boolean(prevPending?._isOriginExt && prevPending?._originExtId === "mago");
 
-      if (cyc === 3 && PACK.prologue.cycle3[nextId]) {
-        const node = PACK.prologue.cycle3[nextId];
-        return {
-          id: node.id,
-          title: node.title,
-          isPrologue: true,
-          prologueStep: 3,
-          prologueTotal: 4,
-          renderedText: node.text,
-          choices: node.choices.map((ch) => ({
-            ...ch,
-            prologueAction: { magNextNode: ch.nextNode, addTags: ch.setFlags || [] }
-          }))
-        };
-      }
+          const res = origResolve.apply(this, arguments);
+          const target = (res && typeof res === "object") ? res : state;
+          if (!target || !isMage(target)) return res;
 
-      if (cyc === 4) {
-        const node = PACK.prologue.cycle4[nextId] || PACK.prologue.cycle4.mag_pro_4_01;
-        return {
-          id: node.id,
-          title: node.title,
-          isPrologue: true,
-          prologueStep: 4,
-          prologueTotal: 4,
-          renderedText: node.text,
-          choices: [
-            {
-              label: "🎓 Formar-se na Academia: " + node.backgroundTitle,
-              effects: node.effects || {},
-              setFlags: node.setFlags || [],
-              log: node.log,
-              prologueAction: {
-                finishPrologue: true,
-                magBackgroundTitle: node.backgroundTitle,
-                addTags: node.setFlags || []
+          // Transição automática 6 -> 7 preservando o desfecho real do prólogo padrão
+          if (prevCycle === 6 && !target.prologue?.extDone && Number(target.cycle || 0) >= 7) {
+            target.prologue = target.prologue || {};
+            target.prologue.stdSummary = captureStdSummary(target);
+            target.prologue.stdBackgroundTitle = target.prologue.stdSummary.backgroundTitle || null;
+            target.prologue.extPending = true;
+            target.prologue.extDone = false;
+            target.prologue.done = false;
+            target.chronicle = target.chronicle || [];
+            target.chronicle.push({
+              cycle: 6,
+              text: "🔗 [Transição de Origem] Seu prólogo padrão foi registrado — iniciando a etapa na Academia da Ilha dos Magos (7/10 a 10/10).",
+              chips: ["Prólogo 6/10", "Continua p/ Mago"]
+            });
+            if (typeof Run.saveRun === "function") Run.saveRun(target);
+            return res;
+          }
+
+          if (isExtMag && picked) {
+            const act = picked.prologueAction || {};
+            target.prologue = target.prologue || {};
+            target.prologue.profile = target.prologue.profile || {};
+            target.stats = target.stats || {};
+
+            if (act.magNextNode) target.prologue.magNextNode = act.magNextNode;
+            if (Array.isArray(act.addTags) && act.addTags.length) applyFlags(target, act.addTags);
+            if (Array.isArray(picked.setFlags) && picked.setFlags.length) applyFlags(target, picked.setFlags);
+
+            // Aplica o pequeno bônus de continuidade uma única vez na ponte (Ciclo 7)
+            if (act.isExtBridge && !target.prologue.stdBonusApplied) {
+              target.prologue.stdBonusApplied = true;
+              const bridge = buildMageBridge(target.prologue.stdSummary, resolveLocName(target));
+              for (const [k, v] of Object.entries(bridge.bonus)) {
+                if (v) target.stats[k] = (Number(target.stats[k]) || 0) + v;
+              }
+              if (bridge.notes.length) {
+                target.chronicle = target.chronicle || [];
+                target.chronicle.push({
+                  cycle: prevCycle,
+                  text: "🌉 [Eco do Prólogo Padrão] " + bridge.notes.join(" • "),
+                  chips: ["Continuidade"]
+                });
               }
             }
-          ]
+
+            // Formatura final (Ciclo 10/10)
+            if (act.finishExtPrologue) {
+              if (!target.prologue.stdBackgroundTitle && target.prologue.profile.backgroundTitle) {
+                target.prologue.stdBackgroundTitle = target.prologue.profile.backgroundTitle;
+              }
+              if (act.magBackgroundTitle) {
+                target.prologue.profile.backgroundTitle = act.magBackgroundTitle;
+              }
+              target.prologue.extPending = false;
+              target.prologue.extDone = true;
+              target.prologue.done = true;
+              target.chronicle = target.chronicle || [];
+              target.chronicle.push({
+                cycle: prevCycle,
+                text: `🏁 [Prólogo 10/10 Concluído] Formatura na Ilha dos Magos: ${act.magBackgroundTitle || "Mago"}.`,
+                chips: ["Prólogo 10/10"]
+              });
+            }
+
+            // Fallback seguro caso o resolvedor não tenha avançado o ciclo
+            if (target.pendingEvent?.id === prevPending.id) target.pendingEvent = null;
+            if (Number(target.cycle || 0) === prevCycle) target.cycle = prevCycle + 1;
+            if (typeof Run.saveRun === "function") Run.saveRun(target);
+          }
+
+          return res;
         };
       }
-
-      return origBuild.apply(this, arguments);
-    };
-
-    Pro.applyChoiceHook = function (state, ch) {
-      const act = ch && ch.prologueAction;
-      if (act && state && String(state.originId || "").toLowerCase() === "mago") {
-        state.prologue = state.prologue || { universe: null, style: null, done: false };
-        if (act.magNextNode) state.prologue.magNextNode = act.magNextNode;
-        if (act.magBackgroundTitle) {
-          state.prologue.profile = state.prologue.profile || {};
-          state.prologue.profile.backgroundTitle = act.magBackgroundTitle;
-        }
-      }
-      return origApply ? origApply.apply(this, arguments) : null;
-    };
+    }
   }
 
   function init() {
@@ -333,7 +553,7 @@
     if (PACK) {
       applyPackData(PACK);
     } else if (typeof fetch === "function") {
-      fetch("./data/pack-magos.json?v=3.0.5")
+      fetch("./data/pack-magos.json?v=3.0.6")
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => { if (data) applyPackData(data); })
         .catch(() => {});
@@ -346,5 +566,5 @@
     setTimeout(init, 600);
   }
 
-  window.MVLife.PackMagos = { init, applyPackData };
+  window.MVLife.PackMagos = { init, applyPackData, buildMageExtEvent, captureStdSummary };
 })();

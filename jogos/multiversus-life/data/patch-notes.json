@@ -1,7 +1,18 @@
 {
-  "version": "v3.0.5 — Pack Magos (Academia da Ilha dos Magos & Caos)",
+  "version": "v3.0.6 — Prólogo Estendido 10 Ciclos (Humanos & Magos)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.6",
+      "date": "18/12/2026",
+      "title": "Multiversus Life v3.0.6 — Prólogo Estendido (10 Ciclos) p/ Humanos & Magos",
+      "changes": [
+        "[pack-humanos.js / pack-magos.js] Ciclos 1–6 do prólogo padrão preservados integralmente (indicador atualizado para 1/10–6/10).",
+        "[Ponte 6 -> 7] Ao concluir o ciclo 6, o desfecho real do prólogo padrão (Portal, CPJAUR, Colmeia, Universo, Local, Cartaz e título anterior) é salvo em stdSummary e alimenta dinamicamente o texto e o bônus de continuidade do ciclo 7/10.",
+        "[Ciclos 7–10] As árvores exclusivas de Humano (Empresarial/Rural/Cientista/Aventureiro) e Mago (4 Casas da Academia da Ilha dos Magos, Lilly e Patonildo) agora rodam após o prólogo padrão, fechando 16 finais no ciclo 10/10 com _mwEventMeta.isPrologue.",
+        "[Eventos Reativos] Eventos exclusivos ev_hum_* e ev_mag_* ajustados em memória para cycleMin >= 11, disparando logo após a conclusão do prólogo estendido."
+      ]
+    },
     {
       "id": "v3.0.5",
       "date": "18/12/2026",
