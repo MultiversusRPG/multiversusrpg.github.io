@@ -430,9 +430,39 @@ window.MVLife.PvE = (() => {
     // 2. Ação do Jogador (Básico / Ativa Single ou AoE / Defender)
     const live = aliveEnemies();
     const chosenTarget = cb.enemies[targetIdx]?.alive ? cb.enemies[targetIdx] : live[0];
+    /* PVE_TACTICAL_V3 */
     let defStance = false;
+    let counterStance = false;
 
-    if (actionType === "defend") {
+    if (actionType === "counter") {
+      counterStance = true;
+      defStance = true;
+      const recNx = Math.min((f.nexusMax || 60) - (f.nexus || 0), 6);
+      f.nexus = (f.nexus || 0) + recNx;
+      logs.push(`⚡ Você entrou em postura de Contra-Ataque (reduz dano recebido e devolve golpe com Quebra-Guarda, +${recNx} NX).`);
+    } else if (actionType === "tech") {
+      const techList = Array.isArray(state.techniques) ? state.techniques : [];
+      const tech = techList[activeIdx] || techList[0];
+      if (!tech || cb.usedTechThisFight) {
+        logs.push("⚠️ Nenhuma Técnica disponível neste confronto. Usando ataque básico.");
+        actionType = "basic";
+      } else {
+        cb.usedTechThisFight = true;
+        const CC = window.MVLife?.CombatCore;
+        if (tech.freeAction === "heal_emerg" || /cura|regenera/i.test(tech.name || "")) {
+          const heal = Math.round((f.hpMax || 150) * 0.22);
+          f.hp = Math.min(f.hpMax || 150, (f.hp || 0) + heal);
+          logs.push(`✨ [Técnica: ${tech.name}] Você estabilizou +${heal} HP!`);
+        } else if (tech.freeAction === "debuff_enemy" || /quebra|pressao|selo/i.test(tech.name || "")) {
+          if (chosenTarget) CC?.applyStatus?.(chosenTarget, { id: "guard_break", name: "Quebra-Guarda", turns: 2, value: 1 });
+          logs.push(`💥 [Técnica: ${tech.name}] Você abriu a guarda de ${chosenTarget?.name || "seu alvo"} (Quebra-Guarda 2t)!`);
+        } else {
+          CC?.applyStatus?.(f, { id: "zone", name: "Zona", turns: 2, value: 1 });
+          CC?.applyStatus?.(f, { id: "barrier", name: "Postura Técnica", turns: 2, value: Math.round((f.hpMax || 150) * 0.14) });
+          logs.push(`🔥 [Técnica: ${tech.name}] Você entrou em Zona (+25% PG, +20% penetração) e ergueu Barreira!`);
+        }
+      }
+    } else if (actionType === "defend") {
       defStance = true;
       const recNx = Math.min(f.nexusMax - f.nexus, 10);
       f.nexus += recNx;
@@ -669,6 +699,17 @@ window.MVLife.PvE = (() => {
       _ccEnd.tickStatuses(f, logs);
       stillAlive.forEach((en) => _ccEnd.tickStatuses(en, logs));
     }
+    
+    if (counterStance && (f.hp || 0) > 0) {
+      const cTarget = (chosenTarget && chosenTarget.alive && chosenTarget.hp > 0) ? chosenTarget : aliveEnemies()[0];
+      if (cTarget) {
+        const cDmg = Math.max(12, Math.round((f.pg || 45) * 0.52) - Math.round((cTarget.def || 0) * 0.35));
+        cTarget.hp = Math.max(0, cTarget.hp - cDmg);
+        if (cTarget.hp <= 0) cTarget.alive = false;
+        window.MVLife?.CombatCore?.applyStatus?.(cTarget, { id: "guard_break", name: "Quebra-Guarda", turns: 2, value: 1 });
+        logs.push(`⚡ [Contra-Ataque] Você puniu a investida de ${cTarget.name} com ${cDmg} de dano e aplicou Quebra-Guarda!`);
+      }
+    }
     cb.round += 1;
     cb.logs.unshift(...logs);
 
@@ -690,6 +731,16 @@ window.MVLife.PvE = (() => {
   }
 
   // Tela do Combate PvE Multi-Alvo / Equipe
+
+  function renderStatusBadgesHtml(entity) {
+    const list = Array.isArray(entity?.statuses) ? entity.statuses.filter((s) => s && (s.turns || 0) > 0) : [];
+    if (!list.length) return "";
+    const icons = { barrier: "🛡️", bleed: "🩸", guard_break: "💥", zone: "🔥" };
+    return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">' +
+      list.map((s) => `<span style="font-size:10.5px;padding:2px 6px;border-radius:999px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;">${icons[s.id] || "✦"} ${s.name || s.id} (${s.turns}t)</span>`).join("") +
+      '</div>';
+  }
+
   function buildPveCombatHtml(state) {
     const cb = state.activePve;
     const f = state.fighter;
@@ -723,7 +774,7 @@ window.MVLife.PvE = (() => {
       <div class="side-card" style="border-color:#fb7185;background:linear-gradient(155deg, rgba(24,10,24,0.96), rgba(5,9,20,0.98));">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <span class="beta-badge">RODADA ${cb.round} • ${cb.title}</span>
-          <small style="color:#86efac;">Você: HP ${playerHp.hp}/${playerHp.hpMax} • NX ${f.nexus}/${f.nexusMax}</small>
+          <small style="color:#86efac;">Você: HP ${playerHp.hp}/${playerHp.hpMax} • NX ${f.nexus}/${f.nexusMax}${renderStatusBadgesHtml(f)}</small>
         </div>
         ${alliesBar}
         <div class="pve-enemy-grid">${enemyCards}</div>
@@ -733,6 +784,8 @@ window.MVLife.PvE = (() => {
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;">
             <button type="button" class="btn btn-cyan" data-pve-act="basic">⚔️ Ataque Básico (Alvo)</button>
             <button type="button" class="btn btn-green" data-pve-act="defend">🛡️ Defender (+10 NX)</button>
+        <button type="button" class="btn btn-purple" data-pve-act="counter">⚡ Contra-Ataque (+6 NX)</button>
+        ${(!cb.usedTechThisFight && Array.isArray(state.techniques) && state.techniques.length) ? state.techniques.slice(0, 2).map((t, ti) => `<button type="button" class="btn btn-amber" data-pve-act="tech" data-pve-idx="${ti}">🔥 Técnica: ${t.name}</button>`).join("") : ""}
             ${actBtns}
             <button type="button" class="btn" data-pve-act="retreat" title="Sai vivo e mantém o dano já causado salvo nos inimigos!">🏃 Recuar (Parcelar Luta)</button>
           </div>
