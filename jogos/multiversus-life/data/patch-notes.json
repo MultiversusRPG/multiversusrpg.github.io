@@ -1,7 +1,30 @@
 {
-  "version": "v3.0.9 — Pack Monstros (Carne & Fúria)",
+  "version": "v3.2.0 — World Remember (Memória do Mundo & Categorias de Missão)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.2.0",
+      "date": "18/12/2026",
+      "title": "Expansão 5 — World Remember (Motor de Memória, Reações Universais & Categorias de Missão)",
+      "changes": [
+        "[world-remember.json / patches/world-remember.js] Novo motor central de memória que agrega os 64 finais de prólogo, escolhas da CPJAUR/Colmeia, Casas dos Magos, Monstruosidade, Fé e Capital em worldTags consultáveis.",
+        "[Reação Universal em Eventos & Quests Teia] Intercepta eventos e Quests Teia (sem alterar o core) para adicionar reações narrativas ([O Mundo Lembra]), 1 escolha exclusiva de lore por origem e finais alternativos de memória nas etapas finais.",
+        "[Categorização & Extensibilidade] Classificação oficial de missões (canon, origin, continent, consequence) e APIs abertas (registerQuestChoiceHook, registerQuestEnding, registerMemoryQuest, registerContinentPack) preparando o terreno para a Expansão dos Continentes.",
+        "[Mundo Vivo] Bloco Memória do Mundo integrado ao Diário + 4 eventos de consequência ligados ao passado de cada origem."
+      ]
+    },
+    {
+      "id": "v3.1.0",
+      "date": "18/12/2026",
+      "title": "Expansão 4 — Pack Divindade: Panteão & Fé (Fecha o Quarteto das Origens)",
+      "changes": [
+        "[pack-divindade.json / patches/pack-divindade.js] Rework da origem Divindade em módulo isolado: +20% treino Vontade/Amizade, +8% PG, +4 Def fixa e sistema de Fé (marcos 25/50/75).",
+        "[Prólogo Estendido 10 Ciclos] Ponte 6->7 rastreada + memórias da encarnação anterior morta na Tomada de Roma por Sunna + 4 caminhos (Religião, Altas Castas, Reino Próprio e Dilemas da Imortalidade) fechando 16 finais.",
+        "[Pré-Lobby — Convocação do Clero] Novo assunto pendente na entrada do Lobby com 3 doutrinas: Cruzada do Clero (desgasta rivais), Retaguarda & Oferendas (+1 Selo/+25% HP/NX/+35 Uni/+1 Afinidade) ou Doutrina do Domínio.",
+        "[PvE — Domar Criaturas] Botão exclusivo ✨ Dominar Criatura no PvE para converter minions em Servos Divinos (até 2 ativos que lutam automaticamente em activePve.allies).",
+        "[Combate 1v1 — Ação Bônus Eco de Poder Divino] 15 Mana (CD 2t): +2▲ postura, +12 NX e Barreira escalando com Fé (Fé >= 50 aplica -1▼ no rival)."
+      ]
+    },
     {
       "id": "v3.0.9",
       "date": "18/12/2026",

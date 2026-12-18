@@ -1,0 +1,256 @@
+{
+  "meta": {
+    "id": "world_remember_v1",
+    "name": "World Remember — Motor de Memória, Consequências & Categorias de Missão",
+    "version": "1.0.0",
+    "description": "Lê finais de prólogo, origens, flags e estados (Fé, Monstruosidade, Casas, Capital) para reagir em todos os eventos, Quests Teia e Diário do Mundo Vivo."
+  },
+  "questCategories": {
+    "canon": {
+      "label": "Quest Teia Canônica",
+      "icon": "🕸️",
+      "priority": 1
+    },
+    "origin": {
+      "label": "Missão de Origem",
+      "icon": "🧬",
+      "priority": 2
+    },
+    "continent": {
+      "label": "Missão de Continente",
+      "icon": "🗺️",
+      "priority": 3
+    },
+    "consequence": {
+      "label": "Eco de Consequência",
+      "icon": "🌍",
+      "priority": 4
+    }
+  },
+  "knownQuestMap": {
+    "q1_viego": {
+      "category": "canon",
+      "theme": "fissura_redencao"
+    },
+    "q2_karsus": {
+      "category": "canon",
+      "theme": "arcano_proibido"
+    },
+    "q3_cpjaur": {
+      "category": "canon",
+      "theme": "cpjaur_guerra"
+    },
+    "q4_dragon": {
+      "category": "canon",
+      "theme": "dragon_politica"
+    },
+    "q5_colmeia": {
+      "category": "canon",
+      "theme": "sobrevivencia_colmeia"
+    },
+    "q6_lobby": {
+      "category": "canon",
+      "theme": "lobby_misterio"
+    }
+  },
+  "contextReactions": [
+    {
+      "id": "rx_cpjaur_enemy",
+      "matchText": "cpjaur|agente|patrulha|auditor|contenção|cartaz",
+      "requireTag": "wr_inimigo_cpjaur",
+      "note": "Os agentes reconhecem sua ficha vermelha da CPJAUR desde o prólogo — a tensão no ambiente dobra."
+    },
+    {
+      "id": "rx_cpjaur_infiltrated",
+      "matchText": "cpjaur|agente|dossiê|arquivo|posto",
+      "requireTag": "wr_infiltrado_cpjaur",
+      "note": "Sua antiga passagem limpa pela triagem da CPJAUR faz os oficiais baixarem a guarda por alguns segundos."
+    },
+    {
+      "id": "rx_feral_fear",
+      "matchText": "cidade|praça|mercador|multidão|nobre|guarda|vila|aliança|alenys",
+      "requireTag": "wr_fera_sem_coleira",
+      "note": "Sua aura de Fera Sem Coleira gela o ar — civis recuam instintivamente ao sentir sua presença."
+    },
+    {
+      "id": "rx_divine_faith",
+      "matchText": "templo|altar|fé|culto|nobre|povo|santuário|milagre|roma|sunna",
+      "requireTag": "wr_fe_alta",
+      "note": "Sussurros de reverência ecoam ao redor: sua reputação divina já atravessou fronteiras."
+    },
+    {
+      "id": "rx_mage_academy",
+      "matchText": "magia|arcano|grimório|fissura|selo|mana|torre|eltoriel",
+      "requireTag": "wr_era_patonildo",
+      "note": "Seu selo de formatura da Ilha dos Magos ressoa discretamente diante da energia local."
+    },
+    {
+      "id": "rx_human_capital",
+      "matchText": "mercado|leilão|contrato|mercador|guilda|dívida|comboio|ouro|unidades",
+      "requireTag": "wr_capital_alto",
+      "note": "Seu nome circula nas mesas de negócios — todos aqui sabem que você tem capital para virar o jogo."
+    }
+  ],
+  "consequenceEvents": [
+    {
+      "id": "ev_wr_cobranca_capital",
+      "category": "consequence",
+      "title": "🌍 [O Mundo Lembra] A Cobrança do Consórcio",
+      "npcName": "Emissário do Mercado",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "A fama que você construiu no seu prólogo em {LOCAL} chegou aos ouvidos dos grandes consórcios humanos. Um emissário traz uma proposta ligada diretamente ao seu passado.",
+      "choices": [
+        {
+          "label": "💼 Alavancar sua reputação comercial (+26 Uni • +Exp)",
+          "effects": {
+            "unidades": 26,
+            "experiencia": 5
+          },
+          "setFlags": [
+            "wr_consorcio_aliado"
+          ],
+          "log": "Seu histórico empresarial abriu crédito imediato no continente."
+        },
+        {
+          "label": "🔫 Pagar Mercenários para assumir a rota rival (-20 Uni • +Atl • +Von)",
+          "effects": {
+            "unidades": -20,
+            "atletismo": 6,
+            "vontade": 5
+          },
+          "setFlags": [
+            "wr_consorcio_hostil"
+          ],
+          "log": "Você mostrou que protege seus ativos com aço e dinheiro."
+        }
+      ]
+    },
+    {
+      "id": "ev_wr_eco_academia_lilly_patonildo",
+      "category": "consequence",
+      "title": "🌍 [O Mundo Lembra] Mensagem da Ilha dos Magos",
+      "npcName": "Coruja da Academia",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um mensageiro da Ilha dos Magos encontra você em {LOCAL}. A rivalidade entre o legado da Arquimaga Lilly e o novo regime de Patonildo ainda ecoa fora da ilha.",
+      "choices": [
+        {
+          "label": "✨ Honrar o estilo da sua Casa e canalizar o selo enviado (+7 Arc • +3 Von)",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 3
+          },
+          "setFlags": [
+            "wr_selo_casa_desperto"
+          ],
+          "log": "O selo da sua Casa respondeu em sintonia perfeita com sua formatura."
+        },
+        {
+          "label": "🌀 Aceitar o pacote caótico de Patonildo (+8 Arc • +12 Uni • -4 Saúde)",
+          "effects": {
+            "arcanismo": 8,
+            "unidades": 12,
+            "saude": -4
+          },
+          "setFlags": [
+            "wr_pacto_patonildo"
+          ],
+          "log": "O experimento de Patonildo expandiu sua reserva arcana no limite."
+        }
+      ]
+    },
+    {
+      "id": "ev_wr_eco_monstro_fama",
+      "category": "consequence",
+      "title": "🌍 [O Mundo Lembra] O Nome que Assombra as Estradas",
+      "npcName": "Viajante Trêmulo",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "As histórias do que você fez em {LOCAL} antes de partir viraram lenda nas tavernas. Um grupo de viajantes reconhece sua silhueta na estrada.",
+      "choices": [
+        {
+          "label": "🐾 Deixar que passem em silêncio (provar que a mente ainda comanda)",
+          "effects": {
+            "vontade": 7,
+            "amizade": 4
+          },
+          "setFlags": [
+            "wr_lenda_contida"
+          ],
+          "log": "Eles seguiram vivos — e a história sobre você ganhou um tom inesperado."
+        },
+        {
+          "label": "🩸 Cobrar pedágio pelo medo que seu nome impõe (+7 Atl • +18 Uni)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 18
+          },
+          "setFlags": [
+            "wr_lenda_temida"
+          ],
+          "log": "Ninguém ousou erguer os olhos enquanto deixavam os suprimentos no chão."
+        }
+      ]
+    },
+    {
+      "id": "ev_wr_eco_roma_sunna",
+      "category": "consequence",
+      "title": "🌍 [O Mundo Lembra] Sussurro da Queda de Roma",
+      "npcName": "Peregrino da Velha Era",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um velho cronista em {LOCAL} reconhece a aura da sua encarnação anterior — a divindade que caiu quando Sunna tomou Roma há séculos.",
+      "choices": [
+        {
+          "label": "🙏 Abençoar o cronista e espalhar sua nova doutrina (+6 Ami • +5 Von)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 5
+          },
+          "feAdd": 14,
+          "setFlags": [
+            "wr_cronica_divina"
+          ],
+          "log": "Ele jurou registrar seu renascimento para todos os fiéis do continente."
+        },
+        {
+          "label": "⚡ Extrair dele tudo o que resta registrado sobre Sunna (+6 Arc • +5 Exp)",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 5
+          },
+          "feAdd": 8,
+          "setFlags": [
+            "wr_rastro_sunna"
+          ],
+          "log": "Você reuniu pistas antigas sobre o poder que derrubou Roma."
+        }
+      ]
+    }
+  ]
+}
