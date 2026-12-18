@@ -2,7 +2,7 @@
   "meta": {
     "id": "world_remember_v1",
     "name": "World Remember — Motor de Memória, Consequências & Categorias de Missão",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Lê finais de prólogo, origens, flags e estados (Fé, Monstruosidade, Casas, Capital) para reagir em todos os eventos, Quests Teia e Diário do Mundo Vivo."
   },
   "questCategories": {
@@ -30,30 +30,72 @@
   "knownQuestMap": {
     "q1_viego": {
       "category": "canon",
-      "theme": "fissura_redencao"
+      "theme": "fissura_redencao",
+      "title": "A Redenção de Viego"
     },
-    "q2_karsus": {
+    "q2_dragon": {
       "category": "canon",
-      "theme": "arcano_proibido"
+      "theme": "dragon_delfos",
+      "title": "O Dragão Verdadeiro de Delfos"
     },
-    "q3_cpjaur": {
+    "q3_fenrir": {
       "category": "canon",
-      "theme": "cpjaur_guerra"
+      "theme": "fenrir_guerra",
+      "title": "Os Fenrir & Delfos"
     },
-    "q4_dragon": {
+    "q4_maestro": {
       "category": "canon",
-      "theme": "dragon_politica"
+      "theme": "maestro_ilusao",
+      "title": "A Ilusão do Maestro"
     },
-    "q5_colmeia": {
+    "q5_infernalis": {
       "category": "canon",
-      "theme": "sobrevivencia_colmeia"
+      "theme": "infernalis_anomalia",
+      "title": "Anomalias da Rua de Trás"
     },
-    "q6_lobby": {
+    "q6_kidnapped": {
       "category": "canon",
-      "theme": "lobby_misterio"
+      "theme": "sequestrado_ficha",
+      "title": "Meu Sequestrado (2ª Ficha)"
     }
   },
   "contextReactions": [
+    {
+      "id": "rx_q1_viego",
+      "matchText": "viego|alenys|isobel|milena|shamium",
+      "requireTag": "ori_divindade",
+      "note": "Sua própria experiência com reencarnação e perda desde a Tomada de Roma faz você compreender a dor de Alenys e Viego como nenhum mortal."
+    },
+    {
+      "id": "rx_q2_dragon",
+      "matchText": "delfos|dragão|d\\.r\\.a\\.g\\.o\\.n",
+      "requireTag": "ori_mago",
+      "note": "Nos registros antigos da Ilha dos Magos, o nome de Delfos sempre esteve ligado a selos arcanos de alto risco."
+    },
+    {
+      "id": "rx_q3_fenrir",
+      "matchText": "fenrir|lobo|alcateia|fera",
+      "requireTag": "ori_monstro",
+      "note": "O instinto dos Fenrir reconhece seu cheiro na hora — predadores sabem quando estão diante de um igual."
+    },
+    {
+      "id": "rx_q4_maestro",
+      "matchText": "maestro|ilusão|espetáculo|palco|máscara",
+      "requireTag": "wr_casa_lennister",
+      "note": "Treinado nas ilusões da Casa Lennister, você enxerga as costuras do truque do Maestro antes da plateia."
+    },
+    {
+      "id": "rx_q5_infernalis",
+      "matchText": "rua de trás|infernalis|anomalia|beco",
+      "requireTag": "ori_humano",
+      "note": "Seus contatos de rua e relatórios comerciais já haviam marcado a Rua de Trás como zona de lucro e perigo extremo."
+    },
+    {
+      "id": "rx_q6_kidnapped",
+      "matchText": "sequestrado|2ª ficha|cativeiro|resgate",
+      "requireTag": "wr_heroi_colmeia",
+      "note": "Você já tirou vidas do inferno no Planeta Colmeia — abandonar alguém em cativeiro nunca foi uma opção."
+    },
     {
       "id": "rx_cpjaur_enemy",
       "matchText": "cpjaur|agente|patrulha|auditor|contenção|cartaz",
@@ -251,6 +293,138 @@
           "log": "Você reuniu pistas antigas sobre o poder que derrubou Roma."
         }
       ]
+    }
+  ],
+  "categoryReactions": {
+    "regional": {
+      "humano": "Os comerciantes locais já ouviram falar da sua trajetória como {TITLE}.",
+      "mago": "As correntes de mana da região reagem ao selo de {TITLE} formado na Ilha dos Magos.",
+      "monstro": "Os moradores baixam a voz ao notar a silhueta de {TITLE} cruzando o território.",
+      "divindade": "A presença de {TITLE} desperta reverência silenciosa entre os habitantes locais."
+    },
+    "continuation": {
+      "humano": "As consequências dos seus antigos contratos como {TITLE} continuam abrindo (ou cobrando) portas.",
+      "mago": "Os ecos arcanos da sua jornada como {TITLE} se conectam diretamente a este desdobramento.",
+      "monstro": "A fama de {TITLE} precede cada passo seu — ninguém esquece uma fera que cruzou seu caminho.",
+      "divindade": "O fio do destino responde à Fé e ao passado imortal de {TITLE}."
+    },
+    "faction": {
+      "humano": "As facções avaliam o peso político e financeiro de {TITLE} antes de fazer qualquer oferta.",
+      "mago": "Os líderes da facção medem o prestígio da Ilha dos Magos carregado por {TITLE}.",
+      "monstro": "A facção hesita: lidar com {TITLE} é como tentar domar uma tempestade.",
+      "divindade": "As facções tratam {TITLE} não como recruta, mas como uma força de panteão."
+    },
+    "arc": {
+      "humano": "Neste ponto de virada do continente, a engenhosidade de {TITLE} pode mudar o equilíbrio.",
+      "mago": "O arco de poder ao redor vibra em ressonância com a magia de {TITLE}.",
+      "monstro": "O caos deste arco desperta o instinto predatório de {TITLE}.",
+      "divindade": "Séculos após a queda de Roma, {TITLE} reconhece o peso histórico deste momento."
+    },
+    "lobby": {
+      "humano": "No Lobby, rivais já calculam quanto capital {TITLE} trouxe para a guerra.",
+      "mago": "Sua assinatura de mana da Ilha dos Magos destaca {TITLE} no radar do Lobby.",
+      "monstro": "A aura de {TITLE} faz outros competidores evitarem confrontos descuidados.",
+      "divindade": "A reputação divina de {TITLE} ecoa entre os competidores e contatos do Lobby."
+    },
+    "basic": {
+      "humano": "Mesmo num dia comum, o faro prático de {TITLE} enxerga oportunidade onde outros veem rotina.",
+      "mago": "Mesmo fora de batalha, a disciplina da Academia molda como {TITLE} lê o ambiente.",
+      "monstro": "Mesmo em momentos calmos, o mundo lembra a {TITLE} que ele não é igual aos outros.",
+      "divindade": "Até nos gestos simples, a centelha antiga de {TITLE} deixa sua marca."
+    },
+    "general": {
+      "humano": "Sua reputação como {TITLE} já mudou a forma como estranhos negociam com você.",
+      "mago": "A postura acadêmica de {TITLE} impõe respeito imediato diante do inesperado.",
+      "monstro": "O olhar cauteloso dos presentes confirma que a lenda de {TITLE} chegou antes de você.",
+      "divindade": "A serenidade imortal de {TITLE} altera o clima da cena antes da primeira palavra."
+    },
+    "origin": {
+      "humano": "Cada passo reforça o império pessoal de {TITLE}.",
+      "mago": "O legado da Ilha dos Magos pulsa vivo na trajetória de {TITLE}.",
+      "monstro": "Sua natureza de {TITLE} se aprofunda a cada escolha.",
+      "divindade": "A Fé em torno de {TITLE} cresce como um novo capítulo após Roma."
+    }
+  },
+  "customQuestEndings": [
+    {
+      "id": "end_wr_q1_div",
+      "questId": "q1_viego",
+      "requireTag": "ori_divindade",
+      "label": "✨ [Final de Memória • Divindade] Abençoar Alenys & Milena sob a proteção do seu Clero (+Ami/+Von/+15 Fé)",
+      "effects": {
+        "amizade": 10,
+        "vontade": 8
+      },
+      "feAdd": 15,
+      "route": "wr_viego_santuario_divino",
+      "routeLabel": "Santuário Divino de Alenys & Milena",
+      "log": "Você colocou Alenys e Milena sob a proteção eterna do seu Clero, encerrando a caçada de Viego com um milagre."
+    },
+    {
+      "id": "end_wr_q2_mag",
+      "questId": "q2_dragon",
+      "requireTag": "ori_mago",
+      "label": "🌀 [Final de Memória • Ilha dos Magos] Vincular o Dragão de Delfos a um Selo da Academia (+12 Arc/+6 Von)",
+      "effects": {
+        "arcanismo": 12,
+        "vontade": 6
+      },
+      "route": "wr_delfos_selo_academia",
+      "routeLabel": "Selo Arcano de Delfos",
+      "log": "Você aplicou um selo superior da Academia da Ilha dos Magos, domando o poder do Dragão Verdadeiro de Delfos."
+    },
+    {
+      "id": "end_wr_q3_mon",
+      "questId": "q3_fenrir",
+      "requireTag": "ori_monstro",
+      "label": "🩸 [Final de Memória • Monstro] Desafiar e subjugar o Alfa dos Fenrir pela lei primal (+12 Atl/+6 Von)",
+      "effects": {
+        "atletismo": 12,
+        "vontade": 6
+      },
+      "route": "wr_fenrir_alfa",
+      "routeLabel": "Supremacia sobre os Fenrir",
+      "log": "Os Fenrir baixaram a cabeça diante da sua força primal — você saiu de Delfos como o verdadeiro predador alfa."
+    },
+    {
+      "id": "end_wr_q4_hum",
+      "questId": "q4_maestro",
+      "requireTag": "ori_humano",
+      "label": "💼 [Final de Memória • Humano] Comprar os bastidores do espetáculo e expor o Maestro (-20 Uni • +10 Exp/+8 Ami)",
+      "effects": {
+        "unidades": -20,
+        "experiencia": 10,
+        "amizade": 8
+      },
+      "route": "wr_maestro_falencia",
+      "routeLabel": "Queda Financeira do Maestro",
+      "log": "Sem financiamento nem palco, a grande ilusão do Maestro desabou diante de toda a cidade."
+    },
+    {
+      "id": "end_wr_q5_all",
+      "questId": "q5_infernalis",
+      "requireTag": "wr_inimigo_cpjaur",
+      "label": "🔥 [Final de Memória • Ficha Vermelha] Usar as Anomalias da Rua de Trás para apagar seus rastros da CPJAUR (+8 Exp/+8 Von)",
+      "effects": {
+        "experiencia": 8,
+        "vontade": 8
+      },
+      "route": "wr_infernalis_fantasma",
+      "routeLabel": "Fantasma da Rua de Trás",
+      "log": "Você redirecionou a anomalia da Rua de Trás e embaralhou todos os rastreadores da CPJAUR."
+    },
+    {
+      "id": "end_wr_q6_all",
+      "questId": "q6_kidnapped",
+      "requireTag": "wr_heroi_colmeia",
+      "label": "🛡️ [Final de Memória • Herói da Colmeia] Liderar uma extração impecável como no Planeta Colmeia (+8 Ami/+8 Von)",
+      "effects": {
+        "amizade": 8,
+        "vontade": 8
+      },
+      "route": "wr_sequestrado_extracao",
+      "routeLabel": "Extração Perfeita",
+      "log": "Sua experiência resgatando vidas na Colmeia garantiu o retorno seguro da 2ª Ficha sem baixas."
     }
   ]
 }

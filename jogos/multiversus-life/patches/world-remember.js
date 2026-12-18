@@ -201,6 +201,21 @@
     const finRef = choices.find((c) => c && c.questFinish)?.questFinish;
     if (!finRef || !finRef.qId) return null;
 
+    // Checa finais declarativos por Quest em data/world-remember.json
+    const jsonEnds = Array.isArray(DATA?.customQuestEndings) ? DATA.customQuestEndings : [];
+    for (const je of jsonEnds) {
+      if (je.questId && je.questId !== finRef.qId) continue;
+      if (je.requireTag && !profile.hasTag(je.requireTag)) continue;
+      return {
+        label: je.label,
+        effects: je.effects || {},
+        feAdd: je.feAdd || 0,
+        questFinish: { qId: finRef.qId, route: je.route || je.id, label: je.routeLabel || je.label, endingId: je.id },
+        _isWorldRememberEnding: true,
+        log: je.log || "Final de memória alcançado."
+      };
+    }
+
     // Checa hooks customizados de final primeiro
     for (const h of CUSTOM_QUEST_ENDINGS) {
       if (h.questId && h.questId !== finRef.qId) continue;
@@ -282,8 +297,17 @@
       if (!profile.hasTag(rx.requireTag)) return false;
       return new RegExp(rx.matchText, "i").test(txt);
     });
-    if (matchedRx && !txt.includes("[O Mundo Lembra]")) {
-      const line = `\n\n🌍 [O Mundo Lembra] ${matchedRx.note}`;
+    let rxNote = matchedRx?.note || null;
+    if (!rxNote && DATA?.categoryReactions) {
+      const evCat = ev.category || (isWebQuest ? "arc" : "general");
+      const catPool = DATA.categoryReactions[evCat] || DATA.categoryReactions.general;
+      const tpl = catPool?.[profile.originId];
+      if (tpl) {
+        rxNote = tpl.replace(/\{TITLE\}/g, profile.finalTitle || profile.stdTitle || profile.originId);
+      }
+    }
+    if (rxNote && !txt.includes("[O Mundo Lembra]")) {
+      const line = `\n\n🌍 [O Mundo Lembra] ${rxNote}`;
       if (ev.renderedText) ev.renderedText += line;
       else if (ev.text) ev.text += line;
     }
@@ -331,6 +355,13 @@
         Quests.getNextWebQuestEvent = function (state) {
           const ev = origNext.apply(this, arguments);
           return ev ? enrichEvent(state, ev, { forceWebQuest: true, qId: state?.quests?.activeId }) : ev;
+        };
+      }
+      if (typeof Quests.buildWebQuestEvent === "function") {
+        const origBuilt = Quests.buildWebQuestEvent;
+        Quests.buildWebQuestEvent = function (state, qId, stage) {
+          const ev = origBuilt.apply(this, arguments);
+          return ev ? enrichEvent(state, ev, { forceWebQuest: true, qId }) : ev;
         };
       }
       if (typeof Quests.buildWebQuestStage === "function") {
@@ -425,7 +456,7 @@
     if (DATA) {
       applyData(DATA);
     } else if (typeof fetch === "function") {
-      fetch("./data/world-remember.json?v=3.2.0")
+      fetch("./data/world-remember.json?v=3.2.1")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) applyData(d); })
         .catch(() => {});

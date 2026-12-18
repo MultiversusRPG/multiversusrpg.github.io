@@ -1,7 +1,17 @@
 {
-  "version": "v3.2.0 — World Remember (Memória do Mundo & Categorias de Missão)",
+  "version": "v3.2.1 — World Remember (Cobertura 100% + 6 Quests Teia)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.2.1",
+      "date": "18/12/2026",
+      "title": "World Remember v3.2.1 — Reação 100% nos 109 Eventos & Finais Sob Medida nas 6 Quests Teia",
+      "changes": [
+        "[data/world-remember.json] Mapeamento oficial das 6 Deep Quests (Viego, Dragão de Delfos, Fenrir, Maestro, Rua de Trás e Meu Sequestrado) com reações específicas e 6 Finais de Memória dedicados.",
+        "[patches/world-remember.js] Adicionado categoryReactions cobrindo todas as 8 categorias de eventos (regional, continuation, faction, arc, basic, lobby, general, origin) + wrapper em Quests.buildWebQuestEvent para 100% de cobertura.",
+        "[Auditoria] Validada cobertura de reação de 100% nos 109 eventos atuais e nas 36 etapas das 6 Deep Quests para as 4 origens."
+      ]
+    },
     {
       "id": "v3.2.0",
       "date": "18/12/2026",
