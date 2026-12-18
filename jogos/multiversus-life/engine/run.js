@@ -2781,6 +2781,8 @@ window.MVLife.Run = (() => {
 
   const _origResolveCycleEvent = typeof resolveCycleEvent === "function" ? resolveCycleEvent : null;
   function resolveCycleEventWrapped(state, choiceIdx, rules, expansionData) {
+    const prevPendingId = state?.pendingEvent?.id || null;
+    const prevCycle = Number(state?.cycle || 1);
     const picked = state && state.pendingEvent && Array.isArray(state.pendingEvent.choices)
       ? state.pendingEvent.choices[choiceIdx]
       : null;
@@ -2791,6 +2793,20 @@ window.MVLife.Run = (() => {
     const target = res && typeof res === "object" ? res : state;
     if (shouldConsume && hasEmergencyButton(target)) {
       consumeEmergencyButton(target, picked.label || "Evento/Quest CPJAUR");
+    }
+    if (target && prevPendingId && target.pendingEvent?.id === prevPendingId && Number(target.cycle || 1) === prevCycle) {
+      if (picked && typeof picked.effects === "object") {
+        target.stats = target.stats || {};
+        for (const [k, v] of Object.entries(picked.effects)) {
+          if (typeof v === "number") target.stats[k] = (Number(target.stats[k]) || 0) + v;
+        }
+      }
+      if (picked?.setPrologueUni) target.prologue = { ...(target.prologue || {}), universe: picked.setPrologueUni };
+      if (picked?.setPrologueStyle) target.prologue = { ...(target.prologue || {}), style: picked.setPrologueStyle };
+      if (picked?.finishPrologue) target.prologue = { ...(target.prologue || {}), done: true };
+      target.pendingEvent = null;
+      target.cycle = prevCycle + 1;
+      if (typeof saveRun === "function") saveRun(target);
     }
     return res;
   }
