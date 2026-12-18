@@ -1,7 +1,19 @@
 {
-  "version": "v3.0.4 — Pack Humanos (A Era do Capital & Aço)",
+  "version": "v3.0.5 — Pack Magos (Academia da Ilha dos Magos & Caos)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.5",
+      "date": "18/12/2026",
+      "title": "Expansão 2 — Pack Magos: Academia da Ilha dos Magos & Caos",
+      "changes": [
+        "[pack-magos.json / patches/pack-magos.js] Rework da origem Mago em módulo isolado: +22% treino Arcanismo, +32 NX Máx, -2 NX nas Ativas e +5 NX ao Defender.",
+        "[Prólogo Exclusivo Mago] Jornada escolar de 4 anos na Academia da Ilha dos Magos (Ano 1 Ilha no Céu, Ano 2 Queda no Oceano, Ano 3 Abertura Comercial/Torneio/Desafio de Patonildo vs. Arquimaga Lilly, Ano 4 Posse de Patonildo & Formatura) com 4 Casas (Targerian, Stark, Lennister, Baratheon) e 16 finais.",
+        "[Combate 1v1 — Ação Bônus Caos] Nova ação bônus exclusiva de Magos (15 Mana, CD 2t) que sorteia uma Magia Única aleatória e exibe o efeito sorteado no turno.",
+        "[Combate PvE — Ataque Caótico] Botão exclusivo no PvE para Magos dispararem um ataque sorteando uma Habilidade Ativa aleatória do catálogo.",
+        "[Conteúdo] +10 Eventos Reativos exclusivos de Mago focados em Arcanismo, política das Casas, Arquimaga Lilly e decretos de Patonildo."
+      ]
+    },
     {
       "id": "v3.0.4",
       "date": "18/12/2026",

@@ -1,0 +1,1043 @@
+{
+  "meta": {
+    "id": "pack_magos_v1",
+    "name": "Pack Magos — Academia da Ilha dos Magos & Caos",
+    "version": "1.0.0",
+    "originId": "mago",
+    "description": "Rework temático e expansão exclusiva para Magos: prólogo escolar de 4 anos na Academia da Ilha dos Magos (4 Casas, Arquimaga Lilly, Patonildo, Torneio de Magia e 16 finais), Ação Bônus Caos (Magia Única aleatória) e Ataque Caótico no PvE."
+  },
+  "originRework": {
+    "id": "mago",
+    "passive": "Academia & Caos (+22% treino Arcanismo, +32 NX Máx, -2 NX no custo das Ativas, +5 NX ao Defender, Ação Bônus Caos e Ataque Caótico no PvE)",
+    "effectText": "✨ +22% treino de Arcanismo, +32 NX Máx, -2 NX nas Ativas, +5 NX ao Defender, Ação Bônus Caos (Magia Única aleatória) e Ataque Caótico no PvE.",
+    "hooks": {
+      "life": {
+        "focusBonus": {
+          "arcanismo": 0.22
+        }
+      },
+      "combat": {
+        "costFlatDelta": -2,
+        "nxOnDefend": 5
+      }
+    }
+  },
+  "prologue": {
+    "cycle1": {
+      "id": "mag_pro_1",
+      "title": "PRÓLOGO MAGO • ANO 1/4 — A ILHA NO CÉU",
+      "text": "A Ilha dos Magos ainda flutua acima das nuvens, erguida pela aliança pós-Multiverso de quatro grandes Casas que se renderam à magia. No Salão Celeste da Academia, a Diretora Arquimaga Lilly observa você após o exame de admissão. Qual Casa e filosofia você escolhe?",
+      "choices": [
+        {
+          "label": "🔥 Casa Targerian — Magos da Destruição (fogo voraz e poder absoluto)",
+          "nextNode": "mag_pro_2_targ",
+          "effects": {
+            "arcanismo": 5,
+            "vontade": 2
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "mag_casa_targerian"
+          ],
+          "log": "Você vestiu o manto rubi da Casa Targerian: fogo voraz e supremacia arcana."
+        },
+        {
+          "label": "❄️ Casa Stark — Magos da Estagnação (honra, decisões frias e gelo)",
+          "nextNode": "mag_pro_2_stark",
+          "effects": {
+            "arcanismo": 4,
+            "vontade": 3
+          },
+          "temp": {
+            "justica": 1
+          },
+          "setFlags": [
+            "mag_casa_stark"
+          ],
+          "log": "Você jurou sob o brasão da Casa Stark: gelo, disciplina e decisões frias."
+        },
+        {
+          "label": "🪙 Casa Lennister — Magos da Enganação (lábia, ouro, disfarces e ilusões)",
+          "nextNode": "mag_pro_2_lenn",
+          "effects": {
+            "arcanismo": 4,
+            "amizade": 3,
+            "unidades": 10
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "mag_casa_lennister"
+          ],
+          "log": "Você entrou na Casa Lennister: ilusões impecáveis, ouro e influência."
+        },
+        {
+          "label": "⚡ Casa Baratheon — Magos Selvagens (magia caótica e aleatória)",
+          "nextNode": "mag_pro_2_bara",
+          "effects": {
+            "arcanismo": 5,
+            "atletismo": 2
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "mag_casa_baratheon"
+          ],
+          "log": "Você abraçou a Casa Baratheon: magia indomável, tempestuosa e imprevisível."
+        }
+      ]
+    },
+    "cycle2": {
+      "mag_pro_2_targ": {
+        "id": "mag_pro_2_targ",
+        "title": "PRÓLOGO MAGO • ANO 2/4 — A QUEDA DA ILHA NO MAR (TARGERIAN)",
+        "text": "Os selos de levitação colapsam e a Ilha dos Magos despenca no oceano! Ondas colossais invadem os pátios enquanto a Arquimaga Lilly tenta estabilizar as torres. Como a Casa Targerian responde?",
+        "choices": [
+          {
+            "label": "🔥 Incinerar a muralha de água em vapor escaldante para abrir passagem",
+            "nextNode": "mag_pro_3_targ_a",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 2
+            },
+            "setFlags": [
+              "mag_targ_forja"
+            ],
+            "log": "Suas chamas evaporaram a enxurrada e marcaram seu nome entre os veteranos."
+          },
+          {
+            "label": "🌋 Absorver a fúria do núcleo de levitação rompido para si",
+            "nextNode": "mag_pro_3_targ_b",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "setFlags": [
+              "mag_targ_nucleo"
+            ],
+            "log": "Você drenou parte do calor proibido do núcleo antes que ele afundasse."
+          }
+        ]
+      },
+      "mag_pro_2_stark": {
+        "id": "mag_pro_2_stark",
+        "title": "PRÓLOGO MAGO • ANO 2/4 — A QUEDA DA ILHA NO MAR (STARK)",
+        "text": "Com a queda da Ilha dos Magos na água, a ala norte começa a alagar rapidamente. A Casa Stark precisa fazer uma escolha fria sob o olhar da Arquimaga Lilly.",
+        "choices": [
+          {
+            "label": "❄️ Congelar o dique inteiro para salvar os calouros presos",
+            "nextNode": "mag_pro_3_stark_a",
+            "effects": {
+              "arcanismo": 4,
+              "vontade": 3,
+              "amizade": 1
+            },
+            "setFlags": [
+              "mag_stark_guardiao"
+            ],
+            "log": "Sua muralha de gelo salvou dezenas de alunos e firmou sua honra."
+          },
+          {
+            "label": "🧊 Selar a ala com estagnação fria para salvar os grimórios proibidos",
+            "nextNode": "mag_pro_3_stark_b",
+            "effects": {
+              "arcanismo": 6,
+              "experiencia": 2
+            },
+            "setFlags": [
+              "mag_stark_juiz"
+            ],
+            "log": "Você tomou a decisão fria e preservou o acervo arcano mais raro da ilha."
+          }
+        ]
+      },
+      "mag_pro_2_lenn": {
+        "id": "mag_pro_2_lenn",
+        "title": "PRÓLOGO MAGO • ANO 2/4 — A QUEDA DA ILHA NO MAR (LENNISTER)",
+        "text": "O naufrágio da Ilha dos Magos no oceano mergulha a Academia em pânico e escassez. Para a Casa Lennister, toda crise é uma mesa de negociação.",
+        "choices": [
+          {
+            "label": "🎭 Projetar ilusões de calma e assumir o controle dos suprimentos",
+            "nextNode": "mag_pro_3_lenn_a",
+            "effects": {
+              "arcanismo": 4,
+              "amizade": 3,
+              "unidades": 14
+            },
+            "setFlags": [
+              "mag_lenn_mascaras"
+            ],
+            "log": "Suas ilusões evitaram motins e colocaram os estoques sob sua gestão."
+          },
+          {
+            "label": "🪙 Resgatar cartas secretas do conselho na enchente e cobrar favores",
+            "nextNode": "mag_pro_3_lenn_b",
+            "effects": {
+              "arcanismo": 4,
+              "experiencia": 4,
+              "unidades": 12
+            },
+            "setFlags": [
+              "mag_lenn_sombra"
+            ],
+            "log": "Você descobriu podres das outras Casas e ganhou alavancagem política."
+          }
+        ]
+      },
+      "mag_pro_2_bara": {
+        "id": "mag_pro_2_bara",
+        "title": "PRÓLOGO MAGO • ANO 2/4 — A QUEDA DA ILHA NO MAR (BARATHEON)",
+        "text": "A queda da Ilha no oceano rompeu linhas de mana e atraiu tempestades e criaturas abissais. A Casa Baratheon ri no meio do caos.",
+        "choices": [
+          {
+            "label": "⚡ Canalizar a tempestade arcana sem filtro e dobrar seu fluxo de mana",
+            "nextNode": "mag_pro_3_bara_a",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "setFlags": [
+              "mag_bara_tormenta"
+            ],
+            "log": "Os raios selvagens responderam ao seu chamado e alteraram seu fluxo arcano."
+          },
+          {
+            "label": "🌀 Disparar feitiços aleatórios contra as feras marinhas no porto",
+            "nextNode": "mag_pro_3_bara_b",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 3
+            },
+            "setFlags": [
+              "mag_bara_domador"
+            ],
+            "log": "Cada disparo gerou um efeito diferente — e nenhum monstro sobreviveu."
+          }
+        ]
+      }
+    },
+    "cycle3": {
+      "mag_pro_3_targ_a": {
+        "id": "mag_pro_3_targ_a",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Com a ilha no mar, a Academia enfim abre comércio com o mundo. Durante o Torneio de Magia, Patonildo, o Mago desafia publicamente a Arquimaga Lilly pelo comando da Academia!",
+        "choices": [
+          {
+            "label": "🔥 Vencer o Torneio com chamas puras e defender a ordem de Lilly",
+            "nextNode": "mag_pro_4_01",
+            "effects": {
+              "arcanismo": 5,
+              "vontade": 3
+            },
+            "log": "Você brilhou no Torneio mantendo lealdade à Arquimaga Lilly."
+          },
+          {
+            "label": "💥 Apoiar a ambição de Patonildo e incinerar a arena do Torneio",
+            "nextNode": "mag_pro_4_02",
+            "effects": {
+              "arcanismo": 6,
+              "atletismo": 2
+            },
+            "log": "Seu fogo sem freios impressionou Patonildo, o Mago."
+          }
+        ]
+      },
+      "mag_pro_3_targ_b": {
+        "id": "mag_pro_3_targ_b",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Mercadores externos chegam ao novo porto enquanto o Torneio de Magia pega fogo — e Patonildo desafia a Arquimaga Lilly pelo trono da Academia.",
+        "choices": [
+          {
+            "label": "🌋 Usar o poder do núcleo no Torneio para impor respeito às 4 Casas",
+            "nextNode": "mag_pro_4_03",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "log": "Nenhuma Casa ousou encarar seu calor proibido."
+          },
+          {
+            "label": "🔥 Negociar relíquias externas no porto e selar pacto com Patonildo",
+            "nextNode": "mag_pro_4_04",
+            "effects": {
+              "arcanismo": 5,
+              "experiencia": 3,
+              "unidades": 10
+            },
+            "log": "Você uniu comércio externo e fogo destrutivo sob o olhar de Patonildo."
+          }
+        ]
+      },
+      "mag_pro_3_stark_a": {
+        "id": "mag_pro_3_stark_a",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "A abertura comercial traz forasteiros à ilha no mesmo dia em que Patonildo desafia a Arquimaga Lilly durante o Torneio de Magia.",
+        "choices": [
+          {
+            "label": "❄️ Congelar o avanço dos rivais no Torneio em honra à Arquimaga Lilly",
+            "nextNode": "mag_pro_4_05",
+            "effects": {
+              "arcanismo": 5,
+              "vontade": 3
+            },
+            "log": "Sua defesa impenetrável no Torneio virou exemplo da Casa Stark."
+          },
+          {
+            "label": "🧊 Aceitar com frieza a transição e proteger as fronteiras do novo porto",
+            "nextNode": "mag_pro_4_06",
+            "effects": {
+              "arcanismo": 4,
+              "experiencia": 4
+            },
+            "log": "Você garantiu que a abertura comercial não corrompesse a ilha."
+          }
+        ]
+      },
+      "mag_pro_3_stark_b": {
+        "id": "mag_pro_3_stark_b",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Os grimórios que você salvou dão vantagem no Torneio de Magia, enquanto Patonildo e Lilly entram em choque aberto pela liderança.",
+        "choices": [
+          {
+            "label": "📜 Aplicar estagnação absoluta no Torneio e silenciar o caos",
+            "nextNode": "mag_pro_4_07",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "log": "Você congelou o tempo mágico do duelo e venceu sem desperdiçar mana."
+          },
+          {
+            "label": "⚖️ Guardar os segredos de Lilly para quando a era de Patonildo começar",
+            "nextNode": "mag_pro_4_08",
+            "effects": {
+              "arcanismo": 5,
+              "experiencia": 3
+            },
+            "log": "A Arquimaga Lilly confiou a você um selo silencioso antes de cair."
+          }
+        ]
+      },
+      "mag_pro_3_lenn_a": {
+        "id": "mag_pro_3_lenn_a",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Com o comércio aberto no porto, a Casa Lennister lucra como nunca — e o desafio de Patonildo contra Lilly no Torneio abre uma oportunidade de ouro.",
+        "choices": [
+          {
+            "label": "🎭 Vencer o Torneio com um disfarce perfeito e ilusões de espelho",
+            "nextNode": "mag_pro_4_09",
+            "effects": {
+              "arcanismo": 5,
+              "amizade": 3
+            },
+            "log": "A plateia aplaudiu um duelo onde ninguém soube qual era seu corpo real."
+          },
+          {
+            "label": "🪙 Controlar as apostas do Torneio e os impostos do novo porto",
+            "nextNode": "mag_pro_4_10",
+            "effects": {
+              "arcanismo": 4,
+              "experiencia": 3,
+              "unidades": 18
+            },
+            "log": "Você financiou metade do Torneio e saiu mais rico que os conselheiros."
+          }
+        ]
+      },
+      "mag_pro_3_lenn_b": {
+        "id": "mag_pro_3_lenn_b",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Seus segredos do conselho valem fortunas agora que Patonildo desafia a Arquimaga Lilly diante de toda a Academia.",
+        "choices": [
+          {
+            "label": "🕶️ Manipular os bastidores do Torneio para derrubar favoritos",
+            "nextNode": "mag_pro_4_11",
+            "effects": {
+              "arcanismo": 5,
+              "experiencia": 3
+            },
+            "log": "Os favoritos caíram em armadilhas ilusórias antes mesmo da final."
+          },
+          {
+            "label": "👑 Entregar dossiês decisivos a Patonildo e garantir cadeira no novo regime",
+            "nextNode": "mag_pro_4_12",
+            "effects": {
+              "arcanismo": 5,
+              "amizade": 3,
+              "unidades": 12
+            },
+            "log": "Patonildo sorriu ao receber suas cartas e prometeu um cargo alto."
+          }
+        ]
+      },
+      "mag_pro_3_bara_a": {
+        "id": "mag_pro_3_bara_a",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "O Torneio de Magia vira palco do choque entre Lilly e Patonildo — e sua magia selvagem Baratheon está prestes a roubar a cena.",
+        "choices": [
+          {
+            "label": "🌀 Invocar uma Magia Única aleatória na final do Torneio",
+            "nextNode": "mag_pro_4_13",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "log": "O feitiço inédito virou a arena do avesso e deixou até Lilly sem palavras."
+          },
+          {
+            "label": "⚡ Romper as regras do Torneio e duelar contra dois campeões ao mesmo tempo",
+            "nextNode": "mag_pro_4_14",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 3
+            },
+            "log": "Você riu sob raios caóticos e venceu na pura pressão arcana."
+          }
+        ]
+      },
+      "mag_pro_3_bara_b": {
+        "id": "mag_pro_3_bara_b",
+        "title": "PRÓLOGO MAGO • ANO 3/4 — TORNEIO & O DESAFIO DE PATONILDO",
+        "text": "Sua fama de conjurador imprevisível corre o porto recém-aberto enquanto Patonildo desafia Lilly pelo controle da Academia.",
+        "choices": [
+          {
+            "label": "🌪️ Vencer o Torneio no puro acaso e virar lenda dos corredores",
+            "nextNode": "mag_pro_4_15",
+            "effects": {
+              "arcanismo": 6,
+              "experiencia": 2
+            },
+            "log": "Ninguém conseguiu prever um único gesto seu durante o campeonato."
+          },
+          {
+            "label": "🦆 Aplaudir o caos de Patonildo e virar seu aprendiz de experimentos",
+            "nextNode": "mag_pro_4_16",
+            "effects": {
+              "arcanismo": 6,
+              "amizade": 2
+            },
+            "log": "Patonildo reconheceu em você a mesma faísca caótica que ele admira."
+          }
+        ]
+      }
+    },
+    "cycle4": {
+      "mag_pro_4_01": {
+        "id": "mag_pro_4_01",
+        "title": "ANO 4/4 — FORMATURA: PIROMANTE DE CINZAS",
+        "text": "Patonildo, o Mago assume o comando da Academia da Ilha dos Magos. Você se forma pela Casa Targerian carregando a disciplina do fogo puro.",
+        "finishPrologue": true,
+        "backgroundTitle": "Piromante de Cinzas (Targerian)",
+        "setFlags": [
+          "mag_end_piromante",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "vontade": 2
+        },
+        "log": "Você se formou como Piromante de Cinzas na posse de Patonildo."
+      },
+      "mag_pro_4_02": {
+        "id": "mag_pro_4_02",
+        "title": "ANO 4/4 — FORMATURA: HERDEIRO DA CHAMA VIVA",
+        "text": "Sob o novo governo de Patonildo, sua chama voraz da Casa Targerian recebe carta branca para queimar limites.",
+        "finishPrologue": true,
+        "backgroundTitle": "Herdeiro da Chama Viva (Targerian)",
+        "setFlags": [
+          "mag_end_chama_viva",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "atletismo": 2
+        },
+        "log": "Você se formou como Herdeiro da Chama Viva."
+      },
+      "mag_pro_4_03": {
+        "id": "mag_pro_4_03",
+        "title": "ANO 4/4 — FORMATURA: INQUISIDOR DA RUÍNA",
+        "text": "Patonildo assume a Academia, mas todos ainda temem o calor do núcleo que pulsa em suas veias.",
+        "finishPrologue": true,
+        "backgroundTitle": "Inquisidor da Ruína (Targerian)",
+        "setFlags": [
+          "mag_end_inquisidor",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 7,
+          "vontade": 1
+        },
+        "log": "Você se formou como Inquisidor da Ruína."
+      },
+      "mag_pro_4_04": {
+        "id": "mag_pro_4_04",
+        "title": "ANO 4/4 — FORMATURA: SOBERANO DO FOGO PROIBIDO",
+        "text": "Com Patonildo no topo e o porto aberto, você sai da Academia com fogo destruidor e relíquias externas.",
+        "finishPrologue": true,
+        "backgroundTitle": "Soberano do Fogo Proibido (Targerian)",
+        "setFlags": [
+          "mag_end_fogo_proibido",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "experiencia": 2,
+          "unidades": 10
+        },
+        "log": "Você se formou como Soberano do Fogo Proibido."
+      },
+      "mag_pro_4_05": {
+        "id": "mag_pro_4_05",
+        "title": "ANO 4/4 — FORMATURA: SENTINELA DO INVERNO ETERNO",
+        "text": "Mesmo com Patonildo assumindo a Diretoria, você se forma pela Casa Stark como o escudo frio da ilha.",
+        "finishPrologue": true,
+        "backgroundTitle": "Sentinela do Inverno Eterno (Stark)",
+        "setFlags": [
+          "mag_end_sentinela",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "vontade": 3
+        },
+        "log": "Você se formou como Sentinela do Inverno Eterno."
+      },
+      "mag_pro_4_06": {
+        "id": "mag_pro_4_06",
+        "title": "ANO 4/4 — FORMATURA: CRONISTA DO GELO FRIO",
+        "text": "Patonildo reescreve as leis da Academia, enquanto você parte com mente analítica e gelo impecável.",
+        "finishPrologue": true,
+        "backgroundTitle": "Cronista do Gelo Frio (Stark)",
+        "setFlags": [
+          "mag_end_cronista",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "experiencia": 3
+        },
+        "log": "Você se formou como Cronista do Gelo Frio."
+      },
+      "mag_pro_4_07": {
+        "id": "mag_pro_4_07",
+        "title": "ANO 4/4 — FORMATURA: EXECUTOR DA ESTAGNAÇÃO",
+        "text": "Seu domínio da estagnação Stark impressionou até o novo Diretor Patonildo na cerimônia de formatura.",
+        "finishPrologue": true,
+        "backgroundTitle": "Executor da Estagnação (Stark)",
+        "setFlags": [
+          "mag_end_estagnacao",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "vontade": 2
+        },
+        "log": "Você se formou como Executor da Estagnação."
+      },
+      "mag_pro_4_08": {
+        "id": "mag_pro_4_08",
+        "title": "ANO 4/4 — FORMATURA: BASTIONÁRIO DE LILLY",
+        "text": "Patonildo assume o salão, mas você deixa a ilha carregando o selo secreto da Arquimaga Lilly.",
+        "finishPrologue": true,
+        "backgroundTitle": "Bastionário de Lilly (Stark)",
+        "setFlags": [
+          "mag_end_bastionario",
+          "mag_leal_lilly",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "experiencia": 2
+        },
+        "log": "Você se formou como Bastionário de Lilly."
+      },
+      "mag_pro_4_09": {
+        "id": "mag_pro_4_09",
+        "title": "ANO 4/4 — FORMATURA: DIPLOMATA DAS MIL FACES",
+        "text": "Na posse de Patonildo, você se forma pela Casa Lennister sem que ninguém conheça seu verdadeiro rosto.",
+        "finishPrologue": true,
+        "backgroundTitle": "Diplomata das Mil Faces (Lennister)",
+        "setFlags": [
+          "mag_end_mil_faces",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "amizade": 3
+        },
+        "log": "Você se formou como Diplomata das Mil Faces."
+      },
+      "mag_pro_4_10": {
+        "id": "mag_pro_4_10",
+        "title": "ANO 4/4 — FORMATURA: MECENAS DA ILHA ABERTA",
+        "text": "Com o porto comercial bombando sob Patonildo, você sai da Academia com ouro e ilusões afiadas.",
+        "finishPrologue": true,
+        "backgroundTitle": "Mecenas da Ilha Aberta (Lennister)",
+        "setFlags": [
+          "mag_end_mecenas",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "experiencia": 2,
+          "unidades": 16
+        },
+        "log": "Você se formou como Mecenas da Ilha Aberta."
+      },
+      "mag_pro_4_11": {
+        "id": "mag_pro_4_11",
+        "title": "ANO 4/4 — FORMATURA: ILUSIONISTA DA CORTE",
+        "text": "Patonildo assume o trono da Academia sabendo que a Casa Lennister puxa fios invisíveis nos bastidores.",
+        "finishPrologue": true,
+        "backgroundTitle": "Ilusionista da Corte (Lennister)",
+        "setFlags": [
+          "mag_end_ilusionista",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "experiencia": 2
+        },
+        "log": "Você se formou como Ilusionista da Corte."
+      },
+      "mag_pro_4_12": {
+        "id": "mag_pro_4_12",
+        "title": "ANO 4/4 — FORMATURA: CONSELHEIRO OCULTO DE PATONILDO",
+        "text": "Patonildo assume a Diretoria e retribui sua ajuda nomeando você seu agente especial fora da ilha.",
+        "finishPrologue": true,
+        "backgroundTitle": "Conselheiro Oculto de Patonildo (Lennister)",
+        "setFlags": [
+          "mag_end_conselheiro",
+          "mag_aliado_patonildo",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "amizade": 3,
+          "unidades": 12
+        },
+        "log": "Você se formou como Conselheiro Oculto de Patonildo."
+      },
+      "mag_pro_4_13": {
+        "id": "mag_pro_4_13",
+        "title": "ANO 4/4 — FORMATURA: CONJURADOR DO ACASO",
+        "text": "Na posse de Patonildo, sua Magia Única Baratheon é reconhecida como um fenômeno impossível de catalogar.",
+        "finishPrologue": true,
+        "backgroundTitle": "Conjurador do Acaso (Baratheon)",
+        "setFlags": [
+          "mag_end_acaso",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 7,
+          "vontade": 1
+        },
+        "log": "Você se formou como Conjurador do Acaso."
+      },
+      "mag_pro_4_14": {
+        "id": "mag_pro_4_14",
+        "title": "ANO 4/4 — FORMATURA: TEMPESTADE SEM COLEIRA",
+        "text": "Patonildo assume a Academia e aplaude sua formatura caótica pela Casa Baratheon.",
+        "finishPrologue": true,
+        "backgroundTitle": "Tempestade Sem Coleira (Baratheon)",
+        "setFlags": [
+          "mag_end_tempestade",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "atletismo": 2
+        },
+        "log": "Você se formou como Tempestade Sem Coleira."
+      },
+      "mag_pro_4_15": {
+        "id": "mag_pro_4_15",
+        "title": "ANO 4/4 — FORMATURA: CAMPEÃO SELVAGEM DO TORNEIO",
+        "text": "Seu troféu do Torneio de Magia brilha enquanto Patonildo inaugura a nova era da Ilha dos Magos.",
+        "finishPrologue": true,
+        "backgroundTitle": "Campeão Selvagem do Torneio (Baratheon)",
+        "setFlags": [
+          "mag_end_campeao",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "experiencia": 2
+        },
+        "log": "Você se formou como Campeão Selvagem do Torneio."
+      },
+      "mag_pro_4_16": {
+        "id": "mag_pro_4_16",
+        "title": "ANO 4/4 — FORMATURA: ANOMALIA VIVA DE PATONILDO",
+        "text": "Patonildo, o Mago entrega seu diploma pessoalmente: você é a prova viva de que o caos vence regras.",
+        "finishPrologue": true,
+        "backgroundTitle": "Anomalia Viva de Patonildo (Baratheon)",
+        "setFlags": [
+          "mag_end_anomalia",
+          "mag_aliado_patonildo",
+          "mag_era_patonildo"
+        ],
+        "effects": {
+          "arcanismo": 7,
+          "amizade": 1
+        },
+        "log": "Você se formou como Anomalia Viva de Patonildo."
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "ev_mag_decreto_patonildo",
+      "category": "origin",
+      "title": "Decreto Excêntrico de Patonildo",
+      "npcName": "Patonildo, o Mago",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 5,
+        "cycleMax": 22
+      },
+      "text": "Um mensageiro da Ilha dos Magos traz um edital selado por Patonildo, o Mago: todos os ex-alunos em {LOCAL} devem testar um catalisador de magia aleatória.",
+      "choices": [
+        {
+          "label": "🌀 Aceitar o experimento caótico sem proteções (+Arc alto • risco leve)",
+          "effects": {
+            "arcanismo": 8,
+            "saude": -5
+          },
+          "setFlags": [
+            "mag_testou_patonildo"
+          ],
+          "log": "O catalisador explodiu em faíscas violetas e expandiu seus circuitos arcanos."
+        },
+        {
+          "label": "🔬 Estabilizar a fórmula antes de ativar (+Arc • +Exp)",
+          "effects": {
+            "arcanismo": 5,
+            "experiencia": 5
+          },
+          "log": "Você domou a instabilidade do decreto e enviou o relatório à Academia."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_carta_lilly",
+      "category": "origin",
+      "title": "Carta Clandestina da Arquimaga Lilly",
+      "npcName": "Arquimaga Lilly",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 6,
+        "cycleMax": 22
+      },
+      "text": "Uma coruja de cristal encontra você em {LOCAL} carregando anotações originais da antiga diretora, Arquimaga Lilly, sobre os tempos em que a ilha flutuava.",
+      "choices": [
+        {
+          "label": "📖 Estudar os selos celestes da Arquimaga (+Arc • +Von)",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 4
+          },
+          "setFlags": [
+            "mag_estudou_lilly"
+          ],
+          "log": "Os selos antigos de Lilly refinaram seu controle de mana."
+        },
+        {
+          "label": "🪙 Vender cópias filtradas para colecionadores (+Arc • +22 Uni)",
+          "effects": {
+            "arcanismo": 4,
+            "unidades": 22
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "Você preservou o original e lucrou com as cópias no mercado arcano."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_duelo_casas",
+      "category": "origin",
+      "title": "Duelo de Casas no Porto da Ilha",
+      "npcName": "Veterano Rival de Casa",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 5,
+        "cycleMax": 21
+      },
+      "text": "Ex-alunos das quatro Casas (Targerian, Stark, Lennister e Baratheon) se provocam em {LOCAL} disputando qual filosofia domina o novo mundo.",
+      "choices": [
+        {
+          "label": "⚡ Aceitar o duelo arcano de honra (+Arc • +Atl)",
+          "effects": {
+            "arcanismo": 6,
+            "atletismo": 4,
+            "saude": -4
+          },
+          "log": "Seu feitiço encerrou a discussão e elevou o nome da sua Casa."
+        },
+        {
+          "label": "🎭 Resolver com ilusão e lábia sem gastar energia (+Arc • +Ami)",
+          "effects": {
+            "arcanismo": 5,
+            "amizade": 5
+          },
+          "log": "Você desmontou a provocação com elegância mágica."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_biblioteca_alagada",
+      "category": "origin",
+      "title": "Expedição à Biblioteca Submersa",
+      "npcName": "Arquivista da Ilha",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 6,
+        "cycleMax": 23
+      },
+      "text": "Parte da biblioteca que afundou quando a Ilha dos Magos caiu no mar ainda guarda tomos selados. Uma equipe parte de {LOCAL}.",
+      "choices": [
+        {
+          "label": "❄️ Mergulhar sob bolha de mana e resgatar um tomo raro (+Arc • +Exp)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 4
+          },
+          "log": "Você emergiu com um grimório intacto da era celeste."
+        },
+        {
+          "label": "🔥 Queimar a barreira de corais arcanos à distância (+Arc • +Von)",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 4
+          },
+          "log": "Você abriu caminho com força bruta e garantiu sua parte das páginas."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_comercio_porto",
+      "category": "origin",
+      "title": "Comércio Arcano no Porto Aberto",
+      "npcName": "Mercador de Grimórios",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 5,
+        "cycleMax": 22
+      },
+      "text": "Desde que a Academia abriu comércio com o mundo, mercadores em {LOCAL} pagam caro por encantamentos e catalisadores.",
+      "choices": [
+        {
+          "label": "✨ Encantar lotes de cristais de mana (+Arc • +20 Uni)",
+          "effects": {
+            "arcanismo": 5,
+            "unidades": 20
+          },
+          "log": "Seu trabalho arcano virou referência entre os mercadores."
+        },
+        {
+          "label": "🔍 Trocar serviços por um tratado estrangeiro de magia (+Arc alto)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 3
+          },
+          "log": "O tratado estrangeiro abriu novas combinações de feitiços."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_prova_unica",
+      "category": "origin",
+      "title": "Ruptura de Magia Única",
+      "npcName": "Observador do Caos",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 7,
+        "cycleMax": 23
+      },
+      "text": "Uma anomalia de mana em {LOCAL} permite forçar o nascimento de uma Magia Única completamente aleatória.",
+      "choices": [
+        {
+          "label": "🌀 Deixar o caos moldar o feitiço livremente (+8 Arc • -6 Saúde)",
+          "effects": {
+            "arcanismo": 8,
+            "saude": -6
+          },
+          "log": "O feitiço único rasgou o ar e deixou sua assinatura de mana mais densa."
+        },
+        {
+          "label": "🧊 Conter metade do surto para estudo controlado (+6 Arc • +3 Von)",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 3
+          },
+          "log": "Você absorveu o excesso com segurança e ganhou precisão."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_mercado_ilusoes",
+      "category": "origin",
+      "title": "Contrato de Ilusões (Eco Lennister)",
+      "npcName": "Emissário Mascarado",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 7,
+        "cycleMax": 24
+      },
+      "text": "Um nobre em {LOCAL} precisa de um mago capaz de criar um disfarce perfeito para escapar de rivais políticos.",
+      "choices": [
+        {
+          "label": "🎭 Tecê-lo com ilusão impecável (+Arc • +24 Uni)",
+          "effects": {
+            "arcanismo": 5,
+            "unidades": 24
+          },
+          "log": "Ninguém notou a troca e o pagamento caiu em dobro."
+        },
+        {
+          "label": "🕵️ Embutir um rastreador arcano no disfarce (+Arc • +Exp)",
+          "effects": {
+            "arcanismo": 5,
+            "experiencia": 5
+          },
+          "log": "Você entregou o serviço e ainda mapeou os contatos do contratante."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_tribunal_estagnacao",
+      "category": "origin",
+      "title": "Tribunal de Estagnação (Eco Stark)",
+      "npcName": "Juiz do Gelo",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 8,
+        "cycleMax": 24
+      },
+      "text": "Um aprendiz quebrou um selo proibido em {LOCAL} e um conselho de magos pede seu veredito.",
+      "choices": [
+        {
+          "label": "❄️ Aplicar a sentença fria e selar o erro (+Arc • +Von)",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 5
+          },
+          "temp": {
+            "justica": 1
+          },
+          "log": "A ordem foi restaurada sem concessões."
+        },
+        {
+          "label": "🤝 Assumir a tutela do aprendiz e corrigir o selo (+Arc • +Ami)",
+          "effects": {
+            "arcanismo": 5,
+            "amizade": 5
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "log": "Você evitou uma tragédia e ganhou um aliado grato."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_forja_chamas",
+      "category": "origin",
+      "title": "Forja de Chamas Negras (Eco Targerian)",
+      "npcName": "Mestre Piromante",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 8,
+        "cycleMax": 24
+      },
+      "text": "Um círculo de destruição controlada está aberto nos arredores de {LOCAL} para testar limites de poder mágico.",
+      "choices": [
+        {
+          "label": "🔥 Alimentar a forja até o limite máximo (+7 Arc • +3 Atl)",
+          "effects": {
+            "arcanismo": 7,
+            "atletismo": 3,
+            "saude": -5
+          },
+          "log": "As chamas negras responderam à sua vontade com intensidade rara."
+        },
+        {
+          "label": "🛡️ Observar o padrão de calor e reforçar sua defesa arcana (+5 Arc • +4 Von)",
+          "effects": {
+            "arcanismo": 5,
+            "vontade": 4
+          },
+          "log": "Você aprendeu a anular fogo de alto nível sem se ferir."
+        }
+      ]
+    },
+    {
+      "id": "ev_mag_tempestade_selvagem",
+      "category": "origin",
+      "title": "Tempestade de Mana Selvagem (Eco Baratheon)",
+      "npcName": "Conjurador Errante",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "mago",
+        "cycleMin": 9,
+        "cycleMax": 24
+      },
+      "text": "Nuvens carregadas de éter caótico cobrem {LOCAL}, fazendo feitiços dispararem efeitos inesperados.",
+      "choices": [
+        {
+          "label": "⚡ Mergulhar no olho da tempestade (+8 Arc • +2 Exp)",
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 2,
+            "saude": -4
+          },
+          "log": "Você saiu eletrificado com uma reserva de mana muito maior."
+        },
+        {
+          "label": "🌀 Capturar faíscas em frascos arcanos (+5 Arc • +18 Uni)",
+          "effects": {
+            "arcanismo": 5,
+            "unidades": 18
+          },
+          "log": "Os frascos de caos renderam estudo e lucro."
+        }
+      ]
+    }
+  ]
+}
