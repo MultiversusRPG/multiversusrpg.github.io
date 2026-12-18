@@ -105,32 +105,36 @@ window.MVLife.AI = (() => {
     return fighter.archetype;
   }
 
+  /* IA_V3_SMART_COMBAT */
   function decideAiCombatTurn(ai, opp, preferredSkillId = "") {
     const arch = ai.archetype || ARCHETYPES[0];
     const hpPct = (ai.hp / Math.max(1, ai.hpMax)) * 100;
+    const oppHpPct = ((opp?.hp ?? 100) / Math.max(1, opp?.hpMax || 100)) * 100;
     const nxPct = (ai.nexus / Math.max(1, ai.nexusMax)) * 100;
+    const oppHasGuardBreak = Array.isArray(opp?.statuses) && opp.statuses.some((s) => s.id === "guard_break");
+    const aiHasBarrier = Array.isArray(ai?.statuses) && ai.statuses.some((s) => s.id === "barrier");
 
-    // 1. Decisão de Selo da IA
+    // 1. Decisão tática de Selo de Comando
     let spMode = "";
     if ((ai.systemPoints || 0) > 0) {
-      if (hpPct <= 35 && Math.random() < 0.65) spMode = "cura_hp";
-      else if (nxPct <= 15 && Math.random() < 0.45) spMode = "cura_nx";
-      else if ((arch.id === "predador" || arch.id === "fanatico") && hpPct > 45 && Math.random() < 0.22) spMode = "vencer";
+      if (hpPct <= 34 && oppHpPct > 22 && Math.random() < 0.72) spMode = "cura_hp";
+      else if (oppHpPct <= 30 && hpPct > 25 && Math.random() < 0.55) spMode = "vencer";
+      else if (nxPct <= 14 && (ai.actives?.length || 0) > 0 && Math.random() < 0.45) spMode = "cura_nx";
     }
 
-    // 2. Decisão de Ação Bônus da IA (1x a cada ~2-3 rodadas)
+    // 2. Ação Bônus inteligente (pressiona se oponente vulnerável, se protege se ferido)
     let freeAction = "";
-    if (!spMode && Math.random() < (arch.freeChance || 0.30)) {
-      freeAction = arch.preferFree || "buff_self";
+    if (!spMode && Math.random() < Math.min(0.60, (arch.freeChance || 0.34) + (oppHasGuardBreak ? 0.15 : 0))) {
+      freeAction = hpPct < 45 ? "buff_self" : (oppHasGuardBreak ? "buff_self" : (arch.preferFree || "debuff_player"));
     }
 
-    // 3. Fuga tática para arquétipos cautelosos
-    if (arch.fleeHpPct > 0 && hpPct <= arch.fleeHpPct && (ai.systemPoints || 0) === 0 && Math.random() < 0.42) {
+    // 3. Fuga tática real para arquétipos cautelosos
+    if (arch.fleeHpPct > 0 && hpPct <= arch.fleeHpPct && oppHpPct > hpPct + 18 && (ai.systemPoints || 0) === 0 && Math.random() < 0.45) {
       return { action: "fuga", activeSkill: null, freeAction, spMode };
     }
 
-    // 4. Habilidade Ativa (valida custo real em NX + cooldown via SystemEffects)
-    if ((ai.nexus || 0) > 0 && Math.random() < (arch.activeChance || 0.32) && ai.actives?.length) {
+    // 4. Seleção inteligente de Habilidade Ativa (cura > escudo > execução/maior dano)
+    if ((ai.nexus || 0) > 0 && ai.actives?.length) {
       const SE = window.MVLife?.SystemEffects;
       const canPay = (sk) => {
         if (!sk) return false;
@@ -139,16 +143,39 @@ window.MVLife.AI = (() => {
         const cost = Number(sk.cost ?? sk.nexusCost ?? 14);
         return Number(ai.nexus || 0) >= cost;
       };
-      const usableActives = ai.actives.filter(canPay);
-      if (usableActives.length) {
-        const skill = (preferredSkillId && usableActives.find((x) => x.id === preferredSkillId)) || pick(usableActives);
-        if (skill) return { action: "ataque", activeSkill: skill, freeAction, spMode };
+      const usable = ai.actives.filter(canPay);
+      if (usable.length) {
+        // Prioridade A: Cura quando abaixo de 48% HP
+        const healSk = usable.find((s) => s.healPct || /cura|reversa|regenera/i.test(s.name || ""));
+        if (healSk && hpPct <= 48 && Math.random() < 0.80) {
+          return { action: "ataque", activeSkill: healSk, freeAction, spMode };
+        }
+        // Prioridade B: Escudo/Barreira quando abaixo de 58% HP e sem barreira
+        const shieldSk = usable.find((s) => s.shieldPct || /barreira|susanoo|égide|escudo/i.test(s.name || ""));
+        if (shieldSk && hpPct <= 58 && !aiHasBarrier && Math.random() < 0.65) {
+          return { action: "ataque", activeSkill: shieldSk, freeAction, spMode };
+        }
+        // Prioridade C: Finalização (<35% HP do alvo ou alvo com Quebra-Guarda) ou bias do arquétipo
+        const triggerChance = Math.min(0.88, (arch.activeChance || 0.36) + (oppHpPct <= 35 ? 0.32 : 0) + (oppHasGuardBreak ? 0.22 : 0));
+        if (Math.random() < triggerChance) {
+          const ranked = usable.slice().sort((a, b) => (Number(b.bonusPg || b.power || 15)) - (Number(a.bonusPg || a.power || 15)));
+          const skill = (preferredSkillId && usable.find((x) => x.id === preferredSkillId)) || ranked[0];
+          if (skill) return { action: "ataque", activeSkill: skill, freeAction, spMode };
+        }
       }
     }
 
-    // 5. Escolha ponderada no Triângulo conforme o Arquétipo
-    const w = arch.weights || { ataque: 0.34, contra: 0.33, defesa: 0.33 };
-    const r = Math.random();
+    // 5. Triângulo adaptativo (lê HP, Quebra-Guarda e Nexus em vez de peso estático)
+    const w = { ...(arch.weights || { ataque: 0.34, contra: 0.33, defesa: 0.33 }) };
+    if (oppHpPct <= 35 || oppHasGuardBreak) {
+      w.ataque += 0.28; w.defesa = Math.max(0.05, w.defesa - 0.18);
+    } else if (hpPct <= 35 && !aiHasBarrier) {
+      w.defesa += 0.20; w.contra += 0.10;
+    } else if (nxPct <= 18) {
+      w.defesa += 0.15; // recupera fôlego/Nexus
+    }
+    const total = w.ataque + w.contra + w.defesa;
+    const r = Math.random() * total;
     let action = "ataque";
     if (r < w.ataque) action = "ataque";
     else if (r < w.ataque + w.contra) action = "contra";

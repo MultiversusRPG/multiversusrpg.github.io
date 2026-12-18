@@ -245,6 +245,18 @@ window.MVLife.AITactics = (() => {
         }
       }
 
+      // NPCs fortes podem caçar Mini-Boss na mesma zona e ficar mais perigosos
+      if (state.pveWorld?.miniBoss?.alive && state.pveWorld.miniBoss.zone === r.zone && getPg(f) >= 66 && Math.random() < 0.18) {
+        const mb = state.pveWorld.miniBoss;
+        mb.alive = false; mb.hp = 0; state.pveWorld.miniBossKilled = true;
+        f.pg = getPg(f) + 6; f.hpMax = hpMax + 24; f.hp = Math.min(f.hpMax, (f.hp || hpMax) + 24);
+        if (mb.dropItem) { f.items = f.items || []; f.items.push(mb.dropItem); }
+        clampCombatPower(f, f.pg);
+        state.chronicle = state.chronicle || [];
+        state.chronicle.unshift({ meta: `Dia ${state.day || 1}`, text: `⚠️ [Guerra Viva] ${r.name} abateu o Mini-Boss ${mb.name} em ${r.zone} e absorveu seu espólio!`, chips: ["Mini-Boss IA"] });
+        return;
+      }
+
       if (state.pveWorld?.creaturesByZone?.[r.zone]) {
         const mob = state.pveWorld.creaturesByZone[r.zone].find((m) => m.alive && getPg(f) >= (m.pg || 25));
         if (mob && Math.random() < 0.30) {
@@ -333,7 +345,18 @@ window.MVLife.AITactics = (() => {
       fl.hp = 0;
       winner.kills = (winner.kills || 0) + 1;
       fw.hp = Math.max(18, Math.round((fw.hp || 80) * 0.76));
-      fw.pg = getPg(fw) + 4;
+      /* NPC_LOOT_V3 */
+      fw.pg = getPg(fw) + 5;
+      fw.systemPoints = (fw.systemPoints || 1) + 1;
+      if (Array.isArray(fl.items) && fl.items.length > 0) {
+        fw.items = Array.isArray(fw.items) ? fw.items : [];
+        const looted = fl.items.shift();
+        if (looted && fw.items.length < 4 && !fw.items.some((x) => x.id === looted.id)) {
+          fw.items.push(looted);
+          if (looted.pg || looted.pgBonus) fw.pg += Math.round((looted.pg || looted.pgBonus) * 0.4);
+          if (looted.def || looted.defBonus) fw.defense = (fw.defense || 8) + Math.round((looted.def || looted.defBonus) * 0.4);
+        }
+      }
       clampCombatPower(fw, fw.pg);
       loser.deathCause = `Eliminado por ${wLbl} em ${loser.zone} (Dia ${state.day || 1})`;
       if (window.MVLife?.Endgame?.registerCorpse) window.MVLife.Endgame.registerCorpse(state, loser, false);
