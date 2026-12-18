@@ -312,6 +312,7 @@ window.MVLife.Combat = (() => {
     }
 
     let pArrow = ((state.turn <= 2 && state.initWinner === "player") ? 1 : 0) + (state.pendingPlayerArrow || 0);
+    if (window.MVLife?.CombatCore?.runEnemyBonusAction) window.MVLife.CombatCore.runEnemyBonusAction(state, typeof log !== "undefined" ? log : null);
     let eArrow = ((state.turn <= 2 && state.initWinner === "enemy") ? 1 : 0) + (state.pendingEnemyArrow || 0);
     const pPgMult = Number(state.pendingPlayerPgMult || 1);
     const eDefMult = Number(state.pendingEnemyDefMult || 1);

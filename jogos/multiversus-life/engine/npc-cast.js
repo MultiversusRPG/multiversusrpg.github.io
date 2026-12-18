@@ -290,9 +290,11 @@ window.MVLife.NpcCast = (() => {
   }
 
   // Ao iniciar a Guerra do Lobby, traz 1 NPC aliado elegível do elenco para o Lobby!
-  function maybeBringToLobby(state) {
+  function maybeBringToLobby(state, forceFromChoice = false) {
     if (!state || !Array.isArray(state.npcCast) || !Array.isArray(state.rivals) || !state.rivals.length) return;
-    if (state._npcCastLobbyInjected) return;
+    if (state._castAllyDeclined && !forceFromChoice) return;
+    if (!forceFromChoice && window.MVLife?.PendingAffairs) return;
+    if (state._npcCastLobbyInjected && !forceFromChoice) return;
     state._npcCastLobbyInjected = true;
 
     const candidates = state.npcCast

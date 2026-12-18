@@ -128,22 +128,26 @@ window.MVLife.AITactics = (() => {
     const pasPool = (rRules.passives || []).filter((p) => p && p.name);
 
     const pFighter = state.fighter || {};
-    const pPg = Math.max(52, Number(pFighter.pg || 58));
-    const pHp = Math.max(200, Number(pFighter.hpMax || 240));
     const pLvl = Math.max(1, Number(state.lobbyLevel || 1));
+    const pendLvl = Math.max(0, Number(state.pendingLevelUps || 0));
+    const effectiveLvl = Math.max(4, pLvl + pendLvl);
+    const unspentDelta = Math.max(0, effectiveLvl - pLvl);
+    const pPg = Math.max(64, Number(pFighter.pg || 58) + unspentDelta * 4);
+    const pHp = Math.max(255, Number(pFighter.hpMax || 240) + unspentDelta * 18);
+    const pNx = Math.max(96, Number(pFighter.nexusMax || 80) + unspentDelta * 8);
 
     state.rivals.forEach((rv) => {
       if (!rv || rv.alive === false) return;
       const f = rv.fighter || (rv.fighter = { name: rv.name, hp: 200, hpMax: 200, nexus: 70, nexusMax: 70, pg: 54, defense: 8, items: [], actives: [], passives: [] });
-      rv.npcLevel = Math.max(1, pLvl + (Math.random() < 0.35 ? 1 : 0) - (Math.random() < 0.25 ? 1 : 0));
+      rv.npcLevel = Math.max(4, effectiveLvl + (Math.random() < 0.35 ? 1 : 0) - (Math.random() < 0.2 ? 1 : 0));
       rv.npcXp = rv.npcXp || 0;
 
-      // Escala base acompanha a evolução real do jogador nos ciclos (92% a 110% do PG/HP)
-      const tierMult = rv.isSystemDestroyer ? 1.22 : (rv.isNemesis ? 1.15 : (rv.isLegendEcho ? 1.12 : (0.92 + Math.random() * 0.16)));
+      // Escala base acompanha o patamar real Nv.4+ do jogador nos ciclos (98% a 114% do PG/HP)
+      const tierMult = rv.isSystemDestroyer ? 1.24 : (rv.isNemesis ? 1.18 : (rv.isLegendEcho ? 1.14 : (0.98 + Math.random() * 0.16)));
       f.pg = Math.max(Number(f.pg || 50), Math.round(pPg * tierMult));
       f.hpMax = Math.max(Number(f.hpMax || 200), Math.round(pHp * tierMult));
       f.hp = f.hpMax;
-      f.nexusMax = Math.max(Number(f.nexusMax || 75), Math.round((pFighter.nexusMax || 80) * 0.95));
+      f.nexusMax = Math.max(Number(f.nexusMax || 90), Math.round(pNx * 0.98));
       f.nexus = f.nexusMax;
       f.defense = Math.max(Number(f.defense || 8), Math.round((pFighter.defense || 10) * (0.9 + Math.random() * 0.25)));
 

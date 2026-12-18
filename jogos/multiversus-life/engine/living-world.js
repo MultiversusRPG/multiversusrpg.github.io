@@ -489,7 +489,10 @@ window.MVLife.LivingWorld = (() => {
   // Botão flutuante discreto e limpo "📖 Diário" durante a run ativa
   function syncDiaryButton(state) {
     const existing = document.getElementById("mv-diary-fab");
-    if (!state || !state.name) {
+    const inMenu = Boolean(document.body?.classList?.contains("in-title-menu"));
+    const runPane = document.getElementById("pane-run") || document.getElementById("pane-play");
+    const outsideRun = inMenu || (runPane && !runPane.classList.contains("active"));
+    if (!state || !state.name || outsideRun) {
       if (existing) existing.remove();
       return;
     }

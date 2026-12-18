@@ -79,7 +79,8 @@ window.MVLife.PendingAffairs = (() => {
               allyCast.canJoinLobby = true;
               if (window.MVLife?.NpcCast?.maybeBringToLobby) {
                 st._npcCastLobbyInjected = false;
-                window.MVLife.NpcCast.maybeBringToLobby(st);
+                st._castAllyDeclined = false;
+                window.MVLife.NpcCast.maybeBringToLobby(st, true);
               }
               return `${allyCast.name} entrou oficialmente na Guerra do Lobby ao seu lado!`;
             }
@@ -88,6 +89,17 @@ window.MVLife.PendingAffairs = (() => {
             id: "outer_support",
             label: `📦 Cobertura externa de ${allyCast.name} (+1 Selo de Comando • +30% HP/NX • +40 Uni)`,
             apply: (st) => {
+              allyCast.canJoinLobby = false;
+              st._castAllyDeclined = true;
+              st._npcCastLobbyInjected = true;
+              if (Array.isArray(st.rivals)) {
+                st.rivals.forEach((r) => {
+                  if (r && r.fromNpcCast && r.name === allyCast.name) {
+                    r.allied = false;
+                    r.fromNpcCast = false;
+                  }
+                });
+              }
               if (st.fighter) {
                 st.fighter.hp = Math.min(st.fighter.hpMax || 100, (st.fighter.hp || 100) + Math.round((st.fighter.hpMax || 100) * 0.25));
                 st.fighter.nexus = Math.min(st.fighter.nexusMax || 100, (st.fighter.nexus || 50) + Math.round((st.fighter.nexusMax || 50) * 0.25));

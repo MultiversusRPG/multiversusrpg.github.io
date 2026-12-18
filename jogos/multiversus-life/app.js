@@ -468,6 +468,9 @@
     if (tabName === "gm") renderGmPanel();
     document.body.classList.toggle("in-title-menu", tabName === "menu");
     if (tabName === "menu") { refreshTitleMenu(); window.MVLife?.Backdrop?.resize?.(); }
+    if (tabName === "menu" || tabName === "builder" || tabName === "gm" || tabName === "sim") {
+      document.getElementById("mv-diary-fab")?.remove();
+    }
     if (tabName === "legacy") renderLegacyTab();
     if (tabName === "run" && RUN?.phase === "cycles" && !RUN?.pendingEvent && !userPaused && !tlPlaying) startTimeline();
   }
@@ -616,6 +619,25 @@
     }
   }
 
+  document.getElementById("btn-gm-backup-save")?.addEventListener("click", () => {
+    try {
+      const st = window.MVLife?.Run?.loadRun?.() || window.MVLife?._ACTIVE_RUN;
+      if (!st) { alert("Nenhuma run ativa para fazer backup."); return; }
+      localStorage.setItem("mv_life_gm_backup_v1", JSON.stringify({ savedAt: new Date().toISOString(), run: st }));
+      alert("✔ Backup salvo na aba GM!");
+    } catch (e) { alert("Erro ao salvar backup: " + e.message); }
+  });
+  document.getElementById("btn-gm-backup-restore")?.addEventListener("click", () => {
+    try {
+      const raw = localStorage.getItem("mv_life_gm_backup_v1");
+      if (!raw) { alert("Nenhum backup encontrado."); return; }
+      const data = JSON.parse(raw);
+      if (!data?.run) { alert("Backup inválido."); return; }
+      window.MVLife?.Run?.saveRun?.(data.run);
+      alert("✔ Backup restaurado (" + (data.savedAt || "") + "). Recarregando...");
+      location.reload();
+    } catch (e) { alert("Erro ao restaurar backup: " + e.message); }
+  });
   document.getElementById("btn-gm-copy-db")?.addEventListener("click", () => {
     const c = LIVE_SYNC?.meta?.counts || {};
     const rep = [
@@ -1290,14 +1312,14 @@
 
     // 3. Ações Instantâneas (System Points / Teleporte Grátis & Level Up — NÃO consomem turno)
     window.MVLife._ACTIVE_RUN = run;
-    const freeTp = Boolean(window.MVLife?.SystemEffects?.getWarModifiers?.(run)?.freeTeleport);
+    const freeTp = false;
     const openZones = (run.adventureMap || run.mapAreas || []).filter((z) => !z.collapsed && z.name !== run.currentZone);
     const zoneOpts = openZones.map((z) => '<option value="' + z.name + '">' + z.name + '</option>').join("");
-    const tpCostLbl = freeTp ? "Grátis • Energia" : "1 SP";
+    const tpCostLbl = "1 SP";
     const instantBar =
       '<div class="ca-selo-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (System Points: ' + selos + (freeTp ? ' • Teleporte Grátis' : '') + '):</span>' +
+          '<span style="font-size:11px;color:var(--gold);font-weight:700;">⚡ Instantâneas (System Points: ' + selos + '' + '):</span>' +
           '<select id="sel-selo-tp" class="ca-sel">' + (zoneOpts || '<option value="">Sem zonas</option>') + '</select>' +
           '<button type="button" class="btn" id="btn-selo-tp" ' + ((!freeTp && selos <= 0) || !openZones.length ? "disabled" : "") + '>⚡ Teleportar (' + tpCostLbl + ')</button>' +
           (run.playerBase?.zone ? ('<button type="button" class="btn btn-green" id="btn-selo-base" ' + ((!freeTp && selos <= 0) || run.playerBase.zone === run.currentZone ? "disabled" : "") + '>🏠 Base: ' + run.playerBase.zone + ' (' + tpCostLbl + ')</button>') : '') +

@@ -136,11 +136,11 @@ window.MVLife.CombatCore = (() => {
       label: "Segundo Fôlego",
       costMana: 20,
       cooldown: 99, // 1x por luta
-      desc: "Recupera +18% HP na hora e estabiliza sua postura (1x por batalha).",
+      desc: "Recupera +14% HP na hora e estabiliza sua postura (1x por batalha).",
       isUnlocked: () => true,
       execute: (combat) => {
         const p = hydrateFighter(combat.player);
-        const heal = Math.max(12, Math.round(p.hpMax * 0.18));
+        const heal = Math.max(12, Math.round(p.hpMax * 0.14));
         p.hp = Math.min(p.hpMax, p.hp + heal);
         return `🩸 [Segundo Fôlego] Você recuperou +${heal} HP e firmou a respiração!`;
       }
@@ -151,15 +151,15 @@ window.MVLife.CombatCore = (() => {
       label: "Leitura de Combate",
       costMana: 15,
       cooldown: 2,
-      desc: "Requer Exp ≥ 30: revela +25% Info do alvo e garante +1▲ de postura nesta rodada.",
+      desc: "Requer Exp ≥ 30: revela +20% Info do alvo e garante +1▲ de postura nesta rodada.",
       isUnlocked: (run) => Number(run?.stats?.experiencia || 0) >= 30 || run?.classId === "estrategista",
       execute: (combat) => {
         const p = hydrateFighter(combat.player);
-        p.infoKnown = Math.min(100, (p.infoKnown || 30) + 25);
-        if (combat.rivalRef) combat.rivalRef.infoKnown = Math.min(100, (combat.rivalRef.infoKnown || 30) + 25);
+        p.infoKnown = Math.min(100, (p.infoKnown || 30) + 20);
+        if (combat.rivalRef) combat.rivalRef.infoKnown = Math.min(100, (combat.rivalRef.infoKnown || 30) + 20);
         combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
         pushPendingEffect(combat, "player", { name: "Leitura de Combate", effectType: "buff", source: "Ação Bônus", context: "+1▲ postura e +25% Info nesta rodada" });
-        return "🔍 [Leitura de Combate] Brechas mapeadas (+25% Info e +1▲ postura nesta rodada)!";
+        return "🔍 [Leitura de Combate] Brechas mapeadas (+20% Info e +1▲ postura nesta rodada)!";
       }
     },
     {
@@ -168,14 +168,14 @@ window.MVLife.CombatCore = (() => {
       label: "Sobrecarga de Nexus",
       costMana: 20,
       cooldown: 2,
-      desc: "Requer Arc ≥ 35 ou Arcanista: +10 NX imediato e +1▲ nas técnicas desta rodada.",
+      desc: "Requer Arc ≥ 35 ou Arcanista: +8 NX imediato e +1▲ nas técnicas desta rodada.",
       isUnlocked: (run) => Number(run?.stats?.arcanismo || 0) >= 35 || run?.classId === "arcanista",
       execute: (combat) => {
         const p = hydrateFighter(combat.player);
-        p.nexus = Math.min(p.nexusMax, p.nexus + 10);
+        p.nexus = Math.min(p.nexusMax, p.nexus + 8);
         combat.pendingPlayerArrow = Math.min(3, (Number(combat.pendingPlayerArrow) || 0) + 1);
         pushPendingEffect(combat, "player", { name: "Sobrecarga de Nexus", effectType: "buff", source: "Ação Bônus", context: "+1▲ postura e +10 NX nesta rodada" });
-        return "⚡ [Sobrecarga de Nexus] Fluxo acelerado (+10 NX e +1▲ postura nesta rodada)!";
+        return "⚡ [Sobrecarga de Nexus] Fluxo acelerado (+8 NX e +1▲ postura nesta rodada)!";
       }
     },
     {
@@ -184,14 +184,14 @@ window.MVLife.CombatCore = (() => {
       label: "Postura Quebra-Guarda",
       costMana: 18,
       cooldown: 2,
-      desc: "Requer Atl ≥ 35 ou Berserker/Vanguarda: reduz -20% Def do inimigo nesta rodada.",
+      desc: "Requer Atl ≥ 35 ou Berserker/Vanguarda: reduz -15% Def do inimigo nesta rodada.",
       isUnlocked: (run) => Number(run?.stats?.atletismo || 0) >= 35 || ["berserker", "vanguarda"].includes(run?.classId),
       execute: (combat) => {
         const e = hydrateFighter(combat.enemy);
-        e.def = Math.max(0, Math.round((e.def || 8) * 0.8));
+        e.def = Math.max(0, Math.round((e.def || 8) * 0.85));
         combat.pendingEnemyArrow = Math.max(-3, (Number(combat.pendingEnemyArrow) || 0) - 1);
         pushPendingEffect(combat, "enemy", { name: "Postura Quebra-Guarda", effectType: "debuff", source: "Ação Bônus", context: "-1▼ postura e -20% Def nesta rodada" });
-        return `🛡️ [Postura Quebra-Guarda] A defesa de ${e.name} rachou (-20% Def e -1▼ postura)!`;
+        return `🛡️ [Postura Quebra-Guarda] A defesa de ${e.name} rachou (-15% Def e -1▼ postura)!`;
       }
     },
     {
@@ -262,6 +262,68 @@ window.MVLife.CombatCore = (() => {
     combat.history.push(msg);
     combat.log.push(msg);
     return { ok: true, msg };
+  }
+
+
+  function runEnemyBonusAction(combat, logArr = null) {
+    if (!combat || combat.ended || !combat.enemy || !combat.player) return null;
+    hydrateCombatState(combat);
+    if (combat.enemyBonusUsedTurn === combat.turn) return null;
+
+    const e = hydrateFighter(combat.enemy);
+    const p = hydrateFighter(combat.player);
+    combat.enemyBonusCooldowns = combat.enemyBonusCooldowns || {};
+    Object.keys(combat.enemyBonusCooldowns).forEach((k) => {
+      if (combat.enemyBonusCooldowns[k] > 0 && combat.enemyBonusCooldowns[k] < 50) {
+        combat.enemyBonusCooldowns[k] -= 1;
+      }
+    });
+
+    if (combat.enemyBonusMana == null) combat.enemyBonusMana = Number(e.nexusMax || 90);
+    const mana = Number(combat.enemyBonusMana || 0);
+    const hpRatio = (e.hp || 1) / Math.max(1, e.hpMax || 100);
+    let msg = null;
+
+    if (hpRatio <= 0.45 && !(combat.enemyBonusCooldowns.core_second_wind > 0) && mana >= 20) {
+      combat.enemyBonusMana = mana - 20;
+      combat.enemyBonusCooldowns.core_second_wind = 99;
+      const heal = Math.max(10, Math.round((e.hpMax || 100) * 0.14));
+      e.hp = Math.min(e.hpMax, (e.hp || 0) + heal);
+      msg = `🩸 [Ação Bônus • ${e.name}] Segundo Fôlego recuperou +${heal} HP!`;
+    } else if (Math.random() < 0.36 && mana >= 18) {
+      const opts = [];
+      if (!(combat.enemyBonusCooldowns.core_nexus_surge > 0) && mana >= 20) opts.push("core_nexus_surge");
+      if (!(combat.enemyBonusCooldowns.core_guard_break > 0) && mana >= 18) opts.push("core_guard_break");
+      if (!(combat.enemyBonusCooldowns.core_mind_pressure > 0) && mana >= 15) opts.push("core_mind_pressure");
+      const pickId = opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
+
+      if (pickId === "core_nexus_surge") {
+        combat.enemyBonusMana = mana - 20;
+        combat.enemyBonusCooldowns.core_nexus_surge = 2;
+        e.nexus = Math.min(e.nexusMax || 100, (e.nexus || 0) + 8);
+        combat.pendingEnemyArrow = Math.min(3, (Number(combat.pendingEnemyArrow) || 0) + 1);
+        msg = `⚡ [Ação Bônus • ${e.name}] Sobrecarga de Nexus (+8 NX e +1▲ postura)!`;
+      } else if (pickId === "core_guard_break") {
+        combat.enemyBonusMana = mana - 18;
+        combat.enemyBonusCooldowns.core_guard_break = 2;
+        p.def = Math.max(0, Math.round((p.def || 8) * 0.85));
+        combat.pendingPlayerArrow = Math.max(-3, (Number(combat.pendingPlayerArrow) || 0) - 1);
+        msg = `🛡️ [Ação Bônus • ${e.name}] Postura Quebra-Guarda (-15% Def e -1▼ postura)!`;
+      } else if (pickId === "core_mind_pressure") {
+        combat.enemyBonusMana = mana - 15;
+        combat.enemyBonusCooldowns.core_mind_pressure = 2;
+        combat.pendingPlayerArrow = Math.max(-3, (Number(combat.pendingPlayerArrow) || 0) - 1);
+        msg = `🎭 [Ação Bônus • ${e.name}] Pressão Psicológica (-1▼ postura)!`;
+      }
+    }
+
+    if (msg) {
+      combat.enemyBonusUsedTurn = combat.turn;
+      if (Array.isArray(logArr)) logArr.push(msg);
+      if (Array.isArray(combat.history)) combat.history.push(msg);
+      if (Array.isArray(combat.log)) combat.log.push(msg);
+    }
+    return msg;
   }
 
   function renderBonusActionsHtml(combat, run, player) {
@@ -462,7 +524,7 @@ window.MVLife.CombatCore = (() => {
 
   return {
     getSkillNxCost, hydrateFighter, hydrateCombatState, tickCooldowns,
-    registerBonusAction, getAvailableBonusActions, executeBonusAction, renderBonusActionsHtml,
+    registerBonusAction, getAvailableBonusActions, executeBonusAction, runEnemyBonusAction, renderBonusActionsHtml,
     registerHook, runHooks, applyStatus, hasStatus, absorbWithBarrier, tickStatuses,
     toCanonicalFighter, resolveUnifiedStrike
   };
