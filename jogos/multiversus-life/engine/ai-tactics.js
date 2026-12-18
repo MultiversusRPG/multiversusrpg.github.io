@@ -113,7 +113,103 @@ window.MVLife.AITactics = (() => {
     return { type: "basic", style: st, note: `${st.icon} ${rival.name} atacou buscando brechas.` };
   }
 
+  
+  // =========================================================================
+  // NPCs 3.0: PARIDADE PRÉ-LOBBY, LEVEL UP DE RIVAIS & PRESSÃO ANTI-LÍDER
+  // =========================================================================
+  function hydrateRivalsForV3(state, rules = null, expansionData = null) {
+    if (!state || !Array.isArray(state.rivals) || state._rivalsHydratedV3) return;
+    state._rivalsHydratedV3 = true;
+
+    const rRules = rules || window.MVLife?._RULES || {};
+    const rExp = expansionData || window.MVLife?._EXPANSION || {};
+    const itemPool = (rExp.items || []).filter((it) => it && (it.pg || it.hp || it.def || it.pgBonus || it.defBonus));
+    const actPool = (rRules.actives || []).filter((a) => a && a.name);
+    const pasPool = (rRules.passives || []).filter((p) => p && p.name);
+
+    const pFighter = state.fighter || {};
+    const pPg = Math.max(52, Number(pFighter.pg || 58));
+    const pHp = Math.max(200, Number(pFighter.hpMax || 240));
+    const pLvl = Math.max(1, Number(state.lobbyLevel || 1));
+
+    state.rivals.forEach((rv) => {
+      if (!rv || rv.alive === false) return;
+      const f = rv.fighter || (rv.fighter = { name: rv.name, hp: 200, hpMax: 200, nexus: 70, nexusMax: 70, pg: 54, defense: 8, items: [], actives: [], passives: [] });
+      rv.npcLevel = Math.max(1, pLvl + (Math.random() < 0.35 ? 1 : 0) - (Math.random() < 0.25 ? 1 : 0));
+      rv.npcXp = rv.npcXp || 0;
+
+      // Escala base acompanha a evolução real do jogador nos ciclos (92% a 110% do PG/HP)
+      const tierMult = rv.isSystemDestroyer ? 1.22 : (rv.isNemesis ? 1.15 : (rv.isLegendEcho ? 1.12 : (0.92 + Math.random() * 0.16)));
+      f.pg = Math.max(Number(f.pg || 50), Math.round(pPg * tierMult));
+      f.hpMax = Math.max(Number(f.hpMax || 200), Math.round(pHp * tierMult));
+      f.hp = f.hpMax;
+      f.nexusMax = Math.max(Number(f.nexusMax || 75), Math.round((pFighter.nexusMax || 80) * 0.95));
+      f.nexus = f.nexusMax;
+      f.defense = Math.max(Number(f.defense || 8), Math.round((pFighter.defense || 10) * (0.9 + Math.random() * 0.25)));
+
+      // Equipa 1-2 itens reais do estoque para paridade de gear
+      f.items = Array.isArray(f.items) ? f.items : [];
+      if (itemPool.length && f.items.length < 2) {
+        const want = Math.min(2, Math.max(1, (state.acquiredItems || []).length));
+        for (let k = f.items.length; k < want; k++) {
+          const it = pick(itemPool);
+          if (it && !f.items.some((x) => x.id === it.id)) {
+            f.items.push(it);
+            if (it.pg || it.pgBonus) f.pg += Math.round((it.pg || it.pgBonus) * 0.45);
+            if (it.hp) { f.hpMax += Math.round(it.hp * 0.5); f.hp = f.hpMax; }
+            if (it.def || it.defBonus) f.defense += Math.round((it.def || it.defBonus) * 0.5);
+          }
+        }
+      }
+
+      // Garante 2 Ativas e 1-2 Passivas reais
+      f.actives = Array.isArray(f.actives) ? f.actives : [];
+      if (actPool.length && f.actives.length < 2) {
+        for (let k = f.actives.length; k < 2; k++) {
+          const sk = pick(actPool);
+          if (sk && !f.actives.some((x) => x.id === sk.id)) f.actives.push(sk);
+        }
+      }
+      f.passives = Array.isArray(f.passives) ? f.passives : [];
+      if (pasPool.length && f.passives.length < 2) {
+        const ps = pick(pasPool);
+        if (ps && !f.passives.some((x) => x.id === ps.id)) f.passives.push(ps);
+      }
+
+      // Se for Nêmesis, garante traço adaptativo ativo no CombatCore
+      if (rv.isNemesis && !f.nemesisTrait) {
+        f.nemesisTrait = rv.trait || window.MVLife?.Nemesis?.calcAdaptiveTrait?.(state) || { id: "counter_brutal", name: "Contra-Postura" };
+      }
+    });
+  }
+
+  function tickNpcProgressionV3(state) {
+    if (!state || !Array.isArray(state.rivals)) return;
+    hydrateRivalsForV3(state);
+    const pJewels = (state.endgame?.jewelsOwned || []).length;
+
+    state.rivals.forEach((rv) => {
+      if (!rv || rv.alive === false || rv.surrendered || !rv.fighter) return;
+      const f = rv.fighter;
+      // Progressão diária real dos NPCs (treino/caça paralela na arena)
+      rv.npcXp = (rv.npcXp || 0) + 28 + Math.floor(Math.random() * 24);
+      if (rv.npcXp >= 75) {
+        rv.npcXp -= 75;
+        rv.npcLevel = (rv.npcLevel || 1) + 1;
+        f.pg = Math.round((f.pg || 55) + 4);
+        f.hpMax = Math.round((f.hpMax || 200) + 18);
+        f.hp = Math.min(f.hpMax, (f.hp || f.hpMax) + 24);
+        f.defense = (f.defense || 8) + 1;
+      }
+      // Pressão anti-líder: se jogador tem 2+ Joias, rivais agressivos convergem para a zona dele
+      if (pJewels >= 2 && state.currentZone && Math.random() < 0.35 && ["burst", "assassin", "berserk"].includes(resolveFightStyle(rv).id)) {
+        rv.zone = state.currentZone;
+      }
+    });
+  }
+
   function runStrategicWarTurn(state) {
+    tickNpcProgressionV3(state);
     if (!state || typeof state !== "object") return;
     if (!Array.isArray(state.rivals)) state.rivals = [];
     const alive = state.rivals.filter((r) => r && r.alive && !r.surrendered);
@@ -250,5 +346,5 @@ window.MVLife.AITactics = (() => {
     }
   }
 
-  return { FIGHT_STYLES, computeEffectivePg, resolveFightStyle, clampCombatPower, decideCombatAction, runStrategicWarTurn };
+  return { FIGHT_STYLES, computeEffectivePg, resolveFightStyle, clampCombatPower, decideCombatAction, runStrategicWarTurn, hydrateRivalsForV3, tickNpcProgressionV3 };
 })();

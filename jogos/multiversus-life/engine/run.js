@@ -1309,6 +1309,7 @@ window.MVLife.Run = (() => {
     const res = _enterAdventureBase(...args);
     const target = (res && typeof res === "object") ? res : args[0];
     window.MVLife?.Meta?.maybeInjectLegendRival?.(target);
+    window.MVLife?.AITactics?.hydrateRivalsForV3?.(target);
     return res;
   }
   function _enterAdventureBase(state, rules, eventsData, namesData, liveSync, chosenClassId = null, areasData = null) {

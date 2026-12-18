@@ -214,12 +214,28 @@ window.MVLife.Nemesis = (() => {
   }
 
   // Emboscada de Nêmesis durante os Ciclos (8+)
+  
+  function scaleNemesisToPlayer(state, nem) {
+    if (!state || !nem) return nem;
+    const f = state.fighter || {};
+    const s = state.stats || {};
+    const avgStat = Math.round(((s.arcanismo || 40) + (s.atletismo || 40) + (s.experiencia || 40) + (s.vontade || 40)) / 4);
+    const estPlayerPg = Math.max(Number(f.pg || 0), Math.round(avgStat * 0.85) + 18);
+    const estPlayerHp = Math.max(Number(f.hpMax || 0), 175 + (Number(state.cycle || 1) * 8));
+
+    nem.pg = Math.max(Number(nem.pg || 56), Math.round(estPlayerPg * 1.14));
+    nem.hp = Math.max(Number(nem.hp || 165), Math.round(estPlayerHp * 1.16));
+    nem.def = Math.max(Number(nem.def || 10), Math.round((Number(f.defense || 10)) * 1.10));
+    nem.trait = calcAdaptiveTrait(state);
+    return nem;
+  }
+
   function pickAmbushEvent(state, loc) {
     maybeSeedFromPrologue(state);
     const active = getActiveList(state).filter((n) => (Number(state.cycle || 0) - (n.lastCycle || 0)) >= 2);
     if (!active.length) return null;
 
-    const nem = pick(active);
+    const nem = scaleNemesisToPlayer(state, pick(active));
     const rankName = RANKS[nem.rankIdx || 0] || "Rancoroso";
     const locName = loc?.name || state.locationName || "Dimensão X";
     const flags = getFlags(state);
@@ -275,6 +291,7 @@ window.MVLife.Nemesis = (() => {
 
   // Invasão do Lobby: se houver Nêmesis vivo, ele entra no Lobby como rival hostil com Info 100%!
   function maybeInvadeLobby(state) {
+    getActiveList(state).forEach((n) => scaleNemesisToPlayer(state, n));
     if (!state || !Array.isArray(state.rivals) || !state.rivals.length || state._nemesisLobbyInjected) return;
     const active = getActiveList(state).sort((a, b) => (b.rankIdx || 0) - (a.rankIdx || 0));
     const nem = active[0];

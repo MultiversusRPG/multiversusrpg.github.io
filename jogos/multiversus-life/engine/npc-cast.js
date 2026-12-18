@@ -216,13 +216,13 @@ window.MVLife.NpcCast = (() => {
           {
             label: `💖 Corresponder e aprofundar o romance com ${member.name} (++Afinidade)`,
             effects: { amizade: 7, saude: 6 }, temp: { compaixao: 2 },
-            npcCastAction: { memberId: member.id, nextStage: 2, affDelta: 3, relation: "romance", allowLobby: true },
+            npcCastAction: { memberId: member.id, nextStage: 2, affDelta: 3, relation: "romance", allowLobby: false },
             log: `Você e ${member.name} se aproximaram de vez — um laço difícil de quebrar.`
           },
           {
             label: `🛡️ Selar pacto de lealdade e treinar juntos (+Experiência/+Atletismo • Pode ir ao Lobby!)`,
             effects: { experiencia: 6, atletismo: 5, amizade: 5 }, temp: { justica: 1, compaixao: 1 },
-            npcCastAction: { memberId: member.id, nextStage: 2, affDelta: 3, relation: "amigo", allowLobby: true },
+            npcCastAction: { memberId: member.id, nextStage: 2, affDelta: 3, relation: "amigo", allowLobby: false },
             log: `${member.name} jurou cobrir suas costas — até na Guerra do Lobby se precisar.`
           },
           {
@@ -253,14 +253,14 @@ window.MVLife.NpcCast = (() => {
           label: `💍 Prometer um futuro juntos após a Guerra (Parceiro Romântico • Garante Aliado no Lobby)`,
           effects: { amizade: 10, vontade: 8, saude: 8 }, temp: { compaixao: 2 },
           setFlags: ["npc_cast_has_romance"],
-          npcCastAction: { memberId: member.id, nextStage: 3, affDelta: 4, relation: "romance", allowLobby: true },
+          npcCastAction: { memberId: member.id, nextStage: 3, affDelta: 4, relation: "romance", allowLobby: false },
           log: `Você e ${member.name} selaram uma promessa de futuro — vocês lutarão para sobreviver juntos.`
         },
         {
           label: `🤝 Firmar irmandade de armas para a Guerra do Lobby (Melhor Amigo • Alta chance no Lobby)`,
           effects: { amizade: 8, experiencia: 7, atletismo: 5 }, temp: { justica: 2 },
           setFlags: ["npc_cast_has_bestfriend"],
-          npcCastAction: { memberId: member.id, nextStage: 3, affDelta: 3, relation: "amigo", allowLobby: true },
+          npcCastAction: { memberId: member.id, nextStage: 3, affDelta: 3, relation: "amigo", allowLobby: false },
           log: `${member.name} tornou-se seu irmão de armas na Dimensão X.`
         },
         {
@@ -364,4 +364,35 @@ window.MVLife.NpcCast = (() => {
   }
 
   return { ensureCast, pickCastEvent, applyChoice, maybeBringToLobby, buildCastEpilogueHtml, isRealCharacterName, PERSONALITIES };
+})();
+
+
+/* MVLIFE_NPCCAST_FRICTION_V3 */
+(() => {
+  const NC = window.MVLife && window.MVLife.NpcCast;
+  if (!NC) return;
+
+  const origApply = NC.applyCastAction || NC.handleCastAction || NC.resolveCastAction;
+  const fnName = NC.applyCastAction ? "applyCastAction" : (NC.handleCastAction ? "handleCastAction" : (NC.resolveCastAction ? "resolveCastAction" : null));
+  if (fnName && typeof origApply === "function") {
+    NC[fnName] = function(state, action) {
+      const res = origApply.apply(this, arguments);
+      if (state && action && action.memberId && Array.isArray(state.npcCast)) {
+        const m = state.npcCast.find((x) => x.id === action.memberId);
+        if (m) {
+          const temp = state.temperament || {};
+          const likes = m.personality?.likes || "";
+          // Atrito real: se o jogador tem temperamento oposto ao que o NPC valoriza, reduz afinidade
+          const clash = (likes === "compaixao" && (temp.ambicao || 0) >= (temp.compaixao || 0) + 3)
+            || (likes === "ambicao" && (temp.compaixao || 0) >= (temp.ambicao || 0) + 4);
+          if (clash && (action.affDelta || 0) > 0) {
+            m.affinity = Math.max(-5, (m.affinity || 0) - 2);
+            if (m.affinity <= 0) m.relation = "rival";
+          }
+          m.canJoinLobby = Boolean(m.affinity >= 6 && (m.stage || 0) >= 2 && (m.relation === "amigo" || m.relation === "romance") && !clash);
+        }
+      }
+      return res;
+    };
+  }
 })();
