@@ -1,7 +1,17 @@
 {
-  "version": "v3.0.6 — Prólogo Estendido 10 Ciclos (Humanos & Magos)",
+  "version": "v3.0.8 — Fix Ações Bônus, Ataque Caótico PvE & battleLabel",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.8",
+      "date": "18/12/2026",
+      "title": "Multiversus Life v3.0.8 — Fix Ações Bônus (Humano/Mago), Ataque Caótico PvE & battleLabel",
+      "changes": [
+        "[patches/pack-humanos.js / pack-magos.js] Fix da exibição de Pagar Alguém (20 Uni) e Caos (15 Mana) envolvendo diretamente CombatCore.renderBonusActionsHtml (sem ser expulso pelos 4 slots por atributos altos).",
+        "[patches/pack-magos.js] Fix do Ataque Caótico no PvE passando (state, \"active\", tmpIdx, targetIdx) conforme a assinatura real de stepPveTurn, filtrando apenas habilidades ativas ofensivas, consumindo NX real (6–12 NX) e registrando o dano causado no log.",
+        "[data/arsenal-final.json / patches] Adicionado battleLabel às ações livres (ex.: Foco da Zona) com backfill automático em memória para saves existentes não exibirem \"undefined\"."
+      ]
+    },
     {
       "id": "v3.0.6",
       "date": "18/12/2026",

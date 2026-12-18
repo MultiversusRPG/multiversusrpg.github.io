@@ -254,6 +254,22 @@
     }
   }
 
+
+  function ensureTechBattleLabels(run) {
+    const fixArr = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach((t) => {
+        if (t && !t.battleLabel) {
+          const ico = t.icon ? t.icon + " " : "✦ ";
+          t.battleLabel = ico + (t.name || t.label || t.id || "Técnica");
+        }
+      });
+    };
+    fixArr(run?.techniques);
+    fixArr(window.MVLife?._ARSENAL_FINAL?.freeActions);
+    fixArr(window.MVLife?._EXPANSION?.animeTechniques);
+  }
+
   function registerHumanBonusAction() {
     const CC = window.MVLife?.CombatCore;
     if (!CC || typeof CC.registerBonusAction !== "function") return;
@@ -305,6 +321,29 @@
           desc: "Exclusivo Humano: gasta 20 Unidades para contratar sabotagem/disparo imediato (-2▼ no inimigo nesta rodada)."
         };
         return [humDef, ...list.slice(0, 3)];
+      };
+    }
+    if (!CC._humanRenderWrapped && typeof CC.renderBonusActionsHtml === "function") {
+      CC._humanRenderWrapped = true;
+      const origRender = CC.renderBonusActionsHtml;
+      CC.renderBonusActionsHtml = function (combat, run, player) {
+        ensureTechBattleLabels(run);
+        const html = origRender.apply(this, arguments);
+        if (!combat || !isHuman(run)) return html;
+        const cd = Number(combat.actionCooldowns?.hum_pagar_alguem || 0);
+        const usedTurn = Boolean(combat.usedFreeThisTurn || combat.bonusActionUsedTurn === combat.turn);
+        const curUni = Number(run?.stats?.unidades || 0);
+        const dis = usedTurn || cd > 0 || curUni < 20;
+        const statusTxt = cd > 0 ? `CD ${cd}t` : "20 Uni";
+        const btn =
+          `<button type="button" class="cb-act-btn" data-core-bonus="hum_pagar_alguem" ${dis ? "disabled" : ""}>` +
+          `<div class="cb-act-top"><strong>💰 Pagar Alguém</strong><span class="cb-tag cost">${statusTxt}</span></div>` +
+          `<div class="cb-act-desc">Exclusivo Humano: gasta 20 Unidades para contratar sabotagem/disparo imediato (-2▼ no inimigo nesta rodada).</div>` +
+          `</button>`;
+        if (html.includes('data-core-bonus="hum_pagar_alguem"')) {
+          return html.replace(/<button[^>]*data-core-bonus="hum_pagar_alguem"[\s\S]*?<\/button>/, () => btn);
+        }
+        return btn + html;
       };
     }
   }

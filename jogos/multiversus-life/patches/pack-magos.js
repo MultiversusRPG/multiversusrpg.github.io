@@ -312,6 +312,22 @@
     }
   ];
 
+
+  function ensureTechBattleLabels(run) {
+    const fixArr = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach((t) => {
+        if (t && !t.battleLabel) {
+          const ico = t.icon ? t.icon + " " : "✦ ";
+          t.battleLabel = ico + (t.name || t.label || t.id || "Técnica");
+        }
+      });
+    };
+    fixArr(run?.techniques);
+    fixArr(window.MVLife?._ARSENAL_FINAL?.freeActions);
+    fixArr(window.MVLife?._EXPANSION?.animeTechniques);
+  }
+
   function registerMageBonusAction() {
     const CC = window.MVLife?.CombatCore;
     if (!CC || typeof CC.registerBonusAction !== "function") return;
@@ -358,6 +374,27 @@
         return [magDef, ...list.slice(0, 3)];
       };
     }
+    if (!CC._mageRenderWrapped && typeof CC.renderBonusActionsHtml === "function") {
+      CC._mageRenderWrapped = true;
+      const origRender = CC.renderBonusActionsHtml;
+      CC.renderBonusActionsHtml = function (combat, run, player) {
+        ensureTechBattleLabels(run);
+        const html = origRender.apply(this, arguments);
+        if (!combat || !isMage(run)) return html;
+        if (html.includes('data-core-bonus="mag_caos"')) return html;
+        const cd = Number(combat.actionCooldowns?.mag_caos || 0);
+        const usedTurn = Boolean(combat.usedFreeThisTurn || combat.bonusActionUsedTurn === combat.turn);
+        const curMana = Number(combat.masterMana ?? player?.nexusMax ?? 100);
+        const dis = usedTurn || cd > 0 || curMana < 15;
+        const statusTxt = cd > 0 ? `CD ${cd}t` : "15 Mana";
+        const btn =
+          `<button type="button" class="cb-act-btn" data-core-bonus="mag_caos" ${dis ? "disabled" : ""}>` +
+          `<div class="cb-act-top"><strong>🌀 Caos</strong><span class="cb-tag cost">${statusTxt}</span></div>` +
+          `<div class="cb-act-desc">Exclusivo Mago: conjura uma Magia Única aleatória (sorteio de efeito único exibido no turno).</div>` +
+          `</button>`;
+        return btn + html;
+      };
+    }
   }
 
   function wrapMagePve() {
@@ -382,30 +419,62 @@
 
     PvE.stepPveTurn = function (state, action) {
       if (action === "chaotic_attack" && isMage(state) && state?.activePve) {
-        const pool = [
+        const allActives = [
           ...(window.MVLife?._RULES?.actives || []),
           ...(window.MVLife?._ARSENAL_FINAL?.actives || [])
-        ].filter((a) => a && a.name);
+        ];
+        const offensivePool = allActives.filter((a) => {
+          if (!a || !a.name) return false;
+          const hasDmg = Number(a.bonusPg || 0) > 0 || Number(a.mult || 0) > 0;
+          const isPureSupport = /^(cura|regenera|bênção|bencao|barreira|escudo|energia reversa)/i.test(a.name) && !hasDmg;
+          return hasDmg && !isPureSupport;
+        });
+        const pool = offensivePool.length ? offensivePool : allActives.filter((a) => a && a.name && !a.healPct);
+
+        const targetIdx = arguments.length >= 4 && arguments[3] !== undefined && arguments[3] !== null
+          ? Number(arguments[3])
+          : Number(state.activePve.targetIdx || 0);
 
         if (pool.length) {
           const picked = pool[Math.floor(Math.random() * pool.length)];
-          const chaosSkill = { ...picked, cost: Math.min(12, Number(picked.cost || 10)) };
+          const rawCost = Number(picked.cost || 10);
+          const curNx = Number(state.fighter?.nexus || 0);
+          const chaosCost = Math.min(12, Math.max(6, rawCost));
+          const targetEnemy = state.activePve.enemies?.[targetIdx]?.alive
+            ? state.activePve.enemies[targetIdx]
+            : (state.activePve.enemies || []).find((en) => en && en.alive && en.hp > 0);
+          const hpBefore = Number(targetEnemy?.hp || 0);
+
+          if (curNx < 6) {
+            const res = origStep.apply(this, [state, "basic", -1, targetIdx]);
+            if (Array.isArray(state.activePve?.logs)) {
+              state.activePve.logs.unshift("⚠️ [Ataque Caótico] Nexus insuficiente (< 6 NX). Executando Ataque Básico.");
+            }
+            return res;
+          }
+
+          const chaosSkill = {
+            ...picked,
+            cost: Math.min(chaosCost, curNx),
+            bonusPg: Number(picked.bonusPg || 0) > 0 ? Number(picked.bonusPg) : Math.max(14, Math.round((Number(state.fighter?.pg || 40)) * Math.max(0.25, (Number(picked.mult || 1.2) - 1))))
+          };
           state.acquiredActives = Array.isArray(state.acquiredActives) ? state.acquiredActives : [];
           const tmpIdx = state.acquiredActives.length;
           state.acquiredActives.push(chaosSkill);
-          if (state.fighter && (state.fighter.nexus || 0) < chaosSkill.cost) {
-            state.fighter.nexus = chaosSkill.cost;
+          let res;
+          try {
+            res = origStep.apply(this, [state, "active", tmpIdx, targetIdx]);
+          } finally {
+            state.acquiredActives.splice(tmpIdx, 1);
           }
-          const restArgs = Array.prototype.slice.call(arguments, 2);
-          const res = origStep.apply(this, [state, "active:" + tmpIdx, ...restArgs]);
-          state.acquiredActives.splice(tmpIdx, 1);
+          const hpAfter = Number(targetEnemy?.hp || 0);
+          const dealt = Math.max(0, hpBefore - hpAfter);
           if (Array.isArray(state.activePve?.logs)) {
-            state.activePve.logs.unshift(`🌀 [Ataque Caótico] Magia Única sorteada: ${chaosSkill.name}!`);
+            state.activePve.logs.unshift(`🌀 [Ataque Caótico] Magia Única: ${chaosSkill.name} (-${dealt} HP • -${chaosSkill.cost} NX)!`);
           }
           return res;
         }
-        const restArgs = Array.prototype.slice.call(arguments, 2);
-        return origStep.apply(this, [state, "basic", ...restArgs]);
+        return origStep.apply(this, [state, "basic", -1, targetIdx]);
       }
       return origStep.apply(this, arguments);
     };

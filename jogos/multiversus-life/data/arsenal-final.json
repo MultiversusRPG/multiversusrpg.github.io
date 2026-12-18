@@ -887,7 +887,8 @@
           "arrowSelf": 1,
           "cooldown": 2
         }
-      }
+      },
+      "battleLabel": "👁️ Leitura de Brecha"
     },
     {
       "id": "fa_fin_pulso_nexus",
@@ -903,7 +904,8 @@
           "healNx": 12,
           "cooldown": 3
         }
-      }
+      },
+      "battleLabel": "🔷 Pulso de Recarga"
     },
     {
       "id": "fa_fin_pressao_dimensional",
@@ -921,7 +923,8 @@
           "arrowEnemy": 1,
           "oncePerCombat": true
         }
-      }
+      },
+      "battleLabel": "🌀 Pressão Dimensional"
     },
     {
       "id": "fa_fin_finta_quebra",
@@ -944,7 +947,8 @@
           },
           "cooldown": 3
         }
-      }
+      },
+      "battleLabel": "💥 Finta Quebra-Guarda"
     },
     {
       "id": "fa_fin_sangria_cirurgica",
@@ -966,7 +970,8 @@
           },
           "cooldown": 3
         }
-      }
+      },
+      "battleLabel": "🩸 Sangria Cirúrgica"
     },
     {
       "id": "fa_fin_egide_instantanea",
@@ -988,7 +993,8 @@
           },
           "cooldown": 3
         }
-      }
+      },
+      "battleLabel": "🛡️ Égide Instantânea"
     },
     {
       "id": "fa_fin_foco_zona",
@@ -1010,7 +1016,8 @@
           },
           "oncePerCombat": true
         }
-      }
+      },
+      "battleLabel": "🔥 Foco da Zona"
     },
     {
       "id": "fa_fin_sifao_tatico",
@@ -1028,7 +1035,8 @@
           "drainNx": 10,
           "cooldown": 3
         }
-      }
+      },
+      "battleLabel": "⚡ Sifão Tático"
     }
   ],
   "actives": [
