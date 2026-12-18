@@ -149,8 +149,8 @@
         "fenda",
         "nexus"
       ],
-      "pg": 14,
-      "nx": 22,
+      "pg": 23,
+      "nx": 37,
       "effectId": "fx_nexus_overclock",
       "desc": "Condensador dimensional que barateia técnicas e amplifica finalizações (+14 PG, +22 NX, -3 custo NX).",
       "rpDesc": "Fragmento estável coletado à beira de uma Fenda Silenciosa; zumbe sempre que você prepara uma técnica.",
@@ -163,7 +163,8 @@
             "pgPct": 0.12
           }
         }
-      }
+      },
+      "hp": 20
     },
     {
       "id": "it_rpg_triple_star_mic",
@@ -540,7 +541,7 @@
         "stealth",
         "shadow"
       ],
-      "def": 3,
+      "def": 5,
       "desc": "Movimentação econômica que deixa menos rastros (+2 Def, -2% Exposição noturna).",
       "hooks": {
         "war": {
@@ -549,8 +550,8 @@
       },
       "rpDesc": "Hábito de quem aprendeu a atravessar becos vigiados sem acordar nem os sensores mais sensíveis.",
       "effectText": "Guerra: -2% Exposição noturna.",
-      "pg": 3,
-      "hp": 8
+      "pg": 7,
+      "hp": 26
     },
     {
       "id": "pas_fin_fluxo_frio",
@@ -613,7 +614,7 @@
       "icon": "🦪",
       "rank": "B",
       "universe": "Dimensão X • Inglaterra",
-      "hp": 22,
+      "hp": 40,
       "tag": "sustain",
       "rpText": "Quem sobrevive ao mar gelado do Norte da Inglaterra e come no balcão do Odegard aguenta qualquer jornada.",
       "rpDesc": "Quem sobrevive ao mar gelado do Norte da Inglaterra e come no balcão do Odegard aguenta qualquer jornada.",
@@ -626,7 +627,9 @@
         "war": {
           "regenMult": 1.2
         }
-      }
+      },
+      "pg": 4,
+      "def": 2
     },
     {
       "id": "pas_rpg_antony_faith",
@@ -718,7 +721,10 @@
         "combat": {
           "costFlatDelta": -2
         }
-      }
+      },
+      "pg": 4,
+      "hp": 18,
+      "def": 2
     },
     {
       "id": "pas_cp_cyberpsicopata",
@@ -822,7 +828,7 @@
       "icon": "🐉",
       "rank": "A",
       "universe": "D.R.A.G.O.N. • The Hub",
-      "hp": 18,
+      "hp": 36,
       "nx": 14,
       "tag": "tatico",
       "rpText": "Membro oficial da D.R.A.G.O.N. com acesso aos portais do Hub, suporte da Divisão Dice e cobertura tática em campo.",
@@ -837,7 +843,9 @@
           "infoGainBonus": 0.15,
           "regenMult": 1.15
         }
-      }
+      },
+      "pg": 4,
+      "def": 2
     },
     {
       "id": "pas_dragon_infiltrado_lobby",
@@ -925,8 +933,8 @@
       "universe": "Dimensão X • Combate",
       "scale": "anti-unidade",
       "attr": "corpo",
-      "cost": 16,
-      "bonusPg": 15,
+      "cost": 22,
+      "bonusPg": 13,
       "tags": [
         "fisica"
       ],
@@ -999,7 +1007,7 @@
       "icon": "🎶",
       "rank": "A",
       "universe": "Dimensão X • Triple Star",
-      "cost": 12,
+      "cost": 20,
       "mult": 1.28,
       "nxRefund": 6,
       "shieldPct": 0.18,
@@ -1021,7 +1029,7 @@
       "icon": "⚔️",
       "rank": "S",
       "universe": "Dimensão X • New Tokyo",
-      "cost": 18,
+      "cost": 24,
       "mult": 1.52,
       "pierce": 0.15,
       "rpText": "Sequência dupla de lâminas inspirada na defesa solitária de Kirito diante da Barreira de New Tokyo.",
@@ -1043,7 +1051,7 @@
       "icon": "🔥",
       "rank": "S",
       "universe": "Dimensão X • Ruína de Sunna",
-      "cost": 17,
+      "cost": 23,
       "mult": 1.46,
       "nxDrain": 8,
       "rpText": "Canaliza a autoridade proibida de Sunna para esmagar barreiras e drenar a energia do oponente.",
@@ -1065,7 +1073,7 @@
       "icon": "📡",
       "rank": "A",
       "universe": "Cyberpunk • Netrunning",
-      "cost": 13,
+      "cost": 20,
       "mult": 1.32,
       "nxDrain": 10,
       "rpText": "Envia um daemon agressivo direto nos implantes ou circuitos do rival, fritando energia e postura.",
@@ -1086,7 +1094,7 @@
       "icon": "🩸",
       "rank": "S",
       "universe": "Cyberpunk • Cromo",
-      "cost": 15,
+      "cost": 21,
       "mult": 1.44,
       "lifesteal": 0.12,
       "rpText": "Rajada frenética de cortes cibernéticos que rasga blindagens e mantém você de pé no calor da luta.",
@@ -1106,7 +1114,7 @@
       "icon": "⚡",
       "rank": "S",
       "universe": "Cyberpunk • Cromo Militar",
-      "cost": 16,
+      "cost": 22,
       "mult": 1.5,
       "pierce": 0.16,
       "rpText": "O mundo congela em rastros de neon enquanto você desfere cinco golpes antes do oponente piscar.",
@@ -1128,7 +1136,7 @@
       "icon": "☂️",
       "rank": "A",
       "universe": "CPJAUR • Kingsman",
-      "cost": 13,
+      "cost": 20,
       "mult": 1.32,
       "shieldPct": 0.24,
       "rpText": "Abre o escudo balístico místico e dispara um feixe de energia concentrada pelo centro da arma.",
@@ -1148,7 +1156,7 @@
       "icon": "🪚",
       "rank": "A+",
       "universe": "CPJAUR • Divisão Delta",
-      "cost": 15,
+      "cost": 21,
       "mult": 1.4,
       "dotPct": 0.1,
       "rpText": "Acelera a serra de aço-Nexus no ponto vital do inimigo, abrindo uma hemorragia que drena a luta inteira.",
@@ -1169,7 +1177,7 @@
       "icon": "⏱️",
       "rank": "S",
       "universe": "CPJAUR • Divisão Ômega",
-      "cost": 18,
+      "cost": 24,
       "mult": 1.35,
       "healPct": 0.22,
       "shieldPct": 0.2,

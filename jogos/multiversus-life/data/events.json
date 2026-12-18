@@ -161,8 +161,8 @@
             "label": "Dar lance em um grimório (-15 Unidades)",
             "costUnidades": 15,
             "effects": {
-              "arcanismo": 14,
-              "experiencia": 8
+              "arcanismo": 10,
+              "experiencia": 6
             },
             "temp": {
               "ambicao": 2
@@ -172,8 +172,8 @@
           {
             "label": "Fazer networking nos bastidores",
             "effects": {
-              "amizade": 12,
-              "unidades": 12
+              "amizade": 9,
+              "unidades": 9
             },
             "temp": {
               "compaixao": 1
@@ -2069,8 +2069,8 @@
           "affinity": 1,
           "log": "Vocês trocaram pistas sem sacar armas (+20% Info sobre {RIVAL}).",
           "effects": {
-            "experiencia": 4,
-            "amizade": 4
+            "experiencia": 3,
+            "amizade": 3
           }
         },
         {
@@ -2079,8 +2079,8 @@
           "affinity": 0,
           "log": "Você mapeou a postura e os hábitos de {RIVAL} (+28% Info).",
           "effects": {
-            "experiencia": 5,
-            "vontade": 3
+            "experiencia": 4,
+            "vontade": 2
           }
         },
         {
@@ -2089,9 +2089,9 @@
           "affinity": -1,
           "log": "Você tomou os suprimentos sob pressão (+18 Unidades, +6 Von, +6 Atl), mas {RIVAL} guardou rancor (-1 Afinidade).",
           "effects": {
-            "vontade": 4,
-            "atletismo": 4,
-            "unidades": 11
+            "vontade": 3,
+            "atletismo": 3,
+            "unidades": 8
           }
         }
       ]
