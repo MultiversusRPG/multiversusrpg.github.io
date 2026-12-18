@@ -1,7 +1,18 @@
 {
-  "version": "v3.0.3 — Base Estável, Paridade de NPCs & Backup GM",
+  "version": "v3.0.4 — Pack Humanos (A Era do Capital & Aço)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.4",
+      "date": "18/12/2026",
+      "title": "Expansão 1 — Pack Humanos: A Era do Capital & Aço",
+      "changes": [
+        "[pack-humanos.json / patches/pack-humanos.js] Rework da origem Humano em módulo isolado (core congelado): foco em capital (+6 Uni/ciclo, +25% Unidades em contratos) e mercenários.",
+        "[Prólogo Exclusivo Humano] Árvore de 4 ciclos com 16 desfechos distintos (Empresarial, Rural, Cientista/Professor e Aventureiro/Mercenário), concedendo título de legado e equipamento temático.",
+        "[Combate — Ação Livre Pagar Alguém] Nova ação bônus exclusiva de Humanos: gasta 20 Unidades (CD 2t) para aplicar -2▼ de postura no inimigo.",
+        "[Conteúdo] +10 Eventos Reativos exclusivos de Humano (com opção Pagar Mercenário), +9 Itens (armas de fogo, veículos de guerra e alta tecnologia), +3 Passivas de comércio e +2 Ativas."
+      ]
+    },
     {
       "id": "v3.0.3",
       "date": "18/12/2026",

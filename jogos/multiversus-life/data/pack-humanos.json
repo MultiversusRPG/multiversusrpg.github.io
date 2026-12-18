@@ -1,0 +1,1428 @@
+{
+  "meta": {
+    "id": "pack_humanos_v1",
+    "name": "Pack Humanos — A Era do Capital & Aço",
+    "version": "1.0.0",
+    "originId": "humano",
+    "description": "Rework temático e expansão de conteúdo exclusivo para Humanos: prólogo ramificado de 16 desfechos, economia de mercenários, armas de fogo, veículos de guerra e alta tecnologia."
+  },
+  "originRework": {
+    "id": "humano",
+    "passive": "Capital & Aço (+6 Uni/ciclo, +25% Unidades em trabalho/contratos, +12% Exp/Ami, acesso a Pagar Mercenário e Ação Livre Pagar Alguém)",
+    "effectText": "✨ +6 Uni/ciclo, +25% Unidades em contratos, +12% treino Exp/Ami, +15% Info no Lobby, +1▲ abaixo de 40% HP e Ação Livre Pagar Alguém (-2▼ por 20 Uni).",
+    "hooks": {
+      "life": {
+        "cycleUnits": 6,
+        "unitsGainMult": 1.25,
+        "focusBonus": {
+          "experiencia": 0.12,
+          "amizade": 0.12
+        }
+      },
+      "war": {
+        "infoGainBonus": 0.15
+      },
+      "combat": {
+        "onLowHp": {
+          "threshold": 0.4,
+          "arrow": 1
+        }
+      }
+    }
+  },
+  "prologue": {
+    "cycle1": {
+      "id": "hum_pro_1",
+      "title": "PRÓLOGO HUMANO • 1/4 — O PRIMEIRO CAPITAL",
+      "text": "Na Dimensão X, humanos não nascem com circuitos arcanos ou cascos indestrutíveis — nascem com ambição, engenho e moeda. Antes de sua primeira grande virada em {LOCAL}, qual caminho moldou sua sobrevivência?",
+      "choices": [
+        {
+          "label": "💼 Vida Empresarial — Abrir um escritório de corretagem e contratos",
+          "nextNode": "hum_pro_2_emp",
+          "effects": {
+            "experiencia": 4,
+            "amizade": 3,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "hum_path_empresarial"
+          ],
+          "log": "Você começou no mundo corporativo, aprendendo que toda crise tem preço."
+        },
+        {
+          "label": "🌾 Vida Rural — Assumir terras na fronteira e rotas de suprimentos",
+          "nextNode": "hum_pro_2_rur",
+          "effects": {
+            "atletismo": 4,
+            "vontade": 3,
+            "unidades": 12
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "hum_path_rural"
+          ],
+          "log": "Você cresceu entre colheitas, cercas eletrificadas e comboios de fronteira."
+        },
+        {
+          "label": "🔬 Cientista & Professor — Pesquisar tecnologia aplicada e lecionar",
+          "nextNode": "hum_pro_2_cie",
+          "effects": {
+            "experiencia": 5,
+            "arcanismo": 2,
+            "unidades": 10
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "hum_path_cientista"
+          ],
+          "log": "Entre laboratórios e salas de aula, você transformou teoria em vantagem prática."
+        },
+        {
+          "label": "🔫 Aventureiro & Mercenário — Viver de escoltas armadas e contratos",
+          "nextNode": "hum_pro_2_ave",
+          "effects": {
+            "atletismo": 4,
+            "experiencia": 3,
+            "unidades": 12
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "hum_path_aventureiro"
+          ],
+          "log": "Você aprendeu cedo que aço calibrado e contatos certos valem mais que sorte."
+        }
+      ]
+    },
+    "cycle2": {
+      "hum_pro_2_emp": {
+        "id": "hum_pro_2_emp",
+        "title": "PRÓLOGO HUMANO • 2/4 — A OFERTA HOSTIL",
+        "text": "Seu pequeno escritório em {LOCAL} cresceu rápido demais. Um cartel local oferece comprar sua carteira de clientes — ou você pode dobrar a aposta.",
+        "choices": [
+          {
+            "label": "📈 Recusar a venda e formar um consórcio próprio com investidores",
+            "nextNode": "hum_pro_3_emp_a",
+            "effects": {
+              "experiencia": 4,
+              "amizade": 3,
+              "unidades": 15
+            },
+            "setFlags": [
+              "hum_emp_consorcio"
+            ],
+            "log": "Você manteve o controle e reuniu capital para enfrentar o cartel."
+          },
+          {
+            "label": "🕶️ Vender a fachada e operar como corretor clandestino de armas e info",
+            "nextNode": "hum_pro_3_emp_b",
+            "effects": {
+              "experiencia": 4,
+              "vontade": 3,
+              "unidades": 18
+            },
+            "setFlags": [
+              "hum_emp_clandestino"
+            ],
+            "log": "Você lucrou na venda e migrou para o mercado de contratos ocultos."
+          }
+        ]
+      },
+      "hum_pro_2_rur": {
+        "id": "hum_pro_2_rur",
+        "title": "PRÓLOGO HUMANO • 2/4 — A FRONTEIRA EM RISCO",
+        "text": "Saqueadores motorizados ameaçam as fazendas vizinhas de {LOCAL} logo antes da safra mais lucrativa do ano.",
+        "choices": [
+          {
+            "label": "🚜 Mecanizar a fazenda e erguer uma cooperativa armada de produtores",
+            "nextNode": "hum_pro_3_rur_a",
+            "effects": {
+              "atletismo": 3,
+              "amizade": 4,
+              "unidades": 14
+            },
+            "setFlags": [
+              "hum_rur_cooperativa"
+            ],
+            "log": "Os produtores se uniram sob sua liderança com maquinário pesado."
+          },
+          {
+            "label": "💰 Contratar mercenários da fronteira e cobrar pedágio de proteção",
+            "nextNode": "hum_pro_3_rur_b",
+            "effects": {
+              "vontade": 4,
+              "experiencia": 3,
+              "unidades": 18
+            },
+            "setFlags": [
+              "hum_rur_barao"
+            ],
+            "log": "Seus mercenários limparam a estrada e a região passou a pagar por segurança."
+          }
+        ]
+      },
+      "hum_pro_2_cie": {
+        "id": "hum_pro_2_cie",
+        "title": "PRÓLOGO HUMANO • 2/4 — A PATENTE DISPUTADA",
+        "text": "Seu protótipo de estabilizador cinético chamou atenção da academia e de empreiteiras militares em {LOCAL}.",
+        "choices": [
+          {
+            "label": "🎓 Manter a pesquisa na universidade e formar uma geração de alunos",
+            "nextNode": "hum_pro_3_cie_a",
+            "effects": {
+              "experiencia": 4,
+              "amizade": 3,
+              "unidades": 12
+            },
+            "setFlags": [
+              "hum_cie_professor"
+            ],
+            "log": "Você fundou uma cátedra influente cercada de discípulos leais."
+          },
+          {
+            "label": "⚙️ Licenciar o protótipo para a indústria bélica e abrir laboratório privado",
+            "nextNode": "hum_pro_3_cie_b",
+            "effects": {
+              "experiencia": 4,
+              "arcanismo": 3,
+              "unidades": 18
+            },
+            "setFlags": [
+              "hum_cie_industria"
+            ],
+            "log": "Os royalties financiaram um laboratório de alta tecnologia sob seu comando."
+          }
+        ]
+      },
+      "hum_pro_2_ave": {
+        "id": "hum_pro_2_ave",
+        "title": "PRÓLOGO HUMANO • 2/4 — O COMBOIO BLINDADO",
+        "text": "Uma corporação contrata sua equipe em {LOCAL} para escoltar uma carga lacrada por uma zona instável.",
+        "choices": [
+          {
+            "label": "🛡️ Cumprir o contrato à risca e fundar uma agência respeitada de escolta",
+            "nextNode": "hum_pro_3_ave_a",
+            "effects": {
+              "atletismo": 4,
+              "vontade": 3,
+              "unidades": 15
+            },
+            "setFlags": [
+              "hum_ave_agencia"
+            ],
+            "log": "A entrega perfeita colocou seu nome no topo da lista de contratantes."
+          },
+          {
+            "label": "🎯 Interceptar os concorrentes no meio da rota e cobrar o dobro pelo resgate",
+            "nextNode": "hum_pro_3_ave_b",
+            "effects": {
+              "atletismo": 3,
+              "experiencia": 4,
+              "unidades": 18
+            },
+            "setFlags": [
+              "hum_ave_cacador"
+            ],
+            "log": "Você virou o jogo na estrada e saiu com fama de estrategista impiedoso."
+          }
+        ]
+      }
+    },
+    "cycle3": {
+      "hum_pro_3_emp_a": {
+        "id": "hum_pro_3_emp_a",
+        "title": "PRÓLOGO HUMANO • 3/4 — GUERRA DE MERCADO",
+        "text": "Seu consórcio disputa o controle dos terminais comerciais de {LOCAL}. Falta um último movimento para selar a hegemonia.",
+        "choices": [
+          {
+            "label": "🏛️ Comprar as dívidas dos rivais e virar Magnata Legítimo",
+            "nextNode": "hum_pro_4_01",
+            "effects": {
+              "experiencia": 4,
+              "amizade": 3,
+              "unidades": 16
+            },
+            "log": "Você absorveu a concorrência com contratos impecáveis."
+          },
+          {
+            "label": "📡 Investir o caixa em satélites e rede de dados corporativos",
+            "nextNode": "hum_pro_4_02",
+            "effects": {
+              "experiencia": 5,
+              "vontade": 2,
+              "unidades": 14
+            },
+            "log": "Sua rede de dados passou a prever cada movimento do mercado."
+          }
+        ]
+      },
+      "hum_pro_3_emp_b": {
+        "id": "hum_pro_3_emp_b",
+        "title": "PRÓLOGO HUMANO • 3/4 — REDE DAS SOMBRAS",
+        "text": "Sua corretora clandestina em {LOCAL} agora movimenta armas táticas e dossiês sigilosos entre continentes.",
+        "choices": [
+          {
+            "label": "💼 Virar o Banqueiro dos Mercenários (financiar esquadrões privados)",
+            "nextNode": "hum_pro_4_03",
+            "effects": {
+              "vontade": 4,
+              "experiencia": 3,
+              "unidades": 18
+            },
+            "log": "Todo mercenário de elite da região conhece sua assinatura."
+          },
+          {
+            "label": "🕵️ Vender inteligência seletiva para a CPJAUR e sindicatos",
+            "nextNode": "hum_pro_4_04",
+            "effects": {
+              "experiencia": 4,
+              "amizade": 3,
+              "unidades": 15
+            },
+            "log": "Você lucrou dos dois lados sem nunca deixar rastro."
+          }
+        ]
+      },
+      "hum_pro_3_rur_a": {
+        "id": "hum_pro_3_rur_a",
+        "title": "PRÓLOGO HUMANO • 3/4 — COLHEITA BLINDADA",
+        "text": "Sua cooperativa rural em {LOCAL} virou o principal polo de alimentos e combustível da fronteira.",
+        "choices": [
+          {
+            "label": "🚛 Criar uma frota blindada de logística intercontinental",
+            "nextNode": "hum_pro_4_05",
+            "effects": {
+              "atletismo": 4,
+              "experiencia": 3,
+              "unidades": 15
+            },
+            "log": "Seus comboios blindados cruzam até zonas de fissura."
+          },
+          {
+            "label": "🌱 Desenvolver sementes resistentes a anomalias com biólogos locais",
+            "nextNode": "hum_pro_4_06",
+            "effects": {
+              "vontade": 3,
+              "amizade": 4,
+              "unidades": 14
+            },
+            "log": "Sua colheita anômala alimentou cidades inteiras e rendeu fortuna."
+          }
+        ]
+      },
+      "hum_pro_3_rur_b": {
+        "id": "hum_pro_3_rur_b",
+        "title": "PRÓLOGO HUMANO • 3/4 — LEI DA FRONTEIRA",
+        "text": "Suas estradas privadas ao redor de {LOCAL} são as únicas seguras — e você decide quem passa.",
+        "choices": [
+          {
+            "label": "🏰 Fortificar a fazenda como uma fortaleza-mercado armada",
+            "nextNode": "hum_pro_4_07",
+            "effects": {
+              "atletismo": 4,
+              "vontade": 3,
+              "unidades": 16
+            },
+            "log": "Sua propriedade virou um bastião comercial respeitado."
+          },
+          {
+            "label": "🔫 Transformar sua milícia rural em companhia mercenária móvel",
+            "nextNode": "hum_pro_4_08",
+            "effects": {
+              "atletismo": 4,
+              "experiencia": 3,
+              "unidades": 16
+            },
+            "log": "Seus homens passaram a operar contratos em todo o continente."
+          }
+        ]
+      },
+      "hum_pro_3_cie_a": {
+        "id": "hum_pro_3_cie_a",
+        "title": "PRÓLOGO HUMANO • 3/4 — A CÁTEDRA DE FERRO",
+        "text": "Seus alunos e pesquisas em {LOCAL} ganharam prestígio, mas o financiamento exige uma escolha de legado.",
+        "choices": [
+          {
+            "label": "📚 Publicar o tratado aberto e virar Reitor Estrategista",
+            "nextNode": "hum_pro_4_09",
+            "effects": {
+              "experiencia": 4,
+              "amizade": 4,
+              "unidades": 12
+            },
+            "log": "Seu nome virou referência acadêmica e política."
+          },
+          {
+            "label": "🛰️ Usar os melhores discípulos para montar uma rede de drones civis",
+            "nextNode": "hum_pro_4_10",
+            "effects": {
+              "experiencia": 5,
+              "arcanismo": 2,
+              "unidades": 15
+            },
+            "log": "Seus drones mapearam cada rota e ameaça do continente."
+          }
+        ]
+      },
+      "hum_pro_3_cie_b": {
+        "id": "hum_pro_3_cie_b",
+        "title": "PRÓLOGO HUMANO • 3/4 — ENGENHARIA DE GUERRA",
+        "text": "Seu laboratório privado em {LOCAL} está pronto para produzir um projeto-assinatura.",
+        "choices": [
+          {
+            "label": "⚡ Construir protótipos de armas eletromagnéticas de precisão",
+            "nextNode": "hum_pro_4_11",
+            "effects": {
+              "experiencia": 4,
+              "atletismo": 3,
+              "unidades": 16
+            },
+            "log": "Suas armas railgun redefiniram o alcance humano em combate."
+          },
+          {
+            "label": "🤖 Projetar um exoesqueleto modular de cerco para humanos",
+            "nextNode": "hum_pro_4_12",
+            "effects": {
+              "atletismo": 3,
+              "vontade": 4,
+              "unidades": 15
+            },
+            "log": "O aço motorizado nivelou o campo contra monstros e magos."
+          }
+        ]
+      },
+      "hum_pro_3_ave_a": {
+        "id": "hum_pro_3_ave_a",
+        "title": "PRÓLOGO HUMANO • 3/4 — CONTRATO DE ELITE",
+        "text": "Sua agência de escolta em {LOCAL} recebeu duas propostas que definem sua fama antes do Lobby.",
+        "choices": [
+          {
+            "label": "🏍️ Especializar-se em extração rápida com motos blindadas",
+            "nextNode": "hum_pro_4_13",
+            "effects": {
+              "atletismo": 4,
+              "experiencia": 3,
+              "unidades": 15
+            },
+            "log": "Nenhuma emboscada conseguiu acompanhar sua velocidade."
+          },
+          {
+            "label": "🎖️ Assinar contrato permanente de segurança com a D.R.A.G.O.N.",
+            "nextNode": "hum_pro_4_14",
+            "effects": {
+              "vontade": 4,
+              "amizade": 3,
+              "unidades": 15
+            },
+            "log": "Você ganhou credenciais, contatos e respeito institucional."
+          }
+        ]
+      },
+      "hum_pro_3_ave_b": {
+        "id": "hum_pro_3_ave_b",
+        "title": "PRÓLOGO HUMANO • 3/4 — PREÇO POR CABEÇA",
+        "text": "Como caçador independente em {LOCAL}, você pode escolher seu estilo definitivo de operação.",
+        "choices": [
+          {
+            "label": "💥 Montar um arsenal pesado de brecha e demolição tática",
+            "nextNode": "hum_pro_4_15",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 2,
+              "unidades": 16
+            },
+            "log": "Portas blindadas e barreiras arcanas cederam ao seu poder de fogo."
+          },
+          {
+            "label": "🪙 Virar Contratante Fantasma — nunca lutar sozinho quando o dinheiro resolve",
+            "nextNode": "hum_pro_4_16",
+            "effects": {
+              "experiencia": 4,
+              "vontade": 3,
+              "unidades": 20
+            },
+            "log": "Você aperfeiçoou a arte de vencer guerras antes do primeiro disparo."
+          }
+        ]
+      }
+    },
+    "cycle4": {
+      "hum_pro_4_01": {
+        "id": "hum_pro_4_01",
+        "title": "PRÓLOGO HUMANO • 4/4 — MAGNATA DO CONTINENTE",
+        "text": "Seu império comercial em {LOCAL} está consolidado. O dinheiro agora trabalha por você enquanto o Lobby se aproxima.",
+        "finishPrologue": true,
+        "backgroundTitle": "Magnata do Continente",
+        "setFlags": [
+          "hum_end_magnata"
+        ],
+        "grantItemId": "hum_it_maleta_satelite",
+        "effects": {
+          "experiencia": 4,
+          "amizade": 3,
+          "unidades": 18
+        },
+        "log": "Você encerrou o prólogo como Magnata do Continente."
+      },
+      "hum_pro_4_02": {
+        "id": "hum_pro_4_02",
+        "title": "PRÓLOGO HUMANO • 4/4 — BARÃO DOS DADOS",
+        "text": "Sua malha de satélites e terminais em {LOCAL} transforma informação em lucro líquido.",
+        "finishPrologue": true,
+        "backgroundTitle": "Barão dos Dados",
+        "setFlags": [
+          "hum_end_barao_dados"
+        ],
+        "grantItemId": "hum_it_implante_mercado",
+        "effects": {
+          "experiencia": 5,
+          "vontade": 2,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Barão dos Dados."
+      },
+      "hum_pro_4_03": {
+        "id": "hum_pro_4_03",
+        "title": "PRÓLOGO HUMANO • 4/4 — BANQUEIRO MERCENÁRIO",
+        "text": "Esquadrões inteiros respondem ao seu crédito em {LOCAL}.",
+        "finishPrologue": true,
+        "backgroundTitle": "Banqueiro Mercenário",
+        "setFlags": [
+          "hum_end_banqueiro"
+        ],
+        "grantItemId": "hum_it_pistola_mag",
+        "effects": {
+          "vontade": 4,
+          "experiencia": 3,
+          "unidades": 20
+        },
+        "log": "Você encerrou o prólogo como Banqueiro Mercenário."
+      },
+      "hum_pro_4_04": {
+        "id": "hum_pro_4_04",
+        "title": "PRÓLOGO HUMANO • 4/4 — CORRETOR DAS SOMBRAS",
+        "text": "Você domina os bastidores de {LOCAL} com dossiês e moedas.",
+        "finishPrologue": true,
+        "backgroundTitle": "Corretor das Sombras",
+        "setFlags": [
+          "hum_end_corretor"
+        ],
+        "grantItemId": "hum_it_drone_orbital",
+        "effects": {
+          "experiencia": 4,
+          "amizade": 3,
+          "unidades": 18
+        },
+        "log": "Você encerrou o prólogo como Corretor das Sombras."
+      },
+      "hum_pro_4_05": {
+        "id": "hum_pro_4_05",
+        "title": "PRÓLOGO HUMANO • 4/4 — SENHOR DA LOGÍSTICA",
+        "text": "Seus comboios blindados ligam {LOCAL} ao resto da Dimensão X.",
+        "finishPrologue": true,
+        "backgroundTitle": "Senhor da Logística",
+        "setFlags": [
+          "hum_end_logistica"
+        ],
+        "grantItemId": "hum_it_moto_blindada",
+        "effects": {
+          "atletismo": 4,
+          "experiencia": 3,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Senhor da Logística."
+      },
+      "hum_pro_4_06": {
+        "id": "hum_pro_4_06",
+        "title": "PRÓLOGO HUMANO • 4/4 — PIONEIRO AGRÁRIO",
+        "text": "Suas terras em {LOCAL} prosperaram mesmo sob anomalias multiversais.",
+        "finishPrologue": true,
+        "backgroundTitle": "Pioneiro Agrário",
+        "setFlags": [
+          "hum_end_pioneiro"
+        ],
+        "grantItemId": "hum_it_escopeta_brecha",
+        "effects": {
+          "vontade": 4,
+          "amizade": 3,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Pioneiro Agrário."
+      },
+      "hum_pro_4_07": {
+        "id": "hum_pro_4_07",
+        "title": "PRÓLOGO HUMANO • 4/4 — BARÃO DA FRONTEIRA",
+        "text": "Sua fortaleza-mercado em {LOCAL} cobra pedágio e impõe ordem.",
+        "finishPrologue": true,
+        "backgroundTitle": "Barão da Fronteira",
+        "setFlags": [
+          "hum_end_barao_fronteira"
+        ],
+        "grantItemId": "hum_it_exoesqueleto_cerco",
+        "effects": {
+          "atletismo": 4,
+          "vontade": 3,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Barão da Fronteira."
+      },
+      "hum_pro_4_08": {
+        "id": "hum_pro_4_08",
+        "title": "PRÓLOGO HUMANO • 4/4 — COMANDANTE RURAL",
+        "text": "Sua companhia móvel defende rotas e vende poder de fogo por contrato.",
+        "finishPrologue": true,
+        "backgroundTitle": "Comandante Rural",
+        "setFlags": [
+          "hum_end_comandante_rural"
+        ],
+        "grantItemId": "hum_it_moto_blindada",
+        "effects": {
+          "atletismo": 4,
+          "experiencia": 3,
+          "unidades": 18
+        },
+        "log": "Você encerrou o prólogo como Comandante Rural."
+      },
+      "hum_pro_4_09": {
+        "id": "hum_pro_4_09",
+        "title": "PRÓLOGO HUMANO • 4/4 — REITOR ESTRATEGISTA",
+        "text": "Sua rede de ex-alunos e contatos acadêmicos em {LOCAL} abre qualquer porta.",
+        "finishPrologue": true,
+        "backgroundTitle": "Reitor Estrategista",
+        "setFlags": [
+          "hum_end_reitor"
+        ],
+        "grantItemId": "hum_it_implante_mercado",
+        "effects": {
+          "experiencia": 4,
+          "amizade": 4,
+          "unidades": 14
+        },
+        "log": "Você encerrou o prólogo como Reitor Estrategista."
+      },
+      "hum_pro_4_10": {
+        "id": "hum_pro_4_10",
+        "title": "PRÓLOGO HUMANO • 4/4 — ARQUITETO DE DRONES",
+        "text": "Os céus de {LOCAL} transmitem dados direto para o seu visor.",
+        "finishPrologue": true,
+        "backgroundTitle": "Arquiteto de Drones",
+        "setFlags": [
+          "hum_end_drones"
+        ],
+        "grantItemId": "hum_it_drone_orbital",
+        "effects": {
+          "experiencia": 5,
+          "arcanismo": 2,
+          "unidades": 15
+        },
+        "log": "Você encerrou o prólogo como Arquiteto de Drones."
+      },
+      "hum_pro_4_11": {
+        "id": "hum_pro_4_11",
+        "title": "PRÓLOGO HUMANO • 4/4 — ENGENHEIRO BALÍSTICO",
+        "text": "Seu rifle eletromagnético prova que precisão humana supera magia bruta.",
+        "finishPrologue": true,
+        "backgroundTitle": "Engenheiro Balístico",
+        "setFlags": [
+          "hum_end_balistico"
+        ],
+        "grantItemId": "hum_it_railgun",
+        "effects": {
+          "experiencia": 4,
+          "atletismo": 3,
+          "unidades": 15
+        },
+        "log": "Você encerrou o prólogo como Engenheiro Balístico."
+      },
+      "hum_pro_4_12": {
+        "id": "hum_pro_4_12",
+        "title": "PRÓLOGO HUMANO • 4/4 — FORJADOR DE EXOESQUELETOS",
+        "text": "Sua armadura motorizada em {LOCAL} está pronta para a Guerra do Lobby.",
+        "finishPrologue": true,
+        "backgroundTitle": "Forjador de Exoesqueletos",
+        "setFlags": [
+          "hum_end_exoesqueleto"
+        ],
+        "grantItemId": "hum_it_exoesqueleto_cerco",
+        "effects": {
+          "atletismo": 4,
+          "vontade": 3,
+          "unidades": 15
+        },
+        "log": "Você encerrou o prólogo como Forjador de Exoesqueletos."
+      },
+      "hum_pro_4_13": {
+        "id": "hum_pro_4_13",
+        "title": "PRÓLOGO HUMANO • 4/4 — PILOTO DE EXTRAÇÃO",
+        "text": "Sua fama em {LOCAL} é simples: você entra, cumpre o contrato e some antes da poeira baixar.",
+        "finishPrologue": true,
+        "backgroundTitle": "Piloto de Extração",
+        "setFlags": [
+          "hum_end_extracao"
+        ],
+        "grantItemId": "hum_it_moto_blindada",
+        "effects": {
+          "atletismo": 4,
+          "experiencia": 3,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Piloto de Extração."
+      },
+      "hum_pro_4_14": {
+        "id": "hum_pro_4_14",
+        "title": "PRÓLOGO HUMANO • 4/4 — EMPREITEIRO DA D.R.A.G.O.N.",
+        "text": "Você fechou contratos oficiais de defesa e entrou no radar de elite de {LOCAL}.",
+        "finishPrologue": true,
+        "backgroundTitle": "Empreiteiro da D.R.A.G.O.N.",
+        "setFlags": [
+          "hum_end_dragon"
+        ],
+        "grantItemId": "hum_it_pistola_mag",
+        "effects": {
+          "vontade": 4,
+          "amizade": 3,
+          "unidades": 16
+        },
+        "log": "Você encerrou o prólogo como Empreiteiro da D.R.A.G.O.N."
+      },
+      "hum_pro_4_15": {
+        "id": "hum_pro_4_15",
+        "title": "PRÓLOGO HUMANO • 4/4 — ESPECIALISTA EM BRECHA",
+        "text": "Seu arsenal pesado em {LOCAL} abre caminho à força quando o dinheiro não basta.",
+        "finishPrologue": true,
+        "backgroundTitle": "Especialista em Brecha",
+        "setFlags": [
+          "hum_end_brecha"
+        ],
+        "grantItemId": "hum_it_escopeta_brecha",
+        "effects": {
+          "atletismo": 5,
+          "vontade": 2,
+          "unidades": 15
+        },
+        "log": "Você encerrou o prólogo como Especialista em Brecha."
+      },
+      "hum_pro_4_16": {
+        "id": "hum_pro_4_16",
+        "title": "PRÓLOGO HUMANO • 4/4 — CONTRATANTE FANTASMA",
+        "text": "Você nunca precisa sujar as mãos em {LOCAL}: sempre há alguém na folha de pagamento.",
+        "finishPrologue": true,
+        "backgroundTitle": "Contratante Fantasma",
+        "setFlags": [
+          "hum_end_fantasma"
+        ],
+        "grantItemId": "hum_it_maleta_satelite",
+        "effects": {
+          "experiencia": 4,
+          "vontade": 3,
+          "unidades": 22
+        },
+        "log": "Você encerrou o prólogo como Contratante Fantasma."
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "ev_hum_leilao_hostil",
+      "category": "origin",
+      "title": "Leilão Hostil de Patentes",
+      "npcName": "Diretor de Consórcio",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 5,
+        "cycleMax": 20
+      },
+      "text": "Em {LOCAL}, uma falência repentina colocou uma patente militar humana em leilão fechado. Rivais corporativos tentam intimidar os lances.",
+      "choices": [
+        {
+          "label": "💰 Pagar Mercenário para bloquear os rivais na porta (-30 Uni • +Exp • Lucro futuro)",
+          "effects": {
+            "unidades": -30,
+            "experiencia": 6,
+            "amizade": 2
+          },
+          "setFlags": [
+            "hum_patente_leilao"
+          ],
+          "log": "Seus mercenários seguraram a concorrência e você arrematou a patente."
+        },
+        {
+          "label": "📊 Negociar fusão e dividir os dividendos (+22 Uni • +Ami)",
+          "effects": {
+            "unidades": 22,
+            "amizade": 5
+          },
+          "log": "Você fechou um acordo lucrativo sem disparar um tiro."
+        },
+        {
+          "label": "🔍 Espionar os lances e lucrar na revenda (+14 Uni • +Exp)",
+          "effects": {
+            "unidades": 14,
+            "experiencia": 5
+          },
+          "log": "Você vendeu informações privilegiadas durante o pregão."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_auditoria_cpjaur",
+      "category": "origin",
+      "title": "Auditoria Fiscal da CPJAUR",
+      "npcName": "Auditor da CPJAUR",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 6,
+        "cycleMax": 22
+      },
+      "text": "Agentes da CPJAUR bloqueiam suas contas em {LOCAL} alegando movimentação anômala de capital intercontinental.",
+      "choices": [
+        {
+          "label": "💰 Pagar Mercenário/Advogado de Elite para sumir com o processo (-35 Uni • +Von)",
+          "effects": {
+            "unidades": -35,
+            "vontade": 6,
+            "experiencia": 4
+          },
+          "log": "O processo evaporou em horas e seus ativos voltaram intactos."
+        },
+        {
+          "label": "📑 Abrir os livros e provar origem limpa (+16 Uni • +Exp)",
+          "effects": {
+            "unidades": 16,
+            "experiencia": 5
+          },
+          "temp": {
+            "justica": 1
+          },
+          "log": "A auditoria terminou com elogio formal e restituição de taxas."
+        },
+        {
+          "label": "🏃 Transferir parte do caixa para contas frias (+10 Uni • -6 Saúde)",
+          "effects": {
+            "unidades": 10,
+            "saude": -6,
+            "experiencia": 4
+          },
+          "log": "Você salvou a maior parte do capital antes do bloqueio."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_colheita_fissura",
+      "category": "origin",
+      "title": "Colheita sob Anomalia Rural",
+      "npcName": "Capataz da Fronteira",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 5,
+        "cycleMax": 20
+      },
+      "text": "Uma micro-fissura abriu sobre fazendas parceiras perto de {LOCAL}, atraindo feras famintas para os silos.",
+      "choices": [
+        {
+          "label": "💰 Pagar Mercenário para limpar o perímetro (-25 Uni • +35 Uni da safra)",
+          "effects": {
+            "unidades": 10,
+            "experiencia": 5,
+            "amizade": 4
+          },
+          "log": "Os mercenários abateram as feras e a safra rendeu acima do previsto."
+        },
+        {
+          "label": "🚜 Conduzir a evacuação dos tratores pessoalmente (+Atl • +16 Uni)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 16,
+            "saude": -6
+          },
+          "log": "Você salvou o maquinário sob pressão e ganhou respeito local."
+        },
+        {
+          "label": "🔬 Coletar amostras do solo alterado (+Exp • +Arc)",
+          "effects": {
+            "experiencia": 5,
+            "arcanismo": 4,
+            "unidades": 12
+          },
+          "log": "As amostras renderam dados valiosos para a indústria agrícola."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_aula_talento",
+      "category": "origin",
+      "title": "Seminário de Engenharia Aplicada",
+      "npcName": "Estudante Prodígio",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 5,
+        "cycleMax": 21
+      },
+      "text": "Durante uma palestra em {LOCAL}, um jovem humano apresenta um cálculo brilhante de eficiência energética para armas civis.",
+      "choices": [
+        {
+          "label": "🎓 Financiar a bolsa do estudante (-20 Uni • +Exp • +Ami)",
+          "effects": {
+            "unidades": -20,
+            "experiencia": 7,
+            "amizade": 6
+          },
+          "setFlags": [
+            "hum_discipulo_engenharia"
+          ],
+          "log": "Você apadrinhou um talento raro que agora trabalha nos seus projetos."
+        },
+        {
+          "label": "💼 Comprar os direitos comerciais do estudo (+24 Uni • +Exp)",
+          "effects": {
+            "unidades": 24,
+            "experiencia": 4
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "A patente rendeu dividendos imediatos no mercado de {LOCAL}."
+        },
+        {
+          "label": "📖 Revisar o artigo juntos e publicar em coautoria (+Exp • +Von)",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 4,
+            "unidades": 10
+          },
+          "log": "A publicação elevou seu prestígio acadêmico no continente."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_prototipo_instavel",
+      "category": "origin",
+      "title": "Teste de Protótipo Cinético",
+      "npcName": "Engenheira Chefe",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 7,
+        "cycleMax": 22
+      },
+      "text": "Um canhão eletromagnético portátil sobreaqueceu durante o teste de campo em {LOCAL}.",
+      "choices": [
+        {
+          "label": "⚙️ Recalibrar os capacitores manualmente (+Exp • +Arc • risco leve)",
+          "effects": {
+            "experiencia": 6,
+            "arcanismo": 4,
+            "saude": -5,
+            "unidades": 18
+          },
+          "log": "Você estabilizou o disparo e garantiu o lote para venda."
+        },
+        {
+          "label": "💰 Pagar Mercenário especialista em explosivos (-25 Uni • +Exp)",
+          "effects": {
+            "unidades": -25,
+            "experiencia": 6,
+            "vontade": 4
+          },
+          "log": "O especialista desarmou o núcleo com segurança total."
+        },
+        {
+          "label": "📦 Desmontar e vender as peças raras (+20 Uni)",
+          "effects": {
+            "unidades": 20,
+            "experiencia": 3
+          },
+          "log": "Você recuperou o investimento vendendo os módulos."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_comboio_emboscado",
+      "category": "origin",
+      "title": "Emboscada no Comboio Comercial",
+      "npcName": "Capitão de Escolta",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 6,
+        "cycleMax": 23
+      },
+      "text": "Bandidos armados cercam um comboio de suprimentos humanos na estrada de {LOCAL}.",
+      "choices": [
+        {
+          "label": "💰 Pagar Mercenário de resposta rápida para flanquear (-30 Uni • +45 Uni recompensa)",
+          "effects": {
+            "unidades": 15,
+            "experiencia": 5,
+            "vontade": 4
+          },
+          "log": "O esquadrão contratado neutralizou a emboscada sem arranhar a carga."
+        },
+        {
+          "label": "🔫 Assumir a linha de frente com fogo de supressão (+Atl • +22 Uni)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 22,
+            "saude": -8
+          },
+          "log": "Você rompeu o cerco no braço e recebeu o bônus integral."
+        },
+        {
+          "label": "🤝 Negociar passagem segura por uma fatia da carga (+12 Uni • +Ami)",
+          "effects": {
+            "unidades": 12,
+            "amizade": 5
+          },
+          "log": "Você evitou derramamento de sangue com diplomacia prática."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_rota_suprimentos",
+      "category": "origin",
+      "title": "Rota de Suprimentos da Fronteira",
+      "npcName": "Mercador de Combustível",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 5,
+        "cycleMax": 21
+      },
+      "text": "A escassez de peças e combustível elevou os preços em {LOCAL}. Há espaço para quem tiver capital de giro.",
+      "choices": [
+        {
+          "label": "🚛 Financiar três caminhões blindados (+28 Uni • +Exp)",
+          "effects": {
+            "unidades": 28,
+            "experiencia": 4
+          },
+          "log": "A operação dobrou seu caixa em poucos meses."
+        },
+        {
+          "label": "🌾 Doar metade para vilas rurais e cobrar preço justo (+14 Uni • +Ami • +Von)",
+          "effects": {
+            "unidades": 14,
+            "amizade": 6,
+            "vontade": 4
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "log": "Você lucrou com moderação e ganhou aliados fiéis na região."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_financiamento_suspeito",
+      "category": "origin",
+      "title": "Investidor Anônimo",
+      "npcName": "Mensageiro Corporativo",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 8,
+        "cycleMax": 23
+      },
+      "text": "Um fundo sem rosto oferece uma linha de crédito enorme em {LOCAL} em troca de favores futuros no Lobby.",
+      "choices": [
+        {
+          "label": "✍️ Aceitar o aporte imediato (+35 Uni • +Amb)",
+          "effects": {
+            "unidades": 35,
+            "experiencia": 3
+          },
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "hum_credito_sombrio"
+          ],
+          "log": "O dinheiro caiu na hora — e você sabe que a cobrança virá."
+        },
+        {
+          "label": "🔍 Investigar quem está por trás antes de responder (+Exp • +Von)",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 5,
+            "unidades": 10
+          },
+          "log": "Você descobriu a origem do fundo e evitou uma armadilha contratual."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_leilao_reliquia",
+      "category": "origin",
+      "title": "Feira Clandestina de Alta Tecnologia",
+      "npcName": "Armeiro Independente",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 9,
+        "cycleMax": 24
+      },
+      "text": "Um armeiro exibe munições inteligentes e drones táticos num galpão de {LOCAL}.",
+      "choices": [
+        {
+          "label": "💳 Comprar lote tático completo (-25 Uni • +Atl • +Exp)",
+          "effects": {
+            "unidades": -25,
+            "atletismo": 6,
+            "experiencia": 6
+          },
+          "log": "Você atualizou seu equipamento com tecnologia de ponta."
+        },
+        {
+          "label": "🤝 Intermediar a venda para outros aventureiros (+26 Uni • +Ami)",
+          "effects": {
+            "unidades": 26,
+            "amizade": 5
+          },
+          "log": "Sua comissão pagou o mês inteiro sem risco."
+        }
+      ]
+    },
+    {
+      "id": "ev_hum_contrato_captura",
+      "category": "origin",
+      "title": "Contrato de Captura Viva",
+      "npcName": "Contratante da Guilda",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "humano",
+        "cycleMin": 7,
+        "cycleMax": 24
+      },
+      "text": "Um fugitivo perigoso se esconde nos galpões industriais de {LOCAL}. A recompensa por entrega viva é alta.",
+      "choices": [
+        {
+          "label": "💰 Pagar Mercenário rastreador para cercar o alvo (-28 Uni • +46 Uni)",
+          "effects": {
+            "unidades": 18,
+            "experiencia": 5,
+            "vontade": 3
+          },
+          "log": "Os rastreadores fecharam as saídas e você embolsou a diferença."
+        },
+        {
+          "label": "🎯 Capturar sozinho usando rede tática (+Atl • +30 Uni)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 30,
+            "saude": -7
+          },
+          "log": "Você imobilizou o alvo e ficou com toda a recompensa."
+        }
+      ]
+    }
+  ],
+  "arsenal": {
+    "items": [
+      {
+        "id": "hum_it_pistola_mag",
+        "name": "Pistola Magnética Tática",
+        "rarity": "B",
+        "originOnly": "humano",
+        "pg": 10,
+        "def": 2,
+        "tags": [
+          "fisica"
+        ],
+        "desc": "Disparo eletromagnético silencioso de saque rápido.",
+        "hooks": {
+          "combat": {
+            "pgPct": 0.06
+          }
+        }
+      },
+      {
+        "id": "hum_it_escopeta_brecha",
+        "name": "Escopeta de Brecha Cinética",
+        "rarity": "B",
+        "originOnly": "humano",
+        "pg": 12,
+        "hp": 12,
+        "tags": [
+          "fisica"
+        ],
+        "desc": "Feita para estourar blindagens e posturas defensivas.",
+        "hooks": {
+          "combat": {
+            "dmgVsLowHp": {
+              "threshold": 0.4,
+              "pgPct": 0.1
+            }
+          }
+        }
+      },
+      {
+        "id": "hum_it_railgun",
+        "name": "Rifle Railgun de Precisão",
+        "rarity": "A",
+        "originOnly": "humano",
+        "pg": 17,
+        "tags": [
+          "fisica",
+          "beam"
+        ],
+        "desc": "Projétil hipersônico guiado por mira balística humana.",
+        "hooks": {
+          "combat": {
+            "pgPct": 0.1
+          }
+        }
+      },
+      {
+        "id": "hum_it_moto_blindada",
+        "name": "Moto Blindada de Reconhecimento",
+        "rarity": "B",
+        "originOnly": "humano",
+        "pg": 8,
+        "def": 4,
+        "hp": 18,
+        "tags": [
+          "fisica",
+          "stealth"
+        ],
+        "desc": "Veículo ágil para extração, perseguição e reconhecimento.",
+        "hooks": {
+          "war": {
+            "nightExposureMod": -3
+          }
+        }
+      },
+      {
+        "id": "hum_it_exoesqueleto_cerco",
+        "name": "Exoesqueleto de Cerco Mk.IV",
+        "rarity": "A",
+        "originOnly": "humano",
+        "pg": 14,
+        "def": 6,
+        "hp": 32,
+        "tags": [
+          "fisica",
+          "barrier"
+        ],
+        "desc": "Armadura hidráulica que nivela humanos contra monstros.",
+        "hooks": {
+          "combat": {
+            "defFlat": 4
+          }
+        }
+      },
+      {
+        "id": "hum_it_blindado_comando",
+        "name": "Blindado Tático de Comando",
+        "rarity": "S",
+        "originOnly": "humano",
+        "pg": 20,
+        "def": 8,
+        "hp": 45,
+        "tags": [
+          "fisica",
+          "barrier"
+        ],
+        "desc": "Centro móvel de guerra com suporte de artilharia leve.",
+        "hooks": {
+          "war": {
+            "regenMult": 1.2
+          },
+          "combat": {
+            "defFlat": 5
+          }
+        }
+      },
+      {
+        "id": "hum_it_drone_orbital",
+        "name": "Drone de Varredura Orbital",
+        "rarity": "B",
+        "originOnly": "humano",
+        "pg": 7,
+        "def": 2,
+        "tags": [
+          "stealth"
+        ],
+        "desc": "Mapeia movimentos rivais e pontos cegos no Lobby.",
+        "hooks": {
+          "war": {
+            "infoGainBonus": 8
+          }
+        }
+      },
+      {
+        "id": "hum_it_maleta_satelite",
+        "name": "Maleta de Satélite Corporativo",
+        "rarity": "A",
+        "originOnly": "humano",
+        "pg": 11,
+        "def": 3,
+        "tags": [
+          "seal"
+        ],
+        "desc": "Conecta contas bancárias e contratos de mercenários em tempo real.",
+        "hooks": {
+          "life": {
+            "cycleUnits": 5
+          },
+          "war": {
+            "infoGainBonus": 6
+          }
+        }
+      },
+      {
+        "id": "hum_it_implante_mercado",
+        "name": "Implante de Mercado Neural",
+        "rarity": "A",
+        "originOnly": "humano",
+        "pg": 12,
+        "def": 2,
+        "tags": [
+          "nexus"
+        ],
+        "desc": "Calcula probabilidades financeiras e brechas táticas em milissegundos.",
+        "hooks": {
+          "life": {
+            "cycleUnits": 4,
+            "focusBonus": {
+              "experiencia": 0.1
+            }
+          }
+        }
+      }
+    ],
+    "passives": [
+      {
+        "id": "hum_pas_margem_lucro",
+        "name": "Margem de Lucro",
+        "rarity": "B",
+        "originOnly": "humano",
+        "desc": "+5 Unidades extras por ciclo e +10% ganho em Experiência.",
+        "hooks": {
+          "life": {
+            "cycleUnits": 5,
+            "focusBonus": {
+              "experiencia": 0.1
+            }
+          }
+        }
+      },
+      {
+        "id": "hum_pas_seguro_corp",
+        "name": "Seguro de Vida Corporativo",
+        "rarity": "A",
+        "originOnly": "humano",
+        "desc": "Reduz em 20% a perda de Saúde em eventos e aumenta recuperação no Lobby.",
+        "hooks": {
+          "life": {
+            "saudeProtect": 0.2
+          },
+          "war": {
+            "regenMult": 1.15
+          }
+        }
+      },
+      {
+        "id": "hum_pas_rede_contatos",
+        "name": "Rede de Contatos",
+        "rarity": "B",
+        "originOnly": "humano",
+        "desc": "+10% Info em investigações e -3 Exposição noturna.",
+        "hooks": {
+          "war": {
+            "infoGainBonus": 10,
+            "nightExposureMod": -3
+          }
+        }
+      }
+    ],
+    "actives": [
+      {
+        "id": "hum_act_bombardeio_contrato",
+        "name": "Bombardeio de Contrato",
+        "rarity": "A",
+        "originOnly": "humano",
+        "cost": 16,
+        "mult": 1.45,
+        "tags": [
+          "fisica",
+          "beam"
+        ],
+        "desc": "Aciona fogo de apoio coordenado que perfura defesa inimiga.",
+        "hooks": {
+          "active": {
+            "breakGuard": 0.35,
+            "cooldown": 2
+          }
+        }
+      },
+      {
+        "id": "hum_act_bloqueio_financeiro",
+        "name": "Bloqueio Financeiro",
+        "rarity": "B",
+        "originOnly": "humano",
+        "cost": 12,
+        "mult": 1.2,
+        "tags": [
+          "seal"
+        ],
+        "desc": "Corta suprimentos e drena Nexus do alvo, aplicando -1▼.",
+        "hooks": {
+          "active": {
+            "nxDrain": 12,
+            "applyDebuffArrow": 1,
+            "cooldown": 2
+          }
+        }
+      }
+    ],
+    "freeActions": [
+      {
+        "id": "hum_fa_pagar_alguem",
+        "name": "Pagar Alguém",
+        "rarity": "A",
+        "originOnly": "humano",
+        "costUnits": 20,
+        "cooldown": 2,
+        "desc": "Ação Livre Exclusiva de Humano: gasta 20 Unidades para contratar um disparo/sabotagem imediata (-2▼ no inimigo nesta rodada).",
+        "hooks": {
+          "freeAction": {
+            "arrowEnemy": 2,
+            "cooldown": 2
+          }
+        }
+      }
+    ]
+  }
+}
