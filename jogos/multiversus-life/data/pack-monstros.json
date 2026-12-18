@@ -1,0 +1,1171 @@
+{
+  "meta": {
+    "id": "pack_monstros_v1",
+    "name": "Pack Monstros — Carne & Fúria",
+    "version": "1.0.0",
+    "originId": "monstro",
+    "description": "Rework temático e expansão exclusiva para Monstros: prólogo estendido de 10 ciclos (4 caminhos de sobrevivência e 16 finais), Mutações Evolutivas nos níveis 2/4/6, Limiar de Sanidade (Fera Sem Coleira) e Ação Bônus Frenesi Primal."
+  },
+  "originRework": {
+    "id": "monstro",
+    "passive": "Carne & Fúria (+35 HP Máx, -20% dano em ciclos, +20% treino Atletismo, +4 Def, +12% PG vs <45% HP, Mutações Evolutivas e Frenesi Primal)",
+    "effectText": "✨ +35 HP Máx, -20% dano em eventos, +20% treino Atl, +25% regen no Lobby, +4 Def, +12% PG vs <45% HP, Mutações por Nível (Nv.2/4/6) e Ação Bônus Frenesi Primal.",
+    "hooks": {
+      "life": {
+        "saudeProtect": 0.2,
+        "focusBonus": {
+          "atletismo": 0.2
+        }
+      },
+      "war": {
+        "regenMult": 1.25
+      },
+      "combat": {
+        "defFlat": 4,
+        "dmgVsLowHp": {
+          "threshold": 0.45,
+          "pgPct": 0.12
+        }
+      }
+    }
+  },
+  "prologue": {
+    "cycle1": {
+      "id": "mon_pro_1",
+      "title": "PRÓLOGO MONSTRO • 7/10 — O OLHAR DA SOCIEDADE",
+      "text": "Em {LOCAL}, ninguém pergunta quem você era antes do Reset — eles só veem presas, garras e uma ameaça. Portas se fecham, guardas levam a mão às armas e sussurros correm pelas ruas. Como um monstro sobrevive num mundo que o rejeita?",
+      "choices": [
+        {
+          "label": "🌿 Caminho Selvagem — Abandonar a sociedade e viver na selva/ermo de {LOCAL}",
+          "nextNode": "mon_pro_2_selva",
+          "effects": {
+            "atletismo": 5,
+            "vontade": 2
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "mon_path_selvagem"
+          ],
+          "log": "Você virou as costas para as muralhas e reivindicou a selva ao redor de {LOCAL}."
+        },
+        {
+          "label": "🏚️ Vida Normal — Esconder sua natureza, trabalhar nos bastidores e tentar ser aceito",
+          "nextNode": "mon_pro_2_normal",
+          "effects": {
+            "vontade": 4,
+            "amizade": 3,
+            "unidades": 8
+          },
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "mon_path_normal"
+          ],
+          "log": "Você vestiu mantos pesados e tentou provar que existe uma mente lúcida sob a casca."
+        },
+        {
+          "label": "⛓️ Vilão / Mercenário — Se o mundo já teme sua forma, cobrar caro pelo medo",
+          "nextNode": "mon_pro_2_vilao",
+          "effects": {
+            "atletismo": 4,
+            "experiencia": 3,
+            "unidades": 14
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "mon_path_vilao"
+          ],
+          "log": "Você transformou o pavor das pessoas em moeda de troca e autoridade brutal."
+        },
+        {
+          "label": "🎪 Aberração de Circo — Capturado e vendido a um picadeiro clandestino de horrores",
+          "nextNode": "mon_pro_2_circo",
+          "effects": {
+            "atletismo": 4,
+            "vontade": 3
+          },
+          "temp": {
+            "obsessao": 1
+          },
+          "setFlags": [
+            "mon_path_circo"
+          ],
+          "log": "Correntes pesadas e aplausos cruéis tornaram-se seu cotidiano no picadeiro de {LOCAL}."
+        }
+      ]
+    },
+    "cycle2": {
+      "mon_pro_2_selva": {
+        "id": "mon_pro_2_selva",
+        "title": "PRÓLOGO MONSTRO • 8/10 — LEI DA SELVA",
+        "text": "Nas matas fora de {LOCAL}, caçadores humanos entram no seu território atrás de troféus — mas um deles se fere sozinho num barranco.",
+        "choices": [
+          {
+            "label": "🐾 Poupar o caçador e arrastá-lo até a estrada (dilema: quem é o verdadeiro monstro?)",
+            "nextNode": "mon_pro_3_selva_a",
+            "effects": {
+              "vontade": 5,
+              "amizade": 3
+            },
+            "setFlags": [
+              "mon_selva_poupou"
+            ],
+            "log": "Você o deixou vivo na borda da estrada. Ele tremeu, mas não ergueu a arma."
+          },
+          {
+            "label": "🩸 Devorar o invasor e marcar a floresta com ossos para que ninguém volte",
+            "nextNode": "mon_pro_3_selva_b",
+            "effects": {
+              "atletismo": 6,
+              "vontade": 2
+            },
+            "setFlags": [
+              "mon_selva_devorou"
+            ],
+            "monstruosidadeAdd": 1,
+            "log": "O cheiro de sangue selou sua fronteira. Ninguém mais ousou entrar na mata."
+          }
+        ]
+      },
+      "mon_pro_2_normal": {
+        "id": "mon_pro_2_normal",
+        "title": "PRÓLOGO MONSTRO • 8/10 — A MÁSCARA RACHA",
+        "text": "Durante um turno noturno nas docas de {LOCAL}, um acidente derruba seu capuz diante de operários e guardas. O pânico explode em segundos.",
+        "choices": [
+          {
+            "label": "🛡️ Suportar pedradas sem revidar e salvar um operário preso sob a carga",
+            "nextNode": "mon_pro_3_normal_a",
+            "effects": {
+              "vontade": 5,
+              "amizade": 3,
+              "saude": -4
+            },
+            "setFlags": [
+              "mon_normal_suportou"
+            ],
+            "log": "Mesmo sangrando, você ergueu a viga sozinho. Alguns olhares mudaram naquela noite."
+          },
+          {
+            "label": "💢 Rugir, quebrar a barricada e fugir pelos telhados jurando nunca mais se humilhar",
+            "nextNode": "mon_pro_3_normal_b",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 3
+            },
+            "setFlags": [
+              "mon_normal_revoltou"
+            ],
+            "monstruosidadeAdd": 1,
+            "log": "A máscara caiu. Você percebeu que a sociedade nunca vai perdoar sua existência."
+          }
+        ]
+      },
+      "mon_pro_2_vilao": {
+        "id": "mon_pro_2_vilao",
+        "title": "PRÓLOGO MONSTRO • 8/10 — O PREÇO DO TERROR",
+        "text": "Um sindicato de {LOCAL} contrata você para cobrar uma dívida num bairro pobre. O contratante espera um massacre exemplar.",
+        "choices": [
+          {
+            "label": "⚖️ Intimidar apenas os chefes corruptos e cumprir o contrato sem matar inocentes",
+            "nextNode": "mon_pro_3_vilao_a",
+            "effects": {
+              "vontade": 4,
+              "experiencia": 4,
+              "unidades": 14
+            },
+            "setFlags": [
+              "mon_vilao_codigo"
+            ],
+            "log": "Você entregou o dinheiro e manteve seu próprio código brutal."
+          },
+          {
+            "label": "🔥 Arrasar o quarteirão inteiro e tomar o território para você mesmo",
+            "nextNode": "mon_pro_3_vilao_b",
+            "effects": {
+              "atletismo": 6,
+              "unidades": 18
+            },
+            "setFlags": [
+              "mon_vilao_tirano"
+            ],
+            "monstruosidadeAdd": 1,
+            "log": "O sindicato percebeu tarde demais que não se coloca coleira num predador."
+          }
+        ]
+      },
+      "mon_pro_2_circo": {
+        "id": "mon_pro_2_circo",
+        "title": "PRÓLOGO MONSTRO • 8/10 — A JAULA E A PLATEIA",
+        "text": "No picadeiro clandestino de {LOCAL}, o domador joga outra criatura faminta na sua jaula enquanto a plateia aposta em quem sangra primeiro.",
+        "choices": [
+          {
+            "label": "🤝 Recusar matar a outra fera e quebrar o cadeado para fugirem juntos",
+            "nextNode": "mon_pro_3_circo_a",
+            "effects": {
+              "vontade": 5,
+              "amizade": 3
+            },
+            "setFlags": [
+              "mon_circo_fuga"
+            ],
+            "log": "Vocês estouraram a grade juntos e deixaram o picadeiro em chamas."
+          },
+          {
+            "label": "👑 Destroçar o oponente e encarar a plateia até todos se calarem de pavor",
+            "nextNode": "mon_pro_3_circo_b",
+            "effects": {
+              "atletismo": 6,
+              "vontade": 2,
+              "unidades": 12
+            },
+            "setFlags": [
+              "mon_circo_campeao"
+            ],
+            "monstruosidadeAdd": 1,
+            "log": "O silêncio de terror da arquibancada foi a primeira vez que você se sentiu no topo."
+          }
+        ]
+      }
+    },
+    "cycle3": {
+      "mon_pro_3_selva_a": {
+        "id": "mon_pro_3_selva_a",
+        "title": "PRÓLOGO MONSTRO • 9/10 — GUARDIÃO DO ERMO",
+        "text": "O caçador que você poupou espalhou em {LOCAL} que existe uma fera racional na mata. Agora uma expedição vem buscar sua ajuda — ou sua cabeça.",
+        "choices": [
+          {
+            "label": "🌿 Manter a lucidez e virar o Predador Silencioso que equilibra a fronteira",
+            "nextNode": "mon_pro_4_01",
+            "effects": {
+              "atletismo": 4,
+              "vontade": 4
+            },
+            "log": "Você provou que força primal não exige perder a mente."
+          },
+          {
+            "label": "🐺 Assumir o trono das feras e expulsar todos os humanos da região",
+            "nextNode": "mon_pro_4_02",
+            "effects": {
+              "atletismo": 6,
+              "vontade": 2
+            },
+            "monstruosidadeAdd": 1,
+            "log": "A selva reconheceu você como seu único soberano."
+          }
+        ]
+      },
+      "mon_pro_3_selva_b": {
+        "id": "mon_pro_3_selva_b",
+        "title": "PRÓLOGO MONSTRO • 9/10 — SANGUE NA MATA",
+        "text": "Uma milícia inteira marchou com tochas contra sua toca nos arredores de {LOCAL}.",
+        "choices": [
+          {
+            "label": "🌑 Caçá-los um a um nas sombras sem perder o controle tático",
+            "nextNode": "mon_pro_4_03",
+            "effects": {
+              "atletismo": 5,
+              "experiencia": 3
+            },
+            "log": "A milícia recuou em pânico sem jamais ver seu rosto inteiro."
+          },
+          {
+            "label": "🩸 Entregar-se ao instinto puro e massacrar a expedição inteira",
+            "nextNode": "mon_pro_4_04",
+            "effects": {
+              "atletismo": 7,
+              "vontade": 1
+            },
+            "monstruosidadeAdd": 1,
+            "log": "Naquela noite, o último resquício de hesitação morreu em você."
+          }
+        ]
+      },
+      "mon_pro_3_normal_a": {
+        "id": "mon_pro_3_normal_a",
+        "title": "PRÓLOGO MONSTRO • 9/10 — ENTRE DOIS MUNDOS",
+        "text": "O operário que você salvou oferece abrigo num subúrbio discreto de {LOCAL}, mas agentes da CPJAUR farejam sua assinatura biológica.",
+        "choices": [
+          {
+            "label": "🕊️ Partir antes que a CPJAUR fira seus poucos amigos humanos",
+            "nextNode": "mon_pro_4_05",
+            "effects": {
+              "vontade": 5,
+              "amizade": 3
+            },
+            "log": "Você escolheu a solidão para proteger os únicos que o chamaram pelo nome."
+          },
+          {
+            "label": "🛡️ Enfrentar a patrulha na saída da cidade para garantir sua liberdade",
+            "nextNode": "mon_pro_4_06",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 3
+            },
+            "log": "Você derrubou a contenção sem matar ninguém e ganhou fama de pária inquebrável."
+          }
+        ]
+      },
+      "mon_pro_3_normal_b": {
+        "id": "mon_pro_3_normal_b",
+        "title": "PRÓLOGO MONSTRO • 9/10 — REJEIÇÃO DEFINITIVA",
+        "text": "Cansado de se esconder nos becos de {LOCAL}, você sente seus ossos estalarem com uma mutação prestes a romper.",
+        "choices": [
+          {
+            "label": "⛓️ Conter a fúria e viver como um andarilho frio fora das leis",
+            "nextNode": "mon_pro_4_07",
+            "effects": {
+              "vontade": 5,
+              "experiencia": 3
+            },
+            "log": "Você aceitou o exílio sem virar escravo do próprio instinto."
+          },
+          {
+            "label": "🦴 Deixar a mutação rasgar a pele e abraçar a forma monstruosa",
+            "nextNode": "mon_pro_4_08",
+            "effects": {
+              "atletismo": 6,
+              "vontade": 2
+            },
+            "monstruosidadeAdd": 1,
+            "log": "Se o mundo queria um monstro, você deu a eles um pesadelo real."
+          }
+        ]
+      },
+      "mon_pro_3_vilao_a": {
+        "id": "mon_pro_3_vilao_a",
+        "title": "PRÓLOGO MONSTRO • 9/10 — MERCENÁRIO SEM COLEIRA",
+        "text": "Sua fama de monstro profissional corre o submundo de {LOCAL}. Dois contratos definem seu futuro.",
+        "choices": [
+          {
+            "label": "💼 Virar Terror de Aluguel — caro, letal e estritamente profissional",
+            "nextNode": "mon_pro_4_09",
+            "effects": {
+              "atletismo": 4,
+              "experiencia": 4,
+              "unidades": 16
+            },
+            "log": "Seu preço subiu tanto quanto o medo do seu nome."
+          },
+          {
+            "label": "🗡️ Caçar outros monstros descontrolados que ameaçam a região",
+            "nextNode": "mon_pro_4_10",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 3,
+              "unidades": 12
+            },
+            "log": "É preciso um monstro para abater monstros piores."
+          }
+        ]
+      },
+      "mon_pro_3_vilao_b": {
+        "id": "mon_pro_3_vilao_b",
+        "title": "PRÓLOGO MONSTRO • 9/10 — REINO DO MEDO",
+        "text": "As gangues de {LOCAL} se ajoelharam, mas a CPJAUR colocou sua cabeça a prêmio.",
+        "choices": [
+          {
+            "label": "👑 Consolidar seu domínio sombrio como Senhor do Submundo",
+            "nextNode": "mon_pro_4_11",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 3,
+              "unidades": 18
+            },
+            "log": "Até os guardas desviam o olhar quando seu nome é citado."
+          },
+          {
+            "label": "🩸 Abandonar o trono e sair em caçada aberta contra a CPJAUR",
+            "nextNode": "mon_pro_4_12",
+            "effects": {
+              "atletismo": 7,
+              "vontade": 1
+            },
+            "monstruosidadeAdd": 1,
+            "log": "Você virou uma calamidade ambulante nos relatórios oficiais."
+          }
+        ]
+      },
+      "mon_pro_3_circo_a": {
+        "id": "mon_pro_3_circo_a",
+        "title": "PRÓLOGO MONSTRO • 9/10 — QUEBRANDO CORRENTES",
+        "text": "Fora das jaulas do circo de {LOCAL}, você e os outros párias libertos encaram a noite aberta.",
+        "choices": [
+          {
+            "label": "🔥 Destruir a rede de tráfico de aberrações antes de sumir no mundo",
+            "nextNode": "mon_pro_4_13",
+            "effects": {
+              "atletismo": 5,
+              "vontade": 3
+            },
+            "log": "Nenhuma outra criatura seria acorrentada naquele picadeiro."
+          },
+          {
+            "label": "🌌 Seguir estrada sozinho carregando as correntes partidas como arma",
+            "nextNode": "mon_pro_4_14",
+            "effects": {
+              "atletismo": 5,
+              "experiencia": 3
+            },
+            "log": "As correntes que o prenderam viraram o símbolo da sua força."
+          }
+        ]
+      },
+      "mon_pro_3_circo_b": {
+        "id": "mon_pro_3_circo_b",
+        "title": "PRÓLOGO MONSTRO • 9/10 — O ASTRO SANGRENTO",
+        "text": "O dono do circo tenta lucrar com sua fama em {LOCAL}, mas você já é forte demais para qualquer jaula.",
+        "choices": [
+          {
+            "label": "🎪 Tomar o picadeiro à força e cobrar tributo de quem veio rir de você",
+            "nextNode": "mon_pro_4_15",
+            "effects": {
+              "atletismo": 5,
+              "unidades": 18
+            },
+            "log": "Quem pagou para ver uma aberração acabou pagando pela própria vida."
+          },
+          {
+            "label": "🩸 Rasgar a lona, devorar o domador e desaparecer na escuridão",
+            "nextNode": "mon_pro_4_16",
+            "effects": {
+              "atletismo": 7,
+              "vontade": 1
+            },
+            "monstruosidadeAdd": 1,
+            "log": "O circo fechou para sempre — e sua lenda sangrenta começou."
+          }
+        ]
+      }
+    },
+    "cycle4": {
+      "mon_pro_4_01": {
+        "id": "mon_pro_4_01",
+        "title": "PRÓLOGO MONSTRO • 10/10 — PREDADOR SILENCIOSO",
+        "text": "Você domina a selva de {LOCAL} com mente fria e garras intactas.",
+        "finishPrologue": true,
+        "backgroundTitle": "Predador Silencioso",
+        "setFlags": [
+          "mon_end_silencioso"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "vontade": 3
+        },
+        "log": "Você concluiu o prólogo como Predador Silencioso."
+      },
+      "mon_pro_4_02": {
+        "id": "mon_pro_4_02",
+        "title": "PRÓLOGO MONSTRO • 10/10 — REI DA SELVA",
+        "text": "Nenhuma fronteira de {LOCAL} resiste ao seu rugido.",
+        "finishPrologue": true,
+        "backgroundTitle": "Rei da Selva",
+        "setFlags": [
+          "mon_end_rei_selva"
+        ],
+        "effects": {
+          "atletismo": 6,
+          "vontade": 2
+        },
+        "log": "Você concluiu o prólogo como Rei da Selva."
+      },
+      "mon_pro_4_03": {
+        "id": "mon_pro_4_03",
+        "title": "PRÓLOGO MONSTRO • 10/10 — SOMBRA DA MATA",
+        "text": "Caçadores ainda contam histórias sussurradas sobre o que espreita fora de {LOCAL}.",
+        "finishPrologue": true,
+        "backgroundTitle": "Sombra da Mata",
+        "setFlags": [
+          "mon_end_sombra_mata"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "experiencia": 3
+        },
+        "log": "Você concluiu o prólogo como Sombra da Mata."
+      },
+      "mon_pro_4_04": {
+        "id": "mon_pro_4_04",
+        "title": "PRÓLOGO MONSTRO • 10/10 — FERA DEVORADORA",
+        "text": "O sangue da expedição selou seu destino: você é o ápice da cadeia alimentar.",
+        "finishPrologue": true,
+        "backgroundTitle": "Fera Devoradora",
+        "setFlags": [
+          "mon_end_devoradora"
+        ],
+        "effects": {
+          "atletismo": 7,
+          "vontade": 1
+        },
+        "log": "Você concluiu o prólogo como Fera Devoradora."
+      },
+      "mon_pro_4_05": {
+        "id": "mon_pro_4_05",
+        "title": "PRÓLOGO MONSTRO • 10/10 — SOMBRA GENTIL",
+        "text": "Mesmo rejeitado por quase todos em {LOCAL}, você manteve sua alma intacta.",
+        "finishPrologue": true,
+        "backgroundTitle": "Sombra Gentil",
+        "setFlags": [
+          "mon_end_gentil"
+        ],
+        "effects": {
+          "vontade": 5,
+          "amizade": 3
+        },
+        "log": "Você concluiu o prólogo como Sombra Gentil."
+      },
+      "mon_pro_4_06": {
+        "id": "mon_pro_4_06",
+        "title": "PRÓLOGO MONSTRO • 10/10 — PÁRIA INQUEBRÁVEL",
+        "text": "Você não se curvou ao preconceito nem à CPJAUR.",
+        "finishPrologue": true,
+        "backgroundTitle": "Pária Inquebrável",
+        "setFlags": [
+          "mon_end_paria"
+        ],
+        "effects": {
+          "atletismo": 4,
+          "vontade": 4
+        },
+        "log": "Você concluiu o prólogo como Pária Inquebrável."
+      },
+      "mon_pro_4_07": {
+        "id": "mon_pro_4_07",
+        "title": "PRÓLOGO MONSTRO • 10/10 — EXILADO LÚCIDO",
+        "text": "Você aceitou caminhar à margem da sociedade sem perder a razão.",
+        "finishPrologue": true,
+        "backgroundTitle": "Exilado Lúcido",
+        "setFlags": [
+          "mon_end_exilado"
+        ],
+        "effects": {
+          "vontade": 5,
+          "experiencia": 3
+        },
+        "log": "Você concluiu o prólogo como Exilado Lúcido."
+      },
+      "mon_pro_4_08": {
+        "id": "mon_pro_4_08",
+        "title": "PRÓLOGO MONSTRO • 10/10 — PESADELO ENCARNADO",
+        "text": "Sua carne mudou para sempre — e {LOCAL} aprendeu a temer o escuro.",
+        "finishPrologue": true,
+        "backgroundTitle": "Pesadelo Encarnado",
+        "setFlags": [
+          "mon_end_pesadelo"
+        ],
+        "effects": {
+          "atletismo": 6,
+          "vontade": 2
+        },
+        "log": "Você concluiu o prólogo como Pesadelo Encarnado."
+      },
+      "mon_pro_4_09": {
+        "id": "mon_pro_4_09",
+        "title": "PRÓLOGO MONSTRO • 10/10 — TERROR DE ALUGUEL",
+        "text": "No submundo de {LOCAL}, seu nome encerra qualquer negociação.",
+        "finishPrologue": true,
+        "backgroundTitle": "Terror de Aluguel",
+        "setFlags": [
+          "mon_end_terror"
+        ],
+        "effects": {
+          "atletismo": 4,
+          "experiencia": 4,
+          "unidades": 14
+        },
+        "log": "Você concluiu o prólogo como Terror de Aluguel."
+      },
+      "mon_pro_4_10": {
+        "id": "mon_pro_4_10",
+        "title": "PRÓLOGO MONSTRO • 10/10 — CAÇADOR DE ABERRAÇÕES",
+        "text": "Você usa sua própria monstruosidade para abater feras piores.",
+        "finishPrologue": true,
+        "backgroundTitle": "Caçador de Aberrações",
+        "setFlags": [
+          "mon_end_cacador_aberr"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "vontade": 3
+        },
+        "log": "Você concluiu o prólogo como Caçador de Aberrações."
+      },
+      "mon_pro_4_11": {
+        "id": "mon_pro_4_11",
+        "title": "PRÓLOGO MONSTRO • 10/10 — SENHOR DO SUBMUNDO",
+        "text": "O crime de {LOCAL} paga tributo à única fera que ninguém ousa desafiar.",
+        "finishPrologue": true,
+        "backgroundTitle": "Senhor do Submundo",
+        "setFlags": [
+          "mon_end_submundo"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "vontade": 3,
+          "unidades": 16
+        },
+        "log": "Você concluiu o prólogo como Senhor do Submundo."
+      },
+      "mon_pro_4_12": {
+        "id": "mon_pro_4_12",
+        "title": "PRÓLOGO MONSTRO • 10/10 — AÇOUGUEIRO DA FRONTEIRA",
+        "text": "Seu cartaz da CPJAUR está pregado em todos os postos — e ninguém volta vivo para cobrá-lo.",
+        "finishPrologue": true,
+        "backgroundTitle": "Açougueiro da Fronteira",
+        "setFlags": [
+          "mon_end_acougueiro"
+        ],
+        "effects": {
+          "atletismo": 7,
+          "vontade": 1
+        },
+        "log": "Você concluiu o prólogo como Açougueiro da Fronteira."
+      },
+      "mon_pro_4_13": {
+        "id": "mon_pro_4_13",
+        "title": "PRÓLOGO MONSTRO • 10/10 — LIBERTADOR DAS JAULAS",
+        "text": "Você destruiu o circo de horrores e jurou nunca mais ver uma criatura acorrentada.",
+        "finishPrologue": true,
+        "backgroundTitle": "Libertador das Jaulas",
+        "setFlags": [
+          "mon_end_libertador"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "vontade": 3
+        },
+        "log": "Você concluiu o prólogo como Libertador das Jaulas."
+      },
+      "mon_pro_4_14": {
+        "id": "mon_pro_4_14",
+        "title": "PRÓLOGO MONSTRO • 10/10 — FERA QUE QUEBROU A JAULA",
+        "text": "Suas correntes partidas lembram ao mundo que nenhuma cela o segura.",
+        "finishPrologue": true,
+        "backgroundTitle": "Fera que Quebrou a Jaula",
+        "setFlags": [
+          "mon_end_quebrou_jaula"
+        ],
+        "effects": {
+          "atletismo": 6,
+          "experiencia": 2
+        },
+        "log": "Você concluiu o prólogo como Fera que Quebrou a Jaula."
+      },
+      "mon_pro_4_15": {
+        "id": "mon_pro_4_15",
+        "title": "PRÓLOGO MONSTRO • 10/10 — REI DO PICADEIRO",
+        "text": "Você virou o dono do espetáculo sombrio de {LOCAL}.",
+        "finishPrologue": true,
+        "backgroundTitle": "Rei do Picadeiro",
+        "setFlags": [
+          "mon_end_picadeiro"
+        ],
+        "effects": {
+          "atletismo": 5,
+          "unidades": 16
+        },
+        "log": "Você concluiu o prólogo como Rei do Picadeiro."
+      },
+      "mon_pro_4_16": {
+        "id": "mon_pro_4_16",
+        "title": "PRÓLOGO MONSTRO • 10/10 — CALAMIDADE DO CIRCO",
+        "text": "Do picadeiro só sobraram cinzas — e um predador pronto para o Lobby.",
+        "finishPrologue": true,
+        "backgroundTitle": "Calamidade do Circo",
+        "setFlags": [
+          "mon_end_calamidade"
+        ],
+        "effects": {
+          "atletismo": 7,
+          "vontade": 1
+        },
+        "log": "Você concluiu o prólogo como Calamidade do Circo."
+      }
+    }
+  },
+  "evolutions": [
+    {
+      "level": 2,
+      "id": "mon_evo_lv2",
+      "title": "🧬 EVOLUÇÃO CORPORAL (NV. 2) — PRIMEIRA MUTAÇÃO",
+      "text": "Seu organismo monstruoso atingiu um novo patamar de poder! Seus ossos e fibras musculares pedem para se remodelar. Você cede à mutação em troca de força bruta ou segura sua forma?",
+      "choices": [
+        {
+          "label": "🩸 Garras de Obsidiana (+8 PG • +6 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 6
+          },
+          "evoMods": {
+            "pgFlat": 8,
+            "monstruosidade": 1,
+            "tag": "mut_garras_obsidiana"
+          },
+          "log": "Suas mãos se alongaram em garras negras capazes de rasgar aço."
+        },
+        {
+          "label": "🦴 Carapaça Óssea (+30 HP Máx • +4 Def • +1 Monstruosidade)",
+          "effects": {
+            "vontade": 4
+          },
+          "evoMods": {
+            "hpFlat": 30,
+            "defFlat": 4,
+            "monstruosidade": 1,
+            "tag": "mut_carapaca_ossea"
+          },
+          "log": "Placas ósseas brotaram sob sua pele, endurecendo seu corpo."
+        },
+        {
+          "label": "🧠 Conter a Mutação (+4 Von • +4 Ami • 0 Monstruosidade)",
+          "effects": {
+            "vontade": 4,
+            "amizade": 4
+          },
+          "evoMods": {
+            "monstruosidade": 0,
+            "tag": "mut_contida_2"
+          },
+          "log": "Você suportou a dor e manteve sua mente acima do instinto."
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "id": "mon_evo_lv4",
+      "title": "🧬 EVOLUÇÃO CORPORAL (NV. 4) — SEGUNDA MUTAÇÃO",
+      "text": "Sua biomassa está densa demais para um corpo comum. O pulso do predador martela na sua cabeça: mais poder significa ficar ainda mais irreconhecível diante da sociedade.",
+      "choices": [
+        {
+          "label": "🦷 Mandíbula & Tendões Predatórios (+10 PG • +7 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 7
+          },
+          "evoMods": {
+            "pgFlat": 10,
+            "monstruosidade": 1,
+            "tag": "mut_mandibula"
+          },
+          "log": "Sua força explosiva dobrou — cada golpe agora esmaga defesas."
+        },
+        {
+          "label": "🫀 Regeneração Abissal (+38 HP Máx • +3 Def • +1 Monstruosidade)",
+          "effects": {
+            "saude": 12
+          },
+          "evoMods": {
+            "hpFlat": 38,
+            "defFlat": 3,
+            "monstruosidade": 1,
+            "tag": "mut_regen_abissal"
+          },
+          "log": "Feridas agora se fecham diante dos olhos horrorizados dos seus rivais."
+        },
+        {
+          "label": "🧠 Reprimir o Crescimento (+5 Von • +4 Exp • 0 Monstruosidade)",
+          "effects": {
+            "vontade": 5,
+            "experiencia": 4
+          },
+          "evoMods": {
+            "monstruosidade": 0,
+            "tag": "mut_contida_4"
+          },
+          "log": "Você domou o surto biológico e preservou sua lucidez."
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "id": "mon_evo_lv6",
+      "title": "🧬 EVOLUÇÃO CORPORAL (NV. 6) — FORMA ÁPICE",
+      "text": "Você alcançou o limiar evolutivo de um Monstro Ápice. Um último passo transforma sua carne em uma arma viva — mas quase ninguém volta lúcido dessa transformação.",
+      "choices": [
+        {
+          "label": "🔥 Espinhos de Sangue (+14 PG • +8 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 8
+          },
+          "evoMods": {
+            "pgFlat": 14,
+            "monstruosidade": 1,
+            "tag": "mut_espinhos_sangue"
+          },
+          "log": "Seu corpo se tornou uma tempestade viva de lâminas orgânicas."
+        },
+        {
+          "label": "🛡️ Colosso Hiperdenso (+45 HP Máx • +6 Def • +1 Monstruosidade)",
+          "effects": {
+            "vontade": 5
+          },
+          "evoMods": {
+            "hpFlat": 45,
+            "defFlat": 6,
+            "monstruosidade": 1,
+            "tag": "mut_colosso"
+          },
+          "log": "Você atingiu a densidade de um colosso quase indestrutível."
+        },
+        {
+          "label": "🧠 Recusar a Forma Ápice (+6 Von • +5 Ami • 0 Monstruosidade)",
+          "effects": {
+            "vontade": 6,
+            "amizade": 5
+          },
+          "evoMods": {
+            "monstruosidade": 0,
+            "tag": "mut_contida_6"
+          },
+          "log": "Você recusou virar uma calamidade cega e manteve o domínio de si."
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_mon_tochas_estrada",
+      "category": "origin",
+      "title": "Tochas na Estrada",
+      "npcName": "Multidão Armada",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Uma multidão com tochas e espingardas cerca você nos arredores de {LOCAL} gritando para expulsar a 'aberração'.",
+      "choices": [
+        {
+          "label": "🌑 Desaparecer nas sombras sem ferir ninguém (+Von • +Exp)",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 4
+          },
+          "log": "Você engoliu a raiva e sumiu antes que o sangue corresse."
+        },
+        {
+          "label": "🩸 Romper o cerco à força (+Atl alto • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 8,
+            "saude": -4
+          },
+          "setFlags": [
+            "mon_massacre_tochas"
+          ],
+          "monstruosidadeAdd": 1,
+          "log": "As tochas caíram no chão enquanto a multidão fugia em pânico."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_crianca_sem_medo",
+      "category": "origin",
+      "title": "A Criança Sem Medo",
+      "npcName": "Criança Perdida",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 11,
+        "cycleMax": 23
+      },
+      "text": "Num beco chuvoso de {LOCAL}, uma criança perdida olha direto para suas presas — e oferece metade de um pão sem recuar.",
+      "choices": [
+        {
+          "label": "🕊️ Guiar a criança até a praça segura (+Von • +Ami)",
+          "effects": {
+            "vontade": 6,
+            "amizade": 6
+          },
+          "temp": {
+            "compaixao": 2
+          },
+          "log": "Por alguns minutos, você não se sentiu um monstro."
+        },
+        {
+          "label": "🐾 Afastar-se em silêncio para não atrair guardas (+Von • +Atl)",
+          "effects": {
+            "vontade": 5,
+            "atletismo": 4
+          },
+          "log": "Você deixou o pão intacto e desapareceu na chuva."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_cacadores_cpjaur",
+      "category": "origin",
+      "title": "Esquadrão Biológico da CPJAUR",
+      "npcName": "Caçador da CPJAUR",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Agentes com redes elétricas cercam seu esconderijo em {LOCAL}, tratando você como espécime de contenção.",
+      "choices": [
+        {
+          "label": "💥 Estourar as redes e quebrar os rifles (+Atl • +Von)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 4,
+            "saude": -5
+          },
+          "log": "Você deixou o esquadrão no chão e fugiu antes do reforço."
+        },
+        {
+          "label": "🧠 Usar o terreno para despistá-los sem deixar rastro (+Exp • +Von)",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 5
+          },
+          "log": "Você provou que é mais esperto que os caçadores."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_picadeiro_clandestino",
+      "category": "origin",
+      "title": "O Picadeiro Clandestino",
+      "npcName": "Promotor de Jaulas",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 11,
+        "cycleMax": 23
+      },
+      "text": "Um promotor de lutas ilegais em {LOCAL} oferece moedas pesadas para você enfrentar outra fera numa jaula.",
+      "choices": [
+        {
+          "label": "⚔️ Lutar na jaula pelo prêmio (+Atl • +24 Uni)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 24,
+            "saude": -6
+          },
+          "log": "Você venceu sob gritos da plateia e embolsou o ouro."
+        },
+        {
+          "label": "🔥 Quebrar a jaula e libertar as criaturas presas (+Von • +Ami)",
+          "effects": {
+            "vontade": 6,
+            "amizade": 5
+          },
+          "log": "Você encerrou o espetáculo cruel naquela mesma noite."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_sussurro_carne",
+      "category": "origin",
+      "title": "Sussurro da Carne",
+      "npcName": "Instinto Primal",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Uma febre súbita percorre seus músculos em {LOCAL}: seu corpo oferece uma mutação acelerada agora mesmo.",
+      "choices": [
+        {
+          "label": "🧬 Aceitar a dor e forçar o crescimento muscular (+8 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 8,
+            "saude": -4
+          },
+          "monstruosidadeAdd": 1,
+          "log": "Seus músculos se rasgaram e reconstruíram ainda mais densos."
+        },
+        {
+          "label": "🧊 Mergulhar em água fria e controlar a febre (+6 Von)",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 3
+          },
+          "log": "Você manteve o controle da própria mente."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_mercado_parias",
+      "category": "origin",
+      "title": "Mercado Noturno de Párias",
+      "npcName": "Mercador Rejeitado",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nos túneis sob {LOCAL}, outros monstros e rejeitados mantêm um mercado onde ninguém julga sua aparência.",
+      "choices": [
+        {
+          "label": "🤝 Trocar histórias e suprimentos (+Ami • +14 Uni)",
+          "effects": {
+            "amizade": 6,
+            "unidades": 14
+          },
+          "log": "Pela primeira vez em meses, você descansou sem vigiar as costas."
+        },
+        {
+          "label": "🏋️ Treinar combate bruto com veteranos do subsolo (+Atl • +Exp)",
+          "effects": {
+            "atletismo": 6,
+            "experiencia": 4
+          },
+          "log": "Os veteranos ensinaram golpes que só corpos monstruosos suportam."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_espelho_agua",
+      "category": "origin",
+      "title": "Espelho na Água",
+      "npcName": "Reflexo",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Ao beber água num lago perto de {LOCAL}, você encara seu próprio reflexo. Quase nada nele lembra um humano comum.",
+      "choices": [
+        {
+          "label": "🧠 Aceitar quem você é sem perder a razão (+7 Von)",
+          "effects": {
+            "vontade": 7,
+            "experiencia": 3
+          },
+          "log": "A forma não define a mente — você firmou sua identidade."
+        },
+        {
+          "label": "💢 Estilhaçar o reflexo com um soco (+7 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 7
+          },
+          "monstruosidadeAdd": 1,
+          "log": "Você abraçou a fúria que ferve sob sua pele."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_contrato_sujo",
+      "category": "origin",
+      "title": "Contrato Sujo",
+      "npcName": "Nobre Arrogante",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um nobre de {LOCAL} joga um saco de moedas aos seus pés: 'Faça o serviço sujo que meus guardas têm nojo de fazer, fera.'",
+      "choices": [
+        {
+          "label": "💰 Aceitar o pagamento e executar o alvo (+Atl • +26 Uni)",
+          "effects": {
+            "atletismo": 5,
+            "unidades": 26
+          },
+          "temp": {
+            "ambicao": 1
+          },
+          "log": "Você cobrou caro pelo desprezo dele e cumpriu o serviço."
+        },
+        {
+          "label": "🐾 Recusar com um rosnado que o faz recuar (+Von • +Exp)",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 4
+          },
+          "log": "Você não é cão de guarda de ninguém."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_territorio_disputado",
+      "category": "origin",
+      "title": "Território Disputado",
+      "npcName": "Predador Rival",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Outra criatura enorme invade a região de {LOCAL} rugindo por supremacia.",
+      "choices": [
+        {
+          "label": "🩸 Abater o rival num choque brutal (+8 Atl • -6 Saúde)",
+          "effects": {
+            "atletismo": 8,
+            "saude": -6
+          },
+          "log": "Você provou quem manda na região."
+        },
+        {
+          "label": "👁️ Impor presença sem derramar sangue (+5 Von • +4 Atl)",
+          "effects": {
+            "vontade": 5,
+            "atletismo": 4
+          },
+          "log": "O rival recuou diante da sua aura predatória."
+        }
+      ]
+    },
+    {
+      "id": "ev_mon_chamado_abismo",
+      "category": "origin",
+      "title": "Chamado do Instinto",
+      "npcName": "Voz Selvagem",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "monstro",
+        "cycleMin": 14,
+        "cycleMax": 24
+      },
+      "text": "No silêncio da noite em {LOCAL}, a fome de combate aperta sua garganta — o instinto pede para largar todas as amarras.",
+      "choices": [
+        {
+          "label": "🧠 Respirar fundo e ancorar sua sanidade (+7 Von)",
+          "effects": {
+            "vontade": 7
+          },
+          "log": "Você venceu a batalha mais difícil: a contra si mesmo."
+        },
+        {
+          "label": "🩸 Soltar a coleira (+8 Atl • +1 Monstruosidade)",
+          "effects": {
+            "atletismo": 8
+          },
+          "monstruosidadeAdd": 1,
+          "log": "A fúria tomou conta do seu peito como fogo líquido."
+        }
+      ]
+    }
+  ]
+}

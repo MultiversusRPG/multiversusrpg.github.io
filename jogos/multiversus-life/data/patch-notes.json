@@ -1,7 +1,19 @@
 {
-  "version": "v3.0.8 — Fix Ações Bônus, Ataque Caótico PvE & battleLabel",
+  "version": "v3.0.9 — Pack Monstros (Carne & Fúria)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.9",
+      "date": "18/12/2026",
+      "title": "Expansão 3 — Pack Monstros: Carne & Fúria (Prólogo 10 Ciclos, Mutações & Sanidade)",
+      "changes": [
+        "[pack-monstros.json / patches/pack-monstros.js] Rework da origem Monstro em módulo isolado: +35 HP Máx, -20% dano em ciclos, +20% treino Atletismo, +4 Def e +12% PG vs <45% HP.",
+        "[Prólogo Estendido 10 Ciclos] Ponte 6->7 rastreada + 4 caminhos de sobrevivência (Selvagem, Vida Normal, Vilão/Mercenário e Aberração de Circo) fechando 16 finais no ciclo 10/10.",
+        "[Mutações Evolutivas & Sanidade] Eventos evolutivos automáticos nos níveis 2, 4 e 6 concedendo mutações corporais (+PG/+HP/+Def) ou contenção; cruzar Monstruosidade >= 3 dispara Teste de Sanidade (Fera Lúcida vs. Fera Sem Coleira — ganho bruto de poder com isolamento social total).",
+        "[Combate 1v1 — Ação Bônus Frenesi Primal] Sacrifica 10% HP (CD 2t) para ganhar +2▲ postura e aplicar Sangramento no rival (com dano direto extra em Fera Sem Coleira).",
+        "[Conteúdo] +10 Eventos Reativos exclusivos de Monstro (cycleMin: 11) focados em preconceito, sobrevivência e dilemas filosóficos."
+      ]
+    },
     {
       "id": "v3.0.8",
       "date": "18/12/2026",
