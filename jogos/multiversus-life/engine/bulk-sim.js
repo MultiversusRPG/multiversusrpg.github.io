@@ -432,7 +432,7 @@ window.MVLife.BulkSim = (() => {
     ok("Pacote F (Ações de Classe/Origem + Selos)", Boolean(window.MVLife?.ClassActions && Object.keys(window.MVLife.ClassActions.CLASS_SPECIALS || {}).length === 7), "7 classes + 4 origens");
     ok("Pacote G (Intel, Dossiê, Desejos, Rendição)", Boolean(window.MVLife?.Intel && window.MVLife.Intel.WISH_LIST?.length >= 8), "8 desejos + Sequestrado");
     ok("Pacote H (PvE, Mini-Boss, Boss MV, Level Up)", Boolean(window.MVLife?.PvE && window.MVLife._PACK_H?.bosses?.length >= 5), "5 mini-bosses + 5 bosses");
-    ok("Pacote I (CPJAUR, Sinergias, 4 Joias, Card PNG)", Boolean(window.MVLife?.Endgame && window.MVLife.Endgame.SYNERGY_DEFS?.length === 12), "12 sinergias + 4 joias");
+    ok("Pacote I (CPJAUR, Sinergias, 4 Joias, Card PNG)", Boolean(window.MVLife?.Endgame && ((window.MVLife.Endgame.SYNERGIES || window.MVLife.Endgame.SYNERGY_DEFS || []).length >= 12)), "12 sinergias + 4 joias");
     ok("Ajustes Finais (IA Tática + GM Expansível + Destruidores)", Boolean(window.MVLife?.AITactics && window.MVLife?.GMInspector && window.MVLife?.BulkSim), `${(window.MVLife._COMM_DESTROYERS || []).length} destruidores no JSON`);
 
     ok("v3.0 Combate Unificado (CombatCore + Hooks + Status + AOE)", Boolean(window.MVLife?.CombatCore?.resolveUnifiedStrike && window.MVLife?.CombatCore?.registerHook && window.MVLife?.Combat?.computeStrike), "Hooks + Status + 1v1/Horda");

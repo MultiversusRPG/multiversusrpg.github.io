@@ -63,7 +63,8 @@ window.MVLife.Meta = (() => {
     if (!map[id]) {
       map[id] = { unlockedAt: new Date().toLocaleDateString("pt-BR") };
       saveJSON(KEY_ACH, map);
-      const def = ACHIEVEMENTS.find((a) => a.id === id);
+      const rawDef = ACHIEVEMENTS.find((a) => a.id === id);
+    const def = rawDef ? { ...rawDef, name: rawDef.name || rawDef.title || rawDef.id } : null;
       if (def && unlockedList) unlockedList.push(def);
     }
   }
@@ -277,6 +278,16 @@ window.MVLife.Meta = (() => {
     if (outcomeMode === "retire") unlockAchievement("retire_alive", newlyUnlocked);
     if (hasRomance) unlockAchievement("romance_end", newlyUnlocked);
     if (["S", "SS", "MV"].includes(state.potential)) unlockAchievement("pot_s_plus", newlyUnlocked);
+        if (state.preLobbyShopBought && Object.keys(state.preLobbyShopBought).length > 0) unlockAchievement("shop_prelobby", newlyUnlocked);
+        if ((state.betrayalCount || 0) > 0) unlockAchievement("lobby_betrayal", newlyUnlocked);
+        if (state._legendInjected) unlockAchievement("legend_echo_met", newlyUnlocked);
+        if (state.challengeMode) unlockAchievement("challenge_run", newlyUnlocked);
+        const q7 = state.questState?.completed?.q7_luta_digna;
+        if (q7 && !q7.aborted && q7.route !== "aborted") unlockAchievement("ach_q7_luta_digna", newlyUnlocked);
+        const clkObj = state.worldPulse?.clocks || {};
+        if (Object.values(clkObj).some((c) => (typeof c === "object" ? Number(c?.value || 0) : Number(c || 0)) >= 6)) {
+          unlockAchievement("clock_climax", newlyUnlocked);
+        }
     if (prog.origins.length >= 4) unlockAchievement("all_origins", newlyUnlocked);
     if (prog.locations.length >= 8) unlockAchievement("all_locations", newlyUnlocked);
     if (endingType === "velhice") unlockAchievement("end_old_age", newlyUnlocked);
@@ -784,4 +795,81 @@ if (typeof document !== "undefined" && !window._mvAchEventsBound) {
     getUnlockedChallenges, pickActiveLegend, maybeInjectLegendRival,
     registerOriginCombatHooks, applyRunStartModifiers
   });
+})();
+
+
+/* MVLIFE_OPEN_BETA_ACHIEVEMENTS */
+(() => {
+  const M = window.MVLife && window.MVLife.Meta;
+  if (!M || !Array.isArray(M.ACHIEVEMENTS)) return;
+
+  function registerAchievement(def) {
+    if (!def || !def.id) return false;
+    const normalized = { ...def, name: def.name || def.title || def.id, title: def.title || def.name || def.id };
+    const idx = M.ACHIEVEMENTS.findIndex((a) => a.id === def.id);
+    if (idx >= 0) M.ACHIEVEMENTS[idx] = { ...M.ACHIEVEMENTS[idx], ...normalized };
+    else M.ACHIEVEMENTS.push(normalized);
+    return true;
+  }
+
+  [
+    { id: "shop_prelobby",     icon: "🛒", title: "Mercado Clandestino",   category: "jornada", desc: "Adquira um equipamento ou recurso no Mercado Clandestino antes da Guerra do Lobby." },
+    { id: "challenge_run",     icon: "🔥", title: "Sob Pressão Extrema",   category: "jornada", desc: "Inicie uma jornada com um Modo de Desafio ativo." },
+    { id: "lobby_betrayal",    icon: "🗡️", title: "Punhal nas Costas",     category: "guerra",  desc: "Rompa uma aliança no Lobby e enfrente a desconfiança dos demais competidores." },
+    { id: "team_horde_win",    icon: "🛡️", title: "Líder de Esquadrão",    category: "guerra",  desc: "Vença um confronto contra múltiplos inimigos ou uma horda lutando em equipe." },
+    { id: "ach_q7_luta_digna", icon: "⚔️", title: "Uma Luta Digna",        category: "quest",   desc: "Conclua a Quest Teia 'Uma Luta Digna' e honre o combate até o fim." },
+    { id: "clock_climax",      icon: "⏳", title: "Quando o Mundo Quebra", category: "segredo", desc: "Sobreviva a um ciclo ou guerra com um Relógio do Mundo no limite máximo (6/6)." },
+    { id: "legend_echo_met",   icon: "🏛️", title: "Eco de Outra Vida",     category: "segredo", desc: "Encontre uma de suas Lendas salvas cruzando as linhas temporais no Lobby." }
+  ].forEach(registerAchievement);
+
+  // Gatilhos em tempo real
+  const origBuy = window.MVLife?.PendingAffairs?.buyPreLobbyItem;
+  if (typeof origBuy === "function") {
+    window.MVLife.PendingAffairs.buyPreLobbyItem = function(st, itemId) {
+      const res = origBuy.apply(this, arguments);
+      if (res && res.ok) M.unlockAchievement?.("shop_prelobby", st?.achievementsUnlocked);
+      return res;
+    };
+  }
+
+  const origLegend = M.maybeInjectLegendRival;
+  if (typeof origLegend === "function") {
+    M.maybeInjectLegendRival = function(st) {
+      const r = origLegend.apply(this, arguments);
+      if (r) M.unlockAchievement?.("legend_echo_met", st?.achievementsUnlocked);
+      return r;
+    };
+  }
+
+  const origApplyMod = M.applyRunStartModifiers;
+  if (typeof origApplyMod === "function") {
+    M.applyRunStartModifiers = function(st) {
+      const r = origApplyMod.apply(this, arguments);
+      if (st?.challengeMode) M.unlockAchievement?.("challenge_run", st?.achievementsUnlocked);
+      return r;
+    };
+  }
+
+  const origBetray = window.MVLife?.Run?.betrayWarAlliance;
+  if (typeof origBetray === "function") {
+    window.MVLife.Run.betrayWarAlliance = function(st, rivalId) {
+      const r = origBetray.apply(this, arguments);
+      if (st && (st.betrayalCount || 0) > 0) M.unlockAchievement?.("lobby_betrayal", st.achievementsUnlocked);
+      return r;
+    };
+  }
+
+  const origStepPve = window.MVLife?.PvE?.stepPveTurn;
+  if (typeof origStepPve === "function") {
+    window.MVLife.PvE.stepPveTurn = function(st) {
+      const hadMulti = Boolean(st?.activePve && (st.activePve.enemies?.length >= 2) && (st.activePve.allies?.length >= 1));
+      const r = origStepPve.apply(this, arguments);
+      if (hadMulti && st?.activePve?.finished && st.activePve.outcome === "win") {
+        M.unlockAchievement?.("team_horde_win", st.achievementsUnlocked);
+      }
+      return r;
+    };
+  }
+
+  M.registerAchievement = registerAchievement;
 })();
