@@ -1,7 +1,19 @@
 {
-  "version": "v3.0.0 — Fundação Definitiva & Extensível (Combate 3.0, Mundo Vivo Mecânico & Legado Roguelike)",
-  "updatedAt": "2026-12-17",
+  "version": "v3.0.3 — Base Estável, Paridade de NPCs & Backup GM",
+  "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.0.3",
+      "date": "18/12/2026",
+      "title": "Multiversus Life v3.0.3 — Estabilização, Paridade de NPCs & Backup GM",
+      "changes": [
+        "[npc-cast.js / pending-affairs.js] Aliado do elenco agora só entra no Lobby se o jogador aceitar explicitamente em Vínculo na Arena (escolher Cobertura Externa não injeta mais o aliado à força).",
+        "[ai-tactics.js] Escala de hidratação dos rivais calibrada para o patamar real Nv.4+ (considerando também níveis pendentes na Ficha).",
+        "[combat-core.js / combat.js] NPCs agora usam Ações Bônus táticas (Segundo Fôlego, Sobrecarga de Nexus, Quebra-Guarda e Pressão Psicológica) com mana/recarga própria; ajuste fino nos valores base das 4 ações bônus.",
+        "[app.js / living-world.js] Removida troca confusa do rótulo do botão Teleportar (1 SP) e ocultado o botão flutuante Ficha & Diário fora da jornada ativa.",
+        "[index.html / app.js] Adicionados botões Salvar Backup e Restaurar Backup diretamente na aba GM."
+      ]
+    },
     {
       "id": "v3.0.0",
       "date": "17/12/2026",
