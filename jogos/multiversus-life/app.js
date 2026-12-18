@@ -1,36 +1,17 @@
 (async () => {
-  const PASS = "bythepower";
+  // Acesso público liberado: oculta o beta-gate imediatamente
   const gate = document.getElementById("beta-gate");
-  const gateForm = document.getElementById("gate-form");
-  const gateMsg = document.getElementById("gate-msg");
-
-  const LS_GM = "mv_life_gm_unlocked_v1";
-  const isUnlocked = () => localStorage.getItem(LS_GM) === "1" || sessionStorage.getItem(LS_GM) === "1";
+  if (gate) gate.classList.add("hidden");
   const gmBtnTop = document.getElementById("btn-gm-top");
 
   function syncGmBtn() {
     if (!gmBtnTop) return;
-    gmBtnTop.classList.toggle("unlocked", isUnlocked());
-    gmBtnTop.textContent = isUnlocked() ? "⚙ GM ✔" : "⚙ GM";
+    const active = document.body.classList.contains("gm-mode");
+    gmBtnTop.classList.toggle("unlocked", active);
+    gmBtnTop.textContent = active ? "⚙ GM ✔" : "⚙ GM";
   }
 
-  if (isUnlocked()) gate.classList.add("hidden");
   syncGmBtn();
-
-  gateForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = document.getElementById("gate-pass").value.trim().toLowerCase();
-    const remember = document.getElementById("gate-remember")?.checked;
-    if (val === PASS) {
-      if (remember) localStorage.setItem(LS_GM, "1");
-      else sessionStorage.setItem(LS_GM, "1");
-      gate.classList.add("hidden");
-      syncGmBtn();
-      setTimeout(() => globeCtrl?.resize?.(), 100);
-    } else {
-      gateMsg.textContent = "Senha incorreta. Acesso restrito aos Mestres em fase Beta.";
-    }
-  });
 
   // Carrega regras + mapa do live-sync.json (sem usar Supabase)
   const rules = await (await fetch("./data/rules.json?v=" + Date.now())).json();
@@ -2874,16 +2855,18 @@ ${RUN.classId ? `<div class="skill-list-item">
     }
   }
 
-  const GM_AUTH_KEY = "mv_life_gm_auth_v1";
-  const GM_PASS_DEFAULT = "multiversusgm";
+  const GM_AUTH_KEY = "mv_life_gm_auth_v2";
+  const GM_PASS_DEFAULT = "bythepower";
 
   function enterGmMode() {
     document.body.classList.add("gm-mode");
+    syncGmBtn();
     window.MVLife?.Backdrop?.resize?.();
   }
 
   function exitGmMode() {
     document.body.classList.remove("gm-mode");
+    syncGmBtn();
     document.getElementById("gm-modal")?.classList.add("hidden");
     const curPane = document.querySelector(".tab-pane.active")?.id || "";
     if (["pane-builder", "pane-duel", "pane-sim"].includes(curPane)) openTab("menu");
@@ -2912,7 +2895,7 @@ ${RUN.classId ? `<div class="skill-list-item">
     popupBody.querySelector("#gm-pass-cancel").addEventListener("click", () => popupEl.classList.add("hidden"));
     popupBody.querySelector("#gm-pass-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = popupBody.querySelector("#gm-pass-inp").value.trim();
+      const val = popupBody.querySelector("#gm-pass-inp").value.trim().toLowerCase();
       const saveIt = popupBody.querySelector("#gm-pass-save").checked;
       if (val === GM_PASS_DEFAULT) {
         if (saveIt) localStorage.setItem(GM_AUTH_KEY, "1");
