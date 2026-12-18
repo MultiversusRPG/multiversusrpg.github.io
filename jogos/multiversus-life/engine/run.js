@@ -2857,7 +2857,11 @@ window.MVLife.Run = (() => {
     getTechCategory,
     simulateEventBatch,
     simulateWar,
-    determineClassFromStats
+    determineClassFromStats,
+    getNarrativeRevealMs,
+    getNarrativeReadDelayMs,
+    getCycleDisplayMs,
+    sanitizeChoiceLabel
   
   };
 })();
