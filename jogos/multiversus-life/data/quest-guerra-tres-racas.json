@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "id": "quest_guerra_tres_racas_v1",
+    "name": "A Guerra das Três Raças — Mega Quest Teia (Ilha dos Magos × Eltoriel × Dragões)",
+    "version": "1.0.0",
+    "description": "Quest Teia de 5 Atos altamente ramificada que lê o desfecho da Ilha dos Magos, de Eltoriel, a regência (Lilly, Patonildo ou Aprendiz) e oferece Boss Fights 1v3 (3 Pokémon do Red ou 3 Dragões), Bosses Lendários (Red/Mewtwo e Patonildo) e 8 Epílogos Oficiais."
+  },
+  "encounters": {
+    "red_trio_a": {
+      "title": "TRIO DE ELITE DO RED (Hydreigon, Tyranitar & Ceruledge)",
+      "enemies": [
+        {
+          "name": "Hydreigon de Red",
+          "icon": "🐉",
+          "hp": 145,
+          "pg": 58,
+          "def": 10,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Pulso Sombrio Triplo",
+              "mult": 1.35,
+              "aoe": false,
+              "log": "Hydreigon dispara rajadas negras dos céus de Gales!"
+            }
+          ]
+        },
+        {
+          "name": "Tyranitar de Red",
+          "icon": "🦖",
+          "hp": 165,
+          "pg": 55,
+          "def": 13,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Tempestade de Rocha",
+              "mult": 1.32,
+              "aoe": false,
+              "log": "Tyranitar estremece a muralha com uma chuva de pedras!"
+            }
+          ]
+        },
+        {
+          "name": "Ceruledge de Red",
+          "icon": "⚔️",
+          "hp": 135,
+          "pg": 64,
+          "def": 10,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Lâmina Espectral",
+              "mult": 1.42,
+              "aoe": false,
+              "log": "Ceruledge rasga sua barreira com chamas fantasmagóricas!"
+            }
+          ]
+        }
+      ]
+    },
+    "red_trio_b": {
+      "title": "TRIO DE VANGUARDA DO RED (Haxorus, Corviknight & Greninja)",
+      "enemies": [
+        {
+          "name": "Haxorus de Red",
+          "icon": "🐲",
+          "hp": 150,
+          "pg": 64,
+          "def": 10,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Corte Dracônico",
+              "mult": 1.4,
+              "aoe": false,
+              "log": "Haxorus avança rasgando escudos com presas de aço!"
+            }
+          ]
+        },
+        {
+          "name": "Corviknight de Red",
+          "icon": "🦅",
+          "hp": 160,
+          "pg": 52,
+          "def": 14,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Mergulho de Aço",
+              "mult": 1.32,
+              "aoe": false,
+              "log": "Corviknight bloqueia os céus e investe em alta velocidade!"
+            }
+          ]
+        },
+        {
+          "name": "Greninja de Red",
+          "icon": "🥷",
+          "hp": 130,
+          "pg": 66,
+          "def": 9,
+          "xp": 90,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Shuriken de Água",
+              "mult": 1.44,
+              "aoe": false,
+              "log": "Greninja some na neblina e acerta seus pontos vitais!"
+            }
+          ]
+        }
+      ]
+    },
+    "dragon_trio": {
+      "title": "TRIO DE DRAGÕES ANCESTRAIS (Revoada de Patonildo)",
+      "enemies": [
+        {
+          "name": "Dragão Branco de Olhos Azuis",
+          "icon": "🤍",
+          "hp": 170,
+          "pg": 65,
+          "def": 12,
+          "xp": 100,
+          "uni": 40,
+          "skills": [
+            {
+              "name": "Explosão Branca de Destruição",
+              "mult": 1.44,
+              "aoe": false,
+              "log": "O Dragão Branco incendeia o céu sobre Eltoriel em luz pura!"
+            }
+          ]
+        },
+        {
+          "name": "Dragão do Mar de Mana",
+          "icon": "🌊",
+          "hp": 150,
+          "pg": 58,
+          "def": 11,
+          "xp": 95,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Maré Arcana Dissolvida",
+              "mult": 1.36,
+              "aoe": false,
+              "log": "Água saturada de Nexus varre o campo de batalha!"
+            }
+          ]
+        },
+        {
+          "name": "Dragão das Cinzas Antigas",
+          "icon": "🔥",
+          "hp": 155,
+          "pg": 60,
+          "def": 12,
+          "xp": 95,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Sopro da Biblioteca de Sangue",
+              "mult": 1.38,
+              "aoe": false,
+              "log": "Chamas ancestrais testam o limite da sua resistência!"
+            }
+          ]
+        }
+      ]
+    },
+    "england_saboteurs": {
+      "title": "ESQUADRÃO DE SABOTADORES DA COROA INGLESA",
+      "enemies": [
+        {
+          "name": "Comandante de Birmingham",
+          "icon": "🎖️",
+          "hp": 155,
+          "pg": 58,
+          "def": 12,
+          "xp": 95,
+          "uni": 40,
+          "skills": [
+            {
+              "name": "Ordem de Fogo Cruzado",
+              "mult": 1.36,
+              "aoe": false,
+              "log": "O comandante britânico dispara para destruir a mesa de paz!"
+            }
+          ]
+        },
+        {
+          "name": "Atirador Antimágico Real",
+          "icon": "🎯",
+          "hp": 130,
+          "pg": 62,
+          "def": 9,
+          "xp": 85,
+          "uni": 35,
+          "skills": [
+            {
+              "name": "Projétil Supressor",
+              "mult": 1.4,
+              "aoe": false,
+              "log": "Um tiro de precisão mira os selos diplomáticos!"
+            }
+          ]
+        }
+      ]
+    },
+    "boss_red_mewtwo": {
+      "title": "BOSS LENDÁRIO • RED (MEWTWO), O GUARDIÃO DE ELTORIEL",
+      "enemies": [
+        {
+          "name": "Red (Mewtwo — Poder Psíquico Total)",
+          "icon": "🟣",
+          "hp": 490,
+          "pg": 106,
+          "def": 19,
+          "xp": 420,
+          "uni": 160,
+          "skills": [
+            {
+              "name": "Psicorraio do Campeão",
+              "mult": 1.5,
+              "aoe": false,
+              "log": "Red concentra toda a aura psíquica de Mewtwo em um feixe devastador!"
+            },
+            {
+              "name": "Barreira do 1º Lobby & Telecinese",
+              "mult": 1.66,
+              "aoe": false,
+              "log": "A pressão do ex-Boss Final do Lobby esmaga a gravidade ao seu redor!"
+            }
+          ]
+        }
+      ]
+    },
+    "boss_patonildo": {
+      "title": "BOSS LENDÁRIO • ARQUIMAGO PATONILDO (MÃO DE SUNNA)",
+      "enemies": [
+        {
+          "name": "Arquimago Patonildo (PatoLich & Mão de Sunna)",
+          "icon": "👑",
+          "hp": 485,
+          "pg": 105,
+          "def": 18,
+          "xp": 420,
+          "uni": 160,
+          "skills": [
+            {
+              "name": "Chuva de Fogos-Fátuos Mentais",
+              "mult": 1.5,
+              "aoe": false,
+              "log": "Patonildo ri enquanto mísseis mentais teleguiados perfuram qualquer defesa!"
+            },
+            {
+              "name": "Comando da Mão de Sunna",
+              "mult": 1.66,
+              "aoe": false,
+              "log": "A relíquia fundida à pata de Patonildo impõe autoridade absoluta sobre o campo!"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "endings": {
+    "g3r_paz_tres_racas": {
+      "id": "g3r_paz_tres_racas",
+      "title": "Tratado das Três Raças (Paz Verdadeira)",
+      "epilogue": "Você fez o que até o velho aviso de Dumbledore considerava impossível: impediu uma nova Biblioteca de Sangue. Humanos de Eltoriel, Magos da Ilha e os Dragões retornados assinaram o Tratado do Mar de Mana, isolando os planos bélicos da Inglaterra e entrando unidos na era do Lobby."
+    },
+    "g3r_reforma_lilly_alianca": {
+      "id": "g3r_reforma_lilly_alianca",
+      "title": "A Aliança de Lilly & Red",
+      "epilogue": "Sob a regência reformista da Diretora Lilly e sua mediação, a Ilha dos Magos e Eltoriel fundiram magia do Mar de Mana com a engenharia do Nexus. Red baixou a guarda psíquica pela primeira vez em anos, e o novo pacto redesenhou o mapa da Dimensão X."
+    },
+    "g3r_supremacia_patonildo": {
+      "id": "g3r_supremacia_patonildo",
+      "title": "Império Arcano de Patonildo",
+      "epilogue": "Com a derrota de Red diante dos muros de Gales e o apoio dos Dragões, Patonildo consolidou a supremacia absoluta da Ilha dos Magos. Eltoriel caiu sob domínio arcano e o mundo passou a temer o novo Arquimago Supremo."
+    },
+    "g3r_herdeiro_arquimago": {
+      "id": "g3r_herdeiro_arquimago",
+      "title": "O Herdeiro da Torre",
+      "epilogue": "Como Único Aprendiz de Patonildo, você venceu onde exércitos inteiros falharam. Diante dos Dragões e das 4 Casas, até Patonildo reconheceu que o discípulo igualou o mestre — você entrou no Lobby carregando o manto e a autoridade da Torre."
+    },
+    "g3r_bastiao_red_madara": {
+      "id": "g3r_bastiao_red_madara",
+      "title": "Vitória de Eltoriel: A Queda de Patonildo",
+      "epilogue": "Ao lado de Red (Mewtwo), seus 6 Pokémon e Madara Uchiha Reencarnado, você quebrou a revoada dos Dragões e derrotou o próprio Arquimago Patonildo sobre Gales. Eltoriel ergueu-se invicta como a maior fortaleza da humanidade na Dimensão X."
+    },
+    "g3r_pacto_inglaterra": {
+      "id": "g3r_pacto_inglaterra",
+      "title": "O Contrato de Sangue de Birmingham",
+      "epilogue": "Você jogou o tabuleiro geopolítico sem sentimentalismo: honrou o contrato da Coroa Inglesa, esgotou tanto Eltoriel quanto os Dragões e cobrou sua fortuna em Unidades e influência política diretamente de Londres e Birmingham."
+    },
+    "g3r_soberania_dragoes": {
+      "id": "g3r_soberania_dragoes",
+      "title": "O Retorno dos Dragões Soberanos",
+      "epilogue": "Recusando servir tanto a Patonildo quanto a Madara, você entregou o controle do Mar de Mana ao Dragão Branco e aos anciões alados. Humanos e Magos foram forçados a respeitar a antiga soberania dos Dragões."
+    },
+    "g3r_traicao_salvadora": {
+      "id": "g3r_traicao_salvadora",
+      "title": "O Quebra-Ciclo (A Traição Salvadora)",
+      "epilogue": "No último segundo antes do extermínio, você virou a lâmina contra o próprio mestre e contra o ódio de gerações. Chamado de traidor por uns e salvador por outros, você quebrou o ciclo da Guerra das Três Raças com as próprias mãos."
+    }
+  }
+}

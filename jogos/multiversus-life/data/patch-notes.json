@@ -1,7 +1,17 @@
 {
-  "version": "v3.8.0 — Eltoriel (Expansão dos Continentes 4/8 • Parte 2)",
+  "version": "v3.9.0 — Mega Quest: A Guerra das Três Raças",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.9.0",
+      "date": "18/12/2026",
+      "title": "Mega Quest Teia — A Guerra das Três Raças (Ilha dos Magos × Eltoriel × Dragões)",
+      "changes": [
+        "[quest-guerra-tres-racas.json / patches/quest-guerra-tres-racas.js] Quest Teia de 5 Atos com gatilho garantido após concluir a quest da Ilha dos Magos ou de Eltoriel, lendo seu lado, regência (Lilly, Patonildo ou Único Aprendiz) e resultado anterior.",
+        "[Combates Lendários 1v3 e Bosses] Suporte a batalhas simultâneas 1v3 contra 3 dos 6 Pokémon do Red ou 3 Dragões Ancestrais (Dragão Branco, Mar de Mana e Cinzas) + Boss Fights contra Red (Mewtwo) e Arquimago Patonildo (Mão de Sunna).",
+        "[8 Finais & Epílogos Oficiais] Desfechos de Paz das Três Raças, Aliança de Lilly & Red, Herdeiro da Torre, Supremacia de Patonildo, Vitória de Eltoriel (Red & Madara), Contrato da Inglaterra, Soberania dos Dragões e Traição Salvadora — registrados no Álbum e no Epílogo."
+      ]
+    },
     {
       "id": "v3.8.0",
       "date": "18/12/2026",
