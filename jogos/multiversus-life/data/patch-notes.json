@@ -1,7 +1,18 @@
 {
-  "version": "v3.11.0 — As Fissuras (Motor da Fissura Principal • Parte 1)",
+  "version": "v3.12.0 — A Grande Ascensão (22 Arcanos • Fissura Principal)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.12.0",
+      "date": "18/12/2026",
+      "title": "As Fissuras (Parte 2) — Mega Expansão: A Grande Ascensão (22 Arcanos & 7 Ciclos)",
+      "changes": [
+        "[ascensao-fissura.json / patches/ascensao-fissura.js] Mini-engine da Grande Ascensão de 7 ciclos em paralelo na Fissura Principal: 22 Arcanos do Tarô com Patonildo Original sempre como O Mago (Torre de Merlin), Elena como A Estrela (Mt. Holly), Apolo como O Sol e 19 portadores sorteados com ranking e vínculos.",
+        "[Com Carta × Sem Carta] Turno reativo a cada ciclo conforme o estado da carta (caçado vs investigador), permitindo duelar por cartas ou firmar pactos.",
+        "[5 Expedições Especiais] Caminho de Estrelas (Simon → Simoso com regen em HP baixo), O Duelista em 2 fases (Material → Espada de Chamas com DoT; Imaterial → Dualiso fantasma), Evento Secreto da Roseira (Mãe Amorfa com final secreto ruim de virar o Filho), Canvas/Mt. Holly (Elena & Apolo) e Guerra de Player's Town (Dumbledore vs Gilgamesh & Enkidu + MidNight + Enuma Elish + Romance com Apolo).",
+        "[Clímax em Hellania] Sobreviver aos 7 ciclos segurando um Arcano libera o Final de Arcano com a Entrevista d'O Louco (levando sua última mensagem conforme a run) ou seguir para a campanha canônica do Lobby."
+      ]
+    },
     {
       "id": "v3.11.0",
       "date": "18/12/2026",

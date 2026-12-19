@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "id": "ascensao_fissura_v1",
+    "name": "A Grande Ascensão — 22 Arcanos do Tarô (Campanha da Fissura Principal)",
+    "version": "1.0.0",
+    "durationCycles": 7,
+    "description": "Mini-engine da Ascensão de 7 ciclos dentro da Fissura Principal: 22 Arcanos (Patonildo Original = O Mago, Elena = A Estrela, Apolo = O Sol + 19 NPCs sorteados), turno reativo por ciclo, 5 expedições especiais (Simon, Duelista Material/Imaterial, Roseira/Mãe Amorfa, Canvas/Elena/Mt. Holly, Player's Town/Dumbledore/Gilgamesh/Enkidu/MidNight) e entrevista final com O Louco em Hellania."
+  },
+  "arcanaDefs": [
+    {
+      "num": 0,
+      "id": "arc_louco",
+      "name": "O Louco",
+      "icon": "🃏",
+      "fixedNpc": null
+    },
+    {
+      "num": 1,
+      "id": "arc_mago",
+      "name": "O Mago",
+      "icon": "🧙",
+      "fixedNpc": {
+        "name": "Patonildo Original",
+        "loc": "Torre de Merlin",
+        "rank": "SS",
+        "pg": 118,
+        "hp": 460,
+        "icon": "👁️"
+      }
+    },
+    {
+      "num": 2,
+      "id": "arc_sacerdotisa",
+      "name": "A Sacerdotisa",
+      "icon": "🌙",
+      "fixedNpc": null
+    },
+    {
+      "num": 3,
+      "id": "arc_imperatriz",
+      "name": "A Imperatriz",
+      "icon": "👑",
+      "fixedNpc": null
+    },
+    {
+      "num": 4,
+      "id": "arc_imperador",
+      "name": "O Imperador",
+      "icon": "🏛️",
+      "fixedNpc": null
+    },
+    {
+      "num": 5,
+      "id": "arc_hierofante",
+      "name": "O Hierofante",
+      "icon": "📜",
+      "fixedNpc": null
+    },
+    {
+      "num": 6,
+      "id": "arc_amantes",
+      "name": "Os Amantes",
+      "icon": "💞",
+      "fixedNpc": null
+    },
+    {
+      "num": 7,
+      "id": "arc_carro",
+      "name": "O Carro",
+      "icon": "🛡️",
+      "fixedNpc": null
+    },
+    {
+      "num": 8,
+      "id": "arc_forca",
+      "name": "A Força",
+      "icon": "🦁",
+      "fixedNpc": null
+    },
+    {
+      "num": 9,
+      "id": "arc_eremita",
+      "name": "O Eremita",
+      "icon": "🕯️",
+      "fixedNpc": null
+    },
+    {
+      "num": 10,
+      "id": "arc_roda",
+      "name": "A Roda da Fortuna",
+      "icon": "🎡",
+      "fixedNpc": null
+    },
+    {
+      "num": 11,
+      "id": "arc_justica",
+      "name": "A Justiça",
+      "icon": "⚖️",
+      "fixedNpc": null
+    },
+    {
+      "num": 12,
+      "id": "arc_enforcado",
+      "name": "O Enforcado",
+      "icon": "🪢",
+      "fixedNpc": null
+    },
+    {
+      "num": 13,
+      "id": "arc_morte",
+      "name": "A Morte",
+      "icon": "💀",
+      "fixedNpc": null
+    },
+    {
+      "num": 14,
+      "id": "arc_temperanca",
+      "name": "A Temperança",
+      "icon": "🏺",
+      "fixedNpc": null
+    },
+    {
+      "num": 15,
+      "id": "arc_diabo",
+      "name": "O Diabo",
+      "icon": "😈",
+      "fixedNpc": null
+    },
+    {
+      "num": 16,
+      "id": "arc_torre",
+      "name": "A Torre",
+      "icon": "⚡",
+      "fixedNpc": null
+    },
+    {
+      "num": 17,
+      "id": "arc_estrela",
+      "name": "A Estrela",
+      "icon": "⭐",
+      "fixedNpc": {
+        "name": "Elena",
+        "loc": "Mt. Holly (Canvas)",
+        "rank": "S",
+        "pg": 82,
+        "hp": 280,
+        "icon": "🌟"
+      }
+    },
+    {
+      "num": 18,
+      "id": "arc_lua",
+      "name": "A Lua",
+      "icon": "🌒",
+      "fixedNpc": null
+    },
+    {
+      "num": 19,
+      "id": "arc_sol",
+      "name": "O Sol",
+      "icon": "☀️",
+      "fixedNpc": {
+        "name": "Apolo",
+        "loc": "Aether / Player's Town",
+        "rank": "SS",
+        "pg": 108,
+        "hp": 410,
+        "icon": "☀️"
+      }
+    },
+    {
+      "num": 20,
+      "id": "arc_julgamento",
+      "name": "O Julgamento",
+      "icon": "🎺",
+      "fixedNpc": null
+    },
+    {
+      "num": 21,
+      "id": "arc_mundo",
+      "name": "O Mundo",
+      "icon": "🌌",
+      "fixedNpc": null
+    }
+  ],
+  "fallbackNpcPool": [
+    "Kaelen Vex",
+    "Sora Tachibana",
+    "Vespera Noir",
+    "Dorian Kross",
+    "Lyra Solis",
+    "Marek Ferro",
+    "Yuki Hanzo",
+    "Cassian Vale",
+    "Nyx Shadow",
+    "Renji Kuro",
+    "Isolde Frost",
+    "Thane Draven",
+    "Aiko Mizuki",
+    "Bram Sterling",
+    "Zara Voss",
+    "Lucian Cross",
+    "Mirella Ash",
+    "Gideon Ward",
+    "Freya Vance",
+    "Orin Blaze",
+    "Talia Crest",
+    "Valkor Riven",
+    "Elowen Sage",
+    "Ronan Pike"
+  ],
+  "rewardItems": {
+    "simoso": {
+      "id": "it_asc_simoso",
+      "name": "Simoso (Lâmina do Caminho de Estrelas)",
+      "icon": "🌟",
+      "rarity": "SS",
+      "universe": "Ascensão • Simon",
+      "tags": [
+        "blade",
+        "nexus",
+        "fenda"
+      ],
+      "pg": 16,
+      "hp": 32,
+      "def": 4,
+      "effectId": "fx_iron_will",
+      "desc": "Lâmina estelar tomada de Simon (+16 PG, +32 HP, +4 Def, +14% PG e ativa regeneração/virada +1▲ abaixo de 40% HP + 30% regen na Guerra).",
+      "rpDesc": "Sua lâmina só desperta a regeneração luminosa quando o portador sangra à beira da queda.",
+      "effectText": "Combate: +14% PG e +1▲ (regen/virada) abaixo de 40% HP | Guerra: +30% recuperação.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        },
+        "war": {
+          "regenMult": 1.3
+        },
+        "life": {
+          "saudeProtect": 0.25
+        }
+      }
+    },
+    "espada_chamas": {
+      "id": "it_asc_espada_chamas",
+      "name": "Espada de Chamas (O Duelista — Material)",
+      "icon": "🔥",
+      "rarity": "S",
+      "universe": "Ascensão • Duelista",
+      "tags": [
+        "blade",
+        "fisica"
+      ],
+      "pg": 14,
+      "hp": 22,
+      "effectId": "fx_siphon_blade",
+      "desc": "Lâmina incendiária do Duelista no Mundo Material (+14 PG, +22 HP, aplica queimadura contínua/DPT e +15% dano em alvos feridos).",
+      "rpDesc": "Cada corte deixa brasas vivas que drenam o inimigo turno após turno.",
+      "effectText": "Combate: Queimadura contínua (Siphon/DoT) e +15% dano contra alvos <40% HP.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.11,
+          "dmgVsLowHp": {
+            "threshold": 0.4,
+            "pgPct": 0.15
+          }
+        }
+      }
+    },
+    "dualiso": {
+      "id": "it_asc_dualiso",
+      "name": "Dualiso (Lâmina Fantasma — Imaterial)",
+      "icon": "👻",
+      "rarity": "SS",
+      "universe": "Ascensão • Duelista Imaterial",
+      "tags": [
+        "blade",
+        "shadow",
+        "magica"
+      ],
+      "pg": 18,
+      "hp": 26,
+      "nx": 25,
+      "effectId": "fx_shadow_cloak",
+      "desc": "Espada espectral do Duelista Imaterial (+18 PG, +26 HP, +25 NX, dano fantasma que perfura defesa com +15% PG, -3 custo NX e -4 Exposição).",
+      "rpDesc": "Atravessa armaduras físicas como fumaça para cortar diretamente a essência do alvo.",
+      "effectText": "Combate: Dano fantasma (+15% PG perfurante, -3 custo NX) | Guerra: -4 Exposição.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.15,
+          "costFlatDelta": -3
+        },
+        "war": {
+          "nightExposureMod": -4
+        }
+      }
+    },
+    "selo_enuma_elish": {
+      "id": "it_asc_selo_babilonia",
+      "name": "Fragmento de Enuma Elish (Player's Town)",
+      "icon": "⚡",
+      "rarity": "SS",
+      "universe": "Ascensão • Guerra de Player's Town",
+      "tags": [
+        "beam",
+        "nexus",
+        "fenda"
+      ],
+      "pg": 17,
+      "hp": 30,
+      "def": 5,
+      "effectId": "fx_reality_fracture",
+      "desc": "Resíduo da ruptura de Gilgamesh & Enkidu (+17 PG, +30 HP, +5 Def, +14% PG e +16% dano contra alvos feridos).",
+      "rpDesc": "Pulsa com a memória do choque entre Dumbledore, Gilgamesh, Enkidu e MidNight.",
+      "effectText": "Combate: +14% PG e +16% dano em alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        }
+      }
+    }
+  },
+  "bosses": {
+    "simon": {
+      "name": "Simon, o Guardião do Caminho de Estrelas",
+      "icon": "🌟",
+      "hp": 320,
+      "pg": 82,
+      "def": 15,
+      "xp": 260,
+      "uni": 95,
+      "skills": [
+        {
+          "name": "Corte da Lâmina Simoso",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "Simon traça um arco estelar que corta e regenera seu próprio fôlego!"
+        },
+        {
+          "name": "Julgamento da Constelação",
+          "mult": 1.56,
+          "aoe": false,
+          "log": "O Caminho de Estrelas desaba em luz pura sobre o duelo!"
+        }
+      ]
+    },
+    "duelista_material": {
+      "name": "O Duelista (Forma Material)",
+      "icon": "🔥",
+      "hp": 245,
+      "pg": 70,
+      "def": 13,
+      "xp": 185,
+      "uni": 70,
+      "skills": [
+        {
+          "name": "Estocada da Espada de Chamas",
+          "mult": 1.4,
+          "aoe": false,
+          "log": "A lâmina flamejante do Duelista incendeia sua guarda!"
+        }
+      ]
+    },
+    "duelista_imaterial": {
+      "name": "O Duelista (Forma Imaterial — Dualiso)",
+      "icon": "👻",
+      "hp": 355,
+      "pg": 88,
+      "def": 17,
+      "xp": 295,
+      "uni": 115,
+      "skills": [
+        {
+          "name": "Corte Fantasma Dualiso",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "Dualiso atravessa sua armadura como névoa espectral!"
+        },
+        {
+          "name": "Duelo Além do Véu",
+          "mult": 1.6,
+          "aoe": false,
+          "log": "No plano imaterial, cada erro cobra o dobro do preço!"
+        }
+      ]
+    },
+    "gilgamesh_enkidu": {
+      "title": "GILGAMESH & ENKIDU (Cerco a Player's Town)",
+      "enemies": [
+        {
+          "name": "Gilgamesh (Portão da Babilônia)",
+          "icon": "👑",
+          "hp": 230,
+          "pg": 76,
+          "def": 13,
+          "xp": 160,
+          "uni": 65,
+          "skills": [
+            {
+              "name": "Enuma Elish (Ruptura)",
+              "mult": 1.54,
+              "aoe": false,
+              "log": "Gilgamesh ergue Ea e rasga o céu de Player's Town com Enuma Elish!"
+            }
+          ]
+        },
+        {
+          "name": "Enkidu (Correntes dos Céus)",
+          "icon": "⛓️",
+          "hp": 215,
+          "pg": 68,
+          "def": 14,
+          "xp": 150,
+          "uni": 60,
+          "skills": [
+            {
+              "name": "Correntes Divinas",
+              "mult": 1.4,
+              "aoe": false,
+              "log": "Correntes douradas emergem do chão tentando imobilizar seus movimentos!"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

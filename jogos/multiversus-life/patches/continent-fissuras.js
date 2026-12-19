@@ -336,6 +336,7 @@
             const target = fn === "createRun" ? res : state;
             if (target && typeof target === "object") {
               window.MVLife._ACTIVE_RUN = target;
+              if (isFIS(target)) ensureFisState(target);
               syncFocusDefs(target);
             }
             return res;
