@@ -1,7 +1,18 @@
 {
-  "version": "v3.12.1 — A Grande Ascensão v2.0 (6 Canvas, Tempo Manual & Guerra Completa)",
+  "version": "v3.13.0 — Ascensão Expansão B (Treze, Bastardos, Dragão & Guerra por PG)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.13.0",
+      "date": "18/12/2026",
+      "title": "Ascensão Expansão B (Aditiva) — Treze/Crow (1/666), Bastardos, Rei Gelado, Ninho do Dragão & Guerra por PG",
+      "changes": [
+        "[Módulo Aditivo: ascensao-expansao-b.json / .js] Plugado em cima de AscensaoFissura sem duplicar código.",
+        "[Quest do Treze (Crow)] Guarda-costas do jovem Realitas (Corvo Preto & Fênix Prateada de Hellania) com finais de 13º Olimpiano, Fuga p/ Player's Town (futuro D.R.A.G.O.N.), Morte e rota secreta 1 em 666 onde Crow nasce portando um Arcano.",
+        "[Novos Locais] Ninho do Dragão (Ovo → Passiva permanente Companheiro Dragão), Winterfell (Rei Gelado mago Stark + Coroa da Loucura) e O Bastião / Masmorra do Medo e da Fome com os 3 Bastardos (Myamoto, Billy e Stone — caça 1 a 1 ou 1 vs 3 no esconderijo).",
+        "[Sistema de PG de Guerra & Reforços 2×1] Placar vivo de PG entre Player's Town (Dumbledore ~2× Gilgamesh) e Aether (Gilgamesh, Enkidu, MidNight, Apolo + Bastardos vivos), com recrutamento de Patonildo/Elena/Treze/Delta 100 e reforços machucados invadindo o duelo (2×1) caso seu lado perca no PG."
+      ]
+    },
     {
       "id": "v3.12.1",
       "date": "18/12/2026",

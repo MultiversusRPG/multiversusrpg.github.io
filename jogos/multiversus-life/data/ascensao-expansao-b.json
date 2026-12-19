@@ -1,0 +1,469 @@
+{
+  "meta": {
+    "id": "ascensao_expansao_b_v1",
+    "name": "A Grande Ascensão — Expansão B (Treze/Crow, Bastardos, Rei Gelado, Ninho do Dragão & Guerra por PG)",
+    "version": "1.0.0"
+  },
+  "warBasePg": {
+    "players_town": {
+      "dumbledore": 260
+    },
+    "aether": {
+      "gilgamesh": 125,
+      "enkidu": 120,
+      "midnight": 95,
+      "apolo": 110
+    }
+  },
+  "allyPgWeights": {
+    "bastardo_each": 35,
+    "treze_aether": 95,
+    "treze_pt": 85,
+    "patonildo_pt": 120,
+    "patonildo_aether": 120,
+    "elena_pt": 140,
+    "elena_aether": 130,
+    "delta100_aether": 70,
+    "delta100_neutral": 60
+  },
+  "passives": {
+    "companheiro_dragao": {
+      "id": "pas_asc_companheiro_dragao",
+      "name": "Companheiro Dragão (Ovo do Ninho)",
+      "icon": "🐉",
+      "rarity": "SS",
+      "universe": "Fissura Principal • Ninho do Dragão",
+      "desc": "Um dragão jovem eclodido do ovo do Monte Gélido luta ao seu lado (+12% PG, +8 Def fixa e -20% perda de Saúde).",
+      "effectText": "Combate: +12% PG e +8 Def fixa | Vida: -20% desgaste de Saúde.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12,
+          "defFlat": 8
+        },
+        "life": {
+          "saudeProtect": 0.2
+        }
+      }
+    }
+  },
+  "rewardItems": {
+    "coroa_rei_gelado": {
+      "id": "it_asc_coroa_rei_gelado",
+      "name": "Coroa da Loucura do Rei Gelado",
+      "icon": "❄️",
+      "rarity": "SS",
+      "universe": "Fissura Principal • Winterfell",
+      "tags": [
+        "magica",
+        "barrier",
+        "seal"
+      ],
+      "pg": 15,
+      "hp": 32,
+      "def": 6,
+      "nx": 30,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Coroa antiga encontrada pelo mago Stark em Winterfell (+15 PG, +32 HP, +6 Def, +30 NX, +13% PG, -3 custo NX e +10 NX ao defender).",
+      "rpDesc": "Sussurra geada e loucura ao portador, mas dobra a potência de qualquer conjuração criocinética.",
+      "effectText": "Combate: +13% PG, -3 custo NX e +10 NX ao defender.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.13,
+          "costFlatDelta": -3,
+          "nxOnDefend": 10
+        }
+      }
+    },
+    "penas_hellania_crow": {
+      "id": "it_asc_penas_crow",
+      "name": "Penas do Corvo Preto & Fênix Prateada",
+      "icon": "🪶",
+      "rarity": "SS",
+      "universe": "Ascensão • Treze (Crow)",
+      "tags": [
+        "shadow",
+        "beam",
+        "nexus"
+      ],
+      "pg": 16,
+      "hp": 30,
+      "def": 4,
+      "nx": 25,
+      "effectId": "fx_iron_will",
+      "desc": "Vínculo com as duas entidades de Hellania presas nos braços de Treze (+16 PG, +30 HP, +4 Def, +14% PG, +1▲ <40% HP e +25% regen na Guerra).",
+      "rpDesc": "Uma pena negra que devora sombras e uma pena prateada que reacende a vida à beira da morte.",
+      "effectText": "Combate: +14% PG e +1▲ abaixo de 40% HP | Guerra: +25% recuperação.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        },
+        "war": {
+          "regenMult": 1.25
+        }
+      }
+    },
+    "guitarra_katana_myamoto": {
+      "id": "it_asc_laminas_bastardos",
+      "name": "Espólio dos Bastardos do Bastião",
+      "icon": "🎸",
+      "rarity": "SS",
+      "universe": "Ascensão • Bastião de Rafael",
+      "tags": [
+        "blade",
+        "fisica"
+      ],
+      "pg": 17,
+      "hp": 28,
+      "def": 4,
+      "effectId": "fx_siphon_blade",
+      "desc": "Troféu arrancado de Myamoto, Billy e Stone no topo do Bastião (+17 PG, +28 HP, +4 Def, +14% PG e +16% dano contra alvos feridos).",
+      "rpDesc": "Cheira a pólvora, cordas arrebentadas de rock e sangue infernal do exército de Rafael.",
+      "effectText": "Combate: +14% PG e +16% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        }
+      }
+    }
+  },
+  "enemies": {
+    "dragao_ninho": {
+      "name": "Dragão Ancestral do Monte Gélido (Guardião do Ovo)",
+      "icon": "🐉",
+      "hp": 360,
+      "pg": 88,
+      "def": 16,
+      "xp": 310,
+      "uni": 120,
+      "skills": [
+        {
+          "name": "Sopro Glacial do Pico",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "O Dragão incendeia a neve do Ninho com uma rajada ancestral!"
+        },
+        {
+          "name": "Fúria do Ninho",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "As asas do Dragão criam uma nevasca esmagadora para proteger o ovo!"
+        }
+      ]
+    },
+    "rei_gelado": {
+      "name": "O Rei Gelado de Winterfell (Mago Stark da Coroa da Loucura)",
+      "icon": "❄️",
+      "hp": 340,
+      "pg": 86,
+      "def": 15,
+      "xp": 290,
+      "uni": 110,
+      "skills": [
+        {
+          "name": "Nevasca da Coroa da Loucura",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "O antigo mago Stark ri em delírio enquanto lanças de gelo fecham a sala!"
+        },
+        {
+          "name": "Zero Absoluto de Winterfell",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "O trono congelado suga o calor de todo o salão!"
+        }
+      ]
+    },
+    "bastardos": {
+      "myamoto": {
+        "id": "myamoto",
+        "name": "Myamoto (A Psicótica do Rock & Katana)",
+        "icon": "🎸",
+        "hp": 255,
+        "pg": 78,
+        "def": 12,
+        "xp": 210,
+        "uni": 95,
+        "skills": [
+          {
+            "name": "Solo Sangrento de Katana",
+            "mult": 1.46,
+            "aoe": false,
+            "log": "Myamoto berra um riff de rock enquanto retalha o ar com a katana!"
+          }
+        ]
+      },
+      "billy": {
+        "id": "billy",
+        "name": "Billy (O Viciado das Pistolas Duplas)",
+        "icon": "🔫",
+        "hp": 235,
+        "pg": 80,
+        "def": 11,
+        "xp": 205,
+        "uni": 95,
+        "skills": [
+          {
+            "name": "Refrão de Chumbo",
+            "mult": 1.48,
+            "aoe": false,
+            "log": "Billy canta fora de tom disparando rajadas frenéticas com as duas pistolas!"
+          }
+        ]
+      },
+      "stone": {
+        "id": "stone",
+        "name": "Stone (O Bebê Gigante de Rafael)",
+        "icon": "🪨",
+        "hp": 325,
+        "pg": 74,
+        "def": 16,
+        "xp": 230,
+        "uni": 105,
+        "skills": [
+          {
+            "name": "ESMAGAR!",
+            "mult": 1.52,
+            "aoe": false,
+            "log": "Stone balbucia uma sílaba e desce os punhos de densidade absurda sobre o chão!"
+          }
+        ]
+      }
+    },
+    "treze_arcano_secreto": {
+      "name": "Treze / Crow (Corvo Preto & Fênix Prateada — Portador 1/666)",
+      "icon": "🪶",
+      "hp": 430,
+      "pg": 98,
+      "def": 16,
+      "xp": 450,
+      "uni": 180,
+      "skills": [
+        {
+          "name": "Asas do Corvo Preto (Hellania)",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "O braço esquerdo de Crow rasga a realidade em penas negras de Hellania!"
+        },
+        {
+          "name": "Chama da Fênix Prateada",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "A Fênix Prateada explode em fogo prateado restaurando o ímpeto de Treze!"
+        }
+      ]
+    },
+    "boss_gilgamesh_guerra": {
+      "name": "Gilgamesh, Rei dos Heróis (Nível Patonildo • Guerra de Aether)",
+      "icon": "👑",
+      "hp": 485,
+      "pg": 108,
+      "def": 18,
+      "xp": 460,
+      "uni": 195,
+      "skills": [
+        {
+          "name": "Portão da Babilônia",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "Dezenas de tesouros dourados rasgam o céu sobre Player's Town!"
+        },
+        {
+          "name": "Enuma Elish (Ruptura do Mundo)",
+          "mult": 1.66,
+          "aoe": false,
+          "log": "Gilgamesh gira Ea — o ar racha com poder equivalente ao Arquimago!"
+        }
+      ]
+    },
+    "boss_dumbledore_guerra": {
+      "name": "Doutor Dumbledore (Poder Pleno ~2x Gilgamesh • Player's Town)",
+      "icon": "🧙",
+      "hp": 780,
+      "pg": 138,
+      "def": 22,
+      "xp": 680,
+      "uni": 260,
+      "skills": [
+        {
+          "name": "Decreto do Sábio da 1ª Era",
+          "mult": 1.54,
+          "aoe": false,
+          "log": "Dumbledore conjura círculos arcanos em escala que ofusca todo o campo!"
+        },
+        {
+          "name": "Colapso de Karsus Contido",
+          "mult": 1.7,
+          "aoe": false,
+          "log": "A verdadeira escala de Dumbledore cai sobre os invasores de Aether!"
+        }
+      ]
+    },
+    "reinforcements": {
+      "for_aether": [
+        {
+          "uid": "reinf_enkidu",
+          "name": "Enkidu (Machucado • Reforço de Aether!)",
+          "icon": "⛓️",
+          "hp": 240,
+          "hpMax": 440,
+          "pg": 94,
+          "def": 15,
+          "alive": true,
+          "skills": [
+            {
+              "name": "Correntes dos Céus",
+              "mult": 1.44,
+              "aoe": false,
+              "log": "Enkidu chega sangrando da luta de NPCs e prende seus movimentos!"
+            }
+          ]
+        },
+        {
+          "uid": "reinf_midnight",
+          "name": "MidNight (Machucada • Reforço CPJAUR!)",
+          "icon": "🐺",
+          "hp": 195,
+          "hpMax": 380,
+          "pg": 86,
+          "def": 14,
+          "alive": true,
+          "skills": [
+            {
+              "name": "Emboscada do Cão de Caça",
+              "mult": 1.48,
+              "aoe": false,
+              "log": "MidNight surge pelo flanco aproveitando que o lado de Player's Town caiu!"
+            }
+          ]
+        },
+        {
+          "uid": "reinf_bastardo",
+          "name": "Myamoto (Machucada • Bastardo Sobrevivente!)",
+          "icon": "🎸",
+          "hp": 145,
+          "hpMax": 255,
+          "pg": 74,
+          "def": 11,
+          "alive": true,
+          "skills": [
+            {
+              "name": "Solo Psicótico",
+              "mult": 1.42,
+              "aoe": false,
+              "log": "Myamoto invade a luta rindo e cantando rock!"
+            }
+          ]
+        }
+      ],
+      "for_players_town": [
+        {
+          "uid": "reinf_patonildo",
+          "name": "Patonildo (Machucado • Reforço PT!)",
+          "icon": "👁️",
+          "hp": 235,
+          "hpMax": 460,
+          "pg": 102,
+          "def": 16,
+          "alive": true,
+          "skills": [
+            {
+              "name": "Fogos-Fátuos Mentais",
+              "mult": 1.48,
+              "aoe": false,
+              "log": "Patonildo intervém no duelo após varrer a vanguarda de Aether!"
+            }
+          ]
+        },
+        {
+          "uid": "reinf_treze",
+          "name": "Treze / Crow (Machucado • Reforço PT!)",
+          "icon": "🪶",
+          "hp": 195,
+          "hpMax": 360,
+          "pg": 84,
+          "def": 13,
+          "alive": true,
+          "skills": [
+            {
+              "name": "Corvo Preto & Fênix Prateada",
+              "mult": 1.44,
+              "aoe": false,
+              "log": "Crow chega rasgando o campo com as entidades de Hellania!"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "epilogueEvents": [
+    {
+      "id": "ep_asc_treze_destino",
+      "focus": "fenda",
+      "priority": 95,
+      "title": "🪶 Ecos da Ascensão: O Destino de Treze (Crow)",
+      "when": {
+        "hasAnyFlag": [
+          "asc_treze_olimpiano",
+          "asc_treze_dragon",
+          "asc_treze_morto",
+          "asc_treze_roubou_666"
+        ]
+      },
+      "text": "O jovem Realitas que carregava o Corvo Preto e a Fênix Prateada nos braços deixou marcas permanentes na Dimensão X. Conforme suas escolhas na Ascensão, o nome de Treze ecoa no Olimpo ou nos corredores da futura D.R.A.G.O.N.",
+      "choices": [
+        {
+          "label": "🏛️ [Treze 13º Olimpiano] Testemunhar a ascensão de Crow ao Panteão de Aether",
+          "when": {
+            "hasFlags": [
+              "asc_treze_olimpiano"
+            ]
+          },
+          "scoreDelta": {
+            "fenda": 4,
+            "ordem": 3
+          },
+          "specialEnding": {
+            "id": "ep_treze_13_olimpiano",
+            "title": "Guarda-Costas do 13º Olimpiano",
+            "desc": "Graças à sua escolta na Guerra de Aether, Treze (Crow) ascendeu como o 13º Olimpiano, domando o Corvo Preto e a Fênix Prateada sob o olhar de Ares e Apolo."
+          },
+          "log": "Treze assumiu seu trono como o 13º Olimpiano e jamais esqueceu quem o levou até lá."
+        },
+        {
+          "label": "🐉 [Treze na D.R.A.G.O.N.] Reencontrar Crow lutando pela liberdade na D.R.A.G.O.N.",
+          "when": {
+            "hasFlags": [
+              "asc_treze_dragon"
+            ]
+          },
+          "scoreDelta": {
+            "legado": 4,
+            "fenda": 3
+          },
+          "specialEnding": {
+            "id": "ep_treze_aliado_dragon",
+            "title": "Irmãos de Guerra: Crow & D.R.A.G.O.N.",
+            "desc": "Após você tirar Treze da armadilha dos deuses e levá-lo a Player's Town, ele sobreviveu à Ascensão e tornou-se um dos combatentes mais temidos da recém-fundada D.R.A.G.O.N."
+          },
+          "log": "Crow sorriu ao vê-lo na D.R.A.G.O.N. — as penas negras e prateadas agora lutam pela liberdade."
+        },
+        {
+          "label": "🕯️ Honrar o destino sombrio do Corvo Preto e da Fênix Prateada",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 2
+          },
+          "log": "As duas entidades de Hellania deixaram um último rastro de cinzas prateadas no céu."
+        }
+      ]
+    }
+  ]
+}
