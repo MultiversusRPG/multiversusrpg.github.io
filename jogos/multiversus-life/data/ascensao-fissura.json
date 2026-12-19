@@ -1,10 +1,9 @@
 {
   "meta": {
-    "id": "ascensao_fissura_v1",
-    "name": "A Grande Ascensão — 22 Arcanos do Tarô (Campanha da Fissura Principal)",
-    "version": "1.0.0",
-    "durationCycles": 7,
-    "description": "Mini-engine da Ascensão de 7 ciclos dentro da Fissura Principal: 22 Arcanos (Patonildo Original = O Mago, Elena = A Estrela, Apolo = O Sol + 19 NPCs sorteados), turno reativo por ciclo, 5 expedições especiais (Simon, Duelista Material/Imaterial, Roseira/Mãe Amorfa, Canvas/Elena/Mt. Holly, Player's Town/Dumbledore/Gilgamesh/Enkidu/MidNight) e entrevista final com O Louco em Hellania."
+    "id": "ascensao_fissura_v2",
+    "name": "A Grande Ascensão v2.0 — 22 Arcanos, 6 Canvas, Player's Town vs Aether & Pool Isolada",
+    "version": "2.0.0",
+    "durationCycles": 7
   },
   "arcanaDefs": [
     {
@@ -23,8 +22,8 @@
         "name": "Patonildo Original",
         "loc": "Torre de Merlin",
         "rank": "SS",
-        "pg": 118,
-        "hp": 460,
+        "pg": 122,
+        "hp": 490,
         "icon": "👁️"
       }
     },
@@ -141,9 +140,9 @@
       "fixedNpc": {
         "name": "Elena",
         "loc": "Mt. Holly (Canvas)",
-        "rank": "S",
-        "pg": 82,
-        "hp": 280,
+        "rank": "SS",
+        "pg": 125,
+        "hp": 680,
         "icon": "🌟"
       }
     },
@@ -163,8 +162,8 @@
         "name": "Apolo",
         "loc": "Aether / Player's Town",
         "rank": "SS",
-        "pg": 108,
-        "hp": 410,
+        "pg": 112,
+        "hp": 430,
         "icon": "☀️"
       }
     },
@@ -203,11 +202,39 @@
     "Mirella Ash",
     "Gideon Ward",
     "Freya Vance",
-    "Orin Blaze",
-    "Talia Crest",
-    "Valkor Riven",
-    "Elowen Sage",
-    "Ronan Pike"
+    "Orin Blaze"
+  ],
+  "canvasKeys": [
+    {
+      "id": "new_tokyo",
+      "label": "New Tokyo",
+      "icon": "🏙️"
+    },
+    {
+      "id": "roseira",
+      "label": "Roseira (Mãe Amorfa)",
+      "icon": "🌹"
+    },
+    {
+      "id": "simon",
+      "label": "Caminho de Estrelas (Simon)",
+      "icon": "🌟"
+    },
+    {
+      "id": "patonildo",
+      "label": "Torre de Merlin (Patonildo)",
+      "icon": "👁️"
+    },
+    {
+      "id": "orks",
+      "label": "Serra do Granizo (Orks)",
+      "icon": "🪓"
+    },
+    {
+      "id": "guerra",
+      "label": "Guerra (Player's Town/Aether)",
+      "icon": "⚔️"
+    }
   ],
   "rewardItems": {
     "simoso": {
@@ -225,7 +252,7 @@
       "hp": 32,
       "def": 4,
       "effectId": "fx_iron_will",
-      "desc": "Lâmina estelar tomada de Simon (+16 PG, +32 HP, +4 Def, +14% PG e ativa regeneração/virada +1▲ abaixo de 40% HP + 30% regen na Guerra).",
+      "desc": "Lâmina estelar de Simon (+16 PG, +32 HP, +4 Def, +14% PG e ativa regen/virada +1▲ abaixo de 40% HP +30% regen na Guerra).",
       "rpDesc": "Sua lâmina só desperta a regeneração luminosa quando o portador sangra à beira da queda.",
       "effectText": "Combate: +14% PG e +1▲ (regen/virada) abaixo de 40% HP | Guerra: +30% recuperação.",
       "hooks": {
@@ -257,9 +284,9 @@
       "pg": 14,
       "hp": 22,
       "effectId": "fx_siphon_blade",
-      "desc": "Lâmina incendiária do Duelista no Mundo Material (+14 PG, +22 HP, aplica queimadura contínua/DPT e +15% dano em alvos feridos).",
+      "desc": "Lâmina incendiária do Duelista (+14 PG, +22 HP, aplica queimadura contínua/DPT e +15% dano em feridos).",
       "rpDesc": "Cada corte deixa brasas vivas que drenam o inimigo turno após turno.",
-      "effectText": "Combate: Queimadura contínua (Siphon/DoT) e +15% dano contra alvos <40% HP.",
+      "effectText": "Combate: Queimadura contínua (DoT) e +15% dano em alvos <40% HP.",
       "hooks": {
         "combat": {
           "pgPct": 0.11,
@@ -285,9 +312,9 @@
       "hp": 26,
       "nx": 25,
       "effectId": "fx_shadow_cloak",
-      "desc": "Espada espectral do Duelista Imaterial (+18 PG, +26 HP, +25 NX, dano fantasma que perfura defesa com +15% PG, -3 custo NX e -4 Exposição).",
-      "rpDesc": "Atravessa armaduras físicas como fumaça para cortar diretamente a essência do alvo.",
-      "effectText": "Combate: Dano fantasma (+15% PG perfurante, -3 custo NX) | Guerra: -4 Exposição.",
+      "desc": "Espada espectral do Duelista Imaterial (+18 PG, +26 HP, +25 NX, dano fantasma +15% PG perfurante, -3 custo NX e -4 Exposição).",
+      "rpDesc": "Atravessa armaduras físicas como névoa para cortar diretamente a essência do alvo.",
+      "effectText": "Combate: Dano fantasma (+15% PG, -3 custo NX) | Guerra: -4 Exposição.",
       "hooks": {
         "combat": {
           "pgPct": 0.15,
@@ -325,23 +352,85 @@
           }
         }
       }
+    },
+    "estrela_roubada": {
+      "id": "it_asc_estrela_fragmentada",
+      "name": "Estrela Fragmentada (Centelha Híbrida de Elena)",
+      "icon": "⭐",
+      "rarity": "MV",
+      "universe": "Ascensão • Mt. Holly",
+      "tags": [
+        "magica",
+        "nexus",
+        "fenda",
+        "karsus"
+      ],
+      "pg": 22,
+      "hp": 48,
+      "def": 7,
+      "nx": 40,
+      "effectId": "fx_reality_fracture",
+      "desc": "Centelha híbrida arrancada de Elena (+22 PG, +48 HP, +7 Def, +40 NX, +17% PG, -4 custo NX e Teleporte Livre na Guerra).",
+      "rpDesc": "Brilha com a dor e o poder Realitas da criança que todos caçaram na Ascensão.",
+      "effectText": "Combate: +17% PG e -4 custo NX | Guerra: -20% custo NX e Teleporte Livre.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.17,
+          "costFlatDelta": -4
+        },
+        "war": {
+          "nexusCostMult": 0.8,
+          "freeTeleport": true
+        }
+      }
+    },
+    "cajado_dumbledore": {
+      "id": "it_asc_reliquia_dumbledore",
+      "name": "Fragmento do Cajado de Dumbledore",
+      "icon": "🧙",
+      "rarity": "SS",
+      "universe": "Ascensão • Queda de Player's Town",
+      "tags": [
+        "magica",
+        "barrier",
+        "seal"
+      ],
+      "pg": 16,
+      "hp": 36,
+      "def": 6,
+      "nx": 30,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Relíquia tomada após derrubar Dumbledore em Player's Town (+16 PG, +36 HP, +6 Def, +30 NX, +13% PG e +12 NX ao defender).",
+      "rpDesc": "Guarda décadas de sabedoria arcana e a marca da queda do refúgio dos jogadores.",
+      "effectText": "Combate: +13% PG e +12 NX ao defender | Vida: +18% treino Arcanismo.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.13,
+          "nxOnDefend": 12
+        },
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.18
+          }
+        }
+      }
     }
   },
   "bosses": {
     "simon": {
       "name": "Simon, o Guardião do Caminho de Estrelas",
       "icon": "🌟",
-      "hp": 320,
-      "pg": 82,
+      "hp": 330,
+      "pg": 84,
       "def": 15,
-      "xp": 260,
-      "uni": 95,
+      "xp": 280,
+      "uni": 120,
       "skills": [
         {
           "name": "Corte da Lâmina Simoso",
           "mult": 1.44,
           "aoe": false,
-          "log": "Simon traça um arco estelar que corta e regenera seu próprio fôlego!"
+          "log": "Simon traça um arco estelar que corta e regenera seu fôlego!"
         },
         {
           "name": "Julgamento da Constelação",
@@ -354,11 +443,11 @@
     "duelista_material": {
       "name": "O Duelista (Forma Material)",
       "icon": "🔥",
-      "hp": 245,
-      "pg": 70,
+      "hp": 250,
+      "pg": 72,
       "def": 13,
-      "xp": 185,
-      "uni": 70,
+      "xp": 210,
+      "uni": 95,
       "skills": [
         {
           "name": "Estocada da Espada de Chamas",
@@ -371,11 +460,11 @@
     "duelista_imaterial": {
       "name": "O Duelista (Forma Imaterial — Dualiso)",
       "icon": "👻",
-      "hp": 355,
-      "pg": 88,
+      "hp": 365,
+      "pg": 90,
       "def": 17,
-      "xp": 295,
-      "uni": 115,
+      "xp": 320,
+      "uni": 140,
       "skills": [
         {
           "name": "Corte Fantasma Dualiso",
@@ -391,21 +480,67 @@
         }
       ]
     },
+    "elena_estrela": {
+      "name": "Elena, a Híbrida da Estrela (Poder Realitas Desperto)",
+      "icon": "⭐",
+      "hp": 680,
+      "pg": 125,
+      "def": 21,
+      "xp": 620,
+      "uni": 240,
+      "skills": [
+        {
+          "name": "Chuva da Estrela Realitas",
+          "mult": 1.54,
+          "aoe": false,
+          "log": "O poder híbrido de Elena rasga o espaço de Mt. Holly com luz estelar!"
+        },
+        {
+          "name": "Reset Desesperado do Tarô",
+          "mult": 1.68,
+          "aoe": false,
+          "log": "A carta d'A Estrela distorce o tempo ao redor de Elena — golpe avassalador!"
+        }
+      ]
+    },
+    "dumbledore_pt": {
+      "name": "Doutor Dumbledore (Defensor de Player's Town)",
+      "icon": "🧙",
+      "hp": 470,
+      "pg": 102,
+      "def": 18,
+      "xp": 440,
+      "uni": 185,
+      "skills": [
+        {
+          "name": "Barreira da 1ª Era",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "Dumbledore molda magia ancestral que esmaga o avanço de Aether!"
+        },
+        {
+          "name": "Tempestade Arcana do Sábio",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Raios arcanos descem sobre todo o pátio de Player's Town!"
+        }
+      ]
+    },
     "gilgamesh_enkidu": {
       "title": "GILGAMESH & ENKIDU (Cerco a Player's Town)",
       "enemies": [
         {
           "name": "Gilgamesh (Portão da Babilônia)",
           "icon": "👑",
-          "hp": 230,
-          "pg": 76,
-          "def": 13,
-          "xp": 160,
-          "uni": 65,
+          "hp": 250,
+          "pg": 80,
+          "def": 14,
+          "xp": 200,
+          "uni": 95,
           "skills": [
             {
               "name": "Enuma Elish (Ruptura)",
-              "mult": 1.54,
+              "mult": 1.56,
               "aoe": false,
               "log": "Gilgamesh ergue Ea e rasga o céu de Player's Town com Enuma Elish!"
             }
@@ -414,21 +549,290 @@
         {
           "name": "Enkidu (Correntes dos Céus)",
           "icon": "⛓️",
-          "hp": 215,
-          "pg": 68,
-          "def": 14,
-          "xp": 150,
-          "uni": 60,
+          "hp": 230,
+          "pg": 72,
+          "def": 15,
+          "xp": 180,
+          "uni": 85,
           "skills": [
             {
               "name": "Correntes Divinas",
-              "mult": 1.4,
+              "mult": 1.42,
               "aoe": false,
               "log": "Correntes douradas emergem do chão tentando imobilizar seus movimentos!"
             }
           ]
         }
       ]
+    },
+    "cpjaur_delta100": {
+      "name": "Guarnição da Base Delta 100 (Clones Peter Dordan)",
+      "icon": "🪖",
+      "hp": 235,
+      "pg": 66,
+      "def": 13,
+      "xp": 195,
+      "uni": 95,
+      "skills": [
+        {
+          "name": "Protocolo Delta 100",
+          "mult": 1.38,
+          "aoe": false,
+          "log": "A infantaria blindada da Delta 100 fecha o cerco sem emitir cartaz!"
+        }
+      ]
+    },
+    "cpjaur_d4": {
+      "name": "Esquadrão D4 da CPJAUR (Supressão Tática)",
+      "icon": "🎯",
+      "hp": 295,
+      "pg": 78,
+      "def": 15,
+      "xp": 260,
+      "uni": 130,
+      "skills": [
+        {
+          "name": "Fogo Cruzado D4",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "O Esquadrão D4 executa supressão coordenada na Fissura Principal!"
+        }
+      ]
+    },
+    "cpjaur_midnight": {
+      "name": "MidNight, Cão de Caça da CPJAUR (Aliada de Aether)",
+      "icon": "🐺",
+      "hp": 380,
+      "pg": 92,
+      "def": 17,
+      "xp": 350,
+      "uni": 165,
+      "skills": [
+        {
+          "name": "Corte do Cão de Caça",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "MidNight desaparece na névoa e golpeia com precisão letal!"
+        },
+        {
+          "name": "Execução de Ativo",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "A caçadora da CPJAUR avança para encerrar o confronto!"
+        }
+      ]
     }
-  }
+  },
+  "ascExplorePool": [
+    {
+      "id": "asc_exp_delta100",
+      "title": "🪖 [Base Delta 100] Patrulha da CPJAUR na Clareira",
+      "text": "Um comboio da Base Delta 100 varre a Clareira das Águas Rasas recolhendo equipamentos de sobreviventes — durante a Ascensão eles não emitem cartazes de recompensa, apenas abatem ou confiscam.",
+      "choices": [
+        {
+          "label": "⚔️ Emboscar a patrulha da Delta 100 e saquear o cofre tático (Combate PvE • Muito XP & Uni!)",
+          "bossKey": "cpjaur_delta100",
+          "ascMod": {
+            "rep": 14,
+            "xpBonus": 120,
+            "uniBonus": 70
+          },
+          "log": "Você avançou sobre o comboio da Base Delta 100!"
+        },
+        {
+          "label": "🕵️ Furtar suprimentos da traseira sem ser visto (+65 Uni • +90 XP • +5 Exp)",
+          "effects": {
+            "unidades": 65,
+            "experiencia": 5
+          },
+          "ascMod": {
+            "xpBonus": 90,
+            "rep": 6
+          },
+          "log": "Saque limpo! Sem cartaz, sem testemunhas."
+        }
+      ]
+    },
+    {
+      "id": "asc_exp_esquadrao_d4",
+      "title": "🎯 [Esquadrão D4] Bloqueio no Vale de Prata",
+      "text": "O temido Esquadrão D4 da CPJAUR montou um posto de triagem perto do Bastião, apreendendo cristais e armas de quem tenta cruzar o Vale de Prata.",
+      "choices": [
+        {
+          "label": "⚔️ Romper o bloqueio do Esquadrão D4 em combate (Combate PvE • Alto XP & Uni!)",
+          "bossKey": "cpjaur_d4",
+          "ascMod": {
+            "rep": 20,
+            "xpBonus": 160,
+            "uniBonus": 95
+          },
+          "log": "Você enfrentou o Esquadrão D4 de frente!"
+        },
+        {
+          "label": "💰 Subornar um operador logístico e comprar sobras de equipamento (-20 Uni → +8 Atl/+6 Exp)",
+          "effects": {
+            "unidades": -20,
+            "atletismo": 8,
+            "experiencia": 6
+          },
+          "ascMod": {
+            "xpBonus": 80
+          },
+          "log": "Equipamento de ponta direto dos depósitos da CPJAUR."
+        }
+      ]
+    },
+    {
+      "id": "asc_exp_midnight",
+      "title": "🐺 [Cão de Caça] Sombra de MidNight em Aether",
+      "text": "Na fronteira do Bosque Encantado, você cruza o olhar frio de MidNight — o único Cão de Caça da CPJAUR operando na região, atualmente apoiando Aether contra Player's Town.",
+      "choices": [
+        {
+          "label": "⚔️ Testar suas forças contra MidNight (Boss PvE Difícil • Recompensa Massiva!)",
+          "bossKey": "cpjaur_midnight",
+          "ascMod": {
+            "rep": 28,
+            "xpBonus": 220,
+            "uniBonus": 130,
+            "routeFlag": "asc_venceu_midnight"
+          },
+          "log": "Você cruzou aço com a lendária Cão de Caça da CPJAUR!"
+        },
+        {
+          "label": "🤝 Trocar coordenadas de Player's Town por salvo-conduto (+85 Uni • +100 XP)",
+          "effects": {
+            "unidades": 85,
+            "experiencia": 6
+          },
+          "ascMod": {
+            "xpBonus": 100,
+            "rep": 10
+          },
+          "log": "MidNight pagou em dinheiro vivo pela inteligência."
+        }
+      ]
+    },
+    {
+      "id": "asc_exp_mercazuum",
+      "title": "💰 [Mercazuúm] Leilão de Relíquias da Ascensão",
+      "text": "No mercado clandestino de Mercazuúm, sobreviventes desesperados trocam fortunas por comida, munição e pistas dos 22 Arcanos.",
+      "choices": [
+        {
+          "label": "💼 Negociar mapas e suprimentos com lucro absurdo (+95 Uni • +90 XP)",
+          "effects": {
+            "unidades": 95,
+            "experiencia": 5
+          },
+          "ascMod": {
+            "xpBonus": 90,
+            "rep": 8
+          },
+          "log": "O caos da Ascensão fez seu capital disparar!"
+        },
+        {
+          "label": "🧪 Comprar tônico raro e treinar na arena local (-20 Uni • +14 Saúde • +7 Atl)",
+          "effects": {
+            "unidades": -20,
+            "saude": 14,
+            "atletismo": 7
+          },
+          "ascMod": {
+            "xpBonus": 110
+          },
+          "log": "Você saiu recuperado e mais letal."
+        }
+      ]
+    },
+    {
+      "id": "asc_exp_arena_corpos",
+      "title": "⚔️ [Arena dos Corpos] Desafio dos Sobreviventes",
+      "text": "Próximo ao Portal do Cataclisma, a Arena dos Corpos reúne caçadores de Arcanos apostando bolsas pesadas de Unidades em duelos rápidos.",
+      "choices": [
+        {
+          "label": "🥊 Vencer 3 desafiantes seguidos na Arena (+90 Uni • +130 XP • +7 Atl)",
+          "effects": {
+            "unidades": 90,
+            "atletismo": 7,
+            "saude": -8
+          },
+          "ascMod": {
+            "xpBonus": 130,
+            "rep": 14
+          },
+          "log": "A multidão jogou ouro na arena enquanto você derrubava cada rival!"
+        },
+        {
+          "label": "🔭 Analisar o estilo de luta dos portadores (+8 Exp • +110 XP • +45 Uni)",
+          "effects": {
+            "experiencia": 8,
+            "unidades": 45
+          },
+          "ascMod": {
+            "xpBonus": 110,
+            "rep": 8
+          },
+          "log": "Você memorizou as falhas dos competidores da Ascensão."
+        }
+      ]
+    }
+  ],
+  "epilogueEvents": [
+    {
+      "id": "ep_asc_legado_estrela",
+      "focus": "fenda",
+      "priority": 96,
+      "title": "⭐ Ecos da Grande Ascensão: O Destino d'A Estrela",
+      "when": {
+        "hasAnyFlag": [
+          "asc_elena_ascendeu",
+          "asc_roubou_estrela"
+        ]
+      },
+      "text": "Mesmo após o Lobby, o rastro luminoso da Grande Ascensão em Mt. Holly permanece vivo nos céus da Dimensão X. O que você fez com Elena e o Arcano d'A Estrela definiu o destino de toda a nova era.",
+      "choices": [
+        {
+          "label": "⭐ Consolidar o Legado de Mt. Holly (Elena / A Estrela)",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 4
+          },
+          "specialEnding": {
+            "id": "asc_ep_estrela",
+            "title": "Guardião ou Usurpador d'A Estrela",
+            "desc": "As escolhas feitas na casa isolada de Mt. Holly ecoaram além do Lobby — seja protegendo a ascensão de Elena ou carregando a Estrela Fragmentada arrancada à força, seu nome ficou gravado junto ao Tarô."
+          },
+          "log": "O brilho d'A Estrela selou o capítulo final da sua lenda!"
+        }
+      ]
+    },
+    {
+      "id": "ep_asc_guerra_fissura",
+      "focus": "ordem",
+      "priority": 94,
+      "title": "🏰 Ruínas de Aether & Player's Town: O Novo Equilíbrio",
+      "when": {
+        "hasAnyFlag": [
+          "asc_queda_aether",
+          "asc_queda_players_town",
+          "asc_romance_apolo"
+        ]
+      },
+      "text": "A guerra que incendiou a Fissura Principal entre Dumbledore, Gilgamesh, Enkidu, MidNight e Apolo deixou cicatrizes eternas — e agora o mundo pergunta quem herdará as cinzas.",
+      "choices": [
+        {
+          "label": "👑 Reivindicar o legado da Guerra da Fissura Principal",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 3
+          },
+          "specialEnding": {
+            "id": "asc_ep_guerra_fissura",
+            "title": "Soberano das Cinzas da Ascensão",
+            "desc": "Da queda de Aether ao destino de Player's Town, você sobreviveu à campanha mais brutal da Fissura Principal e transformou as ruínas da Grande Ascensão em seu próprio legado."
+          },
+          "log": "A história da Fissura Principal agora começa e termina com o seu nome."
+        }
+      ]
+    }
+  ]
 }

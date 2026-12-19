@@ -3,7 +3,17 @@
   if (window.MVLife._ASCENSAO_FISSURA_LOADED) return;
   window.MVLife._ASCENSAO_FISSURA_LOADED = true;
 
+  // Fallback mínimo inline (impede crash em E2E headless antes do fetch)
+  const FALLBACK_ARCANAS = [
+    { num: 0, id: "arc_louco", name: "O Louco", icon: "🃏", fixedNpc: null },
+    { num: 1, id: "arc_mago", name: "O Mago", icon: "🧙", fixedNpc: { name: "Patonildo Original", loc: "Torre de Merlin", rank: "SS", pg: 122, hp: 490, icon: "👁️" } },
+    { num: 2, id: "arc_sacerdotisa", name: "A Sacerdotisa", icon: "🌙", fixedNpc: null },
+    { num: 17, id: "arc_estrela", name: "A Estrela", icon: "⭐", fixedNpc: { name: "Elena", loc: "Mt. Holly", rank: "SS", pg: 125, hp: 680, icon: "🌟" } },
+    { num: 19, id: "arc_sol", name: "O Sol", icon: "☀️", fixedNpc: { name: "Apolo", loc: "Aether", rank: "SS", pg: 112, hp: 430, icon: "☀️" } }
+  ];
+
   let DATA = window.MVLife._ASCENSAO_DATA || null;
+  let EP_REGISTERED = false;
 
   const isFIS = (st) => String(st?.locationId || "").toLowerCase() === "fissuras";
   const isPostPrologue = (st) => Boolean(st && (st.prologue?.done || Number(st.cycle || 0) >= 11));
@@ -27,6 +37,17 @@
       state._flags[k] = true;
       state.eventDirector.flags[k] = true;
     });
+  }
+
+  function awardAscXp(state, amount, label = "A Grande Ascensão") {
+    if (!state || !amount) return;
+    try {
+      if (typeof window.MVLife?.CharacterSheet?.awardRunXp === "function") {
+        window.MVLife.CharacterSheet.awardRunXp(state, amount, label);
+      } else {
+        state.runXp = Number(state.runXp || 0) + Number(amount);
+      }
+    } catch (_) {}
   }
 
   function grantAscItem(state, itemKey) {
@@ -60,65 +81,43 @@
     return item;
   }
 
-  // 1) Inicializa os 22 Portadores de Arcanos (Patonildo = O Mago, Elena = A Estrela, Apolo = O Sol + 19 do pick local)
   function draft22Holders(state) {
-    const defs = DATA?.arcanaDefs || [];
+    const defs = (DATA?.arcanaDefs && DATA.arcanaDefs.length) ? DATA.arcanaDefs : FALLBACK_ARCANAS;
     const localNames = [
       ...(Array.isArray(state?.npcCast) ? state.npcCast.map((n) => n?.name).filter(Boolean) : []),
       ...(Array.isArray(window.MVLife?._NAMES?.firstNames) ? window.MVLife._NAMES.firstNames : []),
-      ...(DATA?.fallbackNpcPool || [])
+      ...(DATA?.fallbackNpcPool || ["Kaelen Vex", "Sora Tachibana", "Vespera Noir", "Dorian Kross", "Lyra Solis"])
     ];
     const used = new Set(["Patonildo Original", "Elena", "Apolo"]);
     let cursor = 0;
-
     const pickName = () => {
       while (cursor < localNames.length) {
         const nm = String(localNames[cursor++] || "").trim();
         if (nm && !used.has(nm)) { used.add(nm); return nm; }
       }
-      return `Viajante #${cursor++}`;
+      return `Portador #${cursor++}`;
     };
-
     const ranks = [
       { rank: "C", pg: 52, hp: 165 },
       { rank: "B", pg: 62, hp: 205 },
       { rank: "A", pg: 74, hp: 255 },
       { rank: "S", pg: 88, hp: 315 }
     ];
-
     return defs.map((arc, idx) => {
       if (arc.fixedNpc) {
         return {
-          arcId: arc.id,
-          arcNum: arc.num,
-          arcName: arc.name,
-          arcIcon: arc.icon,
-          holderName: arc.fixedNpc.name,
-          holderIcon: arc.fixedNpc.icon,
-          loc: arc.fixedNpc.loc,
-          rank: arc.fixedNpc.rank,
-          pg: arc.fixedNpc.pg,
-          hp: arc.fixedNpc.hp,
-          alive: true,
-          relation: 0,
-          fixed: true
+          arcId: arc.id, arcNum: arc.num, arcName: arc.name, arcIcon: arc.icon,
+          holderName: arc.fixedNpc.name, holderIcon: arc.fixedNpc.icon, loc: arc.fixedNpc.loc,
+          rank: arc.fixedNpc.rank, pg: arc.fixedNpc.pg, hp: arc.fixedNpc.hp,
+          alive: true, relation: 0, fixed: true
         };
       }
       const tier = ranks[idx % ranks.length];
       return {
-        arcId: arc.id,
-        arcNum: arc.num,
-        arcName: arc.name,
-        arcIcon: arc.icon,
-        holderName: pickName(),
-        holderIcon: arc.icon,
-        loc: "Fissura Principal",
-        rank: tier.rank,
-        pg: tier.pg,
-        hp: tier.hp,
-        alive: true,
-        relation: 0,
-        fixed: false
+        arcId: arc.id, arcNum: arc.num, arcName: arc.name, arcIcon: arc.icon,
+        holderName: pickName(), holderIcon: arc.icon, loc: "Fissura Principal",
+        rank: tier.rank, pg: tier.pg, hp: tier.hp,
+        alive: true, relation: 0, fixed: false
       };
     });
   }
@@ -130,34 +129,47 @@
         active: false,
         started: false,
         done: false,
-        cycleCount: 0,          // 1..7 ciclos da Ascensão
+        cycleCount: 0,
         maxCycles: 7,
-        playerArcana: null,     // { arcId, arcName, arcIcon } ou null
-        reputation: 0,          // Reputação geral na guerra da Ascensão
+        playerArcana: null,
+        reputation: 0,
         holders: [],
         lastReactiveCycle: 0,
-        // Progresso das 5 rotas especiais
+        exploreIdx: 0,
+        savedBounty: 0,
+        // 6 Canvas para platinar o mapa
+        canvasCollected: { new_tokyo: false, roseira: false, simon: false, patonildo: false, orks: false, guerra: false },
+        mtHollyDone: false,
+        elenaOutcome: null,      // "ascendeu" | "roubou_estrela" | "entregou_apolo"
+        // Expedições & Guerra
         simonDefeated: false,
-        duelistStage: 0,        // 0 = não lutou, 1 = material vencido, 2 = imaterial vencido
+        duelistStage: 0,
+        roseiraStage: 0,         // 0..3 (3 testes de survival)
         roseiraDone: false,
-        canvasStage: 0,         // 0..2 (Mt. Holly + Elena + Apolo)
-        elenaProtected: false,
-        playersTownStage: 0,    // 0..2 (Dumbledore vs Gilgamesh & Enkidu + MidNight + Apolo)
+        warSide: null,           // "players_town" | "aether"
+        warStage: 0,             // 0..3 (3 ciclos para concluir)
+        warDone: false,
         apolloRomance: false,
         inSafeCanvas: false,
         ascendedEnding: null
       };
     }
-    if (!state.ascState.holders.length && DATA) {
+    if (!state.ascState.canvasCollected) {
+      state.ascState.canvasCollected = { new_tokyo: false, roseira: false, simon: false, patonildo: false, orks: false, guerra: false };
+    }
+    if (!state.ascState.holders.length || (DATA?.arcanaDefs?.length === 22 && state.ascState.holders.length < 22)) {
       state.ascState.holders = draft22Holders(state);
     }
     return state.ascState;
   }
 
+  function countCanvas(asc) {
+    return Object.values(asc?.canvasCollected || {}).filter(Boolean).length;
+  }
+
   function adjustHolderRelation(state, holderName, delta) {
     const asc = ensureAscState(state);
-    if (!asc || !holderName) return;
-    const h = asc.holders.find((x) => x.holderName === holderName);
+    const h = asc?.holders?.find((x) => x.holderName === holderName);
     if (h) h.relation = Math.max(-100, Math.min(100, Number(h.relation || 0) + Number(delta || 0)));
   }
 
@@ -170,105 +182,20 @@
     applyFlags(state, ["asc_porta_arcano", `asc_card_${holder.arcId}`]);
   }
 
-  // 2) Abertura da Grande Ascensão (Ciclo 11 — Começar Com Carta ou Sem Carta)
-  function buildAscensionStartEvent(state) {
-    const asc = ensureAscState(state);
-    const freePool = asc.holders.filter((h) => !h.fixed && h.arcId !== "arc_louco");
-    const starter = freePool[Math.floor(Math.random() * freePool.length)] || asc.holders[2];
-
-    return {
-      id: "ev_asc_inicio_7ciclos",
-      category: "arc",
-      _isAscStart: true,
-      npcName: "🃏 A GRANDE ASCENSÃO (INÍCIO • 7 CICLOS NA FISSURA)",
-      renderedText: `O céu sobre a Fissura Principal distorce-se em 22 colunas de luz: começou A Grande Ascensão! Nenhuma regra do Lobby existe aqui — 22 portadores disputam os Arcanos Maiores durante 7 ciclos (Patonildo Original já carrega O Mago na Torre de Merlin, Elena esconde A Estrela em Mt. Holly e Apolo brilha como O Sol).\n\nUma carta solta (${starter.arcIcon} ${starter.arcName}) flutua diante de você antes de se dispersar. Você a segura agora (e passa a ser caçado) ou começa sem carta nas sombras?`,
-      choices: [
-        {
-          label: `🃏 Tomar ${starter.arcIcon} ${starter.arcName} agora (Começa COM CARTA — Poder alto, mas será caçado!)`,
-          effects: { vontade: 6, arcanismo: 5 },
-          ascMod: { startActive: true, grantCardId: starter.arcId, rep: 10 },
-          log: `Você agarrou ${starter.arcIcon} ${starter.arcName}! A Ascensão começou e seu rastro agora brilha para os caçadores!`
-        },
-        {
-          label: "🕶️ Deixar a carta voar e começar SEM CARTA (Não é caçado — caça, investiga e escolhe sua hora)",
-          effects: { experiencia: 6, vontade: 4 },
-          ascMod: { startActive: true, rep: 5 },
-          log: "Você começou a Ascensão fora do radar — livre para investigar, formar laços e escolher seu alvo."
-        }
-      ]
-    };
-  }
-
-  // 3) Turno Reativo por Ciclo (Com Carta = caçadores / Sem Carta = pistas e caça)
-  function buildCycleReactiveEvent(state) {
-    const asc = ensureAscState(state);
-    const hasCard = Boolean(asc.playerArcana);
-    const rivals = asc.holders.filter((h) => h.alive && !h.isPlayer && h.arcId !== "arc_louco");
-    const target = rivals[Math.floor(Math.random() * rivals.length)] || asc.holders[2];
-
-    if (hasCard) {
-      if (asc.inSafeCanvas) {
-        return {
-          id: `ev_asc_react_safe_${state.cycle}`,
-          category: "arc",
-          _isAscReactive: true,
-          npcName: `🎨 ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • REFÚGIO DO CANVAS`,
-          renderedText: `Enquanto ${target.holderName} (${target.arcIcon} ${target.arcName}, Rank ${target.rank}) varre a Fissura Principal atrás da sua carta (${asc.playerArcana.arcIcon} ${asc.playerArcana.arcName}), o refúgio de Mt. Holly oculta seu rastro.`,
-          choices: [
-            { label: "🛡️ Permanecer seguro no Canvas e recuperar fôlego (+8 Saúde • +4 Von)", effects: { saude: 8, vontade: 4 }, ascMod: { rep: 4 }, log: "Você evitou uma emboscada mortal mantendo sua carta intacta." },
-            { label: "⚔️ Sair do esconderijo e emboscar o caçador (Combate PvE!)", questCombat: buildHolderCombat(target, false), log: `Você saiu das sombras para enfrentar ${target.holderName}!` }
-          ]
-        };
-      }
-
+  function buildBossCombatFromKey(bossKey, ascMod = {}, winLog = "Vitória na Grande Ascensão!") {
+    const b = DATA?.bosses?.[bossKey];
+    if (!b) return null;
+    if (Array.isArray(b.enemies)) {
       return {
-        id: `ev_asc_react_hunted_${state.cycle}`,
-        category: "arc",
-        _isAscReactive: true,
-        npcName: `⚠️ ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • CAÇADO POR ${target.holderName.toUpperCase()}`,
-        renderedText: `Portar ${asc.playerArcana.arcIcon} ${asc.playerArcana.arcName} atraiu sangue! ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) cercou sua posição na Fissura Principal exigindo sua carta.`,
-        choices: [
-          {
-            label: `⚔️ Defender sua carta em combate contra ${target.holderName} (Rank ${target.rank} • PvE!)`,
-            questCombat: buildHolderCombat(target, false),
-            log: `Você sacou sua arma para defender ${asc.playerArcana.arcName} contra ${target.holderName}!`
-          },
-          {
-            label: `🤝 Propor pacto de não-agressão a ${target.holderName} (+Vínculo • +Amizade)`,
-            effects: { amizade: 5, experiencia: 4 },
-            ascMod: { rep: 8, relTarget: target.holderName, relDelta: 20 },
-            log: `${target.holderName} aceitou a trégua — vocês trocaram informações sobre outros Arcanos.`
-          },
-          {
-            label: "🏃 Escapar pelas fendas de New Tokyo (-8 Saúde • mantém a carta)",
-            effects: { saude: -8, experiencia: 4 },
-            ascMod: { rep: -3 },
-            log: "Você despistou o caçador por pouco sem perder seu Arcano."
-          }
-        ]
+        enemy: { ...b.enemies[0], name: b.title },
+        enemies: b.enemies.map((e, i) => ({ uid: `asc_b_${i + 1}`, ...e, hpMax: e.hp, alive: true })),
+        customTitle: `⚡ ${b.title}`,
+        onWin: { effects: { vontade: 8, experiencia: 8 }, ascMod, log: winLog }
       };
     }
-
-    // Sem carta: não é caçado, mas caça e investiga
     return {
-      id: `ev_asc_react_hunt_${state.cycle}`,
-      category: "arc",
-      _isAscReactive: true,
-      npcName: `🔍 ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • PISTA DE ARCANO`,
-      renderedText: `Sem portar carta, ninguém caça você — mas o relógio da Ascensão corre. Você detectou a assinatura de ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) em ${target.loc}.`,
-      choices: [
-        {
-          label: `⚔️ Desafiar ${target.holderName} para tomar ${target.arcIcon} ${target.arcName} (Combate PvE!)`,
-          questCombat: buildHolderCombat(target, true),
-          log: `Você partiu para tomar o Arcano de ${target.holderName}!`
-        },
-        {
-          label: `🤝 Aproximar-se como aliado de ${target.holderName} (+Vínculo • +Reputação • +Exp)`,
-          effects: { amizade: 5, experiencia: 5 },
-          ascMod: { rep: 10, relTarget: target.holderName, relDelta: 22 },
-          log: `Você ganhou confiança junto a ${target.holderName} na guerra da Ascensão.`
-        }
-      ]
+      enemy: { ...b },
+      onWin: { effects: { vontade: 6, experiencia: 6 }, ascMod, log: winLog }
     };
   }
 
@@ -280,299 +207,478 @@
         hp: holder.hp,
         pg: holder.pg,
         def: holder.rank === "SS" ? 17 : holder.rank === "S" ? 14 : holder.rank === "A" ? 12 : 9,
-        xp: holder.rank === "SS" ? 280 : holder.rank === "S" ? 200 : 135,
-        uni: holder.rank === "SS" ? 95 : 55,
+        xp: holder.rank === "SS" ? 300 : holder.rank === "S" ? 220 : 160,
+        uni: holder.rank === "SS" ? 120 : 75,
         skills: [{ name: `Poder do Arcano: ${holder.arcName}`, mult: 1.42, aoe: false, log: `${holder.holderName} invoca o peso de ${holder.arcName}!` }]
       },
       onWin: {
         effects: { vontade: 6, experiencia: 6 },
-        ascMod: {
-          rep: 18,
-          defeatedHolderId: holder.arcId,
-          grantCardId: stealCard ? holder.arcId : null,
-          relTarget: holder.holderName,
-          relDelta: -25
-        },
+        ascMod: { rep: 18, xpBonus: 120, uniBonus: 55, defeatedHolderId: holder.arcId, grantCardId: stealCard ? holder.arcId : null, relTarget: holder.holderName, relDelta: -25 },
         log: stealCard
           ? `🏆 Você derrotou ${holder.holderName} e tomou ${holder.arcIcon} ${holder.arcName} para si!`
-          : `🏆 Você derrotou ${holder.holderName} e protegeu seu Arcano na guerra!`
+          : `🏆 Você derrotou ${holder.holderName} e protegeu seu Arcano!`
       }
     };
   }
 
-  // 4) AS 5 EXPEDIÇÕES ESPECIAIS DA ASCENSÃO (Abdica do ciclo ao clicar na HUD)
-  function buildExpeditionEvent(state, expId) {
+  // ==================== 1) ABERTURA DA ASCENSÃO ====================
+  function buildAscensionStartEvent(state) {
     const asc = ensureAscState(state);
+    const freePool = asc.holders.filter((h) => !h.fixed && h.arcId !== "arc_louco");
+    const starter = freePool[Math.floor(Math.random() * freePool.length)] || asc.holders[0] || { arcId: "arc_sacerdotisa", arcName: "A Sacerdotisa", arcIcon: "🌙" };
 
-    // 4.1 Caminho de Estrelas -> Simon (Drop: Simoso)
-    if (expId === "simon") {
-      const b = DATA.bosses.simon;
-      return {
-        id: `ev_asc_simon_${state.cycle}`,
-        category: "arc",
-        _isAscExpedition: true,
-        npcName: "🌟 CAMINHO DE ESTRELAS • SIMON",
-        renderedText: "Trilhando o Caminho de Estrelas sobre o Vale de Prata, você encontra Simon empunhando a lâmina luminosa Simoso. Ele ergue a espada em saudação silenciosa: apenas quem sobreviver à sua lâmina merece herdá-la.",
-        choices: [
-          {
-            label: "⚔️ Enfrentar Simon em Combate Lendário (Drop: Simoso — Lâmina com Regen em HP Baixo!)",
-            questCombat: {
-              enemy: { ...b },
-              onWin: {
-                effects: { atletismo: 8, vontade: 8 },
-                ascMod: { simonDefeated: true, grantItemKey: "simoso", rep: 24, routeFlag: "asc_venceu_simon" },
-                log: "🏆 Simon baixou a guarda em respeito e entregou a você a lâmina Simoso!"
-              }
-            },
-            log: "Você aceitou o duelo no Caminho de Estrelas contra Simon!"
-          },
-          { label: "Recuar do Caminho de Estrelas", effects: { vontade: 2 }, log: "Você guardou forças para outro ciclo." }
-        ]
-      };
-    }
-
-    // 4.2 O Duelista (Fase 1 Material -> Espada de Chamas | Fase 2 Imaterial -> Dualiso)
-    if (expId === "duelista") {
-      if (asc.duelistStage === 0) {
-        const b = DATA.bosses.duelista_material;
-        return {
-          id: `ev_asc_duelista_1_${state.cycle}`,
-          category: "arc",
-          _isAscExpedition: true,
-          npcName: "🔥 O DUELISTA (1/2) • MUNDO MATERIAL",
-          renderedText: "Entre as chamas da Serra do Granizo, O Duelista aguarda com sua Espada de Chamas acesa. Vencê-lo no plano material abre o portal para sua forma verdadeira no Mundo Imaterial.",
-          choices: [
-            {
-              label: "⚔️ Enfrentar O Duelista no Mundo Material (Drop: Espada de Chamas com DPT!)",
-              questCombat: {
-                enemy: { ...b },
-                onWin: {
-                  effects: { atletismo: 6, experiencia: 6 },
-                  ascMod: { duelistStage: 1, grantItemKey: "espada_chamas", rep: 18, routeFlag: "asc_duelista_material" },
-                  log: "🔥 Você venceu O Duelista no Mundo Material e conquistou a Espada de Chamas!"
-                }
-              },
-              log: "O aço encontrou as chamas no Mundo Material!"
-            },
-            { label: "Recuar do duelo", effects: { vontade: 2 }, log: "Você adiou o combate." }
-          ]
-        };
-      }
-      const b2 = DATA.bosses.duelista_imaterial;
-      return {
-        id: `ev_asc_duelista_2_${state.cycle}`,
-        category: "arc",
-        _isAscExpedition: true,
-        npcName: "👻 O DUELISTA (2/2) • MUNDO IMATERIAL",
-        renderedText: "O ar se parte em névoa espectral. O Duelista retorna muito mais forte no Mundo Imaterial empunhando Dualiso — uma lâmina fantasma capaz de perfurar qualquer defesa.",
-        choices: [
-          {
-            label: "⚔️ Enfrentar O Duelista Imaterial (Boss Difícil • Drop: Dualiso — Dano Fantasma!)",
-            questCombat: {
-              enemy: { ...b2 },
-              onWin: {
-                effects: { atletismo: 8, arcanismo: 8 },
-                ascMod: { duelistStage: 2, grantItemKey: "dualiso", rep: 28, routeFlag: "asc_duelista_imaterial" },
-                log: "👻 Você superou o plano imaterial e conquistou a lâmina fantasma Dualiso!"
-              }
-            },
-            log: "Você cruzou o véu para enfrentar a forma verdadeira do Duelista!"
-          },
-          { label: "Recuar do plano imaterial", effects: { vontade: 2 }, log: "Você retornou ao plano físico antes que o véu fechasse." }
-        ]
-      };
-    }
-
-    // 4.3 Evento Secreto da Roseira -> Mãe Amorfa (Survival com Testes de Atributo & Sorte + Final Secreto Ruim!)
-    if (expId === "roseira") {
-      const von = Number(state.stats?.vontade || 30);
-      const atl = Number(state.stats?.atletismo || 30);
-      const exp = Number(state.stats?.experiencia || 30);
-      const luck = Math.random();
-      const canEscapeWill = (von + exp) >= 75 || luck > 0.45;
-      const canEscapeForce = atl >= 45 || luck > 0.55;
-
-      return {
-        id: `ev_asc_roseira_${state.cycle}`,
-        category: "arc",
-        _isAscExpedition: true,
-        npcName: "🌹 EVENTO SECRETO DA ROSEIRA • CATIVEIRO DA MÃE AMORFA",
-        renderedText: "Ao atravessar o Portal da Roseira, espinhos vivos se fecham atrás de você! A Mãe Amorfa emerge das pétalas rubras envolvendo sua mente num abraço sufocante: ela quer moldar você como seu novo Filho. Testes de sobrevivência definem seu destino agora!",
-        choices: [
-          {
-            label: `🧠 Teste de Vontade/Experiência (Von ${von} + Exp ${exp}): Resistir à ilusão materna e achar a fenda de saída`,
-            effects: canEscapeWill ? { vontade: 9, experiencia: 7, saude: -12 } : { saude: -100 },
-            ascMod: canEscapeWill
-              ? { roseiraDone: true, rep: 20, routeFlag: "asc_escapou_roseira" }
-              : { roseiraDone: true, killReason: "Você não resistiu ao abraço da Mãe Amorfa no Portal da Roseira e morreu tentando escapar." },
-            log: canEscapeWill
-              ? "Com a mente em chamas, você rasgou a ilusão da Roseira e escapou viva(o) do cativeiro da Mãe Amorfa!"
-              : "Os espinhos da Roseira fecharam-se sobre você antes da saída..."
-          },
-          {
-            label: `💪 Teste de Atletismo (Atl ${atl}): Rasgar os espinhos na força bruta e correr sem olhar para trás`,
-            effects: canEscapeForce ? { atletismo: 9, saude: -15 } : { saude: -100 },
-            ascMod: canEscapeForce
-              ? { roseiraDone: true, rep: 18, routeFlag: "asc_escapou_roseira" }
-              : { roseiraDone: true, killReason: "Os espinhos da Mãe Amorfa drenaram suas forças antes que você alcançasse o portal." },
-            log: canEscapeForce
-              ? "Sangrando, você arrebentou as raízes rubras e caiu de volta na Fissura Principal!"
-              : "A força bruta não bastou contra a colmeia viva da Roseira..."
-          },
-          {
-            label: "🌹 [FINAL SECRETO RUIM] Ceder à voz acolhedora da Mãe Amorfa e aceitar virar seu Filho",
-            effects: { saude: -100 },
-            ascMod: {
-              roseiraDone: true,
-              secretChildEnding: true,
-              killReason: "FINAL SECRETO RUIM — O FILHO DA MÃE AMORFA: Você cedeu à Roseira Sangrenta, perdeu sua identidade e foi absorvido para sempre como filho da Mãe Amorfa."
-            },
-            log: "As pétalas fecharam-se com ternura aterradora. O viajante deixou de existir — restou apenas o novo Filho da Mãe Amorfa."
-          }
-        ]
-      };
-    }
-
-    // 4.4 Questline do Canvas & Elena (Mt. Holly + Apolo)
-    if (expId === "canvas") {
-      if (asc.canvasStage === 0) {
-        return {
-          id: `ev_asc_canvas_1_${state.cycle}`,
-          category: "arc",
-          _isAscExpedition: true,
-          npcName: "🎨 QUEST DO CANVAS (1/2) • CAMINHO PARA MT. HOLLY",
-          renderedText: "Seguindo os quadros da Cabana do Pintor e as trilhas ocultas do Labirinto das Macieiras, você descobre a passagem secreta para a casa isolada em Mt. Holly — um refúgio fora do radar da Ascensão.",
-          choices: [
-            {
-              label: "🏠 Entrar na casa de Mt. Holly e mapear o refúgio seguro (Ativa proteção do Canvas!)",
-              effects: { experiencia: 7, vontade: 5 },
-              ascMod: { canvasStage: 1, inSafeCanvas: true, rep: 12, routeFlag: "asc_achou_mt_holly" },
-              log: "Você encontrou Mt. Holly! Enquanto usar este refúgio, caçadores comuns não encontram sua carta."
-            }
-          ]
-        };
-      }
-      return {
-        id: `ev_asc_canvas_2_${state.cycle}`,
-        category: "arc",
-        _isAscExpedition: true,
-        npcName: "⭐ QUEST DO CANVAS (2/2) • ELENA (A ESTRELA) & APOLO",
-        renderedText: "Dentro de Mt. Holly, você encontra Elena — a portadora de A Estrela — escondida com medo dos caçadores. No instante seguinte, uma luz solar cegante rasga a janela: Apolo (O Sol) pousa no jardim e ordena que você entregue Elena agora.",
-        choices: [
-          {
-            label: "🛡️ Proteger Elena (A Estrela) e fechar os selos de Mt. Holly contra Apolo (+Vínculo Elena • +Fama)",
-            effects: { amizade: 9, vontade: 8 },
-            ascMod: { canvasStage: 2, elenaProtected: true, rep: 22, relTarget: "Elena", relDelta: 45, relTarget2: "Apolo", relDelta2: -25, routeFlag: "asc_protegeu_elena" },
-            log: "Você manteve Elena a salvo dentro do Canvas! Ela jamais esquecerá quem ficou ao seu lado."
-          },
-          {
-            label: "☀️ Negociar com Apolo: revelar o esconderijo em troca de proteção solar e poder (+45 Uni • +Vínculo Apolo)",
-            effects: { unidades: 45, arcanismo: 7 },
-            ascMod: { canvasStage: 2, elenaProtected: false, rep: 15, relTarget: "Apolo", relDelta: 35, relTarget2: "Elena", relDelta2: -60, routeFlag: "asc_entregou_elena_apolo" },
-            log: "Apolo sorriu com brilho implacável — você ganhou o favor do Sol ao preço da confiança de Elena."
-          }
-        ]
-      };
-    }
-
-    // 4.5 Guerra de Player's Town (Dumbledore vs Gilgamesh & Enkidu + MidNight + Apolo)
-    if (expId === "players_town") {
-      if (asc.playersTownStage === 0) {
-        return {
-          id: `ev_asc_pt_1_${state.cycle}`,
-          category: "arc",
-          _isAscExpedition: true,
-          npcName: "🏰 GUERRA DE PLAYER'S TOWN (1/2) • DUMBLEDORE, MIDNIGHT & APOLO",
-          renderedText: "Player's Town está sob cerco! O Doutor Dumbledore organiza as defesas dos jogadores enquanto Gilgamesh e Enkidu marcham com apoio tático da agente MidNight (CPJAUR). No meio do caos, Apolo (O Sol) observa os telhados divertindo-se com a guerra.",
-          choices: [
-            {
-              label: "🧙 Unir-se a Dumbledore na defesa de Player's Town (Prepara batalha contra Gilgamesh & Enkidu)",
-              effects: { vontade: 6, amizade: 6 },
-              ascMod: { playersTownStage: 1, rep: 18, routeFlag: "asc_lado_players_town" },
-              log: "Dumbledore agradeceu seu apoio — a linha de frente contra Gilgamesh e Enkidu aguarda!"
-            },
-            {
-              label: "☀️ Aproximar-se de Apolo (O Sol) nos telhados: flertar/negociar em meio ao fogo (+Vínculo/Romance Apolo!)",
-              effects: { amizade: 8, arcanismo: 5 },
-              ascMod: { playersTownStage: 1, apolloRomance: true, rep: 16, relTarget: "Apolo", relDelta: 45, routeFlag: "asc_romance_apolo" },
-              log: "Apolo gargalhou encantado com sua audácia em meio à guerra — o Sol passou a acompanhar cada passo seu."
-            }
-          ]
-        };
-      }
-      const enc = DATA.bosses.gilgamesh_enkidu;
-      return {
-        id: `ev_asc_pt_2_${state.cycle}`,
-        category: "arc",
-        _isAscExpedition: true,
-        npcName: "⚡ GUERRA DE PLAYER'S TOWN (2/2) • ENUMA ELISH!",
-        renderedText: "Os portões de Player's Town explodem! Gilgamesh ergue Ea pronto para disparar Enuma Elish enquanto Enkidu amarra a praça com Correntes Divinas sob o olhar frio de MidNight!",
-        choices: [
-          {
-            label: "⚔️ Enfrentar Gilgamesh & Enkidu ao lado de Dumbledore (Boss Fight 1v2 • Drop Fragmento Enuma Elish!)",
-            questCombat: {
-              enemy: { ...enc.enemies[0], name: enc.title },
-              enemies: enc.enemies.map((e, i) => ({ uid: `asc_pt_${i + 1}`, ...e, hpMax: e.hp, alive: true })),
-              customTitle: `⚡ ${enc.title}`,
-              onWin: {
-                effects: { atletismo: 8, arcanismo: 8, amizade: 8 },
-                ascMod: { playersTownStage: 2, grantItemKey: "selo_enuma_elish", rep: 32, routeFlag: "asc_salvou_players_town" },
-                log: "⚡ VITÓRIA HISTÓRICA! Você resistiu a Enuma Elish e salvou Player's Town ao lado de Dumbledore!"
-              }
-            },
-            log: "Você saltou diante do Portão da Babilônia para defender Player's Town!"
-          },
-          {
-            label: "☀️ [Com Apolo] Virar o tabuleiro com a luz solar de Apolo e forçar retirada geral (+Exp • +Uni)",
-            effects: { experiencia: 8, unidades: 45, vontade: 6 },
-            ascMod: { playersTownStage: 2, rep: 22, routeFlag: "asc_tregua_players_town" },
-            log: "A explosão solar de Apolo cegou o campo de batalha e forçou tanto Gilgamesh quanto MidNight a recuarem!"
-          }
-        ]
-      };
-    }
-
-    return null;
+    return {
+      id: "ev_asc_inicio_7ciclos",
+      category: "arc",
+      _isAscStart: true,
+      npcName: "🃏 A GRANDE ASCENSÃO • 22 ARCANOS (7 CICLOS)",
+      renderedText: `O tempo na Fissura Principal congela sob 22 colunas de luz! A D.R.A.G.O.N. ainda não existe nesta era e a CPJAUR não emite cartazes — apenas Base Delta 100, Esquadrão D4 e MidNight operam na região. Patonildo Original porta O Mago na Torre de Merlin, Elena esconde A Estrela em Mt. Holly e Apolo brilha como O Sol.\n\nO tempo automático foi pausado: use o botão 🧭 Explorar ou as expedições da HUD para viver os 7 ciclos! Uma carta solta (${starter.arcIcon} ${starter.arcName}) flutua diante de você:`,
+      choices: [
+        {
+          label: `🃏 Segurar ${starter.arcIcon} ${starter.arcName} (Começa COM CARTA — Poder alto, mas será caçado!)`,
+          effects: { vontade: 6, arcanismo: 5 },
+          ascMod: { startActive: true, grantCardId: starter.arcId, rep: 12, xpBonus: 80 },
+          log: `Você agarrou ${starter.arcIcon} ${starter.arcName}! A Ascensão começou!`
+        },
+        {
+          label: "🕶️ Começar SEM CARTA (Fora do radar — caça, investiga os 6 Canvas e escolhe seu lado na guerra)",
+          effects: { experiencia: 6, vontade: 4 },
+          ascMod: { startActive: true, rep: 6, xpBonus: 80 },
+          log: "Você começou a Ascensão sem carta — livre para investigar e farmar poder."
+        }
+      ]
+    };
   }
 
-  // 5) CLÍMAX DO 7º CICLO: TORRE DE HELLANIA — ENTREVISTA COM O LOUCO (FINAL DE ARCANO)
+  // ==================== 2) EXPLORAR FISSURA (POOL EXCLUSIVA DA ASCENSÃO) ====================
+  function buildExploreAscensionEvent(state) {
+    const asc = ensureAscState(state);
+    const pool = DATA?.ascExplorePool || [];
+
+    // Alterna entre encontro da Pool da Ascensão (Delta 100 / D4 / MidNight / Mercazuúm / Arena) e encontro reativo de Arcano
+    if (pool.length && asc.exploreIdx % 2 === 0) {
+      const raw = pool[Math.floor(asc.exploreIdx / 2) % pool.length];
+      asc.exploreIdx += 1;
+      const ev = JSON.parse(JSON.stringify(raw));
+      ev.id = `${raw.id}_${state.cycle}_${asc.exploreIdx}`;
+      ev.npcName = raw.title;
+      ev.renderedText = raw.text;
+      ev._isAscExplore = true;
+      ev.choices.forEach((ch) => {
+        if (ch.bossKey) {
+          ch.questCombat = buildBossCombatFromKey(ch.bossKey, ch.ascMod || {}, `🏆 Vitória na Fissura Principal contra ${DATA.bosses[ch.bossKey]?.name}!`);
+        }
+      });
+      return ev;
+    }
+
+    asc.exploreIdx += 1;
+    const hasCard = Boolean(asc.playerArcana);
+    const rivals = asc.holders.filter((h) => h.alive && !h.isPlayer && h.arcId !== "arc_louco");
+    const target = rivals[Math.floor(Math.random() * rivals.length)] || asc.holders[0];
+
+    if (hasCard && !asc.inSafeCanvas) {
+      return {
+        id: `ev_asc_react_hunted_${state.cycle}_${asc.exploreIdx}`,
+        category: "arc",
+        _isAscReactive: true,
+        npcName: `⚠️ ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • CAÇADO POR ${target.holderName.toUpperCase()}`,
+        renderedText: `Portar ${asc.playerArcana.arcIcon} ${asc.playerArcana.arcName} atraiu um caçador! ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) cercou você exigindo sua carta.`,
+        choices: [
+          { label: `⚔️ Defender sua carta contra ${target.holderName} (PvE • +XP e +Uni!)`, questCombat: buildHolderCombat(target, false), log: `Duelo iniciado contra ${target.holderName}!` },
+          { label: `🤝 Propor pacto de não-agressão (+Vínculo • +Amizade • +70 XP)`, effects: { amizade: 6, experiencia: 4 }, ascMod: { rep: 10, xpBonus: 70, relTarget: target.holderName, relDelta: 20 }, log: `${target.holderName} aceitou trégua.` },
+          { label: "🏃 Escapar pelas fendas de New Tokyo (-8 Saúde • mantém carta)", effects: { saude: -8, experiencia: 4 }, ascMod: { xpBonus: 50 }, log: "Você escapou mantendo seu Arcano." }
+        ]
+      };
+    }
+
+    return {
+      id: `ev_asc_react_hunt_${state.cycle}_${asc.exploreIdx}`,
+      category: "arc",
+      _isAscReactive: true,
+      npcName: `🔍 ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • PISTA DE ARCANO`,
+      renderedText: `Você rastreou ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) em ${target.loc}.`,
+      choices: [
+        { label: `⚔️ Desafiar ${target.holderName} para tomar ${target.arcIcon} ${target.arcName} (PvE!)`, questCombat: buildHolderCombat(target, true), log: `Você desafiou ${target.holderName}!` },
+        { label: `🤝 Firmar aliança e trocar informações (+Vínculo • +55 Uni • +90 XP)`, effects: { amizade: 5, unidades: 55 }, ascMod: { rep: 12, xpBonus: 90, relTarget: target.holderName, relDelta: 22 }, log: `Você consolidou aliança com ${target.holderName}.` }
+      ]
+    };
+  }
+
+  // ==================== 3) QUESTLINE DO CANVAS (6/6 MAPA -> MT. HOLLY & ELENA) ====================
+  function buildCanvasQuestEvent(state) {
+    const asc = ensureAscState(state);
+    const c = asc.canvasCollected;
+
+    // Checa pendências dos 6 pontos do mapa em ordem — se faltar um pré-requisito, dispara a etapa correspondente!
+    if (!c.new_tokyo) {
+      return {
+        id: `ev_asc_canvas_nt_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🎨 CANVAS (1/6) • NEW TOKYO & CABANA DO PINTOR",
+        renderedText: "Para encontrar a casa oculta de Mt. Holly onde Elena escondeu A Estrela, você precisa platinar os 6 Fragmentos de Canvas do mapa. O 1º está escondido nos becos de New Tokyo perto da Estação 9 3/4.",
+        choices: [
+          { label: "🏙️ Investigar os quadros cifrados de New Tokyo e coletar Canvas 1/6 (+90 XP • +45 Uni)", effects: { experiencia: 6, unidades: 45 }, ascMod: { collectCanvas: "new_tokyo", xpBonus: 90, rep: 10 }, log: "🎨 Canvas 1/6 (New Tokyo) coletado!" }
+        ]
+      };
+    }
+    if (!c.roseira) {
+      return buildRoseiraEvent(state);
+    }
+    if (!c.simon) {
+      return buildSimonEvent(state);
+    }
+    if (!c.patonildo) {
+      return {
+        id: `ev_asc_canvas_pato_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🎨 CANVAS (4/6) • TORRE DE MERLIN (PATONILDO ORIGINAL)",
+        renderedText: "O 4º Canvas repousa sob os selos da Torre de Merlin, guardada por Patonildo Original (portador de I — O Mago). Ele observa você da sacada com um sorriso enigmático.",
+        choices: [
+          { label: "🧠 Negociar conhecimento arcano com Patonildo Original pelo Canvas (Arc/Exp • +120 XP)", effects: { arcanismo: 7, experiencia: 7, unidades: -25 }, ascMod: { collectCanvas: "patonildo", xpBonus: 120, rep: 14, relTarget: "Patonildo Original", relDelta: 20 }, log: "Patonildo riu do seu interesse em Elena e jogou o Canvas 4/6 da Torre de Merlin!" },
+          { label: "🕵️ Infiltrar-se nos jardins da Torre e furtar o Canvas 4/6 sob fogos-fátuos (-12 Saúde • +130 XP)", effects: { saude: -12, experiencia: 8 }, ascMod: { collectCanvas: "patonildo", xpBonus: 130, rep: 16, relTarget: "Patonildo Original", relDelta: -20 }, log: "Você escapou por um triz com o Canvas 4/6 da Torre de Merlin!" }
+        ]
+      };
+    }
+    if (!c.orks) {
+      return {
+        id: `ev_asc_canvas_orks_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🎨 CANVAS (5/6) • SERRA DO GRANIZO (CABANA DOS URUKS)",
+        renderedText: "O 5º Canvas foi saqueado por um bando de Orks na Serra do Granizo! Você precisa atravessar o acampamento deles para recuperar a tela intacta.",
+        choices: [
+          {
+            label: "🪓 Invadir a base dos Orks e recuperar o Canvas 5/6 (Combate PvE • +140 XP • +80 Uni!)",
+            questCombat: {
+              enemy: { name: "Chefe Uruk da Serra do Granizo", icon: "🪓", hp: 255, pg: 70, def: 13, xp: 200, uni: 95, skills: [{ name: "Esmagamento WAAAGH!", mult: 1.4, aoe: false, log: "O Uruk ergue seu machado brutal!" }] },
+              onWin: { effects: { atletismo: 7 }, ascMod: { collectCanvas: "orks", xpBonus: 140, uniBonus: 80, rep: 16 }, log: "🪓 Você esmagou os Orks e recuperou o Canvas 5/6!" }
+            },
+            log: "Você avançou contra a Cabana dos Uruks pelo 5º Canvas!"
+          }
+        ]
+      };
+    }
+    if (!c.guerra) {
+      return buildWarEvent(state);
+    }
+
+    // 6/6 CANVAS COMPLETOS -> MT. HOLLY & ELENA (A ESTRELA)
+    return {
+      id: `ev_asc_mt_holly_final_${state.cycle}`,
+      category: "arc",
+      _isAscExpedition: true,
+      npcName: "⭐ MT. HOLLY (6/6 CANVAS) • ELENA (A ESTRELA) & APOLO",
+      renderedText: "Com todos os 6 Canvas reunidos, o caminho oculto para a casa de Mt. Holly se abre! Lá dentro está Elena, a portadora d'A Estrela — segura até o instante em que Apolo (O Sol) desce no jardim exigindo que ela seja entregue. Sua decisão agora define o destino d'A Estrela!",
+      choices: [
+        {
+          label: "⭐ Proteger Elena e guiá-la para Ascender em segurança (Final Oficial: Elena Ascende! +250 XP)",
+          effects: { amizade: 12, vontade: 10 },
+          ascMod: { mtHollyDone: true, inSafeCanvas: true, elenaOutcome: "ascendeu", xpBonus: 250, rep: 35, relTarget: "Elena", relDelta: 60, routeFlag: "asc_elena_ascendeu" },
+          log: "⭐ Você segurou o avanço de Apolo enquanto Elena ascendia como A Estrela em luz pura!"
+        },
+        {
+          label: "🩸 [BOSS EXTREMO] Enfrentar ELENA (680 HP / 125 PG) para ROUBAR A ESTRELA (Drop Relíquia MV!)",
+          questCombat: buildBossCombatFromKey(
+            "elena_estrela",
+            { mtHollyDone: true, elenaOutcome: "roubou_estrela", grantCardId: "arc_estrela", grantItemKey: "estrela_roubada", xpBonus: 400, uniBonus: 180, rep: 45, routeFlag: "asc_roubou_estrela" },
+            "🩸 FEITO ABSURDO! Você superou o poder Realitas de Elena e tomou A Estrela para si!"
+          ),
+          log: "Você ergueu sua arma contra Elena — a casa de Mt. Holly estremece sob luz estelar!"
+        },
+        {
+          label: "☀️ Entregar o refúgio de Mt. Holly a Apolo (O Sol) em troca de fortuna (+150 Uni • +Vínculo Apolo)",
+          effects: { unidades: 150, arcanismo: 8 },
+          ascMod: { mtHollyDone: true, elenaOutcome: "entregou_apolo", xpBonus: 180, rep: 20, relTarget: "Apolo", relDelta: 45, relTarget2: "Elena", relDelta2: -80, routeFlag: "asc_entregou_elena_apolo" },
+          log: "Apolo tomou Mt. Holly e recompensou sua lealdade com ouro e favor solar."
+        }
+      ]
+    };
+  }
+
+  // ==================== 4) SIMON, DUELISTA, ROSEIRA (3 TESTES) & GUERRA (3 CICLOS) ====================
+  function buildSimonEvent(state) {
+    return {
+      id: `ev_asc_simon_${state.cycle}`,
+      category: "arc",
+      _isAscExpedition: true,
+      npcName: "🌟 CAMINHO DE ESTRELAS • SIMON (CANVAS 3/6)",
+      renderedText: "Sobre o Vale de Prata, Simon guarda tanto a lâmina Simoso quanto o 3º Fragmento de Canvas. Apenas quem derrotá-lo herda a espada e o Canvas.",
+      choices: [
+        {
+          label: "⚔️ Enfrentar Simon em Combate Lendário (Drop: Simoso + Canvas 3/6 + 200 XP!)",
+          questCombat: buildBossCombatFromKey(
+            "simon",
+            { simonDefeated: true, collectCanvas: "simon", grantItemKey: "simoso", xpBonus: 200, uniBonus: 95, rep: 26, routeFlag: "asc_venceu_simon" },
+            "🏆 Simon saudou sua vitória entregando a lâmina Simoso e o Canvas 3/6!"
+          ),
+          log: "Você aceitou o duelo contra Simon no Caminho de Estrelas!"
+        },
+        { label: "Recuar e se preparar", effects: { vontade: 2 }, log: "Você adiou o duelo contra Simon." }
+      ]
+    };
+  }
+
+  function buildDuelistaEvent(state) {
+    const asc = ensureAscState(state);
+    if (asc.duelistStage === 0) {
+      return {
+        id: `ev_asc_duel1_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🔥 O DUELISTA (1/2) • MUNDO MATERIAL",
+        renderedText: "O Duelista aguarda no plano material empunhando a Espada de Chamas (DPT). Vencê-lo abre o portal para sua forma Imaterial.",
+        choices: [
+          {
+            label: "⚔️ Enfrentar O Duelista Material (Drop: Espada de Chamas + 160 XP!)",
+            questCombat: buildBossCombatFromKey("duelista_material", { duelistStage: 1, grantItemKey: "espada_chamas", xpBonus: 160, uniBonus: 80, rep: 20, routeFlag: "asc_duelista_material" }, "🔥 Você derrotou o Duelista Material e pegou a Espada de Chamas!"),
+            log: "O aço encontrou as chamas!"
+          },
+          { label: "Recuar", effects: { vontade: 2 }, log: "Você adiou o duelo." }
+        ]
+      };
+    }
+    return {
+      id: `ev_asc_duel2_${state.cycle}`,
+      category: "arc",
+      _isAscExpedition: true,
+      npcName: "👻 O DUELISTA (2/2) • MUNDO IMATERIAL",
+      renderedText: "No plano espectral, O Duelista retorna muito mais forte empunhando Dualiso (dano fantasma perfurante).",
+      choices: [
+        {
+          label: "⚔️ Enfrentar O Duelista Imaterial (Drop: Dualiso + 240 XP!)",
+          questCombat: buildBossCombatFromKey("duelista_imaterial", { duelistStage: 2, grantItemKey: "dualiso", xpBonus: 240, uniBonus: 120, rep: 30, routeFlag: "asc_duelista_imaterial" }, "👻 Você superou o plano imaterial e conquistou Dualiso!"),
+          log: "Você cruzou o véu contra a forma Imaterial do Duelista!"
+        },
+        { label: "Recuar do plano imaterial", effects: { vontade: 2 }, log: "Você voltou ao mundo físico." }
+      ]
+    };
+  }
+
+  // Roseira Polida: 3 Etapas Encadeadas de Survival (Vontade -> Experiência -> Atletismo/Sorte)
+  function buildRoseiraEvent(state) {
+    const asc = ensureAscState(state);
+    const stg = Number(asc.roseiraStage || 0);
+    const von = Number(state.stats?.vontade || 30);
+    const exp = Number(state.stats?.experiencia || 30);
+    const atl = Number(state.stats?.atletismo || 30);
+
+    if (stg === 0) {
+      const pass = von >= 36 || Math.random() > 0.35;
+      return {
+        id: `ev_asc_ros_1_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🌹 ROSEIRA (1/3) • O ABRAÇO DA MÃE AMORFA",
+        renderedText: "Espinhos rubros fecham o Portal da Roseira atrás de você! A voz doce da Mãe Amorfa envolve sua mente pedindo que você solte suas armas e vire seu Filho. (Teste 1/3: Vontade)",
+        choices: [
+          {
+            label: `🧠 Teste de Vontade (${von}): Quebrar o canto hipnótico da Mãe Amorfa`,
+            effects: pass ? { vontade: 6, saude: -6 } : { saude: -18 },
+            ascMod: { roseiraStage: 1, xpBonus: 70, chainRoseira: true },
+            log: pass ? "Sua mente resistiu ao abraço — você abriu os olhos no labirinto de raízes!" : "A ilusão drenou seu vigor, mas você ainda respira e tenta achar a saída!"
+          },
+          {
+            label: "🌹 [FINAL SECRETO RUIM] Ceder à Mãe Amorfa e aceitar virar seu Filho (Perde o personagem)",
+            effects: { saude: -100 },
+            ascMod: { roseiraDone: true, secretChildEnding: true, killReason: "FINAL SECRETO RUIM — O FILHO DA MÃE AMORFA: Você cedeu à Roseira e foi absorvido para sempre como filho da Mãe Amorfa." },
+            log: "As pétalas fecharam-se com ternura aterradora..."
+          }
+        ]
+      };
+    }
+
+    if (stg === 1) {
+      const pass = exp >= 36 || Math.random() > 0.35;
+      return {
+        id: `ev_asc_ros_2_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "🌹 ROSEIRA (2/3) • LABIRINTO DE ESPINHOS",
+        renderedText: "Corredores vivos de carne e rosas se movem ao seu redor. Você enxerga o 2º Canvas preso sob um altar de espinhos! (Teste 2/3: Experiência)",
+        choices: [
+          {
+            label: `🔍 Teste de Experiência (${exp}): Arrancar o Canvas e ler a corrente de ar até a fenda`,
+            effects: pass ? { experiencia: 6, saude: -6 } : { saude: -20 },
+            ascMod: { roseiraStage: 2, xpBonus: 80, chainRoseira: true },
+            log: pass ? "Você pegou o Canvas e identificou a fenda de saída!" : "Os espinhos rasgaram sua pele enquanto você agarrava a tela!"
+          },
+          {
+            label: "🌹 [FINAL SECRETO RUIM] Desistir no labirinto e chamar pela Mãe Amorfa",
+            effects: { saude: -100 },
+            ascMod: { roseiraDone: true, secretChildEnding: true, killReason: "FINAL SECRETO RUIM — O FILHO DA MÃE AMORFA: Perdido no labirinto rubro, você aceitou tornar-se filho da Roseira." },
+            log: "A Mãe Amorfa sorriu ao acolher seu novo filho."
+          }
+        ]
+      };
+    }
+
+    const passFinal = (atl + von) >= 72 || Math.random() > 0.3;
+    return {
+      id: `ev_asc_ros_3_${state.cycle}`,
+      category: "arc",
+      _isAscExpedition: true,
+      npcName: "🌹 ROSEIRA (3/3) • RUPTURA DO CATIVEIRO",
+      renderedText: "Os tentáculos rubros da Mãe Amorfa fecham-se sobre a saída! Este é o último salto para escapar com o Canvas da Roseira e o saque. (Teste 3/3: Atletismo + Vontade + Sorte)",
+      choices: [
+        {
+          label: `💪 Salto Final (Atl ${atl} + Von ${von}): Rasgar o portal e escapar com o Canvas 2/6 (+140 XP • +65 Uni!)`,
+          effects: passFinal ? { atletismo: 7, unidades: 65, saude: -8 } : { saude: -100 },
+          ascMod: passFinal
+            ? { roseiraStage: 3, roseiraDone: true, collectCanvas: "roseira", xpBonus: 140, rep: 22, routeFlag: "asc_escapou_roseira" }
+            : { roseiraDone: true, killReason: "A Mãe Amorfa fechou o portal a centímetros da saída — você morreu na Roseira." },
+          log: passFinal ? "🌹 SOBREVIVEU À ROSEIRA! Você escapou com o Canvas 2/6, +140 XP e +65 Uni!" : "Os espinhos fecharam-se tarde demais..."
+        }
+      ]
+    };
+  }
+
+  // Guerra de Player's Town vs Aether (3 Ciclos Dedicados + Dumbledore / Gilgamesh & Enkidu / MidNight / Apolo)
+  function buildWarEvent(state) {
+    const asc = ensureAscState(state);
+
+    if (asc.warStage === 0) {
+      return {
+        id: `ev_asc_war_1_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "⚔️ GUERRA DA FISSURA (1/3) • PLAYER'S TOWN × AETHER",
+        renderedText: "A guerra total estourou na Fissura Principal! Em Player's Town, o Doutor Dumbledore lidera os jogadores contra o cerco de Aether — que conta com Gilgamesh, Enkidu, Apolo (O Sol) e o Cão de Caça MidNight (CPJAUR). Qual lado você escolhe defender nos próximos ciclos?",
+        choices: [
+          {
+            label: "🏰 Lado PLAYER'S TOWN — Lutar com Dumbledore contra Aether, Gilgamesh & MidNight (+110 XP)",
+            effects: { vontade: 6, amizade: 6 },
+            ascMod: { warSide: "players_town", warStage: 1, xpBonus: 110, rep: 18, routeFlag: "asc_lado_players_town" },
+            log: "Dumbledore apertou sua mão: a defesa de Player's Town depende de você!"
+          },
+          {
+            label: "☀️ Lado AETHER — Aliar-se a Apolo & MidNight para derrubar Player's Town e Dumbledore (+90 Uni • +110 XP)",
+            effects: { unidades: 90, arcanismo: 6 },
+            ascMod: { warSide: "aether", warStage: 1, xpBonus: 110, rep: 18, relTarget: "Apolo", relDelta: 25, routeFlag: "asc_lado_aether" },
+            log: "Apolo sorriu do alto de Aether enquanto MidNight entregava as coordenadas de invasão!"
+          }
+        ]
+      };
+    }
+
+    if (asc.warStage === 1) {
+      if (asc.warSide === "players_town") {
+        return {
+          id: `ev_asc_war_2_pt_${state.cycle}`,
+          category: "arc",
+          _isAscExpedition: true,
+          npcName: "🐺 GUERRA DA FISSURA (2/3) • INCURSÃO DE MIDNIGHT & APOLO",
+          renderedText: "MidNight (Cão de Caça da CPJAUR) infiltrou-se nos muros de Player's Town a mando de Aether enquanto Apolo observa dos telhados provocando você.",
+          choices: [
+            {
+              label: "⚔️ Interceptar MidNight nos portões (Boss PvE • +180 XP • +110 Uni!)",
+              questCombat: buildBossCombatFromKey("cpjaur_midnight", { warStage: 2, xpBonus: 180, uniBonus: 110, rep: 24 }, "🐺 Você forçou MidNight a recuar dos portões de Player's Town!"),
+              log: "Você bloqueou o avanço de MidNight!"
+            },
+            {
+              label: "☀️ Encarar Apolo nos telhados: jogar o jogo do Sol (+Romance/Aliança com Apolo! +130 XP)",
+              effects: { amizade: 8, experiencia: 6 },
+              ascMod: { warStage: 2, apolloRomance: true, xpBonus: 130, rep: 18, relTarget: "Apolo", relDelta: 45, routeFlag: "asc_romance_apolo" },
+              log: "Apolo gargalhou fascinado — o Sol decidiu poupar os civis em sua homenagem!"
+            }
+          ]
+        };
+      }
+      return {
+        id: `ev_asc_war_2_ae_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "☀️ GUERRA DA FISSURA (2/3) • CERCO DE AETHER & APOLO",
+        renderedText: "Ao lado de MidNight e Apolo, você comanda a vanguarda de Aether sobre as trincheiras externas de Player's Town.",
+        choices: [
+          { label: "🔥 Romper as barreiras externas junto a MidNight (+100 Uni • +150 XP • +7 Atl)", effects: { unidades: 100, atletismo: 7, saude: -6 }, ascMod: { warStage: 2, xpBonus: 150, rep: 22 }, log: "Os muros externos de Player's Town cederam — resta apenas Dumbledore!" },
+          { label: "☀️ Aprofundar vínculo com Apolo sob o fogo da guerra (+Romance Apolo • +140 XP)", effects: { amizade: 9, arcanismo: 6 }, ascMod: { warStage: 2, apolloRomance: true, xpBonus: 140, rep: 20, relTarget: "Apolo", relDelta: 50, routeFlag: "asc_romance_apolo" }, log: "Apolo jurou proteger suas costas no assalto final!" }
+        ]
+      };
+    }
+
+    // Etapa 3/3 — Clímax da Guerra + Canvas 6/6!
+    if (asc.warSide === "players_town") {
+      return {
+        id: `ev_asc_war_3_pt_${state.cycle}`,
+        category: "arc",
+        _isAscExpedition: true,
+        npcName: "⚡ GUERRA DA FISSURA (3/3) • GILGAMESH & ENKIDU (ENUMA ELISH!)",
+        renderedText: "Clímax final diante de Player's Town! Gilgamesh ergue Ea para disparar Enuma Elish enquanto Enkidu fecha o céu com Correntes Divinas. Vencer derruba Aether e entrega o Canvas 6/6!",
+        choices: [
+          {
+            label: "⚔️ Enfrentar GILGAMESH & ENKIDU ao lado de Dumbledore (Boss 1v2 • Queda de Aether + Canvas 6/6!)",
+            questCombat: buildBossCombatFromKey(
+              "gilgamesh_enkidu",
+              { warStage: 3, warDone: true, collectCanvas: "guerra", grantItemKey: "selo_enuma_elish", xpBonus: 320, uniBonus: 160, rep: 40, routeFlag: "asc_queda_aether" },
+              "🏆 QUEDA DE AETHER! Você resistiu a Enuma Elish, salvou Player's Town e conquistou o Canvas 6/6!"
+            ),
+            log: "Você enfrentou Gilgamesh & Enkidu diante do Portão da Babilônia!"
+          }
+        ]
+      };
+    }
+
+    return {
+      id: `ev_asc_war_3_ae_${state.cycle}`,
+      category: "arc",
+      _isAscExpedition: true,
+      npcName: "🧙 GUERRA DA FISSURA (3/3) • ASSALTO FINAL CONTRA DUMBLEDORE",
+      renderedText: "Na praça central de Player's Town, apenas um homem permanece de pé contra o exército de Aether e MidNight: o Doutor Dumbledore. Derrotá-lo sela a Queda de Player's Town e entrega o Canvas 6/6!",
+      choices: [
+        {
+          label: "⚔️ Enfrentar DOUTOR DUMBLEDORE (Boss Lendário • Queda de Player's Town + Relíquia + Canvas 6/6!)",
+          questCombat: buildBossCombatFromKey(
+            "dumbledore_pt",
+            { warStage: 3, warDone: true, collectCanvas: "guerra", grantItemKey: "cajado_dumbledore", xpBonus: 340, uniBonus: 180, rep: 42, routeFlag: "asc_queda_players_town" },
+            "🏆 QUEDA DE PLAYER'S TOWN! Você derrotou Dumbledore, conquistou o Cajado e o Canvas 6/6!"
+          ),
+          log: "Você ergueu sua arma contra o próprio Doutor Dumbledore!"
+        }
+      ]
+    };
+  }
+
+  // ==================== 5) CLÍMAX DO 7º CICLO: TORRE DE HELLANIA & O LOUCO ====================
   function buildFoolInterviewEvent(state) {
     const asc = ensureAscState(state);
     const card = asc.playerArcana;
     const choices = [];
 
     if (card) {
-      if (asc.elenaProtected) {
+      if (asc.elenaOutcome === "ascendeu") {
         choices.push({
-          label: `⭐ [Final de Arcano • ${card.arcName}] Pedir ao Louco que leve uma última mensagem a Elena em Mt. Holly`,
+          label: `⭐ [Final de Arcano • ${card.arcName}] Pedir ao Louco uma última mensagem para Elena (A Estrela)`,
           effects: { vontade: 10 },
-          ascMod: { finishArcanaEnding: true, msgTag: "elena", endingTitle: `Arcano ${card.arcName} (Promessa à Estrela)` },
-          log: "O Louco anotou sua despedida para Elena e abriu as portas douradas da Torre de Hellania."
+          ascMod: { finishArcanaEnding: true, msgTag: "elena", endingTitle: `Arcano ${card.arcName} (Guardião da Estrela)` },
+          log: "O Louco anotou sua despedida para Elena e abriu as portas da Torre de Hellania."
         });
       }
       if (asc.apolloRomance) {
         choices.push({
-          label: `☀️ [Final de Arcano • ${card.arcName}] Deixar uma última mensagem provocante para Apolo (O Sol)`,
+          label: `☀️ [Final de Arcano • ${card.arcName}] Deixar uma última mensagem para Apolo (O Sol)`,
           effects: { amizade: 10 },
-          ascMod: { finishArcanaEnding: true, msgTag: "apolo", endingTitle: `Arcano ${card.arcName} (Eco do Sol)` },
-          log: "O Louco sorriu divertido: 'Apolo vai incendiar metade da Fissura quando ler isso.' Você ascendeu em Hellania!"
+          ascMod: { finishArcanaEnding: true, msgTag: "apolo", endingTitle: `Arcano ${card.arcName} (Chama do Sol)` },
+          log: "O Louco sorriu divertido e selou sua ascensão em Hellania!"
         });
       }
       choices.push({
-        label: `🃏 [Final de Arcano • ${card.arcName}] Deixar sua última mensagem para Player's Town / Fissura e Ascender em Hellania`,
+        label: `🃏 [Final de Arcano • ${card.arcName}] Deixar mensagem final à Fissura e Zerar como Arcano em Hellania`,
         effects: { experiencia: 10, vontade: 10 },
         ascMod: { finishArcanaEnding: true, msgTag: "fissura", endingTitle: `Arcano ${card.arcName} de Hellania` },
-        log: `O Louco guardou sua carta final. Você completou a Grande Ascensão como portador de ${card.arcName}!`
+        log: `Você completou a Grande Ascensão como portador de ${card.arcName}!`
       });
     }
 
     choices.push({
       label: card
-        ? `🌀 Recusar a Torre de Hellania e levar ${card.arcName} para a Campanha Canônica do Lobby (+10 PG • +30 HP)`
-        : "🌀 Sobreviveu aos 7 Ciclos sem Arcano — seguir para a Campanha Canônica do Lobby (+6 PG • +20 HP)",
-      effects: { experiencia: 8, vontade: 8 },
-      ascMod: { continueToLobby: true, pgBonus: card ? 10 : 6, hpBonus: card ? 30 : 20 },
-      log: "Os 7 ciclos da Ascensão terminaram! Você sobreviveu à Fissura Principal e avança rumo ao Lobby."
+        ? `🌀 Seguir para a Vida Livre nas Fissuras & Campanha do Lobby com ${card.arcName} (+12 PG • +35 HP • +150 Uni)`
+        : "🌀 Sobreviveu aos 7 Ciclos — Destravar Vida Livre nas Fissuras & Campanha do Lobby (+8 PG • +25 HP • +100 Uni)",
+      effects: { experiencia: 8, vontade: 8, unidades: card ? 150 : 100 },
+      ascMod: { continueToLobby: true, pgBonus: card ? 12 : 8, hpBonus: card ? 35 : 25, xpBonus: 200 },
+      log: "A Grande Ascensão terminou! O tempo normal foi restaurado na Fissura Principal."
     });
 
     return {
@@ -581,8 +687,8 @@
       _isAscClimax: true,
       npcName: card ? "🃏 TORRE DE HELLANIA • A ENTREVISTA COM O LOUCO" : "🌀 FIM DOS 7 CICLOS DA ASCENSÃO",
       renderedText: card
-        ? `Você realizou o improvável: sobreviveu aos 7 ciclos da Grande Ascensão segurando ${card.arcIcon} ${card.arcName}! As nuvens se abrem sobre a Torre de Hellania e O Louco senta-se diante de você com uma pena na mão: "Parabéns, novo Arcano. Antes de cruzar a porta e deixar este plano para trás, posso levar uma última mensagem para quem ficou — ou você prefere recusar a Torre e encarar o Lobby?"`
-        : "Os 7 ciclos da Grande Ascensão chegam ao fim sem que você tenha consolidado um Arcano. As colunas de luz se apagam sobre a Fissura Principal, mas suas marcas, relíquias e laços seguem com você rumo ao Lobby!",
+        ? `Você sobreviveu aos 7 ciclos segurando ${card.arcIcon} ${card.arcName}! Na Torre de Hellania, O Louco ergue uma pena: "Parabéns, novo Arcano. Posso levar uma última mensagem para quem ficou — ou prefere seguir sua vida nas Fissuras rumo ao Lobby?"`
+        : "Os 7 ciclos da Grande Ascensão se encerram! O tempo volta a correr normalmente na Fissura Principal e você segue muito mais forte e rico rumo ao Lobby.",
       choices
     };
   }
@@ -590,8 +696,15 @@
   function applyAscMod(state, mod) {
     if (!state || !mod) return;
     const asc = ensureAscState(state);
-    if (mod.startActive) { asc.started = true; asc.active = true; asc.cycleCount = 1; }
+    if (mod.startActive) {
+      asc.started = true;
+      asc.active = true;
+      asc.cycleCount = 1;
+      asc.savedBounty = Number(state?.endgame?.bounty || 0);
+    }
     if (mod.rep) asc.reputation += Number(mod.rep);
+    if (mod.xpBonus) awardAscXp(state, mod.xpBonus, "A Grande Ascensão");
+    if (mod.uniBonus) { state.stats = state.stats || {}; state.stats.unidades = Number(state.stats.unidades || 0) + Number(mod.uniBonus); }
     if (mod.grantCardId) {
       const h = asc.holders.find((x) => x.arcId === mod.grantCardId);
       if (h) claimArcanaCard(state, h);
@@ -600,16 +713,23 @@
       const h = asc.holders.find((x) => x.arcId === mod.defeatedHolderId);
       if (h) h.alive = false;
     }
+    if (mod.collectCanvas) {
+      asc.canvasCollected[mod.collectCanvas] = true;
+      applyFlags(state, [`asc_canvas_${mod.collectCanvas}`]);
+    }
+    if (mod.mtHollyDone) asc.mtHollyDone = true;
+    if (mod.elenaOutcome) asc.elenaOutcome = mod.elenaOutcome;
     if (mod.relTarget) adjustHolderRelation(state, mod.relTarget, mod.relDelta);
     if (mod.relTarget2) adjustHolderRelation(state, mod.relTarget2, mod.relDelta2);
     if (mod.simonDefeated) asc.simonDefeated = true;
     if (mod.duelistStage) asc.duelistStage = Math.max(asc.duelistStage, Number(mod.duelistStage));
+    if (mod.roseiraStage) asc.roseiraStage = Math.max(asc.roseiraStage, Number(mod.roseiraStage));
     if (mod.roseiraDone) asc.roseiraDone = true;
-    if (mod.canvasStage) asc.canvasStage = Math.max(asc.canvasStage, Number(mod.canvasStage));
-    if (typeof mod.inSafeCanvas === "boolean") asc.inSafeCanvas = mod.inSafeCanvas;
-    if (typeof mod.elenaProtected === "boolean") asc.elenaProtected = mod.elenaProtected;
-    if (mod.playersTownStage) asc.playersTownStage = Math.max(asc.playersTownStage, Number(mod.playersTownStage));
+    if (mod.warSide) asc.warSide = mod.warSide;
+    if (mod.warStage) asc.warStage = Math.max(asc.warStage, Number(mod.warStage));
+    if (mod.warDone) asc.warDone = true;
     if (mod.apolloRomance) asc.apolloRomance = true;
+    if (typeof mod.inSafeCanvas === "boolean") asc.inSafeCanvas = mod.inSafeCanvas;
     if (mod.routeFlag) applyFlags(state, [mod.routeFlag]);
     if (mod.grantItemKey) grantAscItem(state, mod.grantItemKey);
 
@@ -621,7 +741,11 @@
       }
     }
 
-    // Final Secreto Ruim (Mãe Amorfa) ou Morte na Roseira
+    // Congela bounty da CPJAUR durante a Ascensão
+    if (asc.active && state.endgame) {
+      state.endgame.bounty = asc.savedBounty || 0;
+    }
+
     if (mod.killReason) {
       asc.active = false;
       asc.done = true;
@@ -657,9 +781,22 @@
       asc.done = true;
       applyFlags(state, ["asc_sobreviveu_para_lobby"]);
     }
+
+    // Encadeia as 3 etapas da Roseira na sequência
+    if (mod.chainRoseira && !state.dead && !asc.roseiraDone) {
+      state.pendingEvent = buildRoseiraEvent(state);
+    }
   }
 
-  // 6) Wrappers (Run + PvE)
+  function registerEpilogues() {
+    const EP = window.MVLife?.Epilogue;
+    if (!EP_REGISTERED && EP && typeof EP.registerExternalEvents === "function" && Array.isArray(DATA?.epilogueEvents)) {
+      EP_REGISTERED = true;
+      EP.registerExternalEvents(DATA.epilogueEvents);
+    }
+  }
+
+  // ==================== 6) WRAPPERS (ISOLAMENTO DE POOL, SEM D.R.A.G.O.N., SEM BOUNTY) ====================
   function installWrappers() {
     const Run = window.MVLife?.Run;
     if (Run && !Run._ascWrapped) {
@@ -669,34 +806,48 @@
         const origStep = Run.stepCycle;
         Run.stepCycle = function (state) {
           window.MVLife._ACTIVE_RUN = state;
+          registerEpilogues();
+
           if (state && isFIS(state) && isPostPrologue(state) && !state.pendingEvent) {
             const asc = ensureAscState(state);
             const cyc = Number(state.cycle || 11);
 
-            // 1) Abertura obrigatória no primeiro ciclo pós-prólogo
             if (!asc.started && !asc.done && cyc >= 11) {
               state.pendingEvent = buildAscensionStartEvent(state);
               if (typeof Run.saveRun === "function") Run.saveRun(state);
               return state;
             }
 
-            // 2) Durante os 7 ciclos ativos da Ascensão
             if (asc.active && !asc.done) {
+              // Mantém bounty congelado (CPJAUR não coloca recompensas na Ascensão)
+              if (state.endgame) state.endgame.bounty = asc.savedBounty || 0;
+
               if (asc.cycleCount >= asc.maxCycles) {
                 state.pendingEvent = buildFoolInterviewEvent(state);
                 if (typeof Run.saveRun === "function") Run.saveRun(state);
                 return state;
               }
-              if (cyc > Number(asc.lastReactiveCycle || 0)) {
-                asc.lastReactiveCycle = cyc;
-                asc.cycleCount += 1;
-                state.pendingEvent = buildCycleReactiveEvent(state);
-                if (typeof Run.saveRun === "function") Run.saveRun(state);
-                return state;
-              }
+
+              // Avança o ciclo usando a POOL EXCLUSIVA DA ASCENSÃO (nunca puxa D.R.A.G.O.N.!)
+              asc.cycleCount += 1;
+              state.cycle = Number(state.cycle || 11) + 1;
+              awardAscXp(state, 45, "Ciclo da Ascensão");
+              state.pendingEvent = buildExploreAscensionEvent(state);
+              if (typeof Run.saveRun === "function") Run.saveRun(state);
+              return state;
             }
           }
-          return origStep.apply(this, arguments);
+
+          const res = origStep.apply(this, arguments);
+          const target = (res && typeof res === "object") ? res : state;
+          // Segurança extra: se por qualquer motivo um evento da D.R.A.G.O.N. vazar durante a Ascensão, troca na hora
+          if (target?.ascState?.active && target?.pendingEvent) {
+            const txt = String(target.pendingEvent.title || "") + " " + String(target.pendingEvent.renderedText || "");
+            if (/D\.R\.A\.G\.O\.N\.|dragon/i.test(txt)) {
+              target.pendingEvent = buildExploreAscensionEvent(target);
+            }
+          }
+          return res;
         };
       }
 
@@ -710,6 +861,9 @@
           if (target && picked?.ascMod) {
             applyAscMod(target, picked.ascMod);
             if (typeof Run.saveRun === "function") Run.saveRun(target);
+          }
+          if (target?.ascState?.active && target.endgame) {
+            target.endgame.bounty = target.ascState.savedBounty || 0;
           }
           return res;
         };
@@ -738,10 +892,22 @@
     }
   }
 
-  // 7) HUD da Grande Ascensão (Abaixo da HUD da Fissura Principal — Botões de Expedições que abdicam do ciclo)
+  // ==================== 7) TRAVA DO PLAY AUTOMÁTICO + HUD COM BOTÃO EXPLORAR ====================
+  function syncAutoTimeLock(run) {
+    if (typeof document === "undefined") return;
+    const locked = Boolean(run && isFIS(run) && run.phase === "cycles" && run.ascState?.active);
+    document.querySelectorAll("[data-hud-spd], #btn-tl-play, .tl-play-btn").forEach((el) => {
+      el.disabled = locked;
+      el.style.opacity = locked ? "0.35" : "";
+      el.style.pointerEvents = locked ? "none" : "";
+      if (locked) el.title = "Tempo automático pausado durante A Grande Ascensão — use 🧭 Explorar ou as expedições!";
+    });
+  }
+
   function renderAscHud(feedbackMsg = "") {
     if (typeof document === "undefined") return;
     const run = getActiveRun();
+    syncAutoTimeLock(run);
     const existing = document.getElementById("mv-asc-hud");
     if (!run || !isFIS(run) || run.phase !== "cycles" || !run.ascState?.active) {
       if (existing) existing.remove();
@@ -754,12 +920,13 @@
     const cardTxt = asc.playerArcana
       ? `${asc.playerArcana.arcIcon} <b>${asc.playerArcana.arcName}</b> (Caçado)`
       : `<span style="color:#94a3b8;">Sem Carta (Oculto)</span>`;
+    const cCount = countCanvas(asc);
 
     let hud = existing;
     if (!hud) {
       hud = document.createElement("div");
       hud.id = "mv-asc-hud";
-      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(45,16,32,0.95),rgba(20,16,42,0.95));border:1px solid rgba(251,191,36,0.55);font-size:12px;";
+      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(45,16,32,0.95),rgba(20,16,42,0.95));border:1px solid rgba(251,191,36,0.58);font-size:12px;";
       const fisHud = document.getElementById("mv-fis-hud");
       if (fisHud && fisHud.nextSibling) focusCard.insertBefore(hud, fisHud.nextSibling);
       else focusCard.insertBefore(hud, focusCard.firstChild);
@@ -768,18 +935,19 @@
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <strong style="color:#fde68a;">🃏 A Grande Ascensão</strong>
-        <span style="font-size:10.5px;color:#fbbf24;font-weight:700;">Ciclo ${asc.cycleCount}/${asc.maxCycles}</span>
+        <span style="font-size:10.5px;color:#fbbf24;font-weight:700;">Ciclo ${asc.cycleCount}/${asc.maxCycles} • ⏸ Tempo Manual</span>
       </div>
       <div style="font-size:11px;color:#e2e8f0;display:flex;justify-content:space-between;margin-bottom:6px;">
         <span>Carta: ${cardTxt}</span>
-        <span>Rep: <b style="color:#fbbf24;">${asc.reputation}</b></span>
+        <span>🎨 Canvas: <b style="color:#38bdf8;">${cCount}/6</b></span>
       </div>
+      <button type="button" data-asc-exp="explore_cycle" style="width:100%;margin-bottom:6px;padding:6px 8px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid rgba(56,189,248,0.7);background:linear-gradient(90deg,rgba(12,74,110,0.9),rgba(88,28,135,0.9));color:#f0f9ff;cursor:pointer;">🧭 Explorar Fissura (Passa 1 Ciclo • Sem D.R.A.G.O.N./Bounty)</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+        <button type="button" data-asc-exp="canvas" ${asc.mtHollyDone ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(56,189,248,0.55);background:rgba(12,74,110,0.75);color:#e0f2fe;cursor:pointer;opacity:${asc.mtHollyDone ? "0.45" : "1"};">🎨 Canvas/Elena (${cCount}/6)</button>
+        <button type="button" data-asc-exp="war" ${asc.warDone ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(168,85,247,0.55);background:rgba(88,28,135,0.75);color:#f3e8ff;cursor:pointer;opacity:${asc.warDone ? "0.45" : "1"};">⚔️ Guerra PT/Aether (${asc.warStage}/3)</button>
         <button type="button" data-asc-exp="simon" ${asc.simonDefeated ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(251,191,36,0.5);background:rgba(120,53,15,0.72);color:#fef3c7;cursor:pointer;opacity:${asc.simonDefeated ? "0.45" : "1"};">🌟 Simon (Simoso)</button>
         <button type="button" data-asc-exp="duelista" ${asc.duelistStage >= 2 ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(249,115,22,0.5);background:rgba(124,45,18,0.72);color:#ffedd5;cursor:pointer;opacity:${asc.duelistStage >= 2 ? "0.45" : "1"};">🔥 Duelista (${asc.duelistStage}/2)</button>
-        <button type="button" data-asc-exp="canvas" ${asc.canvasStage >= 2 ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(56,189,248,0.5);background:rgba(12,74,110,0.72);color:#e0f2fe;cursor:pointer;opacity:${asc.canvasStage >= 2 ? "0.45" : "1"};">🎨 Canvas/Elena (${asc.canvasStage}/2)</button>
-        <button type="button" data-asc-exp="players_town" ${asc.playersTownStage >= 2 ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(168,85,247,0.5);background:rgba(88,28,135,0.72);color:#f3e8ff;cursor:pointer;opacity:${asc.playersTownStage >= 2 ? "0.45" : "1"};">🏰 Player's Town (${asc.playersTownStage}/2)</button>
-        <button type="button" data-asc-exp="roseira" ${asc.roseiraDone ? "disabled" : ""} style="grid-column:span 2;padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(244,63,94,0.6);background:rgba(136,19,55,0.78);color:#ffe4e6;cursor:pointer;opacity:${asc.roseiraDone ? "0.45" : "1"};">🌹 Portal da Roseira (Evento Secreto • Risco Mortal)</button>
+        <button type="button" data-asc-exp="roseira" ${asc.roseiraDone ? "disabled" : ""} style="grid-column:span 2;padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(244,63,94,0.6);background:rgba(136,19,55,0.78);color:#ffe4e6;cursor:pointer;opacity:${asc.roseiraDone ? "0.45" : "1"};">🌹 Portal da Roseira • 3 Testes de Survival (Risco Mortal)</button>
       </div>
       ${feedbackMsg ? `<div style="margin-top:6px;padding:4px 7px;border-radius:6px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fef3c7;font-size:11px;">${feedbackMsg}</div>` : ""}
     `;
@@ -789,6 +957,17 @@
     if (typeof document === "undefined" || window.MVLife._ASC_DOM_BOUND) return;
     window.MVLife._ASC_DOM_BOUND = true;
 
+    // Bloqueia Espaço (auto-play) enquanto a Ascensão estiver ativa
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        const run = getActiveRun();
+        if (run && isFIS(run) && run.phase === "cycles" && run.ascState?.active) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    }, true);
+
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-asc-exp]");
       if (!btn || btn.disabled) return;
@@ -796,16 +975,36 @@
       e.stopPropagation();
       const run = getActiveRun();
       if (!run) return;
-      const ev = buildExpeditionEvent(run, btn.dataset.ascExp);
+      const asc = ensureAscState(run);
+      const act = btn.dataset.ascExp;
+
+      if (act === "explore_cycle") {
+        window.MVLife?.Run?.stepCycle?.(run);
+        renderAscHud("🧭 Explorando a Fissura Principal (1 ciclo avançado)!");
+        return;
+      }
+
+      let ev = null;
+      if (act === "canvas") ev = buildCanvasQuestEvent(run);
+      else if (act === "war") ev = buildWarEvent(run);
+      else if (act === "simon") ev = buildSimonEvent(run);
+      else if (act === "duelista") ev = buildDuelistaEvent(run);
+      else if (act === "roseira") ev = buildRoseiraEvent(run);
+
       if (ev) {
+        // Abdica de 1 ciclo da Ascensão ao iniciar a expedição
+        asc.cycleCount = Math.min(asc.maxCycles, Number(asc.cycleCount || 0) + 1);
+        run.cycle = Number(run.cycle || 11) + 1;
         run.pendingEvent = ev;
         try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
-        renderAscHud("🃏 Expedição da Ascensão agendada! Clique em +1 ou aguarde o evento abrir.");
+        renderAscHud("🃏 Expedição da Ascensão aberta! Resolva o evento na tela.");
       }
     });
 
     if (typeof MutationObserver === "function") {
       const obs = new MutationObserver(() => {
+        const run = getActiveRun();
+        syncAutoTimeLock(run);
         if (!document.getElementById("mv-asc-hud") && document.querySelector(".focus-btn-v2")) {
           renderAscHud();
         }
@@ -818,6 +1017,7 @@
     if (!data) return;
     DATA = data;
     window.MVLife._ASCENSAO_DATA = data;
+    registerEpilogues();
     renderAscHud();
   }
 
@@ -827,7 +1027,7 @@
     if (DATA) {
       applyData(DATA);
     } else if (typeof fetch === "function") {
-      fetch("./data/ascensao-fissura.json?v=3.12.0")
+      fetch("./data/ascensao-fissura.json?v=3.12.1")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) applyData(d); })
         .catch(() => {});
@@ -845,8 +1045,12 @@
     applyData,
     ensureAscState,
     buildAscensionStartEvent,
-    buildCycleReactiveEvent,
-    buildExpeditionEvent,
+    buildExploreAscensionEvent,
+    buildCanvasQuestEvent,
+    buildWarEvent,
+    buildSimonEvent,
+    buildDuelistaEvent,
+    buildRoseiraEvent,
     buildFoolInterviewEvent
   };
 })();

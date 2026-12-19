@@ -1,7 +1,17 @@
 {
-  "version": "v3.12.0 — A Grande Ascensão (22 Arcanos • Fissura Principal)",
+  "version": "v3.12.1 — A Grande Ascensão v2.0 (6 Canvas, Tempo Manual & Guerra Completa)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.12.1",
+      "date": "18/12/2026",
+      "title": "A Grande Ascensão v2.0 — Tempo Manual (Botão Explorar), 6 Canvas do Mapa, Guerra 2 Lados & Fix E2E",
+      "changes": [
+        "[Fix E2E + Tempo Manual] Corrigido fallback de arcanos no Ciclo 11 (0 falhas E2E); tempo automático pausado durante a Ascensão com novo botão 🧭 Explorar Fissura usando pool isolada (sem D.R.A.G.O.N. e sem bounty da CPJAUR, com Base Delta 100, Esquadrão D4 e MidNight).",
+        "[Questline dos 6 Canvas → Mt. Holly & Elena] Exige coletar os 6 Canvas pelo mapa com pré-requisitos reais (New Tokyo, Roseira, Simon, Patonildo na Torre de Merlin, Orks e Guerra) antes de abrir Mt. Holly com 3 finais (Elena Ascende, Boss Fight extrema contra Elena 680 HP/125 PG para roubar A Estrela, ou Entregar a Apolo).",
+        "[Guerra 3 Ciclos + Roseira 3 Testes + Epílogos] Lado Player's Town (Dumbledore vs Gilgamesh & Enkidu) e Lado Aether (Apolo & MidNight vs Dumbledore), Roseira polida em 3 testes de survival com XP/Unidades altos e Epílogos Oficiais registrados no engine/epilogue.js."
+      ]
+    },
     {
       "id": "v3.12.0",
       "date": "18/12/2026",
