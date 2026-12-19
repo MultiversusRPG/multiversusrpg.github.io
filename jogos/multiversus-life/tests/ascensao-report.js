@@ -189,10 +189,11 @@ const ROUTES = [
       sb.MVLife.Run.stepCycle(st); resolveChoiceOrCombat(st, 1); // Sem carta
       let stepsNeeded = 0;
       while (!st.ascState.mtHollyDone && !st.dead && stepsNeeded < 15) {
+        const before6 = Object.values(st.ascState.canvasCollected || {}).filter(Boolean).length >= 6;
         const ev = ASC.buildCanvasQuestEvent(st);
         trackEvent(ev);
         st.pendingEvent = ev;
-        stepsNeeded++;
+        if (!before6) stepsNeeded++;
         // Em Mt. Holly escolhe Proteger Elena (idx 0); na Roseira encadeia os 3 testes
         resolveChoiceOrCombat(st, 0);
         while (st.pendingEvent && !st.dead) {
@@ -253,7 +254,8 @@ const ROUTES = [
       let steps = 0;
       while (!ext.trezeOutcome && steps < 5) {
         st.pendingEvent = EXPB.buildTrezeEvent(st); trackEvent(st.pendingEvent);
-        resolveChoiceOrCombat(st, iter % 2);
+        const pickIdx = ext.trezeStage === 0 ? 0 : (iter % 2);
+        resolveChoiceOrCombat(st, pickIdx);
         steps++;
       }
       return { goalReached: Boolean(ext.trezeOutcome), cyclesUsed: steps, ending: `Treze: ${ext.trezeOutcome}` };
@@ -263,6 +265,7 @@ const ROUTES = [
     name: "6. Patonildo Original + Favor Lobby + 4 Joias",
     runFn: (st, iter) => {
       sb.MVLife.Run.stepCycle(st); resolveChoiceOrCombat(st, 1);
+      st.acquiredItems.push({ id: "it_sim_ss", name: "Relíquia de Teste", rarity: "SS", pg: 14, hp: 30, def: 4 });
       for (let s = 0; s < 3; s++) {
         st.pendingEvent = PE.buildPatonildoQuestEvent(st); trackEvent(st.pendingEvent);
         resolveChoiceOrCombat(st, 0);

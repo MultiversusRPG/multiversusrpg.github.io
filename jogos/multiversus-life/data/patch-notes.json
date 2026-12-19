@@ -1,7 +1,17 @@
 {
-  "version": "v3.14.0 — Engine.Patonildo & Pack Reativo da Ascensão",
+  "version": "v3.14.1 — Balanceamento da Grande Ascensão",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.14.1",
+      "date": "18/12/2026",
+      "title": "Balanceamento da Grande Ascensão (6 Canvas em 6 Ciclos, PG Player's Town & Lore de Caçadores)",
+      "changes": [
+        "[6 Canvas & Mt. Holly] Canvas da Guerra coletado na 1ª participação da Guerra e Mt. Holly (6/6) abrindo sem custo de ciclo extra — fechando a rota completa em 6 ciclos (10/10 no relatório).",
+        "[Lore dos 22 Arcanos] Elena e Patonildo Original removidos da pool de caçadores aleatórios de rua (respeitando Mt. Holly e Torre de Merlin).",
+        "[PG da Guerra] Adicionada a Guarnição de Jogadores de Player's Town (+130 PG base → 390 vs 450 Aether), tornando derrubar Bastardos/Delta 100 decisivo para virar o placar."
+      ]
+    },
     {
       "id": "v3.14.0",
       "date": "18/12/2026",

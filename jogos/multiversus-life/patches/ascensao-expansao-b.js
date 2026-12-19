@@ -105,9 +105,9 @@
     const asc = state?.ascState || {};
     const w = DATA?.allyPgWeights || { bastardo_each: 35, treze_aether: 95, treze_pt: 85, patonildo_pt: 120, patonildo_aether: 120, elena_pt: 140, elena_aether: 130, delta100_aether: 70, delta100_neutral: 60 };
 
-    let ptPg = 260; // Dumbledore (~2x Gilgamesh)
+    let ptPg = 260 + 130; // Dumbledore (260) + Guarnição de Jogadores de PT (130) = 390
     let aePg = 125 + 120 + 95 + 110; // Gilgamesh + Enkidu + MidNight + Apolo = 450
-    const ptAllies = ["Dumbledore (260)"];
+    const ptAllies = ["Dumbledore (260)", "Jogadores de PT (130)"];
     const aeAllies = ["Gilgamesh (125)", "Enkidu (120)", "MidNight (95)", "Apolo (110)"];
 
     const aliveBastards = Object.entries(ext.bastardosAlive || {}).filter(([, v]) => v).map(([k]) => k);

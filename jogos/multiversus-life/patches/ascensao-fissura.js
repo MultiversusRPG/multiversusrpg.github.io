@@ -274,7 +274,7 @@
 
     asc.exploreIdx += 1;
     const hasCard = Boolean(asc.playerArcana);
-    const rivals = asc.holders.filter((h) => h.alive && !h.isPlayer && h.arcId !== "arc_louco");
+    const rivals = asc.holders.filter((h) => h.alive && !h.isPlayer && !h.fixed && h.arcId !== "arc_louco");
     const target = rivals[Math.floor(Math.random() * rivals.length)] || asc.holders[0];
 
     if (hasCard && !asc.inSafeCanvas) {
@@ -550,13 +550,13 @@
           {
             label: "🏰 Lado PLAYER'S TOWN — Lutar com Dumbledore contra Aether, Gilgamesh & MidNight (+110 XP)",
             effects: { vontade: 6, amizade: 6 },
-            ascMod: { warSide: "players_town", warStage: 1, xpBonus: 110, rep: 18, routeFlag: "asc_lado_players_town" },
+            ascMod: { warSide: "players_town", warStage: 1, collectCanvas: "guerra", xpBonus: 110, rep: 18, routeFlag: "asc_lado_players_town" },
             log: "Dumbledore apertou sua mão: a defesa de Player's Town depende de você!"
           },
           {
             label: "☀️ Lado AETHER — Aliar-se a Apolo & MidNight para derrubar Player's Town e Dumbledore (+90 Uni • +110 XP)",
             effects: { unidades: 90, arcanismo: 6 },
-            ascMod: { warSide: "aether", warStage: 1, xpBonus: 110, rep: 18, relTarget: "Apolo", relDelta: 25, routeFlag: "asc_lado_aether" },
+            ascMod: { warSide: "aether", warStage: 1, collectCanvas: "guerra", xpBonus: 110, rep: 18, relTarget: "Apolo", relDelta: 25, routeFlag: "asc_lado_aether" },
             log: "Apolo sorriu do alto de Aether enquanto MidNight entregava as coordenadas de invasão!"
           }
         ]
@@ -992,8 +992,9 @@
       else if (act === "roseira") ev = buildRoseiraEvent(run);
 
       if (ev) {
-        // Abdica de 1 ciclo da Ascensão ao iniciar a expedição
-        asc.cycleCount = Math.min(asc.maxCycles, Number(asc.cycleCount || 0) + 1);
+        // Mt. Holly com 6/6 Canvas abre de graça; demais expedições consomem 1 ciclo
+        const freeMtHolly = (act === "canvas" && countCanvas(asc) >= 6);
+        if (!freeMtHolly) asc.cycleCount = Math.min(asc.maxCycles, Number(asc.cycleCount || 0) + 1);
         run.cycle = Number(run.cycle || 11) + 1;
         run.pendingEvent = ev;
         try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
