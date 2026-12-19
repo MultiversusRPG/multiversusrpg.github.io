@@ -1,0 +1,1074 @@
+{
+  "meta": {
+    "id": "pack_divindade_v1",
+    "name": "Pack Divindade — Panteão & Fé",
+    "version": "1.0.0",
+    "originId": "divindade",
+    "description": "Rework temático e expansão exclusiva para Divindades: prólogo estendido de 10 ciclos (reencarnação após a Tomada de Roma por Sunna, 4 caminhos e 16 finais), sistema de Fé e Contatos, evento de Pré-Lobby do Clero, Domínio de Criaturas PvE e Ação Bônus Eco de Poder Divino."
+  },
+  "originRework": {
+    "id": "divindade",
+    "passive": "Panteão & Fé (+20% treino Von/Ami, +8% PG, +4 Def fixa, -10% Exposição noturna, Sistema de Fé, Clero no Pré-Lobby, Domínio PvE e Eco de Poder Divino)",
+    "effectText": "✨ +20% treino Vontade/Amizade, +8% PG, +4 Def fixa, -10% Exposição noturna, Fé & Devotos, Clero no Pré-Lobby, Domar Minions PvE e Ação Bônus Eco de Poder Divino.",
+    "hooks": {
+      "life": {
+        "focusBonus": {
+          "vontade": 0.2,
+          "amizade": 0.2
+        }
+      },
+      "war": {
+        "nightExposureMod": -0.1,
+        "infoGainBonus": 0.1
+      },
+      "combat": {
+        "pgPct": 0.08,
+        "defFlat": 4
+      }
+    }
+  },
+  "prologue": {
+    "cycle1": {
+      "id": "div_pro_1",
+      "title": "PRÓLOGO DIVINDADE • 7/10 — MEMÓRIAS DE ROMA & O DESPERTAR",
+      "text": "Um relâmpago de memória antiga atravessa sua mente em {LOCAL}: séculos atrás, sua encarnação anterior tombou durante a Tomada de Roma por Sunna. Agora, sua centelha renasceu mais forte que a de qualquer mortal comum. Como você decide usar sua divindade nesta nova era?",
+      "choices": [
+        {
+          "label": "⛪ Montar sua Religião — Reunir os primeiros devotos e erguer um culto vivo em {LOCAL}",
+          "nextNode": "div_pro_2_rel",
+          "effects": {
+            "amizade": 5,
+            "vontade": 3
+          },
+          "feAdd": 12,
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "div_path_religiao"
+          ],
+          "log": "Os primeiros fiéis se ajoelharam diante da sua centelha em {LOCAL}."
+        },
+        {
+          "label": "🏛️ Servir às Altas Castas — Tornar-se patrono e oráculo das elites locais",
+          "nextNode": "div_pro_2_castas",
+          "effects": {
+            "amizade": 4,
+            "experiencia": 4,
+            "unidades": 14
+          },
+          "feAdd": 10,
+          "temp": {
+            "ambicao": 1
+          },
+          "setFlags": [
+            "div_path_castas"
+          ],
+          "log": "Nobres e conselheiros de {LOCAL} passaram a buscar sua bênção nos salões fechados."
+        },
+        {
+          "label": "👑 Dominar Território Selvagem — Marchar além das muralhas e fundar seu próprio reino",
+          "nextNode": "div_pro_2_reino",
+          "effects": {
+            "vontade": 5,
+            "arcanismo": 3
+          },
+          "feAdd": 10,
+          "temp": {
+            "ambicao": 2
+          },
+          "setFlags": [
+            "div_path_reino"
+          ],
+          "log": "Você cravou seu estandarte divino nas terras indomadas ao redor de {LOCAL}."
+        },
+        {
+          "label": "⏳ Dilemas da Imortalidade — Caminhar oculto entre mortais buscando ecos de Roma e Sunna",
+          "nextNode": "div_pro_2_imortal",
+          "effects": {
+            "vontade": 4,
+            "arcanismo": 4
+          },
+          "feAdd": 8,
+          "temp": {
+            "compaixao": 1
+          },
+          "setFlags": [
+            "div_path_imortal"
+          ],
+          "log": "Você escolheu observar gerações passarem enquanto reconstrói o que Sunna destruiu em Roma."
+        }
+      ]
+    },
+    "cycle2": {
+      "div_pro_2_rel": {
+        "id": "div_pro_2_rel",
+        "title": "PRÓLOGO DIVINDADE • 8/10 — O PRIMEIRO MILAGRE",
+        "text": "Uma praga seca castiga os bairros periféricos de {LOCAL}. Seus primeiros seguidores imploram por um sinal diante de uma praça lotada.",
+        "choices": [
+          {
+            "label": "🕊️ Curar os enfermos com misericórdia e fundar a Igreja da Aurora",
+            "nextNode": "div_pro_3_rel_a",
+            "effects": {
+              "amizade": 5,
+              "vontade": 3
+            },
+            "feAdd": 14,
+            "setFlags": [
+              "div_rel_aurora"
+            ],
+            "log": "O milagre correu o continente — centenas converteram-se em gratidão."
+          },
+          {
+            "label": "⚡ Exigir devoção absoluta e punir os céticos com um raio divino",
+            "nextNode": "div_pro_3_rel_b",
+            "effects": {
+              "arcanismo": 5,
+              "vontade": 3
+            },
+            "feAdd": 14,
+            "setFlags": [
+              "div_rel_temor"
+            ],
+            "log": "O temor reverente ergueu um clero fanático e disciplinado aos seus pés."
+          }
+        ]
+      },
+      "div_pro_2_castas": {
+        "id": "div_pro_2_castas",
+        "title": "PRÓLOGO DIVINDADE • 8/10 — O CONSELHO DOURADO",
+        "text": "Duas casas aristocráticas de {LOCAL} disputam sua bênção divina para selar o controle político da região.",
+        "choices": [
+          {
+            "label": "⚖️ Mediar a paz entre as casas e tornar-se Árbitro Supremo da corte",
+            "nextNode": "div_pro_3_castas_a",
+            "effects": {
+              "amizade": 5,
+              "experiencia": 3,
+              "unidades": 14
+            },
+            "feAdd": 12,
+            "setFlags": [
+              "div_castas_arbitro"
+            ],
+            "log": "Ambas as casas juraram obediência aos seus vereditos."
+          },
+          {
+            "label": "🕶️ Manipular a sucessão nos bastidores para controlar o tesouro local",
+            "nextNode": "div_pro_3_castas_b",
+            "effects": {
+              "experiencia": 5,
+              "vontade": 3,
+              "unidades": 20
+            },
+            "feAdd": 10,
+            "setFlags": [
+              "div_castas_sombra"
+            ],
+            "log": "Os nobres acreditam governar — mas cada decreto passa pela sua vontade."
+          }
+        ]
+      },
+      "div_pro_2_reino": {
+        "id": "div_pro_2_reino",
+        "title": "PRÓLOGO DIVINDADE • 8/10 — A COROA NA FRONTEIRA",
+        "text": "Feras e senhores da guerra disputam o território selvagem fora de {LOCAL} que você reivindicou como seu novo domínio.",
+        "choices": [
+          {
+            "label": "🛡️ Abrigar exilados e erguer uma cidadela-santuário sob sua proteção",
+            "nextNode": "div_pro_3_reino_a",
+            "effects": {
+              "amizade": 4,
+              "vontade": 4,
+              "unidades": 10
+            },
+            "feAdd": 12,
+            "setFlags": [
+              "div_reino_santuario"
+            ],
+            "log": "Refugiados de todo o continente vieram construir sua nova capital."
+          },
+          {
+            "label": "⚔️ Subjugar as bestas e warlords à força, impondo um Império Divino",
+            "nextNode": "div_pro_3_reino_b",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 3
+            },
+            "feAdd": 12,
+            "setFlags": [
+              "div_reino_imperio"
+            ],
+            "log": "Sua fronteira nasceu em ferro e relâmpagos — ninguém ousa cruzá-la."
+          }
+        ]
+      },
+      "div_pro_2_imortal": {
+        "id": "div_pro_2_imortal",
+        "title": "PRÓLOGO DIVINDADE • 8/10 — CINZAS DA TOMADA DE ROMA",
+        "text": "Em um antiquário oculto de {LOCAL}, você encontra um estandarte queimado da antiga Roma — e o trauma da lâmina de Sunna ecoa em sua alma.",
+        "choices": [
+          {
+            "label": "🕯️ Aceitar a perda dos mortais e jurar proteger esta nova era do mesmo destino",
+            "nextNode": "div_pro_3_imortal_a",
+            "effects": {
+              "vontade": 5,
+              "amizade": 3
+            },
+            "feAdd": 10,
+            "setFlags": [
+              "div_imortal_guardiao"
+            ],
+            "log": "A dor de Roma virou sabedoria serena para guiar os vivos."
+          },
+          {
+            "label": "🔥 Despertar a fúria da encarnação caída e jurar vingança contra o legado de Sunna",
+            "nextNode": "div_pro_3_imortal_b",
+            "effects": {
+              "arcanismo": 5,
+              "vontade": 3
+            },
+            "feAdd": 12,
+            "setFlags": [
+              "div_imortal_vingador"
+            ],
+            "log": "Sua centelha antiga rugiu — Roma jamais será esquecida."
+          }
+        ]
+      }
+    },
+    "cycle3": {
+      "div_pro_3_rel_a": {
+        "id": "div_pro_3_rel_a",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — A EXPANSÃO DO CLERO",
+        "text": "Sua Igreja da Aurora em {LOCAL} já conta com templos e missionários prontos para cruzar o continente.",
+        "choices": [
+          {
+            "label": "✨ Consolidar uma Ordem de Clérigos Pacíficos e Curandeiros",
+            "nextNode": "div_pro_4_01",
+            "effects": {
+              "amizade": 5,
+              "vontade": 3
+            },
+            "feAdd": 14,
+            "log": "Sua fé se espalhou como abrigo em tempos de caos."
+          },
+          {
+            "label": "⚔️ Armar Paladinos Devotos para defender seus fiéis no Lobby",
+            "nextNode": "div_pro_4_02",
+            "effects": {
+              "vontade": 4,
+              "arcanismo": 4
+            },
+            "feAdd": 14,
+            "log": "Seus paladinos juraram marchar até mesmo na Guerra do Lobby."
+          }
+        ]
+      },
+      "div_pro_3_rel_b": {
+        "id": "div_pro_3_rel_b",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — O ALTAR DO TEMOR",
+        "text": "Seu culto rígido em {LOCAL} intimida até magistrados locais. Falta definir seu dogma final.",
+        "choices": [
+          {
+            "label": "👁️ Instituir a Inquisição Divina — fé cega e vigilância total",
+            "nextNode": "div_pro_4_03",
+            "effects": {
+              "arcanismo": 5,
+              "experiencia": 3
+            },
+            "feAdd": 15,
+            "log": "Nenhum segredo escapa aos olhos do seu clero."
+          },
+          {
+            "label": "🩸 Proclamar-se Deus Vivo da Guerra e exigir tributo de sangue",
+            "nextNode": "div_pro_4_04",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 3
+            },
+            "feAdd": 15,
+            "log": "Seu altar brilha com poder bruto antes mesmo do Lobby."
+          }
+        ]
+      },
+      "div_pro_3_castas_a": {
+        "id": "div_pro_3_castas_a",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — A BÊNÇÃO DA CORTE",
+        "text": "Como Árbitro Supremo das Altas Castas de {LOCAL}, você pode eternizar sua influência.",
+        "choices": [
+          {
+            "label": "🏛️ Criar o Conselho Sagrado das Castas — diplomacia e prestígio máximo",
+            "nextNode": "div_pro_4_05",
+            "effects": {
+              "amizade": 5,
+              "experiencia": 3
+            },
+            "feAdd": 12,
+            "log": "Seu nome virou sinônimo de legitimidade em todo o continente."
+          },
+          {
+            "label": "📜 Trocar bênçãos por arquivos secretos da CPJAUR e da antiga Roma",
+            "nextNode": "div_pro_4_06",
+            "effects": {
+              "experiencia": 5,
+              "arcanismo": 3
+            },
+            "feAdd": 12,
+            "log": "Você reuniu inteligência política e arcana de séculos."
+          }
+        ]
+      },
+      "div_pro_3_castas_b": {
+        "id": "div_pro_3_castas_b",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — TRONO INVISÍVEL",
+        "text": "Das sombras douradas de {LOCAL}, você puxa os fios de bancos, guildas e nobres.",
+        "choices": [
+          {
+            "label": "🪙 Transformar a fé das elites em um império de patronato e ouro",
+            "nextNode": "div_pro_4_07",
+            "effects": {
+              "amizade": 4,
+              "experiencia": 4,
+              "unidades": 18
+            },
+            "feAdd": 10,
+            "log": "Ouro e orações fluem igualmente para o seu altar."
+          },
+          {
+            "label": "🎭 Assumir o papel de Oráculo Oculto que decide quem sobe e quem cai",
+            "nextNode": "div_pro_4_08",
+            "effects": {
+              "vontade": 4,
+              "experiencia": 4
+            },
+            "feAdd": 12,
+            "log": "Nenhuma aliança em {LOCAL} sobrevive sem sua aprovação."
+          }
+        ]
+      },
+      "div_pro_3_reino_a": {
+        "id": "div_pro_3_reino_a",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — A CIDADELA-SANTUÁRIO",
+        "text": "Sua cidade livre fora de {LOCAL} floresce, atraindo peregrinos e criaturas místicas.",
+        "choices": [
+          {
+            "label": "👑 Coroar-se Rei-Pastor de um reino próspero e unido",
+            "nextNode": "div_pro_4_09",
+            "effects": {
+              "amizade": 5,
+              "vontade": 3
+            },
+            "feAdd": 14,
+            "log": "Seu povo canta seu nome como fundador de uma nova idade de ouro."
+          },
+          {
+            "label": "🐺 Selar pactos com as feras selvagens da fronteira como guardiãs do reino",
+            "nextNode": "div_pro_4_10",
+            "effects": {
+              "arcanismo": 4,
+              "vontade": 4
+            },
+            "feAdd": 14,
+            "log": "Até as criaturas selvagens reconhecem sua soberania divina."
+          }
+        ]
+      },
+      "div_pro_3_reino_b": {
+        "id": "div_pro_3_reino_b",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — O IMPÉRIO DIVINO",
+        "text": "Suas legiões na fronteira de {LOCAL} aguardam o decreto final antes do Lobby.",
+        "choices": [
+          {
+            "label": "⚔️ Declarar a Nova Roma — um império erguido sobre as cinzas do passado",
+            "nextNode": "div_pro_4_11",
+            "effects": {
+              "vontade": 5,
+              "arcanismo": 3
+            },
+            "feAdd": 14,
+            "log": "O estandarte da Nova Roma tremula sob céus elétricos."
+          },
+          {
+            "label": "⚡ Subjugar o território inteiro pelo terror sagrado",
+            "nextNode": "div_pro_4_12",
+            "effects": {
+              "arcanismo": 5,
+              "atletismo": 3
+            },
+            "feAdd": 14,
+            "log": "Seu domínio é absoluto — e seus inimigos já tremem."
+          }
+        ]
+      },
+      "div_pro_3_imortal_a": {
+        "id": "div_pro_3_imortal_a",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — O PESO DOS SÉCULOS",
+        "text": "Um amigo mortal que você conheceu ao chegar em {LOCAL} envelhece diante dos seus olhos, lembrando o preço da imortalidade.",
+        "choices": [
+          {
+            "label": "🕊️ Permanecer ao lado dele até o fim e guardar a humanidade no coração",
+            "nextNode": "div_pro_4_13",
+            "effects": {
+              "amizade": 5,
+              "vontade": 3
+            },
+            "feAdd": 12,
+            "log": "Você descobriu que amar seres efêmeros é a maior força de um deus."
+          },
+          {
+            "label": "🌌 Registrar suas memórias e partir como Peregrino Eterno",
+            "nextNode": "div_pro_4_14",
+            "effects": {
+              "vontade": 5,
+              "experiencia": 3
+            },
+            "feAdd": 10,
+            "log": "Você carrega séculos de nomes que o mundo esqueceu."
+          }
+        ]
+      },
+      "div_pro_3_imortal_b": {
+        "id": "div_pro_3_imortal_b",
+        "title": "PRÓLOGO DIVINDADE • 9/10 — ECO DA QUEDA DE ROMA",
+        "text": "Seus sonhos mostram nitidamente a noite em que Sunna tomou Roma e rompeu sua forma antiga.",
+        "choices": [
+          {
+            "label": "🔥 Recuperar um fragmento de memória de guerra da encarnação caída",
+            "nextNode": "div_pro_4_15",
+            "effects": {
+              "arcanismo": 6,
+              "vontade": 2
+            },
+            "feAdd": 12,
+            "log": "Técnicas divinas de séculos atrás voltaram à ponta dos seus dedos."
+          },
+          {
+            "label": "⚔️ Reunir sobreviventes e cultistas que ainda lembram a antiga Roma",
+            "nextNode": "div_pro_4_16",
+            "effects": {
+              "amizade": 4,
+              "arcanismo": 4
+            },
+            "feAdd": 14,
+            "log": "A chama de Roma voltou a queimar em silêncio sob seu comando."
+          }
+        ]
+      }
+    },
+    "cycle4": {
+      "div_pro_4_01": {
+        "id": "div_pro_4_01",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — PROFETA DA NOVA AURORA",
+        "text": "Sua Igreja da Aurora ilumina {LOCAL}, e sua Fé pulsa em sintonia com milhares de corações.",
+        "finishPrologue": true,
+        "backgroundTitle": "Profeta da Nova Aurora",
+        "setFlags": [
+          "div_end_aurora"
+        ],
+        "effects": {
+          "amizade": 5,
+          "vontade": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Profeta da Nova Aurora."
+      },
+      "div_pro_4_02": {
+        "id": "div_pro_4_02",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — COMANDANTE DA CRUZADA",
+        "text": "Seus paladinos aguardam apenas uma palavra sua para marchar no Lobby.",
+        "finishPrologue": true,
+        "backgroundTitle": "Comandante da Cruzada",
+        "setFlags": [
+          "div_end_cruzada"
+        ],
+        "effects": {
+          "vontade": 4,
+          "arcanismo": 4
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Comandante da Cruzada."
+      },
+      "div_pro_4_03": {
+        "id": "div_pro_4_03",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — OLHO DA INQUISIÇÃO",
+        "text": "Sua igreja domina cada esquina de {LOCAL} com disciplina férrea.",
+        "finishPrologue": true,
+        "backgroundTitle": "Olho da Inquisição",
+        "setFlags": [
+          "div_end_inquisicao"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "experiencia": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Olho da Inquisição."
+      },
+      "div_pro_4_04": {
+        "id": "div_pro_4_04",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — ÍDOLO DO ALTAR DE SANGUE",
+        "text": "O medo e a devoção fundiram-se em poder puro ao redor do seu nome.",
+        "finishPrologue": true,
+        "backgroundTitle": "Ídolo do Altar de Sangue",
+        "setFlags": [
+          "div_end_altar"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "atletismo": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Ídolo do Altar de Sangue."
+      },
+      "div_pro_4_05": {
+        "id": "div_pro_4_05",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — PATRONO DAS ALTAS CASTAS",
+        "text": "Nobres e líderes de {LOCAL} se curvam à sua mediação divina.",
+        "finishPrologue": true,
+        "backgroundTitle": "Patrono das Altas Castas",
+        "setFlags": [
+          "div_end_patrono"
+        ],
+        "effects": {
+          "amizade": 5,
+          "experiencia": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Patrono das Altas Castas."
+      },
+      "div_pro_4_06": {
+        "id": "div_pro_4_06",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — ARQUIVISTA CELESTE",
+        "text": "Os segredos da corte e de Roma agora servem ao seu destino.",
+        "finishPrologue": true,
+        "backgroundTitle": "Arquivista Celeste",
+        "setFlags": [
+          "div_end_arquivista"
+        ],
+        "effects": {
+          "experiencia": 5,
+          "arcanismo": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Arquivista Celeste."
+      },
+      "div_pro_4_07": {
+        "id": "div_pro_4_07",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — MECENAS DIVINO",
+        "text": "Ouro, contatos e bênçãos correm juntos sob o seu comando.",
+        "finishPrologue": true,
+        "backgroundTitle": "Mecenas Divino",
+        "setFlags": [
+          "div_end_mecenas"
+        ],
+        "effects": {
+          "amizade": 4,
+          "experiencia": 4,
+          "unidades": 14
+        },
+        "feAdd": 8,
+        "log": "Você concluiu o prólogo como Mecenas Divino."
+      },
+      "div_pro_4_08": {
+        "id": "div_pro_4_08",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — ORÁCULO OCULTO",
+        "text": "Você governa os bastidores de {LOCAL} sem jamais precisar sentar no trono.",
+        "finishPrologue": true,
+        "backgroundTitle": "Oráculo Oculto",
+        "setFlags": [
+          "div_end_oraculo"
+        ],
+        "effects": {
+          "vontade": 4,
+          "experiencia": 4
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Oráculo Oculto."
+      },
+      "div_pro_4_09": {
+        "id": "div_pro_4_09",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — REI-PASTOR DA FRONTEIRA",
+        "text": "Sua cidadela livre prospera e envia emissários ao mundo inteiro.",
+        "finishPrologue": true,
+        "backgroundTitle": "Rei-Pastor da Fronteira",
+        "setFlags": [
+          "div_end_rei_pastor"
+        ],
+        "effects": {
+          "amizade": 5,
+          "vontade": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Rei-Pastor da Fronteira."
+      },
+      "div_pro_4_10": {
+        "id": "div_pro_4_10",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — SENHOR DAS CRIATURAS",
+        "text": "Homens e feras selvagens respondem igualmente ao seu chamado divino.",
+        "finishPrologue": true,
+        "backgroundTitle": "Senhor das Criaturas",
+        "setFlags": [
+          "div_end_criaturas"
+        ],
+        "effects": {
+          "arcanismo": 4,
+          "vontade": 4
+        },
+        "feAdd": 12,
+        "log": "Você concluiu o prólogo como Senhor das Criaturas."
+      },
+      "div_pro_4_11": {
+        "id": "div_pro_4_11",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — FUNDADOR DA NOVA ROMA",
+        "text": "O que Sunna derrubou há séculos voltou a se erguer sob sua coroa.",
+        "finishPrologue": true,
+        "backgroundTitle": "Fundador da Nova Roma",
+        "setFlags": [
+          "div_end_nova_roma"
+        ],
+        "effects": {
+          "vontade": 5,
+          "arcanismo": 3
+        },
+        "feAdd": 12,
+        "log": "Você concluiu o prólogo como Fundador da Nova Roma."
+      },
+      "div_pro_4_12": {
+        "id": "div_pro_4_12",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — TIRANO SAGRADO",
+        "text": "Seu império selvagem impõe respeito por todo o continente.",
+        "finishPrologue": true,
+        "backgroundTitle": "Tirano Sagrado",
+        "setFlags": [
+          "div_end_tirano"
+        ],
+        "effects": {
+          "arcanismo": 5,
+          "atletismo": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Tirano Sagrado."
+      },
+      "div_pro_4_13": {
+        "id": "div_pro_4_13",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — GUARDIÃO DOS EFÊMEROS",
+        "text": "Você escolheu carregar a memória de cada mortal que amou ao longo dos séculos.",
+        "finishPrologue": true,
+        "backgroundTitle": "Guardião dos Efêmeros",
+        "setFlags": [
+          "div_end_efemeros"
+        ],
+        "effects": {
+          "amizade": 5,
+          "vontade": 3
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Guardião dos Efêmeros."
+      },
+      "div_pro_4_14": {
+        "id": "div_pro_4_14",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — PEREGRINO IMORTAL",
+        "text": "Você caminha pelo tempo como testemunha silenciosa da Dimensão X.",
+        "finishPrologue": true,
+        "backgroundTitle": "Peregrino Imortal",
+        "setFlags": [
+          "div_end_peregrino"
+        ],
+        "effects": {
+          "vontade": 5,
+          "experiencia": 3
+        },
+        "feAdd": 8,
+        "log": "Você concluiu o prólogo como Peregrino Imortal."
+      },
+      "div_pro_4_15": {
+        "id": "div_pro_4_15",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — ECO DA ROMA CAÍDA",
+        "text": "Sua memória antiga despertou por completo — e Sunna ainda tem uma dívida com você.",
+        "finishPrologue": true,
+        "backgroundTitle": "Eco da Roma Caída",
+        "setFlags": [
+          "div_end_roma_caida"
+        ],
+        "effects": {
+          "arcanismo": 6,
+          "vontade": 2
+        },
+        "feAdd": 10,
+        "log": "Você concluiu o prólogo como Eco da Roma Caída."
+      },
+      "div_pro_4_16": {
+        "id": "div_pro_4_16",
+        "title": "PRÓLOGO DIVINDADE • 10/10 — VINGADOR CONTRA SUNNA",
+        "text": "Os últimos fiéis de Roma marcham novamente sob sua centelha renascida.",
+        "finishPrologue": true,
+        "backgroundTitle": "Vingador Contra Sunna",
+        "setFlags": [
+          "div_end_vingador_sunna"
+        ],
+        "effects": {
+          "amizade": 4,
+          "arcanismo": 4
+        },
+        "feAdd": 12,
+        "log": "Você concluiu o prólogo como Vingador Contra Sunna."
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "ev_div_memoria_sunna",
+      "category": "origin",
+      "title": "Fragmento da Tomada de Roma",
+      "npcName": "Eco da Encarnação Anterior",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Ao tocar uma coluna antiga em {LOCAL}, você revive o instante exato em que Sunna rompeu os portões de Roma há séculos.",
+      "choices": [
+        {
+          "label": "✨ Absorver o eco de combate da sua vida passada (+Arc • +Von • +10 Fé)",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 5
+          },
+          "feAdd": 10,
+          "log": "A memória de Roma fortaleceu sua centelha divina."
+        },
+        {
+          "label": "🕊️ Perdoar o passado e transformar a visão em sermão (+Ami • +12 Fé)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 4
+          },
+          "feAdd": 12,
+          "log": "Seus ouvintes choraram ao ouvir a história da queda de Roma."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_peregrinacao",
+      "category": "origin",
+      "title": "Peregrinação até seu Altar",
+      "npcName": "Sumo Sacerdote",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 11,
+        "cycleMax": 23
+      },
+      "text": "Centenas de devotos chegam a {LOCAL} trazendo oferendas e pedidos de bênção.",
+      "choices": [
+        {
+          "label": "🙏 Abençoar a multidão pessoalmente (+Ami • +14 Fé)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 3
+          },
+          "feAdd": 14,
+          "log": "A fé dos peregrinos multiplicou sua reputação na região."
+        },
+        {
+          "label": "🪙 Aceitar as oferendas para financiar sua rede de contatos (+24 Uni • +8 Fé)",
+          "effects": {
+            "unidades": 24,
+            "amizade": 4
+          },
+          "feAdd": 8,
+          "log": "As oferendas encheram o cofre do seu clero."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_impostor",
+      "category": "origin",
+      "title": "Falso Profeta",
+      "npcName": "Charlatão",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Um charlatão em {LOCAL} está vendendo relíquias falsas usando o nome da sua divindade.",
+      "choices": [
+        {
+          "label": "⚡ Desmascará-lo com um lampejo real diante da praça (+Von • +12 Fé)",
+          "effects": {
+            "vontade": 6,
+            "arcanismo": 4
+          },
+          "feAdd": 12,
+          "log": "A multidão viu a diferença entre farsa e poder divino."
+        },
+        {
+          "label": "🎭 Recrutá-lo como propagandista sob vigilância (+Ami • +18 Uni • +6 Fé)",
+          "effects": {
+            "amizade": 5,
+            "unidades": 18
+          },
+          "feAdd": 6,
+          "log": "A lábia dele passou a trabalhar a favor do seu culto."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_altas_castas",
+      "category": "origin",
+      "title": "Banquete das Altas Castas",
+      "npcName": "Arquiduque Local",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "A elite de {LOCAL} convida você para um banquete fechado onde alianças políticas são decididas.",
+      "choices": [
+        {
+          "label": "🏛️ Selar pacto de proteção mútua (+Ami • +Exp • +10 Fé)",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 4
+          },
+          "feAdd": 10,
+          "log": "Você saiu do banquete com contatos nos cargos mais altos."
+        },
+        {
+          "label": "💰 Cobrar dízimo de patronato em troca de bênçãos (+26 Uni • +6 Fé)",
+          "effects": {
+            "unidades": 26,
+            "experiencia": 3
+          },
+          "feAdd": 6,
+          "log": "As casas nobres pagaram caro pela sua presença."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_funeral_mortal",
+      "category": "origin",
+      "title": "O Funeral de um Amigo Mortal",
+      "npcName": "Velho Companheiro",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um mortal que o acolheu anos atrás em {LOCAL} parte de velhice, enquanto seu rosto divino permanece intacto.",
+      "choices": [
+        {
+          "label": "🕯️ Conduzir a cerimônia e honrar sua memória (+Von • +Ami • +10 Fé)",
+          "effects": {
+            "vontade": 6,
+            "amizade": 5
+          },
+          "feAdd": 10,
+          "log": "A cidade inteira se comoveu com a humildade de um imortal."
+        },
+        {
+          "label": "🌌 Isolar-se em meditação sobre a eternidade (+Arc • +Von)",
+          "effects": {
+            "arcanismo": 5,
+            "vontade": 6
+          },
+          "feAdd": 6,
+          "log": "O silêncio afiou sua mente para os séculos à frente."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_cisma_clero",
+      "category": "origin",
+      "title": "Cisma no Clero",
+      "npcName": "Sacerdote Dissidente",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Duas alas dos seus seguidores em {LOCAL} brigam sobre como interpretar suas palavras.",
+      "choices": [
+        {
+          "label": "⚖️ Unificar o dogma com sabedoria e firmeza (+Von • +Ami • +12 Fé)",
+          "effects": {
+            "vontade": 5,
+            "amizade": 5
+          },
+          "feAdd": 12,
+          "log": "O cisma terminou e seu clero saiu ainda mais unido."
+        },
+        {
+          "label": "🔥 Expulsar os dissidentes e premiar os mais fervorosos (+Arc • +10 Fé)",
+          "effects": {
+            "arcanismo": 6,
+            "vontade": 4
+          },
+          "feAdd": 10,
+          "log": "Sua igreja tornou-se menor, porém absolutamente leal."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_fera_reverente",
+      "category": "origin",
+      "title": "Criatura diante da Aura Divina",
+      "npcName": "Besta da Fronteira",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Uma criatura selvagem nos arredores de {LOCAL} se ajoelha ao sentir sua presença divina.",
+      "choices": [
+        {
+          "label": "✨ Marcar a criatura com seu selo de domínio (+Arc • +Von • +10 Fé)",
+          "effects": {
+            "arcanismo": 5,
+            "vontade": 5
+          },
+          "feAdd": 10,
+          "setFlags": [
+            "div_afinidade_bestas"
+          ],
+          "log": "Você aprimorou seu dom de subjugar criaturas menores."
+        },
+        {
+          "label": "🕊️ Libertá-la com uma bênção de cura (+Ami • +8 Fé)",
+          "effects": {
+            "amizade": 6,
+            "saude": 6
+          },
+          "feAdd": 8,
+          "log": "A criatura partiu em paz, espalhando sua aura pela mata."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_emissario_cpjaur",
+      "category": "origin",
+      "title": "Emissário Diplomático da CPJAUR",
+      "npcName": "Diplomata da CPJAUR",
+      "weight": 13,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "A CPJAUR reconhece sua influência crescente em {LOCAL} e envia um emissário para negociar neutralidade.",
+      "choices": [
+        {
+          "label": "🤝 Negociar reconhecimento oficial do seu clero (+Ami • +Exp • +10 Fé)",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 4
+          },
+          "feAdd": 10,
+          "log": "Seus templos ganharam livre passagem em áreas monitoradas."
+        },
+        {
+          "label": "👁️ Lembrá-lo de que impérios caem, mas deuses permanecem (+Von • +Arc • +8 Fé)",
+          "effects": {
+            "vontade": 6,
+            "arcanismo": 4
+          },
+          "feAdd": 8,
+          "log": "O emissário recuou respeitando sua autoridade."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_santuario_esquecido",
+      "category": "origin",
+      "title": "Santuário Esquecido de Roma",
+      "npcName": "Guardião de Ruínas",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Sob as fundações de {LOCAL}, arqueólogos encontram uma estátua desgastada com o rosto da sua antiga encarnação romana.",
+      "choices": [
+        {
+          "label": "✨ Reativar o altar antigo (+Arc alto • +12 Fé)",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 3
+          },
+          "feAdd": 12,
+          "log": "O altar reacendeu em luz dourada, restaurando parte da sua força antiga."
+        },
+        {
+          "label": "📖 Abrir o santuário como monumento histórico (+Ami • +Exp • +10 Fé)",
+          "effects": {
+            "amizade": 5,
+            "experiencia": 5
+          },
+          "feAdd": 10,
+          "log": "O achado atraiu estudiosos e novos devotos."
+        }
+      ]
+    },
+    {
+      "id": "ev_div_oracao_noite",
+      "category": "origin",
+      "title": "Coro de Orações",
+      "npcName": "Vozes dos Fiéis",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "originId": "divindade",
+        "cycleMin": 14,
+        "cycleMax": 24
+      },
+      "text": "À meia-noite em {LOCAL}, o murmúrio simultâneo de dezenas de orações alcança sua mente.",
+      "choices": [
+        {
+          "label": "✨ Responder em sonho a todos os devotos (+15 Fé • +Ami)",
+          "effects": {
+            "amizade": 5,
+            "vontade": 4
+          },
+          "feAdd": 15,
+          "log": "Na manhã seguinte, sua fé se multiplicou pela cidade."
+        },
+        {
+          "label": "⚡ Converter a energia das preces em reserva arcana (+Arc • +Saúde • +8 Fé)",
+          "effects": {
+            "arcanismo": 6,
+            "saude": 8
+          },
+          "feAdd": 8,
+          "log": "Seu corpo divino brilhou renovado ao amanhecer."
+        }
+      ]
+    }
+  ]
+}
