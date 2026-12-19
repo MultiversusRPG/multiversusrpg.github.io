@@ -1,7 +1,17 @@
 {
-  "version": "v3.5.0 — Kurushimu (Expansão dos Continentes 2/8)",
+  "version": "v3.6.0 — Cidade do Progresso (Expansão dos Continentes 3/8)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.6.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 3/8 — Cidade do Progresso (Distrito U: O Ninho vs Rua de Trás)",
+      "changes": [
+        "[continent-cidade-progresso.json / patches/continent-cidade-progresso.js] 2 Polos navegáveis na HUD (O Ninho da Universe Corp vs Rua de Trás), Guerra de Controle do Distrito U e carreira de Fixer (Grau 9 até Fixer Cor).",
+        "[Quartel Rosa & Oficina] Contratos diretos com a Black Pink (Fixer Grau 1), Oficina de Implantes (+6 PG/+18 HP permanentes) e Operação Distrito U com 3 chefes PvE (Esquadrão Crono, Black Pink e Sr. Kang).",
+        "[Conteúdo] Quest ramificada em 3 etapas (Distrito U: A Fissura do Sr. Kang) sobre a Fissura Artificial para o Universo Nexus + 8 eventos regionais e 9 focos reescritos."
+      ]
+    },
     {
       "id": "v3.5.0",
       "date": "18/12/2026",

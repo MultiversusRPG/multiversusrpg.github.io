@@ -1,0 +1,634 @@
+{
+  "meta": {
+    "id": "continent_cidade_progresso_v1",
+    "continentId": "cidade_progresso",
+    "name": "Cidade do Progresso — Distrito U: O Ninho vs Rua de Trás",
+    "version": "1.0.0",
+    "description": "Modo de jogo estilo Fixers & Corporações: 2 Polos (O Ninho da Universe Corp vs Rua de Trás), Guerra de Controle do Distrito U, Grau de Fixer (Grau 9 a Cor), Quartel Rosa da Black Pink, Oficina de Implantes e Quest contra o Sr. Kang e a Fissura Artificial."
+  },
+  "poles": {
+    "ninho": {
+      "id": "ninho",
+      "icon": "🏙️",
+      "name": "O Ninho (Distrito U)",
+      "subtitle": "Universe Corp • Sr. Kang",
+      "perk": "Desconto na Oficina de Implantes, +Exp corporativa e avanço da Fissura Artificial"
+    },
+    "rua_de_tras": {
+      "id": "rua_de_tras",
+      "icon": "🕶️",
+      "name": "Rua de Trás",
+      "subtitle": "Backstreets • Quartel Rosa",
+      "perk": "+Reputação de Fixer, contratos pesados com a Black Pink e guerra contra o Ninho"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🏙️",
+      "label": "Circular U",
+      "short": "Rep • Equilíbrio",
+      "desc": "Circula entre as fronteiras do Ninho e da Rua de Trás observando a guerra.",
+      "gain": "+Stats equilibrados • +8 Rep Fixer"
+    },
+    "treino_magico": {
+      "icon": "🌀",
+      "label": "Pesq. Nexus",
+      "short": "Arc • Dados Fissura",
+      "desc": "Estuda os vazamentos da Fissura Artificial da Universe Corp.",
+      "gain": "+Arc extra (+Mago) • +10 Rep"
+    },
+    "treino_fisico": {
+      "icon": "⚔️",
+      "label": "Bate-Bate",
+      "short": "Atl • Guerra Ruas",
+      "desc": "Combate sindicatos rivais ou drones de contenção na fronteira.",
+      "gain": "+Atl extra • +12 Rep Fixer"
+    },
+    "experiencia": {
+      "icon": "🕵️",
+      "label": "Espionagem",
+      "short": "Exp • Dossiê Kang",
+      "desc": "Hackeia terminais do Distrito U e rastreia os planos do Sr. Kang.",
+      "gain": "+Exp extra • +10 Rep"
+    },
+    "social": {
+      "icon": "🌸",
+      "label": "Quartel Rosa",
+      "short": "Ami • Black Pink",
+      "desc": "Constrói aliança com a Black Pink na Rua de Trás ou executivos no Ninho.",
+      "gain": "+Ami extra • +10 Rep • move Guerra"
+    },
+    "trabalho": {
+      "icon": "💼",
+      "label": "Contrato Fixer",
+      "short": "Uni (escala c/ Grau)",
+      "desc": "Cumpre contratos de Fixer ou auditorias pagas conforme seu Grau.",
+      "gain": "+Uni alta escalando por Grau (+Humano)"
+    },
+    "procurar_mestre": {
+      "icon": "🥋",
+      "label": "Escritório",
+      "short": "Skills & Técnicas",
+      "desc": "Treina com Fixers veteranos de Grau Alto e especialistas do Distrito U.",
+      "gain": "Busca de Mestre (pool completo) • +6 Rep"
+    },
+    "procurar_itens": {
+      "icon": "🧬",
+      "label": "Oficina Tech",
+      "short": "Implantes & Itens",
+      "desc": "Garimpa equipamentos de ponta nas oficinas do Ninho e mercado negro.",
+      "gain": "Busca de Itens (pool completo) • +8 Uni"
+    },
+    "descansar": {
+      "icon": "☕",
+      "label": "Safehouse",
+      "short": "+Saúde • Baixa Risco",
+      "desc": "Esconde-se em um abrigo seguro longe das varreduras de drones.",
+      "gain": "+10 Saúde extra • reduz exposição"
+    }
+  },
+  "bosses": {
+    "guarda_temporal": {
+      "id": "guarda_temporal",
+      "name": "Esquadrão Crono da Universe Corp",
+      "icon": "🤖",
+      "hp": 210,
+      "pg": 62,
+      "def": 11,
+      "xp": 140,
+      "uni": 55,
+      "skills": [
+        {
+          "name": "Bloqueio Temporal",
+          "mult": 1.35,
+          "aoe": false,
+          "log": "Os drones do Distrito U travam sua posição com pulso cronológico!"
+        }
+      ],
+      "reward": {
+        "pg": 5,
+        "hp": 16,
+        "rep": 30,
+        "warShift": -20,
+        "flag": "cp_boss_guarda"
+      }
+    },
+    "black_pink": {
+      "id": "black_pink",
+      "name": "Black Pink, Fixer Grau 1 (Quartel Rosa)",
+      "icon": "🌸",
+      "hp": 295,
+      "pg": 78,
+      "def": 14,
+      "xp": 210,
+      "uni": 80,
+      "skills": [
+        {
+          "name": "Corte Neon Rosa",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "Black Pink risca o beco com um clarão rosa em velocidade absurda!"
+        },
+        {
+          "name": "Execução de Grau 1",
+          "mult": 1.54,
+          "aoe": false,
+          "log": "A mercenária do Quartel Rosa pressiona cada brecha da sua guarda!"
+        }
+      ],
+      "reward": {
+        "pg": 8,
+        "hp": 24,
+        "rep": 45,
+        "warShift": -15,
+        "flag": "cp_boss_black_pink"
+      }
+    },
+    "sr_kang": {
+      "id": "sr_kang",
+      "name": "Sr. Kang, Diretor do Distrito U (Fissura Nexus)",
+      "icon": "⏳",
+      "hp": 410,
+      "pg": 94,
+      "def": 17,
+      "xp": 320,
+      "uni": 130,
+      "skills": [
+        {
+          "name": "Pulso da Fissura Artificial",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "Sr. Kang abre uma microfenda do Universo Nexus sobre você!"
+        },
+        {
+          "name": "Colapso de Variantes",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Múltiplas projeções temporais do Sr. Kang atacam em sincronia!"
+        }
+      ],
+      "reward": {
+        "pg": 12,
+        "hp": 38,
+        "rep": 70,
+        "warShift": -35,
+        "flag": "cp_boss_sr_kang"
+      }
+    }
+  },
+  "continentQuest": {
+    "id": "q_cont_progresso",
+    "title": "Distrito U: A Fissura do Sr. Kang",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_cp_s1",
+        "npcName": "🏙️ Quest Distrito U (1/3) • O Contrato Rosa",
+        "text": "Na fronteira entre o Ninho reluzente da Universe Corp e os becos da Rua de Trás, duas propostas chegam à sua mesa: a Fixer Grau 1 Black Pink convoca você no Quartel Rosa para sabotar o projeto secreto do Sr. Kang, enquanto um drone corporativo oferece passe livre para trabalhar dentro do Ninho.",
+        "choices": [
+          {
+            "label": "🌸 Aceitar o contrato da Black Pink no Quartel Rosa (Rua de Trás • Reputação de Fixer)",
+            "effects": {
+              "experiencia": 5,
+              "amizade": 5
+            },
+            "cpMod": {
+              "nextStage": 2,
+              "rep": 22,
+              "warShift": -18,
+              "pole": "rua_de_tras",
+              "routeFlag": "cp_q_lado_backstreets"
+            },
+            "log": "Black Pink sorriu sob o neon rosa: agora você tem passe livre nos contratos da Rua de Trás."
+          },
+          {
+            "label": "🏙️ Aceitar a credencial da Universe Corp e entrar no Ninho (Unidades e Acesso Corporativo)",
+            "effects": {
+              "unidades": 32,
+              "experiencia": 5
+            },
+            "cpMod": {
+              "nextStage": 2,
+              "rep": 16,
+              "warShift": 20,
+              "pole": "ninho",
+              "routeFlag": "cp_q_lado_ninho"
+            },
+            "log": "As portas de vidro do Distrito U abriram-se para você sob o olhar frio do Sr. Kang."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_cp_s2",
+        "npcName": "🏙️ Quest Distrito U (2/3) • Guerra nas Fronteiras",
+        "text": "Os testes da Fissura Artificial para o Universo Nexus causaram um apagão nos blocos baixos. Fixers da Rua de Trás avançam contra os muros do Ninho enquanto o Esquadrão Crono da Universe Corp dispara para conter o levante.",
+        "choices": [
+          {
+            "label": "🤖 Romper o bloqueio e enfrentar o Esquadrão Crono da Universe Corp (Combate PvE!)",
+            "cpBossFight": "guarda_temporal",
+            "cpMod": {
+              "nextStage": 3
+            },
+            "log": "Você liderou o avanço contra a linha blindada da Universe Corp!"
+          },
+          {
+            "label": "💼 Negociar um corredor de evacuação cobrando caro dos dois lados (Unidades e Experiência)",
+            "effects": {
+              "unidades": 42,
+              "experiencia": 6
+            },
+            "cpMod": {
+              "nextStage": 3,
+              "rep": 20,
+              "routeFlag": "cp_q_neutro_lucro"
+            },
+            "log": "Enquanto o Ninho e a Rua de Trás sangravam, você saiu com dados e lucro pesado."
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_cp_s3",
+        "npcName": "🏙️ Quest Distrito U (3/3) • O Portal do Universo Nexus",
+        "text": "No topo da Torre U, o Sr. Kang ativa o reator da Fissura Artificial — o céu sobre a Cidade do Progresso começa a rachar em luz azul do Universo Nexus. Black Pink aguarda seu sinal nos telhados.",
+        "choices": [
+          {
+            "label": "⏳ Invadir a sala do reator e enfrentar o Sr. Kang (Boss PvE Lendário!)",
+            "cpBossFight": "sr_kang",
+            "cpMod": {
+              "finishQuest": true,
+              "endingFlag": "cp_end_queda_kang",
+              "endingLabel": "Libertador da Rua de Trás",
+              "mood": "tenso"
+            },
+            "log": "Você encarou o Sr. Kang diante da Fissura Artificial em colapso!"
+          },
+          {
+            "label": "🏙️ Aliar-se ao Sr. Kang para estabilizar a Fissura Artificial em troca de poder corporativo",
+            "effects": {
+              "unidades": 75,
+              "arcanismo": 8,
+              "experiencia": 8
+            },
+            "cpMod": {
+              "finishQuest": true,
+              "rep": 40,
+              "warShift": 45,
+              "endingFlag": "cp_end_socio_kang",
+              "endingLabel": "Arquiteto do Distrito U",
+              "mood": "vigilancia"
+            },
+            "log": "O Sr. Kang selou o pacto — a Universe Corp financiou sua entrada triunfal no Lobby."
+          },
+          {
+            "label": "🌸 Desviar o núcleo da Fissura para o Quartel Rosa junto com a Black Pink",
+            "effects": {
+              "experiencia": 10,
+              "amizade": 8,
+              "unidades": 45
+            },
+            "cpMod": {
+              "finishQuest": true,
+              "rep": 50,
+              "warShift": -40,
+              "endingFlag": "cp_end_cor_rosa",
+              "endingLabel": "Lenda do Quartel Rosa",
+              "mood": "estavel"
+            },
+            "log": "Você e Black Pink tomaram o controle energético do Distrito U para a Rua de Trás!"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_cp_bp_contrato",
+      "category": "regional",
+      "title": "🌸 [Rua de Trás] Chamado no Quartel Rosa",
+      "npcName": "Black Pink (Grau 1)",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Sob os letreiros neon do Quartel Rosa, Black Pink gira sua lâmina e joga um contrato de alto risco sobre a mesa: um comboio de dados da Universe Corp cruza a Rua de Trás à meia-noite.",
+      "choices": [
+        {
+          "label": "🌸 Aceitar o serviço da Black Pink e interceptar o comboio",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 30
+          },
+          "cpMod": {
+            "rep": 22,
+            "warShift": -12
+          },
+          "log": "Serviço limpo — Black Pink anotou seu nome entre os Fixers confiáveis."
+        },
+        {
+          "label": "🕵️ Vender a rota da emboscada anonimamente para o Ninho",
+          "effects": {
+            "unidades": 36,
+            "experiencia": 5
+          },
+          "cpMod": {
+            "rep": 10,
+            "warShift": 15
+          },
+          "log": "Traição lucrativa, mas os olhos do Quartel Rosa agora vigiam você."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_sindicato_beco",
+      "category": "regional",
+      "title": "🕶️ [Rua de Trás] Guerra de Sindicatos",
+      "npcName": "Fixer Independente",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Dois sindicatos da Rua de Trás trocam tiros por um lote de baterias Nexus contrabandeadas do Distrito U.",
+      "choices": [
+        {
+          "label": "⚔️ Tomar o lote à força e impor respeito nas ruas",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 28,
+            "saude": -5
+          },
+          "cpMod": {
+            "rep": 20,
+            "warShift": -10
+          },
+          "log": "Os dois sindicatos recuaram diante da sua fama crescente."
+        },
+        {
+          "label": "🤝 Mediar a divisão e cobrar taxa de Fixer",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 5,
+            "unidades": 20
+          },
+          "cpMod": {
+            "rep": 16
+          },
+          "log": "Você lucrou sem gastar uma bala."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_noite_varredura",
+      "category": "regional",
+      "title": "🕶️ [Rua de Trás] A Hora da Varredura",
+      "npcName": "Sirene dos Becoss",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "As sirenes tocam na Rua de Trás: drones de limpeza do Ninho descem para varrer quem ficar fora dos abrigos.",
+      "choices": [
+        {
+          "label": "🤖 Destruir um drone isolado e roubar seu núcleo de dados",
+          "effects": {
+            "atletismo": 6,
+            "experiencia": 6,
+            "saude": -6
+          },
+          "cpMod": {
+            "rep": 20,
+            "warShift": -12
+          },
+          "log": "O núcleo rendeu dados preciosos sobre a Universe Corp."
+        },
+        {
+          "label": "☕ Abrigar civis e Fixers na sua safehouse",
+          "effects": {
+            "amizade": 7,
+            "vontade": 5
+          },
+          "cpMod": {
+            "rep": 14,
+            "warShift": -8
+          },
+          "log": "Sua reputação na Rua de Trás disparou."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_oficina_clandestina",
+      "category": "regional",
+      "title": "🧬 [Rua de Trás] Oficina de Implantes Sem Registro",
+      "npcName": "Cirurgião de Beco",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um ex-engenheiro da Universe Corp oferece calibragem experimental de reflexos fora dos registros do Ninho.",
+      "choices": [
+        {
+          "label": "🧬 Instalar o módulo experimental (Custa Unidades)",
+          "effects": {
+            "unidades": -18,
+            "atletismo": 7,
+            "arcanismo": 5
+          },
+          "cpMod": {
+            "rep": 12
+          },
+          "log": "Seus reflexos saltaram de patamar na hora."
+        },
+        {
+          "label": "💼 Contratar o engenheiro para prestar serviço ao seu grupo",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 5
+          },
+          "cpMod": {
+            "rep": 16
+          },
+          "log": "Você ganhou um aliado técnico valioso."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_kang_auditoria",
+      "category": "regional",
+      "title": "⏳ [O Ninho] Discurso do Sr. Kang no Distrito U",
+      "npcName": "Sr. Kang (Universe Corp)",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Em um auditório suspenso sobre o Ninho, o Sr. Kang apresenta projeções holográficas da Fissura Artificial para o Universo Nexus diante de investidores.",
+      "choices": [
+        {
+          "label": "🏙️ Aproximar-se da diretoria e oferecer seus serviços",
+          "effects": {
+            "unidades": 34,
+            "experiencia": 5
+          },
+          "cpMod": {
+            "rep": 14,
+            "warShift": 18
+          },
+          "log": "O Sr. Kang avaliou seu perfil com interesse frio."
+        },
+        {
+          "label": "🕵️ Copiar os esquemas do projetor sem ser notado",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 4
+          },
+          "cpMod": {
+            "rep": 20,
+            "warShift": -10
+          },
+          "log": "Você saiu com plantas confidenciais do reator da Fissura."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_vazamento_fissura",
+      "category": "regional",
+      "title": "🌀 [O Ninho] Vazamento no Laboratório 7",
+      "npcName": "Alerta Universe Corp",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um teste da Fissura Artificial sai do controle no subsolo do Distrito U, espalhando estática azul pelos corredores corporativos.",
+      "choices": [
+        {
+          "label": "🌀 Absorver a descarga controlada do Universo Nexus",
+          "effects": {
+            "arcanismo": 8,
+            "vontade": 5,
+            "saude": -6
+          },
+          "cpMod": {
+            "rep": 16
+          },
+          "log": "A energia bruta da fenda expandiu seus limites."
+        },
+        {
+          "label": "💼 Ajudar a conter o vazamento cobrando bônus de emergência",
+          "effects": {
+            "unidades": 38,
+            "experiencia": 4
+          },
+          "cpMod": {
+            "warShift": 14
+          },
+          "log": "A Universe Corp pagou em dobro pelo silêncio."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_torre_vigilancia",
+      "category": "regional",
+      "title": "🏙️ [O Ninho] Alfândega Biométrica",
+      "npcName": "Segurança do Distrito U",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Os portões entre a Rua de Trás e o Ninho estão sob varredura biométrica rigorosa.",
+      "choices": [
+        {
+          "label": "🪪 Apresentar credencial limpa e negociar passagem VIP",
+          "effects": {
+            "amizade": 5,
+            "experiencia": 6
+          },
+          "cpMod": {
+            "warShift": 10
+          },
+          "log": "Você atravessou o Ninho como cidadão de elite."
+        },
+        {
+          "label": "🕶️ Infiltrar-se pelos dutos de carga usados pelos Fixers",
+          "effects": {
+            "atletismo": 5,
+            "experiencia": 6
+          },
+          "cpMod": {
+            "rep": 16,
+            "warShift": -10
+          },
+          "log": "Você mapeou uma rota clandestina direto para dentro do Ninho."
+        }
+      ]
+    },
+    {
+      "id": "ev_cp_leilao_distrito_u",
+      "category": "regional",
+      "title": "💎 [O Ninho] Leilão de Protótipos do Distrito U",
+      "npcName": "Corretor Corporativo",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "cidade_progresso",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Peças descartadas dos projetos temporais do Sr. Kang vão a leilão fechado para executivos e Fixers de Grau Alto.",
+      "choices": [
+        {
+          "label": "💰 Arrematar um estabilizador de bolso (Custa Unidades)",
+          "effects": {
+            "unidades": -22,
+            "vontade": 7,
+            "arcanismo": 6
+          },
+          "cpMod": {
+            "rep": 15
+          },
+          "log": "O protótipo respondeu perfeitamente à sua energia."
+        },
+        {
+          "label": "💼 Atuar como segurança privada do leilão",
+          "effects": {
+            "unidades": 35,
+            "atletismo": 4
+          },
+          "cpMod": {
+            "rep": 14,
+            "warShift": 8
+          },
+          "log": "Contrato fácil e pagamento gordo."
+        }
+      ]
+    }
+  ]
+}
