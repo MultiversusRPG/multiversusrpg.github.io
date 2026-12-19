@@ -1,7 +1,17 @@
 {
-  "version": "v3.4.0 — Continente Negro (Expansão dos Continentes 1/8)",
+  "version": "v3.4.1 — Continente Negro Polish + Gacha & Pity de Arsenal",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.4.1",
+      "date": "18/12/2026",
+      "title": "Continente Negro Polish (Zero Flicker + Escalada de Predadores) & Gacha/Pity Unificado de Habilidades",
+      "changes": [
+        "[Continente Negro] Zero flicker ao pausar/despausar via swap direto de FOCUS_DEFS com os 9 focos reais mapeados + Forja de Campo clicável com feedback imediato.",
+        "[Pressão & Escalada] Ganho de Pressão desacelerado (~40% menor), limiar 85+, cooldown de 4 ciclos, redução de -50 Pressão garantida na vitória PvE e Predadores escalando em 4 Tiers conforme a run avança.",
+        "[patches/arsenal-gacha-pity.js] Catálogo unificado (rules + arsenal-final + arsenal-pack-d + expansion-pack) no Procurar Mestre/Itens com Gacha embaralhado + Pity progressivo (garante escolha de Passiva, Ativa ou Item a cada 2–5 ciclos sem ganho)."
+      ]
+    },
     {
       "id": "v3.4.0",
       "date": "18/12/2026",

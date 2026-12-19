@@ -3,79 +3,72 @@
     "id": "continent_continente_negro_v1",
     "continentId": "continente_negro",
     "name": "Continente Negro — A Lei da Selva & Caçada Suprema",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Modo de jogo hostil de expedição e caça: Pressão da Selva (0–100), Economia de Fronteira (+40% custos / +45% ganho bruto), Troféus de Caça com Forja de Campo, Focos reescritos, Quest ramificada de 3 etapas e 8 eventos regionais."
   },
   "focusOverrides": {
-    "treino_fisico": {
-      "icon": "🩸",
-      "label": "Caçada Bruta",
-      "short": "+Atl/+XP • +Troféu • +18 Pressão",
-      "desc": "Caça direta contra feras territoriais da mata profunda. Alto retorno físico e chance de Troféu de Caça, mas atrai predadores.",
-      "gain": "+Atl extra • +18 XP • 55% Troféu (80% Monstro) • +18 Pressão"
-    },
-    "trabalhar": {
-      "icon": "⛏️",
-      "label": "Extração de Fronteira",
-      "short": "+Uni alto • +Exp • +15 Pressão",
-      "desc": "Coleta de presas, resinas e minérios raros na fronteira proibida. Paga muito mais que trabalho urbano, sob risco de ataque.",
-      "gain": "+14 Uni (+20 Humano) • +2 Exp • +15 Pressão"
+    "equilibrado": {
+      "icon": "🌿",
+      "label": "Sobreviver",
+      "short": "Equilíbrio • Pressão leve",
+      "desc": "Avança devagar pela mata equilibrando vigília, caça leve e estudo do terreno.",
+      "gain": "+Atl/+Exp leve • +6 Pressão"
     },
     "treino_magico": {
       "icon": "🌀",
-      "label": "Canalização nas Ruínas",
-      "short": "+Arc alto • -Saúde • +14 Pressão",
-      "desc": "Absorve mana primordial de obeliscos afundados na selva. Acelera Arcanismo, mas a instabilidade cobra vigor.",
-      "gain": "+4 Arc (+7 Mago) • -2 Saúde • +14 Pressão"
+      "label": "Ruínas Arc.",
+      "short": "Arc alto • Pressão",
+      "desc": "Absorve mana primordial de obeliscos afundados na selva. Acelera Arcanismo sob risco.",
+      "gain": "+Arc extra (+Mago) • +8 Pressão"
     },
-    "explorar": {
-      "icon": "🧭",
-      "label": "Expedição Profunda",
-      "short": "+Exp • +Troféu • +20 Pressão",
-      "desc": "Avança por trilhas não mapeadas atrás de ruínas e rastros do Alfa Primordial. Risco máximo de emboscada.",
-      "gain": "+4 Exp • 45% Troféu • +20 Pressão"
+    "treino_fisico": {
+      "icon": "🩸",
+      "label": "Caçada Bruta",
+      "short": "Atl/XP • Troféu",
+      "desc": "Caça direta contra feras territoriais. Alto retorno físico e chance de Troféu.",
+      "gain": "+Atl extra • 55% Troféu (80% Monstro) • +11 Pressão"
     },
-    "procurar_itens": {
+    "experiencia": {
       "icon": "🧭",
-      "label": "Saque nas Ruínas",
-      "short": "Itens • +Troféu • +16 Pressão",
-      "desc": "Vasculha acampamentos abandonados e ruínas da fronteira em busca de relíquias.",
-      "gain": "Progresso de Item • 35% Troféu • +16 Pressão"
+      "label": "Rastreio",
+      "short": "Exp • Troféu • Trilha",
+      "desc": "Mapeia trilhas perigosas, estuda presas e localiza ruínas na fronteira.",
+      "gain": "+Exp extra • 40% Troféu • +10 Pressão"
+    },
+    "social": {
+      "icon": "🔥",
+      "label": "Clãs Locais",
+      "short": "Ami • Fé (Div)",
+      "desc": "Senta às fogueiras dos clãs da selva para conquistar respeito sem dinheiro.",
+      "gain": "+Ami extra • +6 Fé (Divindade) • +4 Pressão"
+    },
+    "trabalho": {
+      "icon": "⛏️",
+      "label": "Extração",
+      "short": "Uni alto • Espólios",
+      "desc": "Extrai presas, resinas e minérios raros na fronteira proibida.",
+      "gain": "+14 Uni (+20 Humano) • +Exp • +9 Pressão"
     },
     "procurar_mestre": {
       "icon": "🗿",
-      "label": "Trilha dos Veteranos",
-      "short": "Técnicas • +Exp • +14 Pressão",
-      "desc": "Segue pistas de caçadores lendários e sobreviventes isolados na selva.",
-      "gain": "Progresso de Mestre • +2 Exp • +14 Pressão"
+      "label": "Veteranos",
+      "short": "Skills & Técnicas",
+      "desc": "Segue pistas de caçadores lendários e mestres isolados na selva.",
+      "gain": "Busca de Mestre (pool completo) • +8 Pressão"
     },
-    "amizade": {
-      "icon": "🔥",
-      "label": "Acampamento dos Clãs",
-      "short": "+Ami • +Fé (Div) • +6 Pressão",
-      "desc": "Senta ao redor das fogueiras dos clãs locais e caravanas para construir respeito sem usar dinheiro.",
-      "gain": "+3 Ami • +6 Fé (Divindade) • +6 Pressão"
-    },
-    "socializar": {
-      "icon": "🔥",
-      "label": "Acampamento dos Clãs",
-      "short": "+Ami • Contatos • +6 Pressão",
-      "desc": "Troca histórias de caça e inteligência de trilha com exploradores da fronteira.",
-      "gain": "+3 Ami • +6 Fé (Divindade) • +6 Pressão"
+    "procurar_itens": {
+      "icon": "🎒",
+      "label": "Saque Ruínas",
+      "short": "Relíquias & Itens",
+      "desc": "Vasculha acampamentos abandonados e ruínas atrás de relíquias.",
+      "gain": "Busca de Itens (pool completo) • +8 Pressão"
     },
     "descansar": {
       "icon": "🏕️",
-      "label": "Abrigo & Fogueira",
-      "short": "+Saúde • -28 Pressão da Selva",
-      "desc": "Monta acampamento oculto, trata ferimentos e apaga seu cheiro para esfriar a caçada dos predadores.",
-      "gain": "+8 Saúde extra • -28 Pressão da Selva"
-    },
-    "equilibrado": {
-      "icon": "🌿",
-      "label": "Sobrevivência Cautelosa",
-      "short": "+Atl/+Exp • +10 Pressão",
-      "desc": "Avança devagar pela mata equilibrando vigília, caça leve e estudo do terreno.",
-      "gain": "+2 Atl • +2 Exp • +10 Pressão"
+      "label": "Abrigo",
+      "short": "Cura • Baixa Pressão",
+      "desc": "Monta acampamento oculto, trata ferimentos e apaga seu rastro na mata.",
+      "gain": "+8 Saúde extra • -32 Pressão da Selva"
     }
   },
   "continentQuest": {
@@ -89,7 +82,7 @@
         "text": "Na borda do Continente Negro, os destroços de uma expedição blindada da CPJAUR fumegam entre cipós gigantes. As marcas de garra rasgaram aço reforçado — sinal do lendário Alfa Primordial que guarda o Vale dos Ossos.",
         "choices": [
           {
-            "label": "🩸 Seguir os rastros frescos direto para a selva fechada (+5 Atl • +1 Troféu)",
+            "label": "🩸 Seguir os rastros frescos direto para a selva fechada (Atletismo e Troféu de Caça)",
             "effects": {
               "atletismo": 5,
               "experiencia": 3
@@ -103,7 +96,7 @@
             "log": "Você recolheu uma escama ensanguentada e entrou na trilha do Alfa Primordial."
           },
           {
-            "label": "🧭 Vasculhar a caixa-preta da CPJAUR antes de avançar (+6 Exp • +18 Uni)",
+            "label": "🧭 Vasculhar a caixa-preta da CPJAUR antes de avançar (Experiência e Unidades)",
             "effects": {
               "experiencia": 6,
               "unidades": 18
@@ -160,7 +153,7 @@
             "log": "Você deu um passo à frente e chamou a matilha para o confronto!"
           },
           {
-            "label": "🔥 Negociar passagem com o chefe do clã oferecendo respeito e troféus (+5 Ami • +5 Von)",
+            "label": "🔥 Negociar passagem com o chefe do clã oferecendo respeito (Amizade e Vontade)",
             "effects": {
               "amizade": 5,
               "vontade": 5
@@ -181,7 +174,7 @@
         "text": "No centro de uma cratera tomada por raízes luminosas, o Alfa Primordial ergue-se diante de um obelisco antigo. O ar vibra com força bruta e energia Nexus pura. Como você encerra a expedição?",
         "choices": [
           {
-            "label": "🩸 Abater o Alfa e reivindicar o Troféu Supremo (+10 Atl • +2 Troféus • +8 PG Lobby)",
+            "label": "🩸 Abater o Alfa e reivindicar o Troféu Supremo (Atletismo, Troféus e bônus de PG)",
             "effects": {
               "atletismo": 10,
               "vontade": 6,
@@ -199,7 +192,7 @@
             "log": "O rugido final ecoou por quilômetros. Você ergueu a presa do Alfa como senhor da caçada!"
           },
           {
-            "label": "💎 Saquear o obelisco enquanto o Alfa ruge e recuar para a fronteira (+65 Uni • +8 Exp)",
+            "label": "💎 Saquear o obelisco enquanto o Alfa ruge e recuar (Fortuna em Unidades)",
             "effects": {
               "unidades": 65,
               "experiencia": 8
@@ -214,7 +207,7 @@
             "log": "Você arrancou fragmentos raros do obelisco e saiu do continente com uma fortuna brutal."
           },
           {
-            "label": "🌀 Canalizar o obelisco e selar o território (+10 Arc • +8 Von)",
+            "label": "🌀 Canalizar o obelisco e selar o território (Arcanismo e Vontade)",
             "effects": {
               "arcanismo": 10,
               "vontade": 8

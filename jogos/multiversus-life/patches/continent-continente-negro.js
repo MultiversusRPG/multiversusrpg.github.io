@@ -14,12 +14,14 @@
     state.cnState = state.cnState || {
       pressure: 10,
       trophies: 0,
-      questStage: 0, // 0 = não iniciou, 1..3 = em andamento, 4 = concluída
+      ambushTier: 1,
+      questStage: 0,
       questDone: false,
       lastAmbushCycle: 0,
       forgePgBonus: 0,
       forgeHpBonus: 0
     };
+    if (!state.cnState.ambushTier) state.cnState.ambushTier = 1;
     return state.cnState;
   }
 
@@ -58,7 +60,26 @@
     return cs.trophies;
   }
 
-  // 1) Forja de Campo — Consome Troféus de Caça
+  // Zero Flicker: altera Run.FOCUS_DEFS in-place ANTES do app.js renderizar
+  function syncFocusDefs(state) {
+    const Run = window.MVLife?.Run;
+    if (!Run || !Array.isArray(Run.FOCUS_DEFS)) return;
+    if (!Run._BASE_FOCUS_DEFS) {
+      Run._BASE_FOCUS_DEFS = Run.FOCUS_DEFS.map((f) => ({ ...f }));
+    }
+    const useCn = Boolean(state && isCN(state) && PACK?.focusOverrides);
+    Run.FOCUS_DEFS.forEach((f, idx) => {
+      const base = Run._BASE_FOCUS_DEFS[idx];
+      if (!base) return;
+      if (useCn && PACK.focusOverrides[f.id]) {
+        Object.assign(f, base, PACK.focusOverrides[f.id]);
+      } else {
+        Object.assign(f, base);
+      }
+    });
+  }
+
+  // 1) Forja de Campo — Consome Troféus de Caça (atualiza RUN vivo + feedback visual imediato)
   function useFieldForge(state, recipeId) {
     if (!isCN(state)) return { ok: false, msg: "Disponível apenas no Continente Negro." };
     const cs = ensureCnState(state);
@@ -68,9 +89,9 @@
     if (recipeId === "tonico" && cs.trophies >= 1) {
       cs.trophies -= 1;
       state.stats.saude = Math.min(100, (state.stats.saude || 60) + 22);
-      addPressure(state, -25);
-      const msg = "🧪 [Forja de Campo • Tônico da Mata] -1 Troféu → +22 Saúde e -25 Pressão da Selva!";
-      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: msg, chips: ["Continente Negro"] });
+      addPressure(state, -30);
+      const msg = "🧪 Tônico da Mata usado! Saúde restaurada e Pressão da Selva reduzida.";
+      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: `🧪 [Forja de Campo] ${msg}`, chips: ["Continente Negro"] });
       try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
       return { ok: true, msg };
     }
@@ -84,8 +105,8 @@
         state.fighter.hpMax = Number(state.fighter.hpMax || 180) + 18;
         state.fighter.hp = Math.min(state.fighter.hpMax, Number(state.fighter.hp || 180) + 18);
       }
-      const msg = "🦴 [Forja de Campo • Lâmina/Carapaça de Presas] -2 Troféus → +6 PG e +18 HP Máx permanentes!";
-      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: msg, chips: ["Continente Negro"] });
+      const msg = "🦴 Forja de Presas concluída! Ganho permanente de PG e HP Máximo.";
+      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: `🦴 [Forja de Campo] ${msg}`, chips: ["Continente Negro"] });
       try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
       return { ok: true, msg };
     }
@@ -94,8 +115,8 @@
       cs.trophies -= 3;
       state.stats.unidades = (state.stats.unidades || 0) + 55;
       state.stats.experiencia = Math.min(140, (state.stats.experiencia || 0) + 6);
-      const msg = "👑 [Forja de Campo • Troféu de Alfa] -3 Troféus vendidos na fronteira → +55 Unidades e +6 Experiência!";
-      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: msg, chips: ["Continente Negro"] });
+      const msg = "👑 Troféu de Alfa vendido na fronteira! +55 Unidades e +6 Experiência.";
+      state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: `👑 [Forja de Campo] ${msg}`, chips: ["Continente Negro"] });
       try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
       return { ok: true, msg };
     }
@@ -103,64 +124,75 @@
     return { ok: false, msg: "Troféus de Caça insuficientes." };
   }
 
-  // 2) Emboscada do Predador (dispara quando Pressão da Selva >= 80)
+  // 2) Emboscada com Escalada de Predadores por Tier (Tier 1 -> 4+)
   function buildPredatorAmbushEvent(state) {
+    const cs = ensureCnState(state);
+    const tier = Math.max(1, Number(cs.ambushTier || 1));
+    const lvl = Math.max(1, Number(state.lobbyLevel || state.level || 1));
     const ori = String(state?.originId || "humano").toLowerCase();
     const isMon = ori === "monstro";
-    const trophyGain = isMon ? 2 : 1;
-    const enemyHp = 135 + Math.min(60, Number(state.cycle || 12) * 3);
-    const enemyPg = 48 + Math.min(24, Number(state.cycle || 12));
+
+    const tiers = [
+      { name: "Fera Territorial da Mata", icon: "🐺", hpBase: 125, pgBase: 44, def: 7, xp: 85, uni: 26, skill: "Investida Selvagem" },
+      { name: "Predador Alfa da Fronteira", icon: "🦁", hpBase: 175, pgBase: 56, def: 10, xp: 115, uni: 38, skill: "Bote Dilacerante" },
+      { name: "Colosso Blindado da Selva", icon: "🦏", hpBase: 235, pgBase: 68, def: 13, xp: 150, uni: 52, skill: "Esmagamento Sísmico" },
+      { name: "Apex Primordial (Ameaça Máxima)", icon: "🦖", hpBase: 300, pgBase: 82, def: 16, xp: 200, uni: 72, skill: "Rugido Extintor" }
+    ];
+    const spec = tiers[Math.min(tiers.length - 1, tier - 1)];
+    const enemyHp = spec.hpBase + lvl * 18;
+    const enemyPg = spec.pgBase + lvl * 4;
+    const trophyGain = (isMon ? 2 : 1) + (tier >= 3 ? 1 : 0);
 
     const choices = [
       {
-        label: `⚔️ Enfrentar o Predador Territorial (Combate PvE • +${trophyGain} Troféu • -45 Pressão)`,
+        label: `⚔️ Enfrentar ${spec.name} em Combate PvE (Derruba Pressão e rende Troféu de Caça)`,
         questCombat: {
           enemy: {
-            name: "Predador Alfa da Selva",
-            icon: "🦁",
+            name: `${spec.name} (Tier ${tier})`,
+            icon: spec.icon,
             hp: enemyHp,
             pg: enemyPg,
-            def: 8,
-            xp: 85,
-            uni: 28,
-            skills: [{ name: "Bote Dilacerante", mult: 1.35, aoe: false, log: "A fera salta da mata fechada!" }]
+            def: spec.def,
+            xp: spec.xp,
+            uni: spec.uni,
+            skills: [{ name: spec.skill, mult: 1.32 + tier * 0.04, aoe: false, log: `${spec.name} avança com fúria brutal!` }]
           },
           onWin: {
-            effects: { atletismo: 7, experiencia: 5 },
-            cnMod: { pressure: -45, trophies: trophyGain },
-            log: `Você abateu o Predador Alfa e recolheu +${trophyGain} Troféu(s) de Caça!`
+            effects: { atletismo: 5 + tier, experiencia: 4 + tier },
+            cnMod: { pressure: -50, trophies: trophyGain, bumpAmbushTier: true },
+            log: `Você abateu ${spec.name} (Tier ${tier}), derrubou a Pressão da Selva e recolheu Troféu(s) de Caça!`
           }
         },
-        log: "Você encarou o predador de frente no meio da clareira!"
+        log: `Você encarou ${spec.name} de frente na clareira!`
       },
       {
-        label: "🏃 Fugir pela mata fechada (-12 Saúde • -35 Pressão)",
-        effects: { saude: -12, experiencia: 3 },
-        cnMod: { pressure: -35 },
-        log: "Você escapou por pouco entre raízes e barrancos, mas a fera recuou."
+        label: "🏃 Recuar pela mata fechada evitando a luta (Perde Saúde, mas acalma a Pressão)",
+        effects: { saude: -10, experiencia: 3 },
+        cnMod: { pressure: -40 },
+        log: "Você escapou entre raízes e barrancos e despistou o predador."
       }
     ];
 
-    if (isMon) {
+    if (isMon && tier <= 2) {
       choices.unshift({
-        label: "🩸 [Monstro • Rei do Bioma] Rugir e impor domínio territorial (+6 Atl • +1 Troféu • -45 Pressão)",
+        label: "🩸 [Monstro • Rei do Bioma] Rugir e impor domínio territorial sobre a fera",
         effects: { atletismo: 6, vontade: 4 },
-        cnMod: { pressure: -45, trophies: 1 },
-        log: "O predador reconheceu uma criatura superior e recuou deixando sua marca."
+        cnMod: { pressure: -50, trophies: 1, bumpAmbushTier: true },
+        log: "A fera reconheceu uma criatura superior e recuou deixando seu território marcado."
       });
     }
 
     return {
-      id: "ev_cn_ambush_" + (state.cycle || 12),
+      id: `ev_cn_ambush_t${tier}_${state.cycle || 12}`,
       category: "regional",
       _isCnAmbush: true,
-      npcName: "⚠️ CAÇADA DO PREDADOR (Pressão ≥ 80)",
-      renderedText: "A Pressão da Selva atingiu o limite! Os pássaros calaram-se de uma vez — um Predador Alfa rastreou seu cheiro pelo Continente Negro e bloqueia sua trilha!",
+      npcName: `⚠️ CAÇADA NA SELVA • TIER ${tier}`,
+      renderedText: `A Pressão da Selva atingiu o limite! Um ${spec.name} (Tier ${tier}) rastreou seu cheiro pelo Continente Negro e bloqueia sua trilha. Quanto mais forte você fica, mais letais são os predadores atraídos.`,
       choices
     };
   }
 
-  // 3) Construtor da Quest de Continente (3 Etapas Ramificadas lendo WorldRemember)
+  // 3) Quest de Continente (3 Etapas Ramificadas)
   function buildContinentQuestStage(state, stageNum) {
     const q = PACK?.continentQuest;
     if (!q || !Array.isArray(q.stages)) return null;
@@ -173,74 +205,69 @@
 
     const profile = window.MVLife?.WorldRemember?.getMemoryProfile?.(state) || {
       originId: String(state?.originId || "humano").toLowerCase(),
-      hasTag: () => false,
-      finalTitle: ""
+      hasTag: () => false
     };
 
-    // Injeta abordagem ramificada exclusiva conforme origem + memória do jogador
     if (stageNum === 1) {
       if (profile.originId === "monstro") {
         ev.choices.push({
-          label: "🐾 [Monstro] Farejar o território do Alfa sem cair em armadilhas (+6 Atl • +1 Troféu)",
+          label: "🐾 [Monstro] Farejar o território do Alfa sem cair em armadilhas",
           effects: { atletismo: 6, vontade: 3 },
-          cnMod: { nextStage: 2, trophies: 1, pressure: 8, routeFlag: "cn_q_monstro_faro" },
+          cnMod: { nextStage: 2, trophies: 1, pressure: 6, routeFlag: "cn_q_monstro_faro" },
           log: "Seu faro predatório leu toda a movimentação do Vale dos Ossos antes da chegada."
         });
       } else if (profile.originId === "divindade") {
         ev.choices.push({
-          label: "✨ [Divindade] Sentir o eco divino do obelisco no vale (+5 Ami • +5 Von • +10 Fé)",
+          label: "✨ [Divindade] Sentir o eco divino do obelisco enterrado no vale",
           effects: { amizade: 5, vontade: 5 },
           feAdd: 10,
-          cnMod: { nextStage: 2, pressure: 6, routeFlag: "cn_q_divindade_eco" },
+          cnMod: { nextStage: 2, pressure: 5, routeFlag: "cn_q_divindade_eco" },
           log: "Sua centelha antiga reconheceu a assinatura do obelisco enterrado no vale."
         });
       } else if (profile.originId === "mago") {
         ev.choices.push({
-          label: "🌀 [Mago] Rastrear a distorção de mana do obelisco (+6 Arc • +4 Exp)",
+          label: "🌀 [Mago] Rastrear a distorção de mana do obelisco",
           effects: { arcanismo: 6, experiencia: 4 },
-          cnMod: { nextStage: 2, pressure: 10, routeFlag: "cn_q_mago_traco" },
+          cnMod: { nextStage: 2, pressure: 8, routeFlag: "cn_q_mago_traco" },
           log: "Os registros da Ilha dos Magos ajudaram a mapear o núcleo energético da selva."
         });
       } else if (profile.originId === "humano") {
         ev.choices.push({
-          label: "💼 [Humano] Recolher a carga comercial intacta da expedição (+34 Uni • +4 Exp)",
+          label: "💼 [Humano] Recolher a carga comercial intacta da expedição",
           effects: { unidades: 34, experiencia: 4 },
-          cnMod: { nextStage: 2, pressure: 12, routeFlag: "cn_q_humano_carga" },
+          cnMod: { nextStage: 2, pressure: 8, routeFlag: "cn_q_humano_carga" },
           log: "Você recuperou peças raras da expedição antes de avançar para o vale."
         });
       }
     } else if (stageNum === 2) {
       if (profile.hasTag("wr_inimigo_cpjaur")) {
         ev.choices.push({
-          label: "🔥 [Ficha Vermelha] Mostrar seu histórico contra a CPJAUR ao clã (+6 Ami • +1 Troféu)",
+          label: "🔥 [Ficha Vermelha] Mostrar seu histórico contra a CPJAUR ao clã",
           effects: { amizade: 6, vontade: 4 },
           cnMod: { nextStage: 3, trophies: 1, pressure: -15, routeFlag: "cn_q_aliado_rebelde" },
           log: "O clã odeia invasores da CPJAUR — sua fama abriu a ponte e rendeu um troféu de honra!"
         });
       } else if (profile.hasTag("wr_fera_sem_coleira")) {
         ev.choices.push({
-          label: "🩸 [Fera Sem Coleira] Espantar a matilha e o clã num único rugido (+9 Atl • +1 Troféu)",
+          label: "🩸 [Fera Sem Coleira] Espantar a matilha e o clã num único rugido",
           effects: { atletismo: 9 },
-          cnMod: { nextStage: 3, trophies: 1, pressure: 10, routeFlag: "cn_q_terror_vale" },
+          cnMod: { nextStage: 3, trophies: 1, pressure: 8, routeFlag: "cn_q_terror_vale" },
           log: "Nenhuma criatura no Vale dos Ossos ousou ficar no seu caminho."
         });
       }
-    } else if (stageNum === 3) {
-      if (profile.originId === "divindade") {
-        ev.choices.push({
-          label: "✨ [Divindade • Domínio] Subjugar o Alfa sob sua aura divina (+8 Ami/+8 Von/+16 Fé • +1 Troféu)",
-          effects: { amizade: 8, vontade: 8 },
-          feAdd: 16,
-          cnMod: { finishQuest: true, trophies: 1, pressure: -40, endingFlag: "cn_end_deus_selva", endingLabel: "Divindade da Fronteira Proibida", mood: "estavel" },
-          log: "O Alfa Primordial dobrou os joelhos diante da sua aura — o Continente Negro agora canta seu nome."
-        });
-      }
+    } else if (stageNum === 3 && profile.originId === "divindade") {
+      ev.choices.push({
+        label: "✨ [Divindade • Domínio] Subjugar o Alfa sob sua aura divina",
+        effects: { amizade: 8, vontade: 8 },
+        feAdd: 16,
+        cnMod: { finishQuest: true, trophies: 1, pressure: -40, endingFlag: "cn_end_deus_selva", endingLabel: "Divindade da Fronteira Proibida", mood: "estavel" },
+        log: "O Alfa Primordial dobrou os joelhos diante da sua aura — o Continente Negro agora canta seu nome."
+      });
     }
 
     return ev;
   }
 
-  // 4) Economia de Fronteira (+40% custos em Unidades / +45% ganhos brutos em Unidades)
   function applyFrontierEconomy(state, ev) {
     if (!isCN(state) || !isPostPrologue(state) || !ev || ev._cnEconApplied || ev.isPrologue || ev._isOriginExt) return;
     if (!Array.isArray(ev.choices)) return;
@@ -250,13 +277,8 @@
     ev.choices.forEach((ch) => {
       if (!ch?.effects || typeof ch.effects.unidades !== "number") return;
       const u = ch.effects.unidades;
-      if (u <= -10) {
-        ch.effects.unidades = Math.round(u * 1.4);
-        modified = true;
-      } else if (u >= 10) {
-        ch.effects.unidades = Math.round(u * 1.45);
-        modified = true;
-      }
+      if (u <= -10) { ch.effects.unidades = Math.round(u * 1.4); modified = true; }
+      else if (u >= 10) { ch.effects.unidades = Math.round(u * 1.45); modified = true; }
     });
 
     if (modified && typeof ev.renderedText === "string" && !ev.renderedText.includes("[Economia da Selva]")) {
@@ -269,6 +291,7 @@
     const cs = ensureCnState(state);
     if (mod.pressure) addPressure(state, mod.pressure);
     if (mod.trophies) addTrophies(state, mod.trophies);
+    if (mod.bumpAmbushTier) cs.ambushTier = Math.min(5, Number(cs.ambushTier || 1) + 1);
     if (mod.nextStage) cs.questStage = Number(mod.nextStage);
     if (mod.routeFlag) applyFlags(state, [mod.routeFlag]);
     if (mod.pgBonus && state.fighter) {
@@ -291,7 +314,7 @@
     }
   }
 
-  // 5) Wrappers de Gameplay (WorldPulse + Run)
+  // 4) Wrappers de Gameplay (WorldPulse + Run + PvE)
   function installWrappers() {
     const WP = window.MVLife?.WorldPulse;
     if (WP && !WP._cnWrapped && typeof WP.applyCycleMechanics === "function") {
@@ -299,6 +322,8 @@
       const origApply = WP.applyCycleMechanics;
       WP.applyCycleMechanics = function (state, focus) {
         window.MVLife._ACTIVE_RUN = state;
+        syncFocusDefs(state);
+        const prevLen = Array.isArray(state?.chronicle) ? state.chronicle.length : 0;
         const logs = origApply.apply(this, arguments) || [];
         if (!isCN(state) || !isPostPrologue(state)) return logs;
 
@@ -308,70 +333,79 @@
         const f = String(focus || state.currentFocus || "equilibrado").toLowerCase();
         state.stats = state.stats || {};
 
-        let pDelta = 10;
-        let note = "";
+        // Remove linha genérica duplicada "Mundo Vivo v3.0" do Continente Negro (bônus já aplicados)
+        if (Array.isArray(state.chronicle) && state.chronicle.length > prevLen) {
+          const added = state.chronicle.length - prevLen;
+          for (let i = added - 1; i >= 0; i--) {
+            const it = state.chronicle[i];
+            if (it && Array.isArray(it.chips) && it.chips.includes("Mundo Vivo v3.0") && String(it.text || "").includes("[Continente Negro]")) {
+              state.chronicle.splice(i, 1);
+            }
+          }
+        }
+
+        let pDelta = 6;
+        let note = "🌿 [Sobrevivência na Selva] Manteve o ritmo na fronteira (+4 Exp, +2 Atl).";
 
         if (f === "treino_fisico") {
-          pDelta = 18;
+          pDelta = 11;
           state.stats.atletismo = Math.min(140, (state.stats.atletismo || 0) + 3);
-          if (!isMon) state.stats.saude = Math.max(5, (state.stats.saude || 60) - 3);
+          if (!isMon) state.stats.saude = Math.max(5, (state.stats.saude || 60) - 2);
           if (Math.random() < (isMon ? 0.8 : 0.55)) {
             addTrophies(state, 1);
             note = "🩸 [Caçada Bruta] Abateu uma fera territorial (+3 Atl • +1 Troféu de Caça).";
           } else {
             note = "🩸 [Caçada Bruta] A caçada na mata fechada forjou seu corpo (+3 Atl).";
           }
-        } else if (f === "trabalhar") {
-          pDelta = 15;
+        } else if (f === "trabalho" || f === "trabalhar") {
+          pDelta = 9;
           const uGain = ori === "humano" ? 20 : 14;
           state.stats.unidades = (state.stats.unidades || 0) + uGain;
           state.stats.experiencia = Math.min(140, (state.stats.experiencia || 0) + 2);
           if (!isMon) state.stats.saude = Math.max(5, (state.stats.saude || 60) - 2);
           note = `⛏️ [Extração de Fronteira] Espólios raros renderam +${uGain} Uni e +2 Exp.`;
         } else if (f === "treino_magico") {
-          pDelta = 14;
+          pDelta = 8;
           const aGain = ori === "mago" ? 7 : 4;
           state.stats.arcanismo = Math.min(140, (state.stats.arcanismo || 0) + aGain);
           if (!isMon) state.stats.saude = Math.max(5, (state.stats.saude || 60) - 2);
-          note = `🌀 [Canalização nas Ruínas] Mana primordial rendeu +${aGain} Arcanismo.`;
-        } else if (f === "explorar" || f === "procurar_itens" || f === "procurar_mestre") {
-          pDelta = 18;
-          state.stats.experiencia = Math.min(140, (state.stats.experiencia || 0) + 4);
-          if (Math.random() < 0.45) {
+          note = `🌀 [Ruínas Arcanas] Mana primordial rendeu +${aGain} Arcanismo.`;
+        } else if (f === "experiencia" || f === "explorar" || f === "procurar_itens" || f === "procurar_mestre") {
+          pDelta = f === "experiencia" ? 10 : 8;
+          state.stats.experiencia = Math.min(140, (state.stats.experiencia || 0) + 3);
+          if (f === "experiencia" && Math.random() < 0.4) {
             addTrophies(state, 1);
-            note = "🧭 [Expedição Profunda] Achou rastros valiosos (+4 Exp • +1 Troféu).";
+            note = "🧭 [Rastreio na Selva] Mapeou trilhas e abateu uma presa (+3 Exp • +1 Troféu).";
           } else {
-            note = "🧭 [Expedição Profunda] Mapeou trilhas perigosas (+4 Exp).";
+            note = "🧭 [Fronteira Hostil] Explorou ruínas e rastros perigosos (+3 Exp).";
           }
-        } else if (f === "amizade" || f === "socializar") {
-          pDelta = 6;
+        } else if (f === "social" || f === "amizade" || f === "socializar") {
+          pDelta = 4;
           state.stats.amizade = Math.min(140, (state.stats.amizade || 0) + 3);
           if (ori === "divindade" && window.MVLife?.PackDivindade?.addFaith) {
             window.MVLife.PackDivindade.addFaith(state, 6);
-            note = "🔥 [Acampamento dos Clãs] Sua aura atraiu devotos (+3 Ami • +6 Fé).";
+            note = "🔥 [Clãs Locais] Sua aura atraiu devotos nas fogueiras (+3 Ami • +6 Fé).";
           } else {
-            note = "🔥 [Acampamento dos Clãs] Ganhou respeito ao redor das fogueiras (+3 Ami).";
+            note = "🔥 [Clãs Locais] Ganhou respeito ao redor das fogueiras (+3 Ami).";
           }
         } else if (f === "descansar") {
-          pDelta = -28;
+          pDelta = -32;
           state.stats.saude = Math.min(100, (state.stats.saude || 60) + 8);
-          note = "🏕️ [Abrigo & Fogueira] Recuperou +8 Saúde extra e derrubou a Pressão da Selva.";
+          note = "🏕️ [Abrigo & Fogueira] Recuperou +8 Saúde extra e esfriou a Pressão da Selva.";
         }
 
         const newP = addPressure(state, pDelta);
-        if (newP >= 50 && pDelta > 0) {
+        if (newP >= 55 && pDelta > 0) {
           state.stats.atletismo = Math.min(140, (state.stats.atletismo || 0) + 2);
           note += " ⚠️ Território em Alerta (+2 Atl extra).";
         }
 
-        if (note) {
-          state.chronicle = state.chronicle || [];
-          state.chronicle.unshift({
-            meta: `Ano ${state.cycle || 1}`,
-            text: note,
-            chips: ["Continente Negro", `Pressão ${newP}`]
-          });
-        }
+        state.chronicle = state.chronicle || [];
+        state.chronicle.unshift({
+          meta: `Ano ${state.cycle || 1}`,
+          text: note,
+          chips: ["Continente Negro", `Pressão ${newP}`]
+        });
         return logs;
       };
     }
@@ -379,23 +413,39 @@
     const Run = window.MVLife?.Run;
     if (Run && !Run._cnWrapped) {
       Run._cnWrapped = true;
+
+      ["saveRun", "setRunFocus", "createRun"].forEach((fn) => {
+        if (typeof Run[fn] === "function") {
+          const orig = Run[fn];
+          Run[fn] = function (state) {
+            const res = orig.apply(this, arguments);
+            const target = fn === "createRun" ? res : state;
+            if (target && typeof target === "object") {
+              window.MVLife._ACTIVE_RUN = target;
+              syncFocusDefs(target);
+            }
+            return res;
+          };
+        }
+      });
+
       if (typeof Run.stepCycle === "function") {
         const origStep = Run.stepCycle;
         Run.stepCycle = function (state) {
           window.MVLife._ACTIVE_RUN = state;
+          syncFocusDefs(state);
           if (state && isCN(state) && isPostPrologue(state) && !state.pendingEvent) {
             const cs = ensureCnState(state);
             const cyc = Number(state.cycle || 11);
 
-            // A) Emboscada do Predador quando Pressão >= 80
-            if (cs.pressure >= 80 && cyc - Number(cs.lastAmbushCycle || 0) >= 2) {
+            // Emboscada só em Pressão >= 85 com cooldown de 4 ciclos
+            if (cs.pressure >= 85 && cyc - Number(cs.lastAmbushCycle || 0) >= 4) {
               cs.lastAmbushCycle = cyc;
               state.pendingEvent = buildPredatorAmbushEvent(state);
               if (typeof Run.saveRun === "function") Run.saveRun(state);
               return state;
             }
 
-            // B) Quest de Continente (3 etapas em ciclos 13 / 16 / 19)
             if (!cs.questDone) {
               if (cs.questStage === 0 && cyc >= 13) {
                 cs.questStage = 1;
@@ -418,9 +468,7 @@
 
           const res = origStep.apply(this, arguments);
           const target = (res && typeof res === "object") ? res : state;
-          if (target?.pendingEvent && isCN(target)) {
-            applyFrontierEconomy(target, target.pendingEvent);
-          }
+          if (target?.pendingEvent && isCN(target)) applyFrontierEconomy(target, target.pendingEvent);
           return res;
         };
       }
@@ -445,67 +493,60 @@
       }
     }
 
-    // Gancho de vitória PvE para aplicar cnMod em onWin de Emboscada / Quest do Continente
+    // Garante aplicação de cnMod na hora exata em que a vitória PvE acontece
     const PvE = window.MVLife?.PvE;
-    if (PvE && !PvE._cnWrapped && typeof PvE.finishPveAndReturn === "function") {
+    if (PvE && !PvE._cnWrapped) {
       PvE._cnWrapped = true;
-      const origFin = PvE.finishPveAndReturn;
-      PvE.finishPveAndReturn = function (state) {
-        const wonMod = state?.activePve?.outcome === "victory" ? state?.activePve?.questOnWin?.cnMod : null;
-        const res = origFin.apply(this, arguments);
-        if (wonMod) applyCnMod(state, wonMod);
-        return res;
+      const handleVictoryMod = (state) => {
+        const cb = state?.activePve;
+        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.cnMod && !cb._cnOnWinApplied) {
+          cb._cnOnWinApplied = true;
+          applyCnMod(state, cb.questOnWin.cnMod);
+          try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
+        }
       };
+      if (typeof PvE.stepPveTurn === "function") {
+        const origStepPve = PvE.stepPveTurn;
+        PvE.stepPveTurn = function (state) {
+          const res = origStepPve.apply(this, arguments);
+          handleVictoryMod(state);
+          return res;
+        };
+      }
+      if (typeof PvE.finishPveAndReturn === "function") {
+        const origFin = PvE.finishPveAndReturn;
+        PvE.finishPveAndReturn = function (state) {
+          handleVictoryMod(state);
+          return origFin.apply(this, arguments);
+        };
+      }
     }
   }
 
-  // 6) Reescrita Visual dos Focos + HUD de Pressão & Forja de Campo (sem mexer no app.js)
-  function decorateDom() {
+  // 5) HUD do Continente Negro (Forja clicável com feedback imediato, sem tocar nos botões de foco)
+  function renderCnHud(feedbackMsg = "") {
     if (typeof document === "undefined") return;
     const run = getActiveRun();
     const existingHud = document.getElementById("mv-cn-hud");
-
     if (!run || !isCN(run) || run.phase !== "cycles") {
       if (existingHud) existingHud.remove();
       return;
     }
-
-    // Reescreve os botões de foco do ciclo
-    const ov = PACK?.focusOverrides || {};
-    document.querySelectorAll(".focus-btn-v2[data-focus]").forEach((btn) => {
-      const fId = btn.dataset.focus;
-      const def = ov[fId];
-      if (!def) return;
-      const isAct = btn.classList.contains("locked-focus");
-      const strong = btn.querySelector("strong");
-      const small = btn.querySelector("small");
-      if (strong) strong.textContent = `${isAct ? "✦ " : ""}${def.icon} ${def.label}`;
-      if (small && fId !== "procurar_mestre" && fId !== "procurar_itens") small.textContent = def.short;
-      const tip = btn.parentElement?.querySelector(".focus-tooltip");
-      if (tip) {
-        const b = tip.querySelector("b");
-        const p = tip.querySelector("p");
-        const g = tip.querySelector(".ft-gain");
-        if (b) b.textContent = `${def.icon} ${def.label}`;
-        if (p) p.textContent = def.desc;
-        if (g) g.textContent = def.gain;
-      }
-    });
-
-    // Injeta/Atualiza a HUD de Pressão da Selva & Forja de Campo
     const focusCard = document.querySelector(".focus-btn-v2")?.closest(".side-card");
     if (!focusCard) return;
+
     const cs = ensureCnState(run);
     const p = Number(cs.pressure || 0);
     const t = Number(cs.trophies || 0);
-    const statusLabel = p >= 80 ? "🔴 CAÇADA IMINENTE" : p >= 50 ? "🟠 ALERTA (+2 Atl)" : "🟢 SELVA CALMA";
-    const barColor = p >= 80 ? "#ef4444" : p >= 50 ? "#f59e0b" : "#10b981";
+    const tier = Number(cs.ambushTier || 1);
+    const statusLabel = p >= 85 ? `🔴 CAÇADA TIER ${tier}` : p >= 55 ? "🟠 ALERTA (+2 Atl)" : "🟢 SELVA CALMA";
+    const barColor = p >= 85 ? "#ef4444" : p >= 55 ? "#f59e0b" : "#10b981";
 
     let hud = existingHud;
     if (!hud) {
       hud = document.createElement("div");
       hud.id = "mv-cn-hud";
-      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(20,30,20,0.9),rgba(15,23,42,0.9));border:1px solid rgba(245,158,11,0.45);font-size:12px;";
+      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(20,30,20,0.92),rgba(15,23,42,0.92));border:1px solid rgba(245,158,11,0.45);font-size:12px;";
       focusCard.insertBefore(hud, focusCard.firstChild);
     }
 
@@ -522,10 +563,11 @@
         <div style="width:${p}%;height:100%;background:${barColor};transition:width .25s;"></div>
       </div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;">
-        <button type="button" data-cn-forge="tonico" ${t < 1 ? "disabled" : ""} style="flex:1;padding:4px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(16,185,129,0.5);background:rgba(6,78,59,0.6);color:#ecfdf5;cursor:pointer;">🧪 Tônico (1)</button>
-        <button type="button" data-cn-forge="forja_presas" ${t < 2 ? "disabled" : ""} style="flex:1;padding:4px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(245,158,11,0.5);background:rgba(120,53,15,0.6);color:#fef3c7;cursor:pointer;">🦴 +PG/+HP (2)</button>
-        <button type="button" data-cn-forge="trofeu_alfa" ${t < 3 ? "disabled" : ""} style="flex:1;padding:4px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(234,179,8,0.6);background:rgba(113,63,18,0.6);color:#fef9c3;cursor:pointer;">👑 +55 Uni (3)</button>
+        <button type="button" data-cn-forge="tonico" ${t < 1 ? "disabled" : ""} style="flex:1;padding:5px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(16,185,129,0.5);background:${t >= 1 ? "rgba(6,78,59,0.85)" : "rgba(30,41,59,0.4)"};color:#ecfdf5;cursor:${t >= 1 ? "pointer" : "not-allowed"};opacity:${t >= 1 ? "1" : "0.5"};">🧪 Tônico (1)</button>
+        <button type="button" data-cn-forge="forja_presas" ${t < 2 ? "disabled" : ""} style="flex:1;padding:5px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(245,158,11,0.5);background:${t >= 2 ? "rgba(120,53,15,0.85)" : "rgba(30,41,59,0.4)"};color:#fef3c7;cursor:${t >= 2 ? "pointer" : "not-allowed"};opacity:${t >= 2 ? "1" : "0.5"};">🦴 +PG/+HP (2)</button>
+        <button type="button" data-cn-forge="trofeu_alfa" ${t < 3 ? "disabled" : ""} style="flex:1;padding:5px 6px;font-size:10.5px;border-radius:6px;border:1px solid rgba(234,179,8,0.6);background:${t >= 3 ? "rgba(113,63,18,0.85)" : "rgba(30,41,59,0.4)"};color:#fef9c3;cursor:${t >= 3 ? "pointer" : "not-allowed"};opacity:${t >= 3 ? "1" : "0.5"};">👑 +55 Uni (3)</button>
       </div>
+      ${feedbackMsg ? `<div style="margin-top:6px;padding:4px 7px;border-radius:6px;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.45);color:#a7f3d0;font-size:11px;">${feedbackMsg}</div>` : ""}
     `;
   }
 
@@ -535,18 +577,20 @@
 
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cn-forge]");
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
+      e.preventDefault();
+      e.stopPropagation();
       const run = getActiveRun();
       if (!run) return;
       const res = useFieldForge(run, btn.dataset.cnForge);
-      if (res.ok) decorateDom();
+      renderCnHud(res.msg);
     });
 
     if (typeof MutationObserver === "function") {
-      let timer = null;
       const obs = new MutationObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(decorateDom, 40);
+        if (!document.getElementById("mv-cn-hud") && document.querySelector(".focus-btn-v2")) {
+          renderCnHud();
+        }
       });
       obs.observe(document.body, { childList: true, subtree: true });
     }
@@ -556,13 +600,14 @@
     if (!data) return;
     PACK = data;
     window.MVLife._PACK_CONTINENTE_NEGRO = data;
+    syncFocusDefs(getActiveRun());
     if (typeof window.MVLife?.WorldRemember?.registerContinentPack === "function") {
       window.MVLife.WorldRemember.registerContinentPack(LOC_ID, {
         name: data.meta?.name || "Continente Negro",
         events: data.events || []
       });
     }
-    decorateDom();
+    renderCnHud();
   }
 
   function init() {
@@ -571,7 +616,7 @@
     if (PACK) {
       applyPackData(PACK);
     } else if (typeof fetch === "function") {
-      fetch("./data/continent-continente-negro.json?v=3.4.0")
+      fetch("./data/continent-continente-negro.json?v=3.4.1")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) applyPackData(d); })
         .catch(() => {});
@@ -581,12 +626,13 @@
   init();
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", init);
-    setTimeout(init, 650);
+    setTimeout(init, 400);
   }
 
   window.MVLife.ContinentContinenteNegro = {
     init,
     applyPackData,
+    syncFocusDefs,
     useFieldForge,
     buildPredatorAmbushEvent,
     buildContinentQuestStage,
