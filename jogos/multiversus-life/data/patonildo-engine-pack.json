@@ -1,0 +1,266 @@
+{
+  "meta": {
+    "id": "patonildo_engine_pack_v1",
+    "name": "Engine.Patonildo (Imune aos Resets) + Pack Reativo da Ascensão",
+    "version": "1.0.0"
+  },
+  "patonildoBaseStats": {
+    "name": "Patonildo Original (O Mago • Imune aos Resets)",
+    "icon": "👁️",
+    "hp": 980,
+    "pg": 158,
+    "def": 27,
+    "xp": 900,
+    "uni": 350,
+    "skills": [
+      {
+        "name": "Chuva de Fogos-Fátuos Mentais",
+        "mult": 1.56,
+        "aoe": false,
+        "log": "Patonildo Original rasga o campo com mísseis mentais teleguiados!"
+      },
+      {
+        "name": "Mão de Sunna: Lei do Arquimago",
+        "mult": 1.72,
+        "aoe": false,
+        "log": "O poder nativo da Dimensão X esmaga qualquer barreira comum!"
+      },
+      {
+        "name": "Memória Além do Reset",
+        "mult": 1.84,
+        "aoe": false,
+        "log": "Patonildo antecipa sua reação como se já tivesse vivido esta luta antes!"
+      }
+    ]
+  },
+  "reactiveExploreEvents": [
+    {
+      "id": "asc_rx_bastardos_cacada",
+      "title": "🎸 [Os Bastardos] Emboscada no Beco do Bastião",
+      "text": "O som distorcido de uma guitarra rasga o silêncio da Fissura Principal. Myamoto gira a katana rindo, Billy recarrega as pistolas cantando fora de tom e Stone — o bebê gigante experimento de Rafael — bate os punhos no concreto. Os servos de Gilgamesh farejaram você!",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar a patrulha dos Bastardos e enfraquecer Aether antes da Guerra (Combate PvE • +220 XP • +110 Uni)",
+          "enemy": {
+            "name": "Myamoto & Billy (Patrulha dos Bastardos)",
+            "icon": "🎸",
+            "hp": 310,
+            "pg": 84,
+            "def": 13,
+            "xp": 240,
+            "uni": 115,
+            "skills": [
+              {
+                "name": "Dueto de Katana e Chumbo",
+                "mult": 1.48,
+                "aoe": false,
+                "log": "Myamoto corta pela esquerda enquanto Billy descarrega as pistolas pela direita!"
+              }
+            ]
+          },
+          "rxMod": {
+            "weakenBastardo": "myamoto",
+            "xp": 220,
+            "uni": 110,
+            "routeFlag": "asc_rx_bastardos_abatidos"
+          },
+          "log": "Você silenciou a emboscada dos Bastardos e arrancou força da linha de frente de Gilgamesh!"
+        },
+        {
+          "label": "🤝 Jogar no ritmo caótico deles e propor trégua paga (-25 Uni • +120 XP • +Info do Bastião)",
+          "effects": {
+            "unidades": -25,
+            "experiencia": 7,
+            "amizade": 4
+          },
+          "rxMod": {
+            "xp": 120,
+            "routeFlag": "asc_rx_tregua_bastardos"
+          },
+          "log": "Billy riu e guardou as pistolas enquanto Stone roía uma viga de ferro — você ganhou acesso seguro ao perímetro do Bastião."
+        }
+      ]
+    },
+    {
+      "id": "asc_rx_d4_cpjaur",
+      "title": "🎯 [CPJAUR • Esquadrão D4] Triagem Operacional na Fissura",
+      "text": "Sinalizadores frios e uniformes táticos sem rosto cercam o cruzamento: é o Esquadrão D4 da CPJAUR. Sem emoção, o comandante lê seus dados no visor: 'Ativo não classificado. Interferência no setor Aether será neutralizada ou redirecionada.'",
+      "choices": [
+        {
+          "label": "⚔️ Eliminar o Esquadrão D4 antes que apoiem Aether na Guerra (Combate PvE • Remove +65 PG de Aether!)",
+          "enemy": {
+            "name": "Esquadrão D4 da CPJAUR (Protocolo Supressão)",
+            "icon": "🎯",
+            "hp": 325,
+            "pg": 82,
+            "def": 15,
+            "xp": 280,
+            "uni": 135,
+            "skills": [
+              {
+                "name": "Triagem Letal D4",
+                "mult": 1.48,
+                "aoe": false,
+                "log": "O Esquadrão D4 executa disparo sincronizado de contenção!"
+              }
+            ]
+          },
+          "rxMod": {
+            "d4Eliminated": true,
+            "xp": 240,
+            "uni": 125,
+            "routeFlag": "asc_d4_eliminada"
+          },
+          "log": "🎯 O Esquadrão D4 foi retirado de operação — Aether não contará com o fogo de supressão deles!"
+        },
+        {
+          "label": "📡 Deixar o D4 passar para o lado de Aether em troca de dossiês (+90 Uni • +110 XP • D4 apoia Aether)",
+          "effects": {
+            "unidades": 90,
+            "experiencia": 6
+          },
+          "rxMod": {
+            "d4JoinedAether": true,
+            "xp": 110,
+            "routeFlag": "asc_d4_lado_aether"
+          },
+          "log": "A CPJAUR registrou sua cooperação fria e despachou o Esquadrão D4 rumo a Aether."
+        }
+      ]
+    },
+    {
+      "id": "asc_rx_midnight_encontro",
+      "title": "🐺 [CPJAUR • Cão de Caça] MidNight na Fronteira de Aether",
+      "text": "Sob a névoa azulada do Bosque Encantado, você cruza diretamente com MidNight — o Cão de Caça da CPJAUR destacado para apoiar Aether. Ela apoia a mão na lâmina avaliando se vale a pena encerrar você aqui mesmo.",
+      "choices": [
+        {
+          "label": "⚔️ Enfrentar MidNight agora para tirá-la da Grande Batalha (Boss PvE • Remove -95 PG de Aether!)",
+          "enemy": {
+            "name": "MidNight (Cão de Caça da CPJAUR)",
+            "icon": "🐺",
+            "hp": 385,
+            "pg": 94,
+            "def": 17,
+            "xp": 360,
+            "uni": 165,
+            "skills": [
+              {
+                "name": "Corte do Cão de Caça",
+                "mult": 1.5,
+                "aoe": false,
+                "log": "MidNight corta através da sua guarda em velocidade absurda!"
+              },
+              {
+                "name": "Protocolo de Evacuação Forçada",
+                "mult": 1.62,
+                "aoe": false,
+                "log": "A caçadora da CPJAUR pressiona com técnica impecável!"
+              }
+            ]
+          },
+          "rxMod": {
+            "midnightDefeated": true,
+            "xp": 300,
+            "uni": 150,
+            "routeFlag": "asc_midnight_fora_guerra"
+          },
+          "log": "🐺 VITÓRIA TÁTICA! MidNight foi forçada a evacuar o perímetro — Aether perdeu seu Cão de Caça na Guerra!"
+        },
+        {
+          "label": "🕵️ Recuar em silêncio e mapear a rota dela até Aether (+8 Exp • +100 XP • +55 Uni)",
+          "effects": {
+            "experiencia": 8,
+            "unidades": 55
+          },
+          "rxMod": {
+            "xp": 100
+          },
+          "log": "Você evitou um combate mortal e vendeu a posição da patrulha."
+        }
+      ]
+    },
+    {
+      "id": "asc_rx_raid_delta100",
+      "title": "🪖 [Base Delta 100] Operação de Raid & Saque",
+      "text": "Os holofotes da Base Delta 100 varrem o sul da Fissura Principal. Clones de Peter Dordan patrulham os muros blindados guardando munição pesada e o centro de comando que apoia Aether.",
+      "choices": [
+        {
+          "label": "💥 RAID TOTAL: Derrubar a Base Delta 100 (Combate PvE • Remove Delta 100 da Guerra + 260 XP!)",
+          "enemy": {
+            "name": "Comandante da Base Delta 100 (Divisão Peter Dordan)",
+            "icon": "🪖",
+            "hp": 310,
+            "pg": 78,
+            "def": 15,
+            "xp": 270,
+            "uni": 140,
+            "skills": [
+              {
+                "name": "Assalto Coordenado Delta 100",
+                "mult": 1.44,
+                "aoe": false,
+                "log": "Pelotões blindados da Delta 100 avançam em formação fechada!"
+              }
+            ]
+          },
+          "rxMod": {
+            "delta100Destroyed": true,
+            "xp": 260,
+            "uni": 140,
+            "routeFlag": "asc_delta100_derrubada"
+          },
+          "log": "💥 A Base Delta 100 caiu em chamas! Aether perdeu todo o suporte logístico da CPJAUR!"
+        },
+        {
+          "label": "💰 INFILTRAÇÃO: Roubar o cofre de suprimentos da Base Delta 100 (+145 Uni • +140 XP • -8 Saúde)",
+          "effects": {
+            "unidades": 145,
+            "experiencia": 7,
+            "saude": -8
+          },
+          "rxMod": {
+            "xp": 140,
+            "routeFlag": "asc_delta100_roubada"
+          },
+          "log": "Você saiu pelos dutos de ventilação carregando uma fortuna direto do cofre da Delta 100!"
+        }
+      ]
+    }
+  ],
+  "epilogue4Jewels": [
+    {
+      "id": "ep_patonildo_4_joias_fuga",
+      "focus": "fenda",
+      "priority": 105,
+      "title": "👁️ [4 Joias • Secreto] O Confronto Final contra Patonildo Original",
+      "when": {
+        "jewelsMin": 4,
+        "hasAnyFlag": [
+          "pato_quest_concluida",
+          "g3r_concluida",
+          "asc_porta_arcano",
+          "pato_favor_devido"
+        ]
+      },
+      "text": "Com as 4 Joias Multiversais brilhando em uníssono, você encurrala o próprio Patonildo Original diante do limiar do Reset que ele arquitetou. Mesmo com a Mão de Sunna e todos os tributos que ele já arrancou através das linhas do tempo, o peso das 4 Joias finalmente quebra a defesa dele!",
+      "choices": [
+        {
+          "label": "⚡ [4 Joias] Desferir o golpe decisivo para destruir a Torre Original de uma vez por todas",
+          "scoreDelta": {
+            "fenda": 6,
+            "legado": 5
+          },
+          "setFlags": [
+            "ep_patonildo_4joias_fugiu"
+          ],
+          "specialEnding": {
+            "id": "patonildo_4_joias_vinganca",
+            "title": "Aquele que Fez Patonildo Fugir (4 Joias)",
+            "desc": "Pela primeira vez desde o Cataclisma, o Patonildo Original sangrou e foi forçado a abrir uma fenda de fuga sob o poder das 4 Joias. Antes de desaparecer no vazio, ele encarou você com um sorriso gelado: 'Eu sou imune aos Resets. Eu vou me lembrar disso na nossa próxima luta.' — e a memória dele já gravou cada passo seu."
+          },
+          "log": "Patonildo Original fugiu por uma fenda jurando vingança: 'Eu vou me lembrar disso na próxima luta!' (Gravado na Memória Permanente de Patonildo!)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,18 @@
 {
-  "version": "v3.13.0 — Ascensão Expansão B (Treze, Bastardos, Dragão & Guerra por PG)",
+  "version": "v3.14.0 — Engine.Patonildo & Pack Reativo da Ascensão",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.14.0",
+      "date": "18/12/2026",
+      "title": "Engine.Patonildo (Imune aos Resets via localStorage) & Pack Reativo da Ascensão",
+      "changes": [
+        "[Engine.Patonildo — patonildo-engine.js] Memória persistente em localStorage imune aos Resets: grava itens tomados, dedos/habilidades sacrificadas, histórico de escolhas e fugas contra 4 Joias, aplicando buffs permanentes ao Patonildo Original e exibindo avisos de memória em encontros futuros.",
+        "[Questline Patonildo Original] 3 etapas (Troféu do Slime Azul, Elizabeth Olsen & Magia do Caos, Pacto do Favor +180 PG) + Cobrança real na entrada do Lobby (tira o Item mais forte ou 1 Dedo + Habilidade mais forte com -25% HP Máx permanente).",
+        "[Epílogo Secreto das 4 Joias] Derrotar Patonildo com 4 Joias faz ele fugir jurando lembrar na próxima luta — registrado permanentemente na Engine.Patonildo.",
+        "[Pack Reativo Explorar] Novos eventos no botão 🧭 Explorar da Ascensão: emboscada dos Bastardos, Esquadrão D4 da CPJAUR, MidNight pré-guerra e Raid/Roubo à Base Delta 100 — todos alterando o PG da Grande Batalha."
+      ]
+    },
     {
       "id": "v3.13.0",
       "date": "18/12/2026",
