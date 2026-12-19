@@ -1,7 +1,18 @@
 {
-  "version": "v3.6.0 — Cidade do Progresso (Expansão dos Continentes 3/8)",
+  "version": "v3.7.0 — Ilha dos Magos (Expansão dos Continentes 4/8 • Parte 1)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.7.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 4/8 (Parte 1) — Ilha dos Magos & Escolha de Lado contra Eltoriel",
+      "changes": [
+        "[Escolha Pós-Prólogo] Ao nascer em Eltoriel & Ilha dos Magos, o jogador escolhe um dos lados no Ciclo 11 (Ilha dos Magos ou Eltoriel), com medidor de Tensão compartilhado entre os dois lados.",
+        "[Ilha dos Magos — Academia & 4 Casas] Magos herdam automaticamente a Casa do prólogo; Humanos, Monstros e Divindades podem ingressar na Antiga Academia e escolher entre Targerian, Stark, Lennister e Baratheon.",
+        "[Patonildo × Lilly & Mar de Mana] Absorção do Mar de Mana Dissolvida para acelerar Arcanismo e Técnicas Mágicas, disputa para virar o Único Aprendiz de Patonildo ou derrubar o Arquimago via Desafio de Sabedoria com a Diretora Lilly.",
+        "[Quest Guerra/Paz com Eltoriel] Quest ramificada em 3 etapas com 3 desfechos reais (Paz Histórica, Destruição da Frota de Eltoriel em Boss PvE ou Queda para Eltoriel) + 8 eventos regionais."
+      ]
+    },
     {
       "id": "v3.6.0",
       "date": "18/12/2026",

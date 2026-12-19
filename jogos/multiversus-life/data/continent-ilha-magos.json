@@ -1,0 +1,602 @@
+{
+  "meta": {
+    "id": "continent_ilha_magos_v1",
+    "continentId": "eltoriel",
+    "subMode": "ilha_dos_magos",
+    "name": "Ilha dos Magos — Academia, Mar de Mana & Crise de Eltoriel",
+    "version": "1.0.0",
+    "description": "Divisão pós-prólogo entre Ilha dos Magos e Eltoriel. Modo completo da Ilha dos Magos: 4 Casas da Academia (herdadas do Mago ou escolhíveis por qualquer origem), Mar de Mana Dissolvida, disputa Patonildo vs Lilly (Aprendiz Único ou Desafio de Sabedoria) e Quest de Guerra/Paz com Eltoriel."
+  },
+  "houses": {
+    "targerian": {
+      "id": "targerian",
+      "icon": "🔥",
+      "name": "Casa Targerian",
+      "perk": "+4 Arcanismo em treinos e +5 PG em rituais de fogo"
+    },
+    "stark": {
+      "id": "stark",
+      "icon": "❄️",
+      "name": "Casa Stark",
+      "perk": "+4 Vontade, +3 Def e resistência à sobrecarga de Mana"
+    },
+    "lennister": {
+      "id": "lennister",
+      "icon": "🎭",
+      "name": "Casa Lennister",
+      "perk": "+10 Uni no comércio externo e +4 Exp política"
+    },
+    "baratheon": {
+      "id": "baratheon",
+      "icon": "⚡",
+      "name": "Casa Baratheon",
+      "perk": "+3 Atl/+3 Arc híbrido e treino acelerado de Técnicas"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🏝️",
+      "label": "Vida na Ilha",
+      "short": "Mana • Equilíbrio",
+      "desc": "Equilibra aulas da Antiga Academia, vigília costeira e política interna.",
+      "gain": "+Stats equilibrados • +12 Maré de Mana"
+    },
+    "treino_magico": {
+      "icon": "🌊",
+      "label": "Mar de Mana",
+      "short": "++Arc • Técnicas",
+      "desc": "Treina na borda do Mar de Mana Dissolvida acelerando Arcanismo e Técnicas Mágicas.",
+      "gain": "++Arcanismo (+Casa) • +18 Mana • +Prof Técnica"
+    },
+    "treino_fisico": {
+      "icon": "⚔️",
+      "label": "Bestas Costa",
+      "short": "Atl • Caça Mana",
+      "desc": "Combate bestas corrompidas que emergem do Mar de Mana Dissolvida.",
+      "gain": "+Atl extra • +12 Mana • +8 Aprovação"
+    },
+    "experiencia": {
+      "icon": "📜",
+      "label": "Grimórios",
+      "short": "Exp • Sabedoria",
+      "desc": "Estuda os arquivos da Antiga Academia para o Desafio de Sabedoria.",
+      "gain": "+Exp extra • +12 Sabedoria (Lilly)"
+    },
+    "social": {
+      "icon": "🏛️",
+      "label": "Conselho Ilha",
+      "short": "Ami • Lilly/Patonildo",
+      "desc": "Articula apoio entre as 4 Casas, Lilly e o círculo de Patonildo.",
+      "gain": "+Ami • +10 Sabedoria • +10 Aprovação"
+    },
+    "trabalho": {
+      "icon": "⛵",
+      "label": "Porto Aberto",
+      "short": "Uni • Comércio",
+      "desc": "Opera na nova abertura comercial da Ilha vendendo cristais de mana ao mundo.",
+      "gain": "+Uni alta (+Lennister/+Humano) • move Paz"
+    },
+    "procurar_mestre": {
+      "icon": "🧙",
+      "label": "Arquimagos",
+      "short": "Skills & Técnicas",
+      "desc": "Busca mentores das 4 Casas e antigos discípulos de Lilly.",
+      "gain": "Busca de Mestre (pool completo) • +10 Mana"
+    },
+    "procurar_itens": {
+      "icon": "🔮",
+      "label": "Relíquias",
+      "short": "Focos & Itens",
+      "desc": "Garimpa artefatos arrastados pela fenda do Mar de Mana.",
+      "gain": "Busca de Itens (pool completo) • +8 Mana"
+    },
+    "descansar": {
+      "icon": "☁️",
+      "label": "Torre Calma",
+      "short": "+Saúde • Estabiliza",
+      "desc": "Descansa nos jardins suspensos da Academia longe da sobrecarga.",
+      "gain": "+10 Saúde extra • +8 Maré de Mana"
+    }
+  },
+  "eltorielBoss": {
+    "name": "Frota Aérea de Cerco de Eltoriel (Nau Capitânia)",
+    "icon": "🛸",
+    "hp": 340,
+    "pg": 84,
+    "def": 15,
+    "xp": 260,
+    "uni": 95,
+    "skills": [
+      {
+        "name": "Barragem Antimágica de Eltoriel",
+        "mult": 1.44,
+        "aoe": false,
+        "log": "Os canhões cibernéticos de Eltoriel disparam projéteis supressores de mana!"
+      },
+      {
+        "name": "Protocolo Muralha de Ferro",
+        "mult": 1.56,
+        "aoe": false,
+        "log": "A Nau Capitânia concentra poder total sobre a costa da Ilha dos Magos!"
+      }
+    ]
+  },
+  "continentQuest": {
+    "id": "q_cont_ilha_magos",
+    "title": "A Crise do Mar de Mana: Ilha dos Magos vs Eltoriel",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_im_s1",
+        "npcName": "🏝️ Quest Ilha dos Magos (1/3) • A Abertura Comercial",
+        "text": "Desde que a Ilha dos Magos pousou sobre o oceano e abriu seus portos ao mundo, navios mercantes disputam cristais do Mar de Mana Dissolvida — mas fragatas de Eltoriel começaram a bloquear as rotas acusando a Ilha de ameaça arcana.",
+        "choices": [
+          {
+            "label": "🕊️ Abrir canal diplomático com os portos de Eltoriel ao lado de Lilly (Empurra para Paz)",
+            "effects": {
+              "amizade": 6,
+              "experiencia": 5
+            },
+            "imMod": {
+              "nextStage": 2,
+              "warShift": -25,
+              "wisdom": 15,
+              "routeFlag": "im_q_diplomacia_porto"
+            },
+            "log": "Sua proposta de tarifas compartilhadas ganhou apoio de Lilly e reduziu o risco de guerra."
+          },
+          {
+            "label": "🔥 Mobilizar as 4 Casas e furar o bloqueio naval na força arcana (Empurra para Guerra)",
+            "effects": {
+              "arcanismo": 7,
+              "vontade": 5
+            },
+            "imMod": {
+              "nextStage": 2,
+              "warShift": 25,
+              "patoApproval": 15,
+              "mana": 20,
+              "routeFlag": "im_q_romper_bloqueio"
+            },
+            "log": "Os magos das 4 Casas rasgaram o bloqueio com barreiras móveis — Patonildo riu satisfeito."
+          },
+          {
+            "label": "⛵ Lucrar nos bastidores usando rotas contrabandeadas pelo Mar de Mana (Unidades e Experiência)",
+            "effects": {
+              "unidades": 38,
+              "experiencia": 6
+            },
+            "imMod": {
+              "nextStage": 2,
+              "warShift": 5,
+              "mana": 15,
+              "routeFlag": "im_q_contrabando_mana"
+            },
+            "log": "Você montou uma rota invisível sob a neblina de mana e encheu o cofre."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_im_s2",
+        "npcName": "🏝️ Quest Ilha dos Magos (2/3) • O Impasse da Regência",
+        "text": "A crise com Eltoriel dividiu a Ilha ao meio. Patonildo propõe usar fogos-fátuos mentais para intimidar Eltoriel de uma vez por todas, enquanto Lilly alerta que uma guerra aberta destruirá a Academia recém-estabilizada.",
+        "choices": [
+          {
+            "label": "👑 Apoiar a estratégia implacável de Patonildo (+Aprovação • +Arcanismo • +Guerra)",
+            "effects": {
+              "arcanismo": 8,
+              "vontade": 5
+            },
+            "imMod": {
+              "nextStage": 3,
+              "patoApproval": 25,
+              "warShift": 25,
+              "mana": 20,
+              "routeFlag": "im_q_apoio_patonildo"
+            },
+            "log": "Patonildo observou você de perto: poucos têm coragem de sustentar a doutrina do Arquimago."
+          },
+          {
+            "label": "📖 Unir-se a Lilly na Antiga Academia para conter a escalada (+Sabedoria • +Paz)",
+            "effects": {
+              "experiencia": 7,
+              "amizade": 6
+            },
+            "imMod": {
+              "nextStage": 3,
+              "wisdom": 25,
+              "warShift": -25,
+              "routeFlag": "im_q_apoio_lilly"
+            },
+            "log": "Lilly confiou a você os selos diplomáticos da Antiga Academia."
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_im_s3",
+        "npcName": "🏝️ Quest Ilha dos Magos (3/3) • O Destino de Eltoriel",
+        "text": "A Frota Aérea de Eltoriel posicionou-se no horizonte do Mar de Mana Dissolvida. O ultimato expira ao pôr do sol — a decisão final sobre a Ilha dos Magos e Eltoriel está nas suas mãos.",
+        "choices": [
+          {
+            "label": "🕊️ Selar o Tratado de Paz & Comércio com Eltoriel (Desfecho: Paz Histórica)",
+            "effects": {
+              "amizade": 9,
+              "arcanismo": 7,
+              "unidades": 55
+            },
+            "imMod": {
+              "finishQuest": true,
+              "warShift": -60,
+              "warOutcome": "paz",
+              "endingFlag": "elt_war_paz",
+              "endingLabel": "Arquiteto da Paz do Mar de Mana",
+              "mood": "estavel"
+            },
+            "log": "A bandeira branca subiu nas muralhas de Eltoriel e nas torres da Ilha — nasceu uma aliança inédita!"
+          },
+          {
+            "label": "🔥 Liderar a ofensiva contra a Nau Capitânia de Eltoriel (Boss PvE — Desfecho: Destruição de Eltoriel)",
+            "imBossFight": true,
+            "imMod": {
+              "finishQuest": true,
+              "warShift": 70,
+              "warOutcome": "ilha_venceu",
+              "endingFlag": "elt_war_ilha_venceu",
+              "endingLabel": "Conquistador do Mar de Mana",
+              "mood": "arcano"
+            },
+            "log": "Você ergueu o poder da Ilha dos Magos contra a frota de Eltoriel!"
+          },
+          {
+            "label": "💀 Ceder o controle costeiro ao ultimato de Eltoriel para evitar o massacre (Desfecho: Perda para Eltoriel)",
+            "effects": {
+              "vontade": 6,
+              "experiencia": 8,
+              "unidades": -20
+            },
+            "imMod": {
+              "finishQuest": true,
+              "warShift": 40,
+              "warOutcome": "eltoriel_venceu",
+              "endingFlag": "elt_war_eltoriel_venceu",
+              "endingLabel": "Sobrevivente da Ilha Subjugada",
+              "mood": "vigilancia"
+            },
+            "log": "Eltoriel tomou os portos da Ilha dos Magos. A Academia sobreviveu sob vigilância, mas a ferida ficou aberta."
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_im_mare_dissolvida",
+      "category": "regional",
+      "title": "🌊 Maré Alta no Mar de Mana Dissolvida",
+      "npcName": "Costa de Mana",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "As águas luminosas do Mar de Mana Dissolvida transbordam sobre os recifes da Ilha, saturando o ar de energia pura do Nexus.",
+      "choices": [
+        {
+          "label": "🌊 Meditar na rebentação e absorver mana pura (Alto Arcanismo, risco de desgaste)",
+          "effects": {
+            "arcanismo": 8,
+            "saude": -6
+          },
+          "imMod": {
+            "mana": 28
+          },
+          "log": "Seu núcleo vibrou com a correnteza do Mar de Mana!"
+        },
+        {
+          "label": "💎 Cristalizar amostras para vender no porto aberto",
+          "effects": {
+            "unidades": 30,
+            "experiencia": 4
+          },
+          "imMod": {
+            "mana": 12
+          },
+          "log": "Os cristais de mana renderam uma boa soma no cais."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_bestas_mar",
+      "category": "regional",
+      "title": "🦑 Bestas do Mar de Mana",
+      "npcName": "Guarda Costeira",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Criaturas corrompidas nascidas da diluição da água Nexus escalam os píeres da Ilha durante a neblina.",
+      "choices": [
+        {
+          "label": "⚔️ Repelir as bestas na linha de frente",
+          "effects": {
+            "atletismo": 7,
+            "arcanismo": 4,
+            "saude": -5
+          },
+          "imMod": {
+            "mana": 18,
+            "patoApproval": 10
+          },
+          "log": "Você protegeu os ancoradouros e ganhou respeito na ilha."
+        },
+        {
+          "label": "❄️ Erguer uma barreira de contenção junto aos alunos",
+          "effects": {
+            "arcanismo": 6,
+            "amizade": 5
+          },
+          "imMod": {
+            "wisdom": 10,
+            "mana": 14
+          },
+          "log": "O trabalho em equipe salvou o porto sem baixas."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_gravidade_pouso",
+      "category": "regional",
+      "title": "⚖️ Oscilação de Gravitocinese",
+      "npcName": "Elite de Gravitocinese",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Os conjuradores que mantêm a Ilha dos Magos flutuando no nível do oceano sofrem um pico de exaustão — torres inteiras tremem.",
+      "choices": [
+        {
+          "label": "🌀 Emprestar seu fluxo de energia para estabilizar os selos",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 6,
+            "saude": -6
+          },
+          "imMod": {
+            "mana": 20,
+            "wisdom": 12,
+            "patoApproval": 10
+          },
+          "log": "A Ilha estabilizou sob aplausos dos conjuradores de elite."
+        },
+        {
+          "label": "📜 Registrar a fórmula gravitacional para seus estudos",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 4
+          },
+          "imMod": {
+            "wisdom": 14
+          },
+          "log": "Você anotou segredos raríssimos de Gravitocinese."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_feira_comercial",
+      "category": "regional",
+      "title": "⛵ Primeiro Mercado Internacional da Ilha",
+      "npcName": "Mercador Estrangeiro",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Pela primeira vez desde o isolamento nos céus, mercadores da Cidade do Progresso e da Itália desembarcam no cais da Ilha dos Magos.",
+      "choices": [
+        {
+          "label": "💼 Negociar acordos de suprimentos para a Antiga Academia",
+          "effects": {
+            "unidades": 32,
+            "amizade": 5
+          },
+          "imMod": {
+            "warShift": -10,
+            "wisdom": 10
+          },
+          "log": "O comércio trouxe tecnologia e aliviou a estrutura precária da Ilha."
+        },
+        {
+          "label": "🔮 Trocar pergaminhos por componentes raros",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 5
+          },
+          "imMod": {
+            "mana": 16
+          },
+          "log": "Você adquiriu catalisadores que não existiam na Ilha."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_aula_lilly",
+      "category": "regional",
+      "title": "📖 Seminário Fechado da Diretora Lilly",
+      "npcName": "Diretora Lilly",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Na Antiga Academia, Lilly reúne os mentes mais afiadas para debater como sobreviver à ambição de Patonildo sem mergulhar a Ilha numa guerra civil.",
+      "choices": [
+        {
+          "label": "📖 Defender a reforma institucional e diplomacia com Lilly",
+          "effects": {
+            "experiencia": 6,
+            "amizade": 6
+          },
+          "imMod": {
+            "wisdom": 20,
+            "warShift": -10
+          },
+          "log": "Lilly sorriu: ela sabe que pode contar com sua mente no Desafio de Sabedoria."
+        },
+        {
+          "label": "🕵️ Ouvir em silêncio e repassar o clima da sala a Patonildo",
+          "effects": {
+            "experiencia": 5,
+            "unidades": 24
+          },
+          "imMod": {
+            "patoApproval": 18,
+            "wisdom": -8
+          },
+          "log": "Patonildo recompensou sua lealdade fria."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_torre_patonildo",
+      "category": "regional",
+      "title": "👑 Os Fogos-Fátuos da Torre de Patonildo",
+      "npcName": "Arquimago Patonildo",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "No pátio da torre, Patonildo testa candidatos ao posto de seu único aprendiz lançando fogos-fátuos mentais que leem dúvidas e hesitações.",
+      "choices": [
+        {
+          "label": "🔥 Encarar os fogos-fátuos sem recuar e responder à altura",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 6,
+            "saude": -5
+          },
+          "imMod": {
+            "patoApproval": 22,
+            "mana": 18
+          },
+          "log": "Patonildo estreitou os olhos: você sobreviveu ao teste onde outros desmaiaram."
+        },
+        {
+          "label": "❄️ Desviar o fluxo mental com lógica fria e disciplina",
+          "effects": {
+            "vontade": 7,
+            "experiencia": 5
+          },
+          "imMod": {
+            "wisdom": 14,
+            "patoApproval": 10
+          },
+          "log": "Você provou controle mental raro diante do Arquimago."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_torneio_casas",
+      "category": "regional",
+      "title": "🏆 Disputa Inter-Casas na Antiga Academia",
+      "npcName": "Juiz das 4 Casas",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Targerian, Stark, Lennister e Baratheon se enfrentam na arena de runas para definir quem lidera os recursos do semestre.",
+      "choices": [
+        {
+          "label": "⚡ Representar sua Casa no duelo de feitiços e tática",
+          "effects": {
+            "arcanismo": 6,
+            "atletismo": 5
+          },
+          "imMod": {
+            "mana": 18,
+            "patoApproval": 10
+          },
+          "log": "Sua Casa ergueu o estandarte no topo da Academia!"
+        },
+        {
+          "label": "🤝 Usar o torneio para costurar aliança entre Casas rivais",
+          "effects": {
+            "amizade": 7,
+            "experiencia": 5
+          },
+          "imMod": {
+            "wisdom": 14
+          },
+          "log": "Você diminuiu as fraturas internas da Ilha."
+        }
+      ]
+    },
+    {
+      "id": "ev_im_espiao_eltoriel",
+      "category": "regional",
+      "title": "🏰 Emissário Clandestino de Eltoriel",
+      "npcName": "Agente de Eltoriel",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Um batedor infiltrado de Eltoriel é descoberto nos arredores do porto medindo a sustentação mágica da Ilha.",
+      "choices": [
+        {
+          "label": "🕊️ Devolvê-lo intacto com uma carta de trégua para Eltoriel",
+          "effects": {
+            "amizade": 6,
+            "vontade": 5
+          },
+          "imMod": {
+            "warShift": -18,
+            "wisdom": 12
+          },
+          "log": "O gesto surpreendeu o comando de Eltoriel e esfriou a fronteira."
+        },
+        {
+          "label": "🔥 Capturá-lo e extrair os planos da Frota Aérea",
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 5
+          },
+          "imMod": {
+            "warShift": 18,
+            "patoApproval": 14
+          },
+          "log": "Você descobriu falhas na blindagem antimágica de Eltoriel."
+        }
+      ]
+    }
+  ]
+}
