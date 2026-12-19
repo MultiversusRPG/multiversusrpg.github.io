@@ -1,7 +1,17 @@
 {
-  "version": "v3.2.1 — World Remember (Cobertura 100% + 6 Quests Teia)",
+  "version": "v3.3.0 — Onda 1 (World Remember Real & Mundo Vivo Variado)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.3.0",
+      "date": "18/12/2026",
+      "title": "Onda 1 — World Remember v1.2 & Fim da Repetição no Mundo Vivo v3.0",
+      "changes": [
+        "[Mundo Vivo v3.0] Silenciado o spam regional durante o prólogo ativo (ciclos 1–10) e adicionados pools de 4 variações com anti-repetição para todos os 8 continentes em WorldPulse.applyCycleMechanics.",
+        "[World Remember — Consequências Reais] Pools de 3 variações em categoryReactions (sem texto repetido), escolhas exclusivas por final/caminho específico (Engenharia, Rural, 4 Casas de Mago, Circo, Pária, Eco de Roma, Altas Castas).",
+        "[Atrito & Cadeias Agendadas] Fera Sem Coleira fecha saídas diplomáticas fáceis, Fé Alta/Capital dão 25% de desconto em custos de Unidades, Inimigo da CPJAUR ganha bônus no submundo e escolhas de memória agendam retornos 3 ciclos depois."
+      ]
+    },
     {
       "id": "v3.2.1",
       "date": "18/12/2026",

@@ -1,8 +1,8 @@
 {
   "meta": {
     "id": "world_remember_v1",
-    "name": "World Remember — Motor de Memória, Consequências & Categorias de Missão",
-    "version": "1.1.0",
+    "name": "World Remember v1.2 — Consequências Reais, Cadeias Agendadas & Mundo Vivo Variado",
+    "version": "1.2.0",
     "description": "Lê finais de prólogo, origens, flags e estados (Fé, Monstruosidade, Casas, Capital) para reagir em todos os eventos, Quests Teia e Diário do Mundo Vivo."
   },
   "questCategories": {
@@ -297,52 +297,180 @@
   ],
   "categoryReactions": {
     "regional": {
-      "humano": "Os comerciantes locais já ouviram falar da sua trajetória como {TITLE}.",
-      "mago": "As correntes de mana da região reagem ao selo de {TITLE} formado na Ilha dos Magos.",
-      "monstro": "Os moradores baixam a voz ao notar a silhueta de {TITLE} cruzando o território.",
-      "divindade": "A presença de {TITLE} desperta reverência silenciosa entre os habitantes locais."
+      "humano": [
+        "Os comerciantes locais já ouviram falar da sua trajetória como {TITLE}.",
+        "Nas mesas de negócio da região, o nome de {TITLE} pesa antes mesmo da proposta.",
+        "Corretores locais medem cada palavra ao perceber que estão diante de {TITLE}."
+      ],
+      "mago": [
+        "As correntes de mana da região reagem ao selo de {TITLE} formado na Ilha dos Magos.",
+        "Arcanistas locais reconhecem a postura acadêmica de {TITLE} à distância.",
+        "O ar vibra sutilmente quando {TITLE} cruza esta fronteira."
+      ],
+      "monstro": [
+        "Os moradores baixam a voz ao notar a silhueta de {TITLE} cruzando o território.",
+        "Cães de guarda recuam e portas se fecham enquanto {TITLE} passa pela região.",
+        "Ninguém na estrada finge não saber quem é {TITLE}."
+      ],
+      "divindade": [
+        "A presença de {TITLE} desperta reverência silenciosa entre os habitantes locais.",
+        "Sussurros de prece correm pela rua assim que a aura de {TITLE} se aproxima.",
+        "Os locais reconhecem algo antigo e imortal no olhar de {TITLE}."
+      ]
     },
     "continuation": {
-      "humano": "As consequências dos seus antigos contratos como {TITLE} continuam abrindo (ou cobrando) portas.",
-      "mago": "Os ecos arcanos da sua jornada como {TITLE} se conectam diretamente a este desdobramento.",
-      "monstro": "A fama de {TITLE} precede cada passo seu — ninguém esquece uma fera que cruzou seu caminho.",
-      "divindade": "O fio do destino responde à Fé e ao passado imortal de {TITLE}."
+      "humano": [
+        "Os ecos dos seus antigos contratos como {TITLE} voltam à tona neste capítulo.",
+        "O mercado nunca esquece: escolhas passadas de {TITLE} moldam o que acontece agora.",
+        "Sua rede de influência como {TITLE} já estava ligada a este desdobramento."
+      ],
+      "mago": [
+        "Os fios arcanos deixados por {TITLE} conectam-se diretamente a este momento.",
+        "Nada na Dimensão X se perde — o legado mágico de {TITLE} cobra resposta.",
+        "Sua formação como {TITLE} permite ler as entrelinhas deste retorno."
+      ],
+      "monstro": [
+        "A fama de {TITLE} precede cada passo seu — ninguém esquece uma fera que cruzou seu caminho.",
+        "O rastro deixado por {TITLE} no passado finalmente alcança o presente.",
+        "Histórias sussurradas sobre {TITLE} mudam o tom de quem o encara agora."
+      ],
+      "divindade": [
+        "O fio do destino responde à Fé e ao passado imortal de {TITLE}.",
+        "As ondas das ações antigas de {TITLE} retornam amplificadas.",
+        "Mesmo séculos após Roma, as decisões de {TITLE} continuam ecoando."
+      ]
     },
     "faction": {
-      "humano": "As facções avaliam o peso político e financeiro de {TITLE} antes de fazer qualquer oferta.",
-      "mago": "Os líderes da facção medem o prestígio da Ilha dos Magos carregado por {TITLE}.",
-      "monstro": "A facção hesita: lidar com {TITLE} é como tentar domar uma tempestade.",
-      "divindade": "As facções tratam {TITLE} não como recruta, mas como uma força de panteão."
+      "humano": [
+        "As facções avaliam o peso político e financeiro de {TITLE} antes de fazer qualquer oferta.",
+        "Líderes locais sabem que negociar com {TITLE} exige números reais na mesa.",
+        "Dossiês de facção já listam {TITLE} como peça de alto valor estratégico."
+      ],
+      "mago": [
+        "Os líderes da facção medem o prestígio da Ilha dos Magos carregado por {TITLE}.",
+        "A assinatura arcana de {TITLE} muda o respeito na sala de comando.",
+        "Nenhuma facção subestima um graduado com o histórico de {TITLE}."
+      ],
+      "monstro": [
+        "A facção hesita: lidar com {TITLE} é como tentar domar uma tempestade.",
+        "Guardas mantêm a mão na arma — a reputação de {TITLE} dispensa apresentações.",
+        "Os comandantes sabem que {TITLE} não aceita coleiras."
+      ],
+      "divindade": [
+        "As facções tratam {TITLE} não como recruta, mas como uma força de panteão.",
+        "O peso do seu Clero e da sua aura faz os líderes baixarem o tom diante de {TITLE}.",
+        "Alianças políticas se dobram quando {TITLE} entra na negociação."
+      ]
     },
     "arc": {
-      "humano": "Neste ponto de virada do continente, a engenhosidade de {TITLE} pode mudar o equilíbrio.",
-      "mago": "O arco de poder ao redor vibra em ressonância com a magia de {TITLE}.",
-      "monstro": "O caos deste arco desperta o instinto predatório de {TITLE}.",
-      "divindade": "Séculos após a queda de Roma, {TITLE} reconhece o peso histórico deste momento."
+      "humano": [
+        "Neste ponto de virada, a engenhosidade de {TITLE} pode mudar o equilíbrio.",
+        "Quando o mundo treme, gente como {TITLE} enxerga a alavanca certa.",
+        "A experiência prática de {TITLE} faz diferença num conflito desta escala."
+      ],
+      "mago": [
+        "O arco de poder ao redor vibra em ressonância com a magia de {TITLE}.",
+        "A teoria da Academia ganha peso real nas mãos de {TITLE} agora.",
+        "As linhas de mana do continente convergem diante de {TITLE}."
+      ],
+      "monstro": [
+        "O caos deste arco desperta o instinto predatório de {TITLE}.",
+        "Em tempos de ruptura, a brutalidade de {TITLE} fala mais alto que leis.",
+        "A tensão no ar acende o sangue de {TITLE}."
+      ],
+      "divindade": [
+        "Séculos após a queda de Roma, {TITLE} reconhece o peso histórico deste momento.",
+        "A centelha antiga de {TITLE} desperta diante de um marco capaz de alterar eras.",
+        "Para um imortal como {TITLE}, momentos assim definem panteões."
+      ]
     },
     "lobby": {
-      "humano": "No Lobby, rivais já calculam quanto capital {TITLE} trouxe para a guerra.",
-      "mago": "Sua assinatura de mana da Ilha dos Magos destaca {TITLE} no radar do Lobby.",
-      "monstro": "A aura de {TITLE} faz outros competidores evitarem confrontos descuidados.",
-      "divindade": "A reputação divina de {TITLE} ecoa entre os competidores e contatos do Lobby."
+      "humano": [
+        "No Lobby, rivais já calculam quanto capital {TITLE} trouxe para a guerra.",
+        "A reputação estratégica de {TITLE} faz outros competidores pensarem duas vezes.",
+        "Contatos e recursos colocam {TITLE} sob os holofotes do Lobby."
+      ],
+      "mago": [
+        "Sua assinatura de mana destaca {TITLE} no radar dos competidores do Lobby.",
+        "Rivais temem a imprevisibilidade arcana de {TITLE}.",
+        "O nome de {TITLE} circula como ameaça tática na arena."
+      ],
+      "monstro": [
+        "A aura de {TITLE} faz outros competidores evitarem confrontos descuidados.",
+        "No Lobby, poucos ousam caçar {TITLE} de frente.",
+        "A presença primal de {TITLE} altera o clima de cada setor."
+      ],
+      "divindade": [
+        "A reputação divina de {TITLE} ecoa entre os competidores e contatos do Lobby.",
+        "Rivais sentem o peso da Fé que acompanha {TITLE} na guerra.",
+        "Até no Lobby, o nome de {TITLE} inspira reverência ou temor."
+      ]
     },
     "basic": {
-      "humano": "Mesmo num dia comum, o faro prático de {TITLE} enxerga oportunidade onde outros veem rotina.",
-      "mago": "Mesmo fora de batalha, a disciplina da Academia molda como {TITLE} lê o ambiente.",
-      "monstro": "Mesmo em momentos calmos, o mundo lembra a {TITLE} que ele não é igual aos outros.",
-      "divindade": "Até nos gestos simples, a centelha antiga de {TITLE} deixa sua marca."
+      "humano": [
+        "Mesmo num dia comum, o faro prático de {TITLE} enxerga oportunidade onde outros veem rotina.",
+        "Os hábitos disciplinados de {TITLE} transformam pequenos detalhes em vantagem.",
+        "Nada passa despercebido aos olhos treinados de {TITLE}."
+      ],
+      "mago": [
+        "Mesmo fora de batalha, a disciplina da Academia molda como {TITLE} lê o ambiente.",
+        "Um gesto distraído de {TITLE} já denuncia anos de prática arcana.",
+        "A mente analítica de {TITLE} transforma o cotidiano em estudo."
+      ],
+      "monstro": [
+        "Mesmo em momentos calmos, o mundo lembra a {TITLE} que ele não é igual aos outros.",
+        "O instinto de {TITLE} nunca dorme completamente.",
+        "Olhares de soslaio acompanham {TITLE} até nas horas silenciosas."
+      ],
+      "divindade": [
+        "Até nos gestos simples, a centelha antiga de {TITLE} deixa sua marca.",
+        "A calma de quem já viveu séculos transparece nos passos de {TITLE}.",
+        "Pequenos encontros revelam como os mortais enxergam {TITLE}."
+      ]
     },
     "general": {
-      "humano": "Sua reputação como {TITLE} já mudou a forma como estranhos negociam com você.",
-      "mago": "A postura acadêmica de {TITLE} impõe respeito imediato diante do inesperado.",
-      "monstro": "O olhar cauteloso dos presentes confirma que a lenda de {TITLE} chegou antes de você.",
-      "divindade": "A serenidade imortal de {TITLE} altera o clima da cena antes da primeira palavra."
+      "humano": [
+        "Sua reputação como {TITLE} já mudou a forma como estranhos negociam com você.",
+        "Quem conhece o nome de {TITLE} sabe que você não joga para perder.",
+        "A postura segura de {TITLE} impõe respeito antes da primeira troca."
+      ],
+      "mago": [
+        "A postura acadêmica de {TITLE} impõe respeito imediato diante do inesperado.",
+        "A centelha da Ilha dos Magos brilha nos olhos de {TITLE}.",
+        "Poucos ousam blefar diante da leitura arcana de {TITLE}."
+      ],
+      "monstro": [
+        "O olhar cauteloso dos presentes confirma que a lenda de {TITLE} chegou antes de você.",
+        "A presença física de {TITLE} domina o espaço sem precisar erguer a voz.",
+        "Todos na cena medem a distância segura em relação a {TITLE}."
+      ],
+      "divindade": [
+        "A serenidade imortal de {TITLE} altera o clima da cena antes da primeira palavra.",
+        "Há um peso antigo na voz de {TITLE} que faz até céticos escutarem.",
+        "A aura de {TITLE} lembra a todos que você não é um viajante comum."
+      ]
     },
     "origin": {
-      "humano": "Cada passo reforça o império pessoal de {TITLE}.",
-      "mago": "O legado da Ilha dos Magos pulsa vivo na trajetória de {TITLE}.",
-      "monstro": "Sua natureza de {TITLE} se aprofunda a cada escolha.",
-      "divindade": "A Fé em torno de {TITLE} cresce como um novo capítulo após Roma."
+      "humano": [
+        "Cada passo reforça o império pessoal de {TITLE}.",
+        "A trajetória humana de {TITLE} ganha um novo capítulo marcante.",
+        "Suas escolhas consolidam o legado prático de {TITLE}."
+      ],
+      "mago": [
+        "O legado da Ilha dos Magos pulsa vivo na trajetória de {TITLE}.",
+        "Cada decisão aprofunda o domínio arcano de {TITLE}.",
+        "O nome de {TITLE} ecoa cada vez mais longe nos círculos mágicos."
+      ],
+      "monstro": [
+        "Sua natureza de {TITLE} se aprofunda a cada escolha.",
+        "A fronteira entre razão e instinto volta a testar {TITLE}.",
+        "O mundo assiste à evolução implacável de {TITLE}."
+      ],
+      "divindade": [
+        "A Fé em torno de {TITLE} cresce como um novo capítulo após Roma.",
+        "A centelha renascida de {TITLE} brilha com força renovada.",
+        "Os mortais escrevem novas páginas sobre o retorno de {TITLE}."
+      ]
     }
   },
   "customQuestEndings": [
@@ -426,5 +554,159 @@
       "routeLabel": "Extração Perfeita",
       "log": "Sua experiência resgatando vidas na Colmeia garantiu o retorno seguro da 2ª Ficha sem baixas."
     }
-  ]
+  ],
+  "continentPulsePools": {
+    "inglaterra": [
+      "🕵️ [Inglaterra] Um informante em Londres repassou rotas de patrulha e apagou seus rastros (+3 Experiência, -5 Exposição).",
+      "🕵️ [Inglaterra] Seus contatos nos clubes fechados desviaram um relatório da CPJAUR (+3 Experiência, -5 Exposição).",
+      "🕵️ [Inglaterra] Sob a neblina do Tâmisa, sua rede de contrainteligência trocou documentos frios (+3 Experiência, -5 Exposição).",
+      "🕵️ [Inglaterra] Rumores plantados nos becos de Londres despistaram os auditores locais (+3 Experiência, -5 Exposição)."
+    ],
+    "italia": [
+      "🏛️ [Itália] Relíquias e arquivos antigos sob as praças italianas renderam novos aprendizados.",
+      "🏛️ [Itália] Negociações discretas entre famílias tradicionais abriram recursos na região.",
+      "🏛️ [Itália] As ruínas históricas da península ecoaram técnicas e contatos esquecidos.",
+      "🏛️ [Itália] O pulso político das cidades italianas fortaleceu sua posição neste ano."
+    ],
+    "grecia": [
+      "🏺 [Grécia] Entre templos antigos e portos do Egeu, sua reputação cresceu entre os locais.",
+      "🏺 [Grécia] Veteranos da resistência grega compartilharam táticas e suprimentos na costa.",
+      "🏺 [Grécia] O vento mediterrâneo trouxe presságios e treinos intensos nas colinas.",
+      "🏺 [Grécia] Debates nas ágoras noturnas renderam aliados e clareza estratégica."
+    ],
+    "eltoriel": [
+      "✨ [Eltoriel] As marés arcanas de Eltoriel condensaram mana pura ao redor do seu núcleo.",
+      "✨ [Eltoriel] Estudos nas torres brumosas afiaram seu controle sobre correntes dimensionais.",
+      "✨ [Eltoriel] Círculos rúnicos antigos da região ressoaram com sua assinatura arcana.",
+      "✨ [Eltoriel] A densidade mágica das florestas de Eltoriel acelerou sua evolução este ano."
+    ],
+    "cidade_progresso": [
+      "🏙️ [Cidade do Progresso] Contratos rápidos nos distritos altos renderam lucros e dados úteis.",
+      "🏙️ [Cidade do Progresso] O mercado acelerado da metrópole abriu brechas para seus negócios.",
+      "🏙️ [Cidade do Progresso] Entre drones e torres de vidro, você extraiu vantagem tecnológica.",
+      "🏙️ [Cidade do Progresso] Corretores do subsolo corporativo pagaram bem pela sua atuação."
+    ],
+    "fissuras": [
+      "🌀 [As Fissuras] Atravessar fendas instáveis endureceu seus reflexos contra anomalias.",
+      "🌀 [As Fissuras] Ecos dimensionais nas bordas da Fissura deixaram resíduos de poder.",
+      "🌀 [As Fissuras] Sobreviver às distorções temporais da fronteira ampliou sua percepção.",
+      "🌀 [As Fissuras] Você colheu fragmentos raros antes que uma fenda se fechasse."
+    ],
+    "continente_negro": [
+      "🌋 [Continente Negro] Caçar na fronteira selvagem forjou instintos mais letais (+4 Experiência, +2 Atletismo).",
+      "🌋 [Continente Negro] Sobreviver às tempestades e predadores da mata elevou seu vigor (+4 Experiência, +2 Atletismo).",
+      "🌋 [Continente Negro] Trilhas inexploradas e emboscadas naturais afiaram seu corpo (+4 Experiência, +2 Atletismo).",
+      "🌋 [Continente Negro] A lei brutal do território selvagem cobrou suor e devolveu força (+4 Experiência, +2 Atletismo)."
+    ],
+    "kurushimu": [
+      "⛩️ [Kurushimu] A disciplina rígida dos dojôs locais lapidou sua postura em combate.",
+      "⛩️ [Kurushimu] Duelos silenciosos sob chuva fina elevaram sua concentração e técnica.",
+      "⛩️ [Kurushimu] Mestres errantes de Kurushimu deixaram lições que ecoam nos seus golpes.",
+      "⛩️ [Kurushimu] A rotina severa das montanhas temperou sua mente e lâmina."
+    ]
+  },
+  "scheduledFollowups": {
+    "humano_retorno": {
+      "id": "ev_wr_sched_humano",
+      "category": "consequence",
+      "title": "🌍 [Retorno de Memória] Cobrança & Dividendo do Consórcio",
+      "npcName": "Mensageiro de Contratos",
+      "text": "Os contatos que você acionou há alguns ciclos retornam com o resultado da operação — e cobram sua parte na aliança.",
+      "choices": [
+        {
+          "label": "💼 Reinvestir o dividendo na sua rede (+24 Uni • +4 Exp)",
+          "effects": {
+            "unidades": 24,
+            "experiencia": 4
+          },
+          "log": "Seus negócios renderam frutos sólidos dias depois da operação."
+        },
+        {
+          "label": "🤝 Quitar o favor e fortalecer o vínculo (+6 Ami • +5 Von)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 5
+          },
+          "log": "Honrar sua palavra consolidou aliados leais para o Lobby."
+        }
+      ]
+    },
+    "mago_retorno": {
+      "id": "ev_wr_sched_mago",
+      "category": "consequence",
+      "title": "🌍 [Retorno de Memória] Eco da Sua Casa na Ilha dos Magos",
+      "npcName": "Emissário Arcano",
+      "text": "O selo arcano que você usou há alguns ciclos chamou a atenção de antigos colegas da Ilha dos Magos, que enviam um tomo codificado.",
+      "choices": [
+        {
+          "label": "✨ Decifrar o tomo e absorver o padrão arcano (+7 Arc • +3 Exp)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 3
+          },
+          "log": "O conhecimento da sua Casa elevou seu controle de mana."
+        },
+        {
+          "label": "🌀 Negociar o código por suprimentos arcanos (+18 Uni • +4 Arc)",
+          "effects": {
+            "unidades": 18,
+            "arcanismo": 4
+          },
+          "log": "Você converteu segredos acadêmicos em poder e recursos."
+        }
+      ]
+    },
+    "monstro_retorno": {
+      "id": "ev_wr_sched_monstro",
+      "category": "consequence",
+      "title": "🌍 [Retorno de Memória] O Rastro da Fera",
+      "npcName": "Batedores da Estrada",
+      "text": "Sua demonstração de força há alguns ciclos correu a região. Um grupo armado rastreou suas pegadas — alguns por medo, outros por respeito.",
+      "choices": [
+        {
+          "label": "🩸 Encarar os batedores e afirmar sua supremacia (+7 Atl • +3 Von)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 3
+          },
+          "log": "Eles recuaram sem disparar — seu território ficou marcado."
+        },
+        {
+          "label": "🌑 Despistá-los pela mata e saquear o acampamento (+5 Exp • +16 Uni)",
+          "effects": {
+            "experiencia": 5,
+            "unidades": 16
+          },
+          "log": "Você provou que é predador tanto na força quanto na astúcia."
+        }
+      ]
+    },
+    "divindade_retorno": {
+      "id": "ev_wr_sched_divindade",
+      "category": "consequence",
+      "title": "🌍 [Retorno de Memória] Peregrinos do Seu Sinal",
+      "npcName": "Acólito Viajante",
+      "text": "O sinal divino que você manifestou há alguns ciclos atraiu novos devotos e um relato antigo ligado à Queda de Roma.",
+      "choices": [
+        {
+          "label": "🙏 Acolher os peregrinos no seu Clero (+6 Ami • +4 Von • +10 Fé)",
+          "effects": {
+            "amizade": 6,
+            "vontade": 4
+          },
+          "feAdd": 10,
+          "log": "Sua rede de devotos cresceu ainda mais forte."
+        },
+        {
+          "label": "⚡ Recolher as oferendas e estudar o relato de Roma (+18 Uni • +5 Arc)",
+          "effects": {
+            "unidades": 18,
+            "arcanismo": 5
+          },
+          "feAdd": 6,
+          "log": "Você uniu recursos materiais e memórias da sua encarnação antiga."
+        }
+      ]
+    }
+  }
 }
