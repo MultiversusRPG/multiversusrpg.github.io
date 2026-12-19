@@ -1,7 +1,18 @@
 {
-  "version": "v3.14.1 — Balanceamento da Grande Ascensão",
+  "version": "v3.15.0 — As Fissuras Completas (Pós-Ascensão, Orks, SD-1 & NE-1)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.15.0",
+      "date": "18/12/2026",
+      "title": "As Fissuras Pós-Ascensão — Domínio Ork (Sem Fuga), SD-1 (D.R.A.G.O.N./Hades) e NE-1 (Battle Royale/Wo/Raccoon)",
+      "changes": [
+        "[Orks Anti-Farm & Sem Fuga] Após a Ascensão, o Domínio Ork cresce +10% por ciclo, cada confronto escala permanentemente HP (+18%), PG (+14%) e Def (+2) dos próximos Orks, e tentar fugir é bloqueado com a mensagem 'O WAAAAGH! não fecha com fujões!'.",
+        "[Continuidade Pós-Ascensão] Marcos não concluídos da Fissura Principal (Ninho do Dragão, Winterfell, Simon e Duelista) continuam acessíveis sob pressão do Domínio Ork.",
+        "[Fissura SD-1] Nova Central da D.R.A.G.O.N. (3 etapas: First Rock, The Archives/The Center e Divisão Devil com HX → Insígnia SS) e Reino Corporativo de Hades sob guarda de Cérbero (2 etapas → Selo do Submundo SS).",
+        "[Fissura NE-1] Battle Royale em 3 rodadas (incluindo o Troognar Sísmico → Coroa do Campeão SS), Academia Wo (treino + proficiência) e Raccoon City (Tyrant Anômalo & Hounds) + Epílogo Oficial das Três Fissuras."
+      ]
+    },
     {
       "id": "v3.14.1",
       "date": "18/12/2026",

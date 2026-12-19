@@ -1,0 +1,286 @@
+{
+  "meta": {
+    "id": "fissuras_pos_ascensao_v1",
+    "name": "As Fissuras Pós-Ascensão — Domínio Ork (Sem Fuga), SD-1 (D.R.A.G.O.N. & Hades) e NE-1 (Academia Wo, Raccoon City & Battle Royale)",
+    "version": "1.0.0"
+  },
+  "subFissures": {
+    "principal": {
+      "id": "principal",
+      "icon": "🌀",
+      "name": "Principal",
+      "subtitle": "New Tokyo • Domínio Ork"
+    },
+    "sd1": {
+      "id": "sd1",
+      "icon": "🐉",
+      "name": "SD-1",
+      "subtitle": "D.R.A.G.O.N. • Hades"
+    },
+    "ne1": {
+      "id": "ne1",
+      "icon": "⚔️",
+      "name": "NE-1",
+      "subtitle": "Acad. Wo • Raccoon • BR"
+    }
+  },
+  "rewardItems": {
+    "insignia_dragon_sd1": {
+      "id": "it_fis_insignia_dragon_sd1",
+      "name": "Insígnia da Nova Central D.R.A.G.O.N.",
+      "icon": "🐉",
+      "rarity": "SS",
+      "universe": "Fissura SD-1 • D.R.A.G.O.N.",
+      "tags": [
+        "dragon",
+        "nexus",
+        "stealth"
+      ],
+      "pg": 14,
+      "hp": 30,
+      "def": 5,
+      "nx": 25,
+      "effectId": "fx_iron_will",
+      "desc": "Credencial operacional de SD-1 (+14 PG, +30 HP, +5 Def, +25 NX, +12% PG, +10% Info e -3 Exposição noturna na Guerra).",
+      "rpDesc": "Forjada nos laboratórios de The Center e reconhecida por todas as divisões da D.R.A.G.O.N.",
+      "effectText": "Combate: +12% PG | Guerra: +10% Info e -3 Exposição noturna.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12
+        },
+        "war": {
+          "infoGainBonus": 10,
+          "nightExposureMod": -3
+        }
+      }
+    },
+    "selo_hades_sd1": {
+      "id": "it_fis_selo_hades_sd1",
+      "name": "Selo do Submundo de Hades",
+      "icon": "🔥",
+      "rarity": "SS",
+      "universe": "Fissura SD-1 • Reino de Hades",
+      "tags": [
+        "shadow",
+        "barrier",
+        "seal"
+      ],
+      "pg": 13,
+      "hp": 36,
+      "def": 6,
+      "effectId": "fx_shadow_cloak",
+      "desc": "Garantia assinada pelo Senhor do Submundo sob guarda de Cérbero (+13 PG, +36 HP, +6 Def, +10 Def fixa, -25% perda de Saúde e +25% regen).",
+      "rpDesc": "Sob a lei de Hades, até maldições e mortos respeitam quem carrega este selo.",
+      "effectText": "Combate: +10 Def fixa | Vida: -25% desgaste | Guerra: +25% recuperação.",
+      "hooks": {
+        "combat": {
+          "defFlat": 10
+        },
+        "life": {
+          "saudeProtect": 0.25
+        },
+        "war": {
+          "regenMult": 1.25
+        }
+      }
+    },
+    "coroa_br_ne1": {
+      "id": "it_fis_coroa_br_ne1",
+      "name": "Coroa do Campeão da NE-1",
+      "icon": "🏆",
+      "rarity": "SS",
+      "universe": "Fissura NE-1 • Battle Royale",
+      "tags": [
+        "fisica",
+        "blade",
+        "fenda"
+      ],
+      "pg": 17,
+      "hp": 32,
+      "def": 5,
+      "effectId": "fx_siphon_blade",
+      "desc": "Troféu do último sobrevivente do Battle Royale da NE-1 (+17 PG, +32 HP, +5 Def, +14% PG e +16% dano contra alvos <35% HP).",
+      "rpDesc": "Carrega marcas das garras do Troognar e o respeito de toda a arena da NE-1.",
+      "effectText": "Combate: +14% PG e +16% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        }
+      }
+    }
+  },
+  "enemies": {
+    "pesadelo_hellania_sd1": {
+      "name": "Pesadelo Escapado de Hellânia (Operação Divisão Devil)",
+      "icon": "👁️",
+      "hp": 380,
+      "pg": 92,
+      "def": 16,
+      "xp": 340,
+      "uni": 145,
+      "skills": [
+        {
+          "name": "Fenda de Pesadelo",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "A criatura de Hellânia distorce o chão da clareira de SD-1!"
+        },
+        {
+          "name": "Grito do Sono Profundo",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "A pressão ontológica testa o limite da sua mente!"
+        }
+      ]
+    },
+    "invasor_barreira_hades": {
+      "name": "Caçador de Almas (Invasor do Reino de Hades)",
+      "icon": "💀",
+      "hp": 310,
+      "pg": 80,
+      "def": 14,
+      "xp": 250,
+      "uni": 110,
+      "skills": [
+        {
+          "name": "Foice Espectral",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "O invasor tenta romper a barreira azulada de Hades!"
+        }
+      ]
+    },
+    "br_r1_rivais": {
+      "name": "Dupla de Caçadores do Battle Royale (NE-1)",
+      "icon": "⚔️",
+      "hp": 235,
+      "pg": 68,
+      "def": 11,
+      "xp": 170,
+      "uni": 75,
+      "skills": [
+        {
+          "name": "Emboscada da Zona Segura",
+          "mult": 1.38,
+          "aoe": false,
+          "log": "Os competidores avançam antes que o anel da NE-1 feche!"
+        }
+      ]
+    },
+    "br_r2_troognar": {
+      "name": "Troognar (O Tiranossauro Sísmico da NE-1)",
+      "icon": "🦖",
+      "hp": 350,
+      "pg": 88,
+      "def": 16,
+      "xp": 290,
+      "uni": 120,
+      "skills": [
+        {
+          "name": "Pisão Sísmico de Rognnar",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "O Troognar estremece o solo da NE-1 com força comparável a caçadores de Viltrumitas!"
+        },
+        {
+          "name": "Mandíbula Blindada",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "A fera apex investe ignorando cobertura!"
+        }
+      ]
+    },
+    "br_r3_campeao": {
+      "name": "Apex da Zona Final (Atual Campeão da NE-1)",
+      "icon": "🏆",
+      "hp": 400,
+      "pg": 96,
+      "def": 17,
+      "xp": 360,
+      "uni": 160,
+      "skills": [
+        {
+          "name": "Execução do Último Círculo",
+          "mult": 1.52,
+          "aoe": false,
+          "log": "O Campeão da NE-1 pressiona com tudo no fechamento da arena!"
+        },
+        {
+          "name": "Combo de Sobrevivência",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Cada troca no círculo final é tudo ou nada!"
+        }
+      ]
+    },
+    "raccoon_tyrant": {
+      "name": "Tyrant Anômalo & Enxame de Hounds (Raccoon City)",
+      "icon": "🧟",
+      "hp": 315,
+      "pg": 82,
+      "def": 15,
+      "xp": 260,
+      "uni": 115,
+      "skills": [
+        {
+          "name": "Investida Biológica",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "O Tyrant rasga as barricadas de Raccoon City seguido pelos Hounds!"
+        }
+      ]
+    },
+    "ork_interceptador": {
+      "name": "Horda Ork de Ocupação (WAAAAGH! Pós-Ascensão)",
+      "icon": "🪓",
+      "hp": 240,
+      "pg": 66,
+      "def": 12,
+      "xp": 160,
+      "uni": 65,
+      "skills": [
+        {
+          "name": "Cerco Sem Saída WAAAAGH!",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "Os Orks cercam o perímetro berrando: ninguém foge da briga!"
+        }
+      ]
+    }
+  },
+  "epilogueEvents": [
+    {
+      "id": "ep_fissuras_mestre_fendas",
+      "focus": "fenda",
+      "priority": 95,
+      "title": "🌀 Mestre das Três Fissuras (Principal, SD-1 & NE-1)",
+      "when": {
+        "hasAnyFlag": [
+          "fis_sd1_dragon_done",
+          "fis_sd1_hades_done",
+          "fis_ne1_br_campeao"
+        ]
+      },
+      "text": "Entre a Fissura Principal tomada pelos Orks, a Nova Central da D.R.A.G.O.N. ao lado do Reino de Hades em SD-1 e o caos sangrento da NE-1, você sobreviveu a todas as faces das Fissuras da Dimensão X.",
+      "choices": [
+        {
+          "label": "🌀 Consolidar a rede das Três Fissuras como seu território definitivo",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 4
+          },
+          "specialEnding": {
+            "id": "ep_soberano_tres_fissuras",
+            "title": "Desbravador das Três Fissuras",
+            "desc": "Da Estação 9 3/4 à Nova Central da D.R.A.G.O.N., do Reino de Hades ao círculo final da NE-1, nenhum portal da Dimensão X permaneceu fechado para você."
+          },
+          "log": "Seu nome tornou-se sinônimo de sobrevivência nas Fissuras da Dimensão X!"
+        }
+      ]
+    }
+  ]
+}
