@@ -801,6 +801,7 @@
   function startTimeline() {
     if (!RUN || RUN.phase !== "cycles" || RUN.pendingEvent) return;
     stopTimeline();
+    if (RUN && RUN.ascState && RUN.ascState.active) { stopTimeline(); return; }
     tlPlaying = true;
     tlElapsed = 0;
     let totalMs = window.MVLife.Run.getCycleDisplayMs(getLatestRunMessageText(RUN), tlSpeed);
@@ -1416,7 +1417,10 @@
     finishRunCombatTurn(resolution.result);
   }
 
+  window.MVLife = window.MVLife || {};
+  window.MVLife.UI = { renderRunStage: () => renderRunStage(), stopTimeline: () => stopTimeline(), getRun: () => RUN };
   function renderRunStage() {
+    if (RUN && RUN.ascState && RUN.ascState.active && tlPlaying) { stopTimeline(); }
     try { window.MVLife?.LivingWorld?.syncDiaryButton?.(RUN); } catch (_) {}
     if (RUN && RUN.phase === "adventure_day" && Number(RUN.day || 1) === 1 && !RUN._pendingAffairsAutoOpened && !RUN.pendingEvent && !RUN.activeCombat) {
       const _paList = window.MVLife?.PendingAffairs?.getPendingList?.(RUN) || [];

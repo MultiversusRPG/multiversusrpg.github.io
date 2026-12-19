@@ -534,6 +534,7 @@
 
   // ==================== 4) BOTÃO ADITIVO NA HUD DA ASCENSÃO (QUEST PATONILDO ORIGINAL) ====================
   function injectPatoButton() {
+    return; // Integrado na aba Locais & NPCs de mv-asc-hud (v3.15.1)
     if (typeof document === "undefined") return;
     const box = document.getElementById("mv-asc-expb-box") || document.getElementById("mv-asc-hud");
     const run = window.MVLife?._ACTIVE_RUN;

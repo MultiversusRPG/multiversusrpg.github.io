@@ -563,6 +563,7 @@
 
   // ==================== 6) BARRA ADITIVA DENTRO DA HUD DA ASCENSÃO (SEM DUPLICAR A HUD!) ====================
   function injectExpBIntoAscHud(feedbackMsg = "") {
+    return; // Integrado nas 3 abas de mv-asc-hud (v3.15.1)
     if (typeof document === "undefined") return;
     const ascHud = document.getElementById("mv-asc-hud");
     const run = getActiveRun();
@@ -619,9 +620,10 @@
           run.ascState.cycleCount = Math.min(run.ascState.maxCycles || 7, Number(run.ascState.cycleCount || 0) + 1);
         }
         run.cycle = Number(run.cycle || 11) + 1;
+        run.cycle = Math.min(18, 11 + Number(run.ascState?.cycleCount || 1));
         run.pendingEvent = ev;
         try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
-        injectExpBIntoAscHud("⚔️ Evento aberto! Resolva na tela principal.");
+        try { window.MVLife?.UI?.renderRunStage?.(); } catch (_) {}
       }
     });
 

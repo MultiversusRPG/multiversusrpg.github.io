@@ -609,7 +609,7 @@
       if (ev) {
         run.pendingEvent = ev;
         try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
-        injectPostAscHud("🌀 Evento da Fissura pronto! Resolva na tela principal.");
+        try { window.MVLife?.UI?.renderRunStage?.(); } catch (_) {}
       }
     });
 

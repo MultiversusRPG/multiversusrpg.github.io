@@ -860,6 +860,18 @@
           const target = (res && typeof res === "object") ? res : state;
           if (target && picked?.ascMod) {
             applyAscMod(target, picked.ascMod);
+            // Ao iniciar a Ascensão, pausa o timeline imediatamente
+            if (picked.ascMod.startActive) {
+              try { window.MVLife?.UI?.stopTimeline?.(); } catch (_) {}
+            }
+            // Mantém state.cycle travado dentro da janela da Ascensão (não vaza pro Lobby!)
+            if (target.ascState?.active) {
+              target.cycle = Math.min(18, 11 + Number(target.ascState.cycleCount || 0));
+              // Se completou os 7 ciclos e não há evento encadeado (ex: Roseira), abre O Louco / Fim na hora!
+              if (!target.pendingEvent && Number(target.ascState.cycleCount || 0) >= Number(target.ascState.maxCycles || 7) && !target.dead) {
+                target.pendingEvent = buildFoolInterviewEvent(target);
+              }
+            }
             if (typeof Run.saveRun === "function") Run.saveRun(target);
           }
           if (target?.ascState?.active && target.endgame) {
@@ -878,6 +890,12 @@
         if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.ascMod && !cb._ascOnWinApplied) {
           cb._ascOnWinApplied = true;
           applyAscMod(state, cb.questOnWin.ascMod);
+          if (state.ascState?.active) {
+            state.cycle = Math.min(18, 11 + Number(state.ascState.cycleCount || 0));
+            if (!state.pendingEvent && Number(state.ascState.cycleCount || 0) >= Number(state.ascState.maxCycles || 7) && !state.dead) {
+              state.pendingEvent = buildFoolInterviewEvent(state);
+            }
+          }
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
         }
       };
@@ -893,15 +911,21 @@
   }
 
   // ==================== 7) TRAVA DO PLAY AUTOMÁTICO + HUD COM BOTÃO EXPLORAR ====================
+  let ACTIVE_ASC_TAB = "main"; // "main" | "places" | "guide"
+
   function syncAutoTimeLock(run) {
     if (typeof document === "undefined") return;
     const locked = Boolean(run && isFIS(run) && run.phase === "cycles" && run.ascState?.active);
-    document.querySelectorAll("[data-hud-spd], #btn-tl-play, .tl-play-btn").forEach((el) => {
-      el.disabled = locked;
-      el.style.opacity = locked ? "0.35" : "";
-      el.style.pointerEvents = locked ? "none" : "";
-      if (locked) el.title = "Tempo automático pausado durante A Grande Ascensão — use 🧭 Explorar ou as expedições!";
+    if (locked) {
+      try { window.MVLife?.UI?.stopTimeline?.(); } catch (_) {}
+    }
+    // Oculta controles automáticos (Play / +1 / 1x..8x) enquanto a Ascensão controla os 7 ciclos
+    document.querySelectorAll(".hud-ctrl-group").forEach((el) => {
+      el.style.display = locked ? "none" : "";
     });
+    // Oculta o card da Fissura Principal durante a Ascensão para evitar poluição visual
+    const fisHud = document.getElementById("mv-fis-hud");
+    if (fisHud) fisHud.style.display = locked ? "none" : "";
   }
 
   function renderAscHud(feedbackMsg = "") {
@@ -917,47 +941,99 @@
     if (!focusCard) return;
 
     const asc = ensureAscState(run);
-    const cardTxt = asc.playerArcana
-      ? `${asc.playerArcana.arcIcon} <b>${asc.playerArcana.arcName}</b> (Caçado)`
-      : `<span style="color:#94a3b8;">Sem Carta (Oculto)</span>`;
+    const ext = window.MVLife?.AscensaoExpansaoB?.ensureExtState?.(run) || {};
+    const wp = window.MVLife?.AscensaoExpansaoB?.computeWarPower?.(run) || { ptPg: 390, aePg: 450, aliveBastards: [] };
+    const pq = run.patoQuest || { stage: 0, favorOwed: false };
     const cCount = countCanvas(asc);
+    const aliveB = (wp.aliveBastards || []).length;
+    const cardTxt = asc.playerArcana
+      ? `${asc.playerArcana.arcIcon} <b>${asc.playerArcana.arcName}</b>`
+      : `<span style="color:#94a3b8;">Sem Carta</span>`;
 
     let hud = existing;
     if (!hud) {
       hud = document.createElement("div");
       hud.id = "mv-asc-hud";
-      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(45,16,32,0.95),rgba(20,16,42,0.95));border:1px solid rgba(251,191,36,0.58);font-size:12px;";
-      const fisHud = document.getElementById("mv-fis-hud");
-      if (fisHud && fisHud.nextSibling) focusCard.insertBefore(hud, fisHud.nextSibling);
-      else focusCard.insertBefore(hud, focusCard.firstChild);
+      hud.style.cssText = "margin-bottom:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,rgba(40,14,32,0.96),rgba(16,14,38,0.96));border:1px solid rgba(251,191,36,0.58);font-size:12px;";
+      focusCard.insertBefore(hud, focusCard.firstChild);
+    }
+
+    const tabBtn = (id, label) => {
+      const act = ACTIVE_ASC_TAB === id;
+      return `<button type="button" data-asc-tab="${id}" style="flex:1;padding:4px 5px;font-size:10px;font-weight:700;border-radius:6px;border:1px solid ${act ? "#fbbf24" : "rgba(148,163,184,0.28)"};background:${act ? "rgba(120,53,15,0.9)" : "rgba(15,23,42,0.75)"};color:${act ? "#fef3c7" : "#cbd5e1"};cursor:pointer;">${label}</button>`;
+    };
+
+    let bodyHtml = "";
+    if (ACTIVE_ASC_TAB === "main") {
+      bodyHtml = `
+        <button type="button" data-asc-exp="explore_cycle" style="width:100%;margin-bottom:6px;padding:7px 8px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid rgba(56,189,248,0.75);background:linear-gradient(90deg,rgba(12,74,110,0.92),rgba(88,28,135,0.92));color:#f0f9ff;cursor:pointer;">🧭 Explorar Fissura (1 Ciclo • Caça/Eventos)</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px;">
+          <button type="button" data-asc-exp="canvas" ${asc.mtHollyDone ? "disabled" : ""} style="padding:5px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(56,189,248,0.55);background:rgba(12,74,110,0.75);color:#e0f2fe;cursor:pointer;opacity:${asc.mtHollyDone ? "0.45" : "1"};">🎨 Canvas/Elena (${cCount}/6)</button>
+          <button type="button" data-asc-exp="war" ${asc.warDone ? "disabled" : ""} style="padding:5px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(168,85,247,0.55);background:rgba(88,28,135,0.75);color:#f3e8ff;cursor:pointer;opacity:${asc.warDone ? "0.45" : "1"};">⚔️ Guerra PT×AE (${asc.warStage}/3)</button>
+        </div>
+        <button type="button" data-asc-b="grand_war" ${ext.grandBattleDone ? "disabled" : ""} style="width:100%;padding:6px;font-size:10.5px;font-weight:700;border-radius:6px;border:1px solid rgba(244,63,94,0.7);background:linear-gradient(90deg,rgba(136,19,55,0.88),rgba(88,28,135,0.88));color:#ffe4e6;cursor:pointer;opacity:${ext.grandBattleDone ? "0.45" : "1"};">🔥 Grande Batalha Final (PT ${wp.ptPg} × AE ${wp.aePg})</button>
+      `;
+    } else if (ACTIVE_ASC_TAB === "places") {
+      bodyHtml = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <button type="button" data-asc-b="treze" ${ext.trezeOutcome ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(251,191,36,0.5);background:rgba(113,63,18,0.75);color:#fef9c3;cursor:pointer;opacity:${ext.trezeOutcome ? "0.45" : "1"};">🪶 Treze/Crow (${ext.trezeStage || 0}/3)</button>
+          <button type="button" data-asc-pato="1" ${pq.stage >= 3 ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(192,132,252,0.6);background:rgba(59,7,100,0.82);color:#f3e8ff;cursor:pointer;opacity:${pq.stage >= 3 ? "0.45" : "1"};">👁️ Patonildo (${pq.stage || 0}/3)</button>
+          <button type="button" data-asc-exp="simon" ${asc.simonDefeated ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(251,191,36,0.5);background:rgba(120,53,15,0.72);color:#fef3c7;cursor:pointer;opacity:${asc.simonDefeated ? "0.45" : "1"};">🌟 Simon (Simoso)</button>
+          <button type="button" data-asc-exp="duelista" ${asc.duelistStage >= 2 ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(249,115,22,0.5);background:rgba(124,45,18,0.72);color:#ffedd5;cursor:pointer;opacity:${asc.duelistStage >= 2 ? "0.45" : "1"};">🔥 Duelista (${asc.duelistStage}/2)</button>
+          <button type="button" data-asc-b="bastiao" ${aliveB === 0 && ext.masmorraExplored ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(239,68,68,0.55);background:rgba(127,29,29,0.75);color:#fee2e2;cursor:pointer;opacity:${aliveB === 0 && ext.masmorraExplored ? "0.45" : "1"};">💀 Bastião (${aliveB}/3)</button>
+          <button type="button" data-asc-b="ninho" ${ext.dragonEggClaimed ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(16,185,129,0.5);background:rgba(6,78,59,0.75);color:#d1fae5;cursor:pointer;opacity:${ext.dragonEggClaimed ? "0.45" : "1"};">🐉 Ninho Dragão</button>
+          <button type="button" data-asc-b="winterfell" ${ext.winterfellDone ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(56,189,248,0.5);background:rgba(12,74,110,0.75);color:#e0f2fe;cursor:pointer;opacity:${ext.winterfellDone ? "0.45" : "1"};">❄️ Winterfell</button>
+          <button type="button" data-asc-exp="roseira" ${asc.roseiraDone ? "disabled" : ""} style="padding:4px 5px;font-size:10px;border-radius:6px;border:1px solid rgba(244,63,94,0.6);background:rgba(136,19,55,0.78);color:#ffe4e6;cursor:pointer;opacity:${asc.roseiraDone ? "0.45" : "1"};">🌹 Roseira (Mortal)</button>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div style="font-size:10.5px;line-height:1.45;color:#cbd5e1;background:rgba(15,23,42,0.7);padding:7px;border-radius:6px;border:1px solid rgba(148,163,184,0.2);">
+          <div>• <b>7 Ciclos Manuais:</b> cada clique em <b>Explorar</b> ou em uma missão consome 1 ciclo e abre o evento na hora.</div>
+          <div>• <b>Objetivo:</b> terminar o 7º ciclo segurando um <b>Arcano</b> libera o <b>Final em Hellania (O Louco)</b> ou seguir para o Lobby.</div>
+          <div>• <b>6 Canvas:</b> reúna os 6 fragmentos pelo mapa para abrir <b>Mt. Holly (Elena)</b> de graça.</div>
+          <div>• <b>PG Guerra:</b> aliar Treze, Patonildo ou derrubar os Bastardos vira o placar da <b>Grande Batalha</b> e evita reforços 2×1!</div>
+        </div>
+      `;
     }
 
     hud.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <strong style="color:#fde68a;">🃏 A Grande Ascensão</strong>
-        <span style="font-size:10.5px;color:#fbbf24;font-weight:700;">Ciclo ${asc.cycleCount}/${asc.maxCycles} • ⏸ Tempo Manual</span>
+        <span style="font-size:10.5px;color:#fbbf24;font-weight:700;">Ciclo ${asc.cycleCount}/${asc.maxCycles}</span>
       </div>
       <div style="font-size:11px;color:#e2e8f0;display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span>Carta: ${cardTxt}</span>
-        <span>🎨 Canvas: <b style="color:#38bdf8;">${cCount}/6</b></span>
+        <span>${cardTxt}</span>
+        <span>🎨 ${cCount}/6 • ⚔️ ${wp.ptPg}×${wp.aePg}</span>
       </div>
-      <button type="button" data-asc-exp="explore_cycle" style="width:100%;margin-bottom:6px;padding:6px 8px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid rgba(56,189,248,0.7);background:linear-gradient(90deg,rgba(12,74,110,0.9),rgba(88,28,135,0.9));color:#f0f9ff;cursor:pointer;">🧭 Explorar Fissura (Passa 1 Ciclo • Sem D.R.A.G.O.N./Bounty)</button>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-        <button type="button" data-asc-exp="canvas" ${asc.mtHollyDone ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(56,189,248,0.55);background:rgba(12,74,110,0.75);color:#e0f2fe;cursor:pointer;opacity:${asc.mtHollyDone ? "0.45" : "1"};">🎨 Canvas/Elena (${cCount}/6)</button>
-        <button type="button" data-asc-exp="war" ${asc.warDone ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(168,85,247,0.55);background:rgba(88,28,135,0.75);color:#f3e8ff;cursor:pointer;opacity:${asc.warDone ? "0.45" : "1"};">⚔️ Guerra PT/Aether (${asc.warStage}/3)</button>
-        <button type="button" data-asc-exp="simon" ${asc.simonDefeated ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(251,191,36,0.5);background:rgba(120,53,15,0.72);color:#fef3c7;cursor:pointer;opacity:${asc.simonDefeated ? "0.45" : "1"};">🌟 Simon (Simoso)</button>
-        <button type="button" data-asc-exp="duelista" ${asc.duelistStage >= 2 ? "disabled" : ""} style="padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(249,115,22,0.5);background:rgba(124,45,18,0.72);color:#ffedd5;cursor:pointer;opacity:${asc.duelistStage >= 2 ? "0.45" : "1"};">🔥 Duelista (${asc.duelistStage}/2)</button>
-        <button type="button" data-asc-exp="roseira" ${asc.roseiraDone ? "disabled" : ""} style="grid-column:span 2;padding:4px 6px;font-size:10px;border-radius:6px;border:1px solid rgba(244,63,94,0.6);background:rgba(136,19,55,0.78);color:#ffe4e6;cursor:pointer;opacity:${asc.roseiraDone ? "0.45" : "1"};">🌹 Portal da Roseira • 3 Testes de Survival (Risco Mortal)</button>
+      <div style="display:flex;gap:4px;margin-bottom:6px;">
+        ${tabBtn("main", "🧭 Principal")}
+        ${tabBtn("places", "🗺️ Locais & NPCs")}
+        ${tabBtn("guide", "❓ Guia")}
       </div>
-      ${feedbackMsg ? `<div style="margin-top:6px;padding:4px 7px;border-radius:6px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fef3c7;font-size:11px;">${feedbackMsg}</div>` : ""}
+      ${bodyHtml}
+      ${feedbackMsg ? `<div style="margin-top:6px;padding:4px 7px;border-radius:6px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.45);color:#fef3c7;font-size:10.5px;">${feedbackMsg}</div>` : ""}
     `;
+  }
+
+  function openEventNow(run, ev, consumeCycle = true) {
+    if (!run || !ev) return;
+    const asc = ensureAscState(run);
+    try { window.MVLife?.UI?.stopTimeline?.(); } catch (_) {}
+    if (consumeCycle) {
+      asc.cycleCount = Math.min(asc.maxCycles, Number(asc.cycleCount || 0) + 1);
+      run.cycle = Math.min(18, 11 + asc.cycleCount);
+    }
+    run.pendingEvent = ev;
+    try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
+    // Re-renderiza a tela do jogo imediatamente (zero necessidade de clicar em +1!)
+    try { window.MVLife?.UI?.renderRunStage?.(); } catch (_) {}
   }
 
   function bindDomEvents() {
     if (typeof document === "undefined" || window.MVLife._ASC_DOM_BOUND) return;
     window.MVLife._ASC_DOM_BOUND = true;
 
-    // Bloqueia Espaço (auto-play) enquanto a Ascensão estiver ativa
     document.addEventListener("keydown", (e) => {
       if (e.code === "Space") {
         const run = getActiveRun();
@@ -969,6 +1045,22 @@
     }, true);
 
     document.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-asc-tab]");
+      if (tabBtn) {
+        ACTIVE_ASC_TAB = tabBtn.dataset.ascTab || "main";
+        renderAscHud();
+        return;
+      }
+
+      const patoBtn = e.target.closest("[data-asc-pato]");
+      if (patoBtn && !patoBtn.disabled) {
+        e.preventDefault(); e.stopPropagation();
+        const run = getActiveRun();
+        const ev = window.MVLife?.PatonildoEngine?.buildPatonildoQuestEvent?.(run);
+        if (ev) openEventNow(run, ev, true);
+        return;
+      }
+
       const btn = e.target.closest("[data-asc-exp]");
       if (!btn || btn.disabled) return;
       e.preventDefault();
@@ -979,8 +1071,9 @@
       const act = btn.dataset.ascExp;
 
       if (act === "explore_cycle") {
+        try { window.MVLife?.UI?.stopTimeline?.(); } catch (_) {}
         window.MVLife?.Run?.stepCycle?.(run);
-        renderAscHud("🧭 Explorando a Fissura Principal (1 ciclo avançado)!");
+        try { window.MVLife?.UI?.renderRunStage?.(); } catch (_) {}
         return;
       }
 
@@ -992,13 +1085,8 @@
       else if (act === "roseira") ev = buildRoseiraEvent(run);
 
       if (ev) {
-        // Mt. Holly com 6/6 Canvas abre de graça; demais expedições consomem 1 ciclo
         const freeMtHolly = (act === "canvas" && countCanvas(asc) >= 6);
-        if (!freeMtHolly) asc.cycleCount = Math.min(asc.maxCycles, Number(asc.cycleCount || 0) + 1);
-        run.cycle = Number(run.cycle || 11) + 1;
-        run.pendingEvent = ev;
-        try { window.MVLife?.Run?.saveRun?.(run); } catch (_) {}
-        renderAscHud("🃏 Expedição da Ascensão aberta! Resolva o evento na tela.");
+        openEventNow(run, ev, !freeMtHolly);
       }
     });
 

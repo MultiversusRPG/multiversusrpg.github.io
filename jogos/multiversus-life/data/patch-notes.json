@@ -1,7 +1,17 @@
 {
-  "version": "v3.15.0 — As Fissuras Completas (Pós-Ascensão, Orks, SD-1 & NE-1)",
+  "version": "v3.15.1 — UX & Pausa Real da Grande Ascensão",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.15.1",
+      "date": "18/12/2026",
+      "title": "Polimento UX da Ascensão — Pausa Real Automática, Clique Imediato (Zero +1), Sincronia 7/7 e HUD em 3 Abas",
+      "changes": [
+        "[Pausa Real & Zero +1] Exposto MVLife.UI (stopTimeline + renderRunStage): o 8x/Play desliga de verdade ao iniciar a Ascensão e clicar em qualquer botão da HUD abre o evento instantaneamente na tela.",
+        "[Sincronia 7/7 Garantida] O ciclo do jogo não avança mais para o Lobby durante a Ascensão; ao completar a 7ª ação, o desfecho da Torre de Hellania (O Louco) ou saída para o Pós-Ascensão dispara automaticamente.",
+        "[Visual Limpo em 3 Abas] Durante a Ascensão o card da Fissura Principal fica oculto e os botões foram reorganizados em 3 abas claras (🧭 Principal, 🗺️ Locais & NPCs e ❓ Guia)."
+      ]
+    },
     {
       "id": "v3.15.0",
       "date": "18/12/2026",
