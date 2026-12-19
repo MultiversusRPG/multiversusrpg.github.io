@@ -1,0 +1,636 @@
+{
+  "meta": {
+    "id": "continent_eltoriel_v1",
+    "continentId": "eltoriel",
+    "subMode": "eltoriel",
+    "name": "Eltoriel — Cerco de Gales, Red & Madara (Fortaleza da Humanidade)",
+    "version": "1.0.0",
+    "description": "Modo de jogo de cerco e guerra tecnológica em Gales: Energia do Campo de Força (0-100), Pressão do Cerco da Inglaterra (Cavaleiros, Exército Moderno, Drones e Blindados), Expedições à Fissura por Cristais Nexus, Arsenal de Eltoriel para gastar Unidades com alto retorno, vantagem para Humanos e prejuízo para Magos."
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🏰",
+      "label": "Guarnição",
+      "short": "Escudo • Equilíbrio",
+      "desc": "Mantém a vigilância nas muralhas de Eltoriel sob o cerco de Gales.",
+      "gain": "+Stats equilibrados • +6 Energia Escudo"
+    },
+    "treino_magico": {
+      "icon": "⚡",
+      "label": "Reator Nexus",
+      "short": "Arc (-Mago) • Escudo",
+      "desc": "Estuda reatores do Nexus sob supressão antimágica das muralhas.",
+      "gain": "+Arc (reduzido p/ Mago) • +10 Energia"
+    },
+    "treino_fisico": {
+      "icon": "🛡️",
+      "label": "Front Gales",
+      "short": "Atl • -Cerco • XP",
+      "desc": "Combate avançadas inglesas na linha de frente ao lado dos Pokémon de Red.",
+      "gain": "+Atl extra • -10 Pressão do Cerco"
+    },
+    "experiencia": {
+      "icon": "📡",
+      "label": "Tática Madara",
+      "short": "Exp • Estratégia",
+      "desc": "Treina leitura de campo de batalha sob as diretrizes de Madara Reencarnado.",
+      "gain": "+Exp extra • -8 Cerco • +Vontade"
+    },
+    "social": {
+      "icon": "🎖️",
+      "label": "Conselho Red",
+      "short": "Ami • Moral",
+      "desc": "Articula moral das tropas com Red (Mewtwo) e os comandantes humanos.",
+      "gain": "+Ami (+Humano) • +8 Energia Escudo"
+    },
+    "trabalho": {
+      "icon": "🏭",
+      "label": "Indústria U",
+      "short": "++Uni (+Humano)",
+      "desc": "Opera contratos militares e logística bélica dentro da fortaleza.",
+      "gain": "++Unidades (+10 Humano) • ideal p/ Arsenal"
+    },
+    "procurar_mestre": {
+      "icon": "⚔️",
+      "label": "Veteranos",
+      "short": "Skills & Técnicas",
+      "desc": "Treina com veteranos do Lobby e táticos da fortaleza de Eltoriel.",
+      "gain": "Busca de Mestre (pool completo) • +Exp"
+    },
+    "procurar_itens": {
+      "icon": "🔧",
+      "label": "Depósito Tech",
+      "short": "Arsenal & Itens",
+      "desc": "Garimpa módulos cibernéticos e armamentos trazidos do Universo Nexus.",
+      "gain": "Busca de Itens (pool completo) • +10 Uni"
+    },
+    "descansar": {
+      "icon": "🏥",
+      "label": "Bunker Med",
+      "short": "+Saúde • Abrigo",
+      "desc": "Recupera o fôlego nos bunkers blindados longe da artilharia inglesa.",
+      "gain": "+10 Saúde extra • protege contra bombardeio"
+    }
+  },
+  "siegeWaves": [
+    {
+      "tier": 1,
+      "id": "wave_cavaleiros",
+      "name": "Vanguarda dos Cavaleiros da Coroa Inglesa",
+      "icon": "⚔️",
+      "allyNote": "Corviknight e Ceruledge cortam os céus de Gales abrindo brecha na cavalaria pesada!",
+      "hp": 195,
+      "pg": 58,
+      "def": 11,
+      "xp": 120,
+      "uni": 48,
+      "skills": [
+        {
+          "name": "Carga de Lanças Reais",
+          "mult": 1.32,
+          "aoe": false,
+          "log": "Os Cavaleiros da Coroa avançam em formação blindada contra o portão!"
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "id": "wave_exercito_moderno",
+      "name": "Batalhão Mecanizado de Birmingham (Tanques & Infantaria)",
+      "icon": "🪖",
+      "allyNote": "Tyranitar ergue uma tempestade de areia enquanto Haxorus rasga a blindagem dos tanques!",
+      "hp": 265,
+      "pg": 70,
+      "def": 13,
+      "xp": 165,
+      "uni": 68,
+      "skills": [
+        {
+          "name": "Barragem de Artilharia de Birmingham",
+          "mult": 1.4,
+          "aoe": false,
+          "log": "Canhões pesados de Birmingham martelam o Campo de Força!"
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "id": "wave_drones",
+      "name": "Enxame de Drones de Guerra & Operadores Delta",
+      "icon": "🛸",
+      "allyNote": "Greninja intercepta os sensores em alta velocidade enquanto Hydreigon incendeia a esquadrilha!",
+      "hp": 325,
+      "pg": 82,
+      "def": 15,
+      "xp": 220,
+      "uni": 88,
+      "skills": [
+        {
+          "name": "Pulso PEM & Enxame Coordenado",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "Dezenas de drones britânicos saturam as defesas aéreas de Eltoriel!"
+        }
+      ]
+    },
+    {
+      "tier": 4,
+      "id": "wave_comando_nuclear",
+      "name": "Divisão Suprema de Birmingham (Protocolo Nuclear)",
+      "icon": "☢️",
+      "allyNote": "Red (Mewtwo) projeta uma barreira psíquica colossal ao seu lado para segurar a linha final!",
+      "hp": 410,
+      "pg": 96,
+      "def": 17,
+      "xp": 320,
+      "uni": 135,
+      "skills": [
+        {
+          "name": "Bombardeio Orbital de Saturação",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "O comando britânico dispara força máxima sobre as muralhas de Gales!"
+        },
+        {
+          "name": "Protocolo Ogiva",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "Alarme vermelho: ogiva tática travada no perímetro de Eltoriel!"
+        }
+      ]
+    }
+  ],
+  "continentQuest": {
+    "id": "q_cont_eltoriel",
+    "title": "O Cerco de Gales: A Guerra contra a Inglaterra",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_elt_s1",
+        "npcName": "🏰 Quest de Eltoriel (1/3) • O Front do Rio Wellow",
+        "text": "A artilharia de Birmingham abriu fogo sobre as margens do Rio Wellow. Red observa do alto da muralha enquanto Ceruledge, Corviknight e Greninja aguardam ordens; ao lado dele, Madara Uchiha Reencarnado propõe um contra-ataque implacável para quebrar o moral inglês.",
+        "choices": [
+          {
+            "label": "⚡ Avançar com Red e seus Pokémon na linha de frente (Atletismo e alívio do Cerco)",
+            "effects": {
+              "atletismo": 7,
+              "amizade": 5
+            },
+            "eltMod": {
+              "nextStage": 2,
+              "siegeDelta": -20,
+              "energyDelta": 10,
+              "routeFlag": "elt_q_front_red"
+            },
+            "log": "Ao lado de Greninja, Ceruledge e Corviknight, você varreu a vanguarda britânica no Rio Wellow!"
+          },
+          {
+            "label": "🔥 Executar a emboscada tática de Madara Uchiha Reencarnado (Experiência e Vontade)",
+            "effects": {
+              "experiencia": 7,
+              "vontade": 6
+            },
+            "eltMod": {
+              "nextStage": 2,
+              "siegeDelta": -25,
+              "routeFlag": "elt_q_tatica_madara"
+            },
+            "log": "A estratégia implacável de Madara cercou um pelotão inteiro de Birmingham."
+          },
+          {
+            "label": "💰 Financiar baterias antimísseis do Arsenal com seu próprio bolso (Unidades → Escudo máximo)",
+            "effects": {
+              "unidades": -25,
+              "experiencia": 6,
+              "amizade": 6
+            },
+            "eltMod": {
+              "nextStage": 2,
+              "energyDelta": 30,
+              "siegeDelta": -15,
+              "routeFlag": "elt_q_financiou_defesa"
+            },
+            "log": "Seus recursos compraram peças críticas — a fortaleza inteira aplaudiu seu investimento."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_elt_s2",
+        "npcName": "🏰 Quest de Eltoriel (2/3) • A Corrida pela Fissura",
+        "text": "Os geradores de Eltoriel entraram no vermelho sob o cerco constante. Sem Cristais Nexus novos, o Campo de Força vai apagar em dias. Red envia Hydreigon, Haxorus e Tyranitar para abrir caminho até uma veia instável dentro da Fissura.",
+        "choices": [
+          {
+            "label": "🌀 Mergulhar no núcleo da Fissura ao lado de Hydreigon, Haxorus e Tyranitar (+2 Cristais Nexus • -Saúde)",
+            "effects": {
+              "atletismo": 6,
+              "experiencia": 6,
+              "saude": -8
+            },
+            "eltMod": {
+              "nextStage": 3,
+              "crystals": 2,
+              "energyDelta": 25,
+              "routeFlag": "elt_q_fissura_nucleo"
+            },
+            "log": "Entre anomalias e raios do Nexus, vocês voltaram com Cristais puros suficientes para salvar os escudos!"
+          },
+          {
+            "label": "💼 Comprar carga de emergência de contrabandistas na borda da Fissura (Unidades → +1 Cristal)",
+            "effects": {
+              "unidades": -24,
+              "experiencia": 5
+            },
+            "eltMod": {
+              "nextStage": 3,
+              "crystals": 1,
+              "energyDelta": 20,
+              "routeFlag": "elt_q_contrabando_fissura"
+            },
+            "log": "Você garantiu o abastecimento rápido sem arriscar perdas na equipe."
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_elt_s3",
+        "npcName": "🏰 Quest de Eltoriel (3/3) • O Ultimato Nuclear de Birmingham",
+        "text": "Após o colapso dos esquadrões blindados diante de Red, a CPJAUR autorizou a Inglaterra a preparar uma ogiva contra Gales. Os radares de Eltoriel disparam em vermelho — o futuro da fortaleza humana será decidido agora.",
+        "choices": [
+          {
+            "label": "☢️ Liderar a Contra-Ofensiva contra a Divisão Suprema de Birmingham (Boss PvE — Vitória Total!)",
+            "eltBossWave": 4,
+            "eltMod": {
+              "finishQuest": true,
+              "siegeOutcome": "vitoria_total",
+              "endingFlag": "elt_cerco_vitoria",
+              "endingLabel": "Bastião Invicto de Eltoriel",
+              "mood": "estavel"
+            },
+            "log": "Você avançou ao lado de Red (Mewtwo) contra o comando supremo inglês!"
+          },
+          {
+            "label": "🧠 Ativar a Dissuasão Conjunta de Red (Mewtwo) & Madara para neutralizar o lançamento",
+            "effects": {
+              "vontade": 9,
+              "experiencia": 8,
+              "unidades": 45
+            },
+            "eltMod": {
+              "finishQuest": true,
+              "siegeDelta": -50,
+              "energyDelta": 20,
+              "pgBonus": 8,
+              "hpBonus": 20,
+              "siegeOutcome": "dissuasao",
+              "endingFlag": "elt_cerco_dissuasao",
+              "endingLabel": "Estrategista de Gales",
+              "mood": "tenso"
+            },
+            "log": "A pressão psíquica de Mewtwo somada ao poder de Madara forçou Birmingham a abortar o disparo!"
+          },
+          {
+            "label": "💀 Ceder os distritos externos e racionar poder para evitar a aniquilação (Perda de Poder)",
+            "effects": {
+              "experiencia": 6,
+              "vontade": 4,
+              "unidades": -20
+            },
+            "eltMod": {
+              "finishQuest": true,
+              "energyDelta": -30,
+              "powerLoss": true,
+              "siegeOutcome": "recuo_perda",
+              "endingFlag": "elt_cerco_perda",
+              "endingLabel": "Sobrevivente do Cerco de Gales",
+              "mood": "vigilancia"
+            },
+            "log": "Eltoriel sobreviveu à ogiva, mas perdeu território e parte do seu poder bélico sob o cerco inglês."
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_elt_red_equipe",
+      "category": "regional",
+      "title": "⚡ Patrulha Aérea de Red & seus Pokémon",
+      "npcName": "Red (Mewtwo)",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nas muralhas norte de Gales, Red flutua em silêncio absoluto enquanto Corviknight, Greninja e Ceruledge varrem batedores ingleses da neblina.",
+      "choices": [
+        {
+          "label": "⚔️ Treinar coordenação de combate junto aos Pokémon de Red",
+          "effects": {
+            "atletismo": 7,
+            "experiencia": 5
+          },
+          "eltMod": {
+            "siegeDelta": -12
+          },
+          "log": "Acompanhar o ritmo da equipe de Red elevou seus reflexos."
+        },
+        {
+          "label": "🧠 Conversar com Red sobre os segredos do Lobby",
+          "effects": {
+            "vontade": 7,
+            "amizade": 5
+          },
+          "eltMod": {
+            "energyDelta": 10
+          },
+          "log": "Red compartilhou alertas raros sobre como sobreviver à guerra do Lobby."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_madara_conselho",
+      "category": "regional",
+      "title": "🔥 Conselho de Guerra de Madara Reencarnado",
+      "npcName": "Madara Uchiha Reencarnado",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No centro de comando de Eltoriel, Madara Uchiha Reencarnado observa o mapa de Gales com desprezo pelos cercos convencionais e testa quem tem estômago para liderar.",
+      "choices": [
+        {
+          "label": "🔥 Debater ofensiva total contra Birmingham com Madara",
+          "effects": {
+            "vontade": 7,
+            "atletismo": 5
+          },
+          "eltMod": {
+            "siegeDelta": -15
+          },
+          "log": "Madara aprovou sua postura: fraqueza não sustenta uma fortaleza."
+        },
+        {
+          "label": "🛡️ Defender reforço logístico e economia militar",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 30
+          },
+          "eltMod": {
+            "energyDelta": 12
+          },
+          "log": "Você garantiu verba extra para os setores de defesa."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_apagao_setor",
+      "category": "regional",
+      "title": "⚡ Apagão nos Setores Baixos",
+      "npcName": "Engenheiro do Escudo",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Um pico de artilharia inglesa sobrecarregou os capacitores de Eltoriel — metade dos blocos civis ficou no escuro para manter o Campo de Força de pé.",
+      "choices": [
+        {
+          "label": "💰 Financiar baterias reservas com Unidades (Energia +25 • Amizade)",
+          "effects": {
+            "unidades": -18,
+            "amizade": 7,
+            "experiencia": 4
+          },
+          "eltMod": {
+            "energyDelta": 25
+          },
+          "log": "As luzes voltaram e os cidadãos de Eltoriel lembraram seu nome."
+        },
+        {
+          "label": "🔧 Redirecionar energia manualmente nos túneis de manutenção",
+          "effects": {
+            "experiencia": 7,
+            "saude": -5
+          },
+          "eltMod": {
+            "energyDelta": 18
+          },
+          "log": "Você evitou o colapso do setor antes do amanhecer."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_haxorus_tyranitar",
+      "category": "regional",
+      "title": "🐉 Contra-Ataque de Haxorus, Tyranitar & Hydreigon",
+      "npcName": "Front de Gales",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Uma coluna de tanques britânicos avança pela estrada costeira. Red libera Hydreigon, Haxorus e Tyranitar para esmagar o avanço antes que alcancem os muros.",
+      "choices": [
+        {
+          "label": "⚔️ Avançar no vácuo aberto pelas criaturas e capturar suprimentos",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 36
+          },
+          "eltMod": {
+            "siegeDelta": -16
+          },
+          "log": "Você saqueou munição e peças valiosas dos blindados destruídos!"
+        },
+        {
+          "label": "📡 Coordenar a retirada dos civis enquanto eles seguram a linha",
+          "effects": {
+            "amizade": 7,
+            "vontade": 5
+          },
+          "eltMod": {
+            "siegeDelta": -10,
+            "energyDelta": 8
+          },
+          "log": "Nenhuma baixa civil sob o fogo cruzado."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_antimagia",
+      "category": "regional",
+      "title": "🚫 Inspeção Antimágica nas Muralhas",
+      "npcName": "Patrulha de Eltoriel",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "A tensão histórica com a Ilha dos Magos faz a guarda de Eltoriel revistar qualquer fluxo arcano suspeito nas ruas.",
+      "choices": [
+        {
+          "label": "🏭 Cooperar com o protocolo humano e exibir equipamento técnico",
+          "effects": {
+            "unidades": 24,
+            "amizade": 5
+          },
+          "eltMod": {
+            "energyDelta": 8
+          },
+          "log": "A patrulha liberou seu acesso aos arsenais internos."
+        },
+        {
+          "label": "🕵️ Usar os túneis antigos para evitar a fiscalização",
+          "effects": {
+            "experiencia": 7,
+            "vontade": 4
+          },
+          "eltMod": {
+            "siegeDelta": -5
+          },
+          "log": "Você descobriu rotas clandestinas sob as muralhas de Eltoriel."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_expedicao_fissura",
+      "category": "regional",
+      "title": "🌀 Comboio Clandestino para a Fissura",
+      "npcName": "Piloto de Transporte",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Uma nave de transporte de Eltoriel prepara voo rasante até a Fissura para minerar Cristais Nexus sob fogo antiaéreo inglês.",
+      "choices": [
+        {
+          "label": "🌀 Embarcar na escolta e garantir a carga (+1 Cristal Nexus • +Exp)",
+          "effects": {
+            "experiencia": 6,
+            "atletismo": 5,
+            "saude": -6
+          },
+          "eltMod": {
+            "crystals": 1,
+            "energyDelta": 15
+          },
+          "log": "A nave pousou em Eltoriel com Cristais Nexus intactos!"
+        },
+        {
+          "label": "💼 Investir no voo e ficar com parte dos dividendos",
+          "effects": {
+            "unidades": 38,
+            "experiencia": 4
+          },
+          "eltMod": {
+            "energyDelta": 10
+          },
+          "log": "A venda dos excedentes de energia rendeu lucro imediato."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_feira_armas",
+      "category": "regional",
+      "title": "🏭 Mercado Militar da Fortaleza",
+      "npcName": "Fornecedor Bélico",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Nos hangares de Eltoriel, protótipos de armaduras biomêcanicas trazidas do Nexus circulam entre mercenários com dinheiro vivo.",
+      "choices": [
+        {
+          "label": "💰 Comprar módulos de combate avançados (Unidades → Atletismo e Vontade)",
+          "effects": {
+            "unidades": -22,
+            "atletismo": 7,
+            "vontade": 6
+          },
+          "eltMod": {
+            "siegeDelta": -8
+          },
+          "log": "O investimento em tecnologia humana valeu cada Unidade."
+        },
+        {
+          "label": "💼 Revender peças britânicas capturadas no cerco",
+          "effects": {
+            "unidades": 42,
+            "experiencia": 4
+          },
+          "eltMod": {
+            "energyDelta": 6
+          },
+          "log": "A economia de guerra de Eltoriel premiou seu faro comercial."
+        }
+      ]
+    },
+    {
+      "id": "ev_elt_tambores_ilhas",
+      "category": "regional",
+      "title": "🌊 Tambores no Horizonte do Mar de Mana",
+      "npcName": "Radar Costeiro",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "eltoriel",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Os radares costeiros detectam movimentação simultânea da Ilha dos Magos no mar e da Inglaterra em terra — rumores falam de uma iminente Guerra das Três Raças.",
+      "choices": [
+        {
+          "label": "📡 Reforçar escudos e preparar contingência total",
+          "effects": {
+            "experiencia": 7,
+            "vontade": 5
+          },
+          "eltMod": {
+            "energyDelta": 15,
+            "siegeDelta": -10,
+            "routeFlag": "elt_preparo_tres_racas"
+          },
+          "log": "Eltoriel guardou seus registros para o conflito maior que se aproxima."
+        },
+        {
+          "label": "🕊️ Enviar sinal codificado de trégua temporária à Ilha dos Magos",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 5
+          },
+          "eltMod": {
+            "warShift": -15,
+            "routeFlag": "elt_sinal_tregua_ilha"
+          },
+          "log": "Um canal discreto foi aberto antes que a tempestade exploda."
+        }
+      ]
+    }
+  ]
+}

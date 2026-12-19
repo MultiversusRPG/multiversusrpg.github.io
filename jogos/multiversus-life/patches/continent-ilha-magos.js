@@ -105,7 +105,7 @@
           log: "Você cruzou a neblina luminosa do Mar de Mana Dissolvida e pisou na Ilha dos Magos!"
         },
         {
-          label: "🏰 Eltoriel — Fortaleza Humana & Tecnologia Militar (Lado Oposto • Expansão Parte 2 em breve)",
+          label: "🏰 Eltoriel — Fortaleza Humana & Tecnologia Militar (Modo Completo: Cerco de Gales, Red & Madara)",
           effects: { experiencia: 5, unidades: 24 },
           imMod: { setSide: "eltoriel", routeFlag: "elt_side_eltoriel" },
           log: "Você atravessou os portões murados de Eltoriel — a tensão contra a Ilha dos Magos já ecoa nos muros."

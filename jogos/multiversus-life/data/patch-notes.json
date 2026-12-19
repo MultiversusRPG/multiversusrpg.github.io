@@ -1,7 +1,18 @@
 {
-  "version": "v3.7.0 — Ilha dos Magos (Expansão dos Continentes 4/8 • Parte 1)",
+  "version": "v3.8.0 — Eltoriel (Expansão dos Continentes 4/8 • Parte 2)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.8.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 4/8 (Parte 2) — Eltoriel (Cerco de Gales, Red & Madara)",
+      "changes": [
+        "[continent-eltoriel.json / patches/continent-eltoriel.js] Modo completo do lado de Eltoriel: Energia do Campo de Força (0-100%), Pressão do Cerco de Gales e Expedições à Fissura por Cristais Nexus.",
+        "[4 Ondas do Cerco & Red + Madara] Combates PvE contra Cavaleiros da Coroa, Exército Moderno de Birmingham, Enxame de Drones e Divisão Suprema Nuclear com cobertura de Red (Mewtwo + Hydreigon, Haxorus, Tyranitar, Corviknight, Ceruledge, Greninja) e Madara Uchiha Reencarnado.",
+        "[Vantagem Humana & Arsenal] Humanos têm alto retorno em contratos e desconto no Arsenal de Eltoriel (+7 PG/+22 HP/+2 Def por upgrade, até 4x); Magos sofrem supressão antimágica e custos maiores.",
+        "[Quest Especial] Quest ramificada em 3 etapas (O Cerco de Gales: A Guerra contra a Inglaterra) com desfechos de Vitória Total, Dissuasão Red/Madara ou Recuo com Perda de Poder + 8 eventos regionais."
+      ]
+    },
     {
       "id": "v3.7.0",
       "date": "18/12/2026",
