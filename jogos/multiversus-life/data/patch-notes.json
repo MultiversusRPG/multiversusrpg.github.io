@@ -1,7 +1,18 @@
 {
-  "version": "v3.3.0 — Onda 1 (World Remember Real & Mundo Vivo Variado)",
+  "version": "v3.4.0 — Continente Negro (Expansão dos Continentes 1/8)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.4.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 1/8 — Continente Negro (A Lei da Selva & Caçada Suprema)",
+      "changes": [
+        "[continent-continente-negro.json / patches/continent-continente-negro.js] Modo de jogo exclusivo para o Continente Negro: medidor de Pressão da Selva (0–100) com Território em Alerta (50+) e Emboscada PvE do Predador Alfa (80+).",
+        "[Economia de Fronteira & Troféus de Caça] Custos em Unidades +40% mais caros na selva, mas ganhos brutos +45% maiores; sistema de Troféus de Caça com Forja de Campo (Tônico da Mata, Forja de Presas +6 PG/+18 HP permanentes e Troféu de Alfa).",
+        "[Focos Reescritos & Assimetria 4×1] Todos os focos do ciclo ganham nomes, descrições e efeitos do bioma (Caçada Bruta, Extração de Fronteira, Canalização nas Ruínas, Acampamento dos Clãs, Abrigo & Fogueira), com vantagens distintas para Monstro, Humano, Mago e Divindade.",
+        "[Conteúdo] Nova Quest de Continente ramificada em 3 etapas (O Coração da Fronteira Proibida) reagindo ao World Remember + 8 eventos regionais exclusivos."
+      ]
+    },
     {
       "id": "v3.3.0",
       "date": "18/12/2026",

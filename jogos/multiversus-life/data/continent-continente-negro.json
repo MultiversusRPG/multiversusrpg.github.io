@@ -1,0 +1,561 @@
+{
+  "meta": {
+    "id": "continent_continente_negro_v1",
+    "continentId": "continente_negro",
+    "name": "Continente Negro — A Lei da Selva & Caçada Suprema",
+    "version": "1.0.0",
+    "description": "Modo de jogo hostil de expedição e caça: Pressão da Selva (0–100), Economia de Fronteira (+40% custos / +45% ganho bruto), Troféus de Caça com Forja de Campo, Focos reescritos, Quest ramificada de 3 etapas e 8 eventos regionais."
+  },
+  "focusOverrides": {
+    "treino_fisico": {
+      "icon": "🩸",
+      "label": "Caçada Bruta",
+      "short": "+Atl/+XP • +Troféu • +18 Pressão",
+      "desc": "Caça direta contra feras territoriais da mata profunda. Alto retorno físico e chance de Troféu de Caça, mas atrai predadores.",
+      "gain": "+Atl extra • +18 XP • 55% Troféu (80% Monstro) • +18 Pressão"
+    },
+    "trabalhar": {
+      "icon": "⛏️",
+      "label": "Extração de Fronteira",
+      "short": "+Uni alto • +Exp • +15 Pressão",
+      "desc": "Coleta de presas, resinas e minérios raros na fronteira proibida. Paga muito mais que trabalho urbano, sob risco de ataque.",
+      "gain": "+14 Uni (+20 Humano) • +2 Exp • +15 Pressão"
+    },
+    "treino_magico": {
+      "icon": "🌀",
+      "label": "Canalização nas Ruínas",
+      "short": "+Arc alto • -Saúde • +14 Pressão",
+      "desc": "Absorve mana primordial de obeliscos afundados na selva. Acelera Arcanismo, mas a instabilidade cobra vigor.",
+      "gain": "+4 Arc (+7 Mago) • -2 Saúde • +14 Pressão"
+    },
+    "explorar": {
+      "icon": "🧭",
+      "label": "Expedição Profunda",
+      "short": "+Exp • +Troféu • +20 Pressão",
+      "desc": "Avança por trilhas não mapeadas atrás de ruínas e rastros do Alfa Primordial. Risco máximo de emboscada.",
+      "gain": "+4 Exp • 45% Troféu • +20 Pressão"
+    },
+    "procurar_itens": {
+      "icon": "🧭",
+      "label": "Saque nas Ruínas",
+      "short": "Itens • +Troféu • +16 Pressão",
+      "desc": "Vasculha acampamentos abandonados e ruínas da fronteira em busca de relíquias.",
+      "gain": "Progresso de Item • 35% Troféu • +16 Pressão"
+    },
+    "procurar_mestre": {
+      "icon": "🗿",
+      "label": "Trilha dos Veteranos",
+      "short": "Técnicas • +Exp • +14 Pressão",
+      "desc": "Segue pistas de caçadores lendários e sobreviventes isolados na selva.",
+      "gain": "Progresso de Mestre • +2 Exp • +14 Pressão"
+    },
+    "amizade": {
+      "icon": "🔥",
+      "label": "Acampamento dos Clãs",
+      "short": "+Ami • +Fé (Div) • +6 Pressão",
+      "desc": "Senta ao redor das fogueiras dos clãs locais e caravanas para construir respeito sem usar dinheiro.",
+      "gain": "+3 Ami • +6 Fé (Divindade) • +6 Pressão"
+    },
+    "socializar": {
+      "icon": "🔥",
+      "label": "Acampamento dos Clãs",
+      "short": "+Ami • Contatos • +6 Pressão",
+      "desc": "Troca histórias de caça e inteligência de trilha com exploradores da fronteira.",
+      "gain": "+3 Ami • +6 Fé (Divindade) • +6 Pressão"
+    },
+    "descansar": {
+      "icon": "🏕️",
+      "label": "Abrigo & Fogueira",
+      "short": "+Saúde • -28 Pressão da Selva",
+      "desc": "Monta acampamento oculto, trata ferimentos e apaga seu cheiro para esfriar a caçada dos predadores.",
+      "gain": "+8 Saúde extra • -28 Pressão da Selva"
+    },
+    "equilibrado": {
+      "icon": "🌿",
+      "label": "Sobrevivência Cautelosa",
+      "short": "+Atl/+Exp • +10 Pressão",
+      "desc": "Avança devagar pela mata equilibrando vigília, caça leve e estudo do terreno.",
+      "gain": "+2 Atl • +2 Exp • +10 Pressão"
+    }
+  },
+  "continentQuest": {
+    "id": "q_cont_negro",
+    "title": "O Coração da Fronteira Proibida",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_cn_s1",
+        "npcName": "🗺️ Quest de Continente (1/3) • A Trilha do Alfa",
+        "text": "Na borda do Continente Negro, os destroços de uma expedição blindada da CPJAUR fumegam entre cipós gigantes. As marcas de garra rasgaram aço reforçado — sinal do lendário Alfa Primordial que guarda o Vale dos Ossos.",
+        "choices": [
+          {
+            "label": "🩸 Seguir os rastros frescos direto para a selva fechada (+5 Atl • +1 Troféu)",
+            "effects": {
+              "atletismo": 5,
+              "experiencia": 3
+            },
+            "cnMod": {
+              "pressure": 18,
+              "trophies": 1,
+              "nextStage": 2,
+              "routeFlag": "cn_q_rastro_bruto"
+            },
+            "log": "Você recolheu uma escama ensanguentada e entrou na trilha do Alfa Primordial."
+          },
+          {
+            "label": "🧭 Vasculhar a caixa-preta da CPJAUR antes de avançar (+6 Exp • +18 Uni)",
+            "effects": {
+              "experiencia": 6,
+              "unidades": 18
+            },
+            "cnMod": {
+              "pressure": 10,
+              "nextStage": 2,
+              "routeFlag": "cn_q_dados_cpjaur"
+            },
+            "log": "Os registros revelam que o Alfa protege uma relíquia pré-Reset no fundo do vale."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_cn_s2",
+        "npcName": "🗺️ Quest de Continente (2/3) • O Vale dos Ossos",
+        "text": "Você alcança o desfiladeiro do Vale dos Ossos. Guerreiros de um clã ancestral bloqueiam a ponte de pedra enquanto uma matilha de predadores menores ronda as encostas.",
+        "choices": [
+          {
+            "label": "⚔️ Enfrentar a Matilha da Encosta para provar seu valor ao clã (Combate PvE!)",
+            "questCombat": {
+              "enemy": {
+                "name": "Matilha do Vale dos Ossos",
+                "icon": "🐺",
+                "hp": 145,
+                "pg": 50,
+                "def": 9,
+                "xp": 90,
+                "uni": 30,
+                "skills": [
+                  {
+                    "name": "Investida em Bando",
+                    "mult": 1.32,
+                    "aoe": false,
+                    "log": "As feras cercam por todos os lados!"
+                  }
+                ]
+              },
+              "onWin": {
+                "effects": {
+                  "atletismo": 8,
+                  "vontade": 5
+                },
+                "cnMod": {
+                  "nextStage": 3,
+                  "trophies": 1,
+                  "pressure": -10,
+                  "routeFlag": "cn_q_provou_forca"
+                },
+                "log": "Você dizimou a matilha diante do clã — os guerreiros abriram a ponte em silêncio reverente!"
+              }
+            },
+            "log": "Você deu um passo à frente e chamou a matilha para o confronto!"
+          },
+          {
+            "label": "🔥 Negociar passagem com o chefe do clã oferecendo respeito e troféus (+5 Ami • +5 Von)",
+            "effects": {
+              "amizade": 5,
+              "vontade": 5
+            },
+            "cnMod": {
+              "nextStage": 3,
+              "pressure": -15,
+              "routeFlag": "cn_q_pacto_cla"
+            },
+            "log": "O clã aceitou sua palavra e revelou um atalho seguro até o covil do Alfa."
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_cn_s3",
+        "npcName": "🗺️ Quest de Continente (3/3) • O Trono do Alfa Primordial",
+        "text": "No centro de uma cratera tomada por raízes luminosas, o Alfa Primordial ergue-se diante de um obelisco antigo. O ar vibra com força bruta e energia Nexus pura. Como você encerra a expedição?",
+        "choices": [
+          {
+            "label": "🩸 Abater o Alfa e reivindicar o Troféu Supremo (+10 Atl • +2 Troféus • +8 PG Lobby)",
+            "effects": {
+              "atletismo": 10,
+              "vontade": 6,
+              "saude": -10
+            },
+            "cnMod": {
+              "finishQuest": true,
+              "trophies": 2,
+              "pgBonus": 8,
+              "pressure": -40,
+              "endingFlag": "cn_end_cacador_alfa",
+              "endingLabel": "Caçador do Alfa Primordial",
+              "mood": "tenso"
+            },
+            "log": "O rugido final ecoou por quilômetros. Você ergueu a presa do Alfa como senhor da caçada!"
+          },
+          {
+            "label": "💎 Saquear o obelisco enquanto o Alfa ruge e recuar para a fronteira (+65 Uni • +8 Exp)",
+            "effects": {
+              "unidades": 65,
+              "experiencia": 8
+            },
+            "cnMod": {
+              "finishQuest": true,
+              "pressure": -20,
+              "endingFlag": "cn_end_saqueador_vale",
+              "endingLabel": "Saqueador do Vale dos Ossos",
+              "mood": "estavel"
+            },
+            "log": "Você arrancou fragmentos raros do obelisco e saiu do continente com uma fortuna brutal."
+          },
+          {
+            "label": "🌀 Canalizar o obelisco e selar o território (+10 Arc • +8 Von)",
+            "effects": {
+              "arcanismo": 10,
+              "vontade": 8
+            },
+            "cnMod": {
+              "finishQuest": true,
+              "trophies": 1,
+              "pressure": -35,
+              "endingFlag": "cn_end_guardiao_ruina",
+              "endingLabel": "Guardião das Ruínas Profundas",
+              "mood": "arcano"
+            },
+            "log": "O obelisco respondeu ao seu comando, acalmando a fúria do vale sob sua assinatura."
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_cn_tempestade_esporos",
+      "category": "regional",
+      "title": "Tempestade de Esporos Rubros",
+      "npcName": "Selva Profunda",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nuvens densas de esporos tóxicos descem das copas do Continente Negro, queimando os pulmões de quem fica exposto.",
+      "choices": [
+        {
+          "label": "🫁 Suportar a nuvem e coletar esporos raros (+6 Atl • +26 Uni • -8 Saúde)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 26,
+            "saude": -8
+          },
+          "cnMod": {
+            "pressure": 14
+          },
+          "log": "Você encheu frascos de esporos valiosos mesmo tossindo sangue."
+        },
+        {
+          "label": "🏕️ Selar-se numa caverna seca até passar (+5 Von • -18 Pressão)",
+          "effects": {
+            "vontade": 5,
+            "saude": 4
+          },
+          "cnMod": {
+            "pressure": -18
+          },
+          "log": "A paciência salvou sua pele e apagou seu rastro na mata."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_caravana_cercada",
+      "category": "regional",
+      "title": "Caravana da Fronteira Cercada",
+      "npcName": "Mercador de Presas",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Uma caravana de extração está encurralada por bestas encouraçadas na borda do Continente Negro.",
+      "choices": [
+        {
+          "label": "🩸 Romper o cerco e abater as bestas (+7 Atl • +1 Troféu • +24 Uni)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 24,
+            "saude": -6
+          },
+          "cnMod": {
+            "trophies": 1,
+            "pressure": 12
+          },
+          "log": "A caravana pagou em ouro e deixou os troféus das feras para você."
+        },
+        {
+          "label": "💰 Cobrar metade da carga para abrir rota de fuga (+38 Uni • +4 Exp)",
+          "effects": {
+            "unidades": 38,
+            "experiencia": 4
+          },
+          "cnMod": {
+            "pressure": 8
+          },
+          "log": "Na selva, sobrevivência custa caro — e eles pagaram sem discutir."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_cla_guerreiro",
+      "category": "regional",
+      "title": "Ritual do Clã da Lança Negra",
+      "npcName": "Chefe de Caça",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Um clã nativo do Continente Negro desafia estrangeiros no círculo de terra batida: quem cair sai sem nada; quem vencer ganha o respeito da tribo.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar o duelo ritual sem armas de fogo (+8 Atl • +5 Ami)",
+          "effects": {
+            "atletismo": 8,
+            "amizade": 5,
+            "saude": -5
+          },
+          "cnMod": {
+            "trophies": 1,
+            "pressure": -10
+          },
+          "log": "O clã bateu as lanças no chão em honra à sua força."
+        },
+        {
+          "label": "🎁 Oferecer suprimentos da fronteira em sinal de paz (-20 Uni • +7 Ami • -15 Pressão)",
+          "effects": {
+            "unidades": -20,
+            "amizade": 7,
+            "experiencia": 4
+          },
+          "cnMod": {
+            "pressure": -15
+          },
+          "log": "Moeda vale pouco ali, mas lâminas e remédios garantiram passagem segura."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_mercado_peles",
+      "category": "regional",
+      "title": "Entreposto de Peles & Presas",
+      "npcName": "Avaliador de Espólios",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um posto avançado na saída da selva troca espólios raros por equipamentos de ponta — mas cobra ágio pesado em moeda comum.",
+      "choices": [
+        {
+          "label": "⛏️ Leiloar amostras raras coletadas na mata (+34 Uni • +4 Exp)",
+          "effects": {
+            "unidades": 34,
+            "experiencia": 4
+          },
+          "cnMod": {
+            "pressure": 6
+          },
+          "log": "Compradores externos disputaram cada grama do material do Continente Negro."
+        },
+        {
+          "label": "🛒 Comprar kits de sobrevivência reforçados (-25 Uni • +12 Saúde • +4 Von)",
+          "effects": {
+            "unidades": -25,
+            "saude": 12,
+            "vontade": 4
+          },
+          "cnMod": {
+            "pressure": -14
+          },
+          "log": "Caro, mas o equipamento segurou o tranco da mata fechada."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_ruina_afundada",
+      "category": "regional",
+      "title": "Templo Afundado no Pântano",
+      "npcName": "Ruína Primordial",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Sob raízes negras emerge um altar anterior à própria CPJAUR, pulsando com energia densa.",
+      "choices": [
+        {
+          "label": "🌀 Absorver a ressonância primordial (+8 Arc • +4 Von • -6 Saúde)",
+          "effects": {
+            "arcanismo": 8,
+            "vontade": 4,
+            "saude": -6
+          },
+          "cnMod": {
+            "pressure": 15
+          },
+          "log": "A energia antiga sacudiu seu núcleo e expandiu sua reserva arcana."
+        },
+        {
+          "label": "🧭 Mapear os entalhes e recuar com cuidado (+7 Exp • +16 Uni)",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 16
+          },
+          "cnMod": {
+            "pressure": 5
+          },
+          "log": "Seus mapas da ruína valem ouro entre estudiosos e colecionadores."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_cacador_ferido",
+      "category": "regional",
+      "title": "O Caçador Veterano",
+      "npcName": "Batedor Solitário",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 11,
+        "cycleMax": 23
+      },
+      "text": "Você encontra um batedor veterano encostado numa árvore, ferido por um predador territorial.",
+      "choices": [
+        {
+          "label": "🩹 Tratar seus ferimentos e dividir a fogueira (+6 Ami • +5 Exp • -12 Pressão)",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 5
+          },
+          "cnMod": {
+            "pressure": -12
+          },
+          "log": "Ele ensinou rotas seguras da mata e como enganar o faro dos predadores."
+        },
+        {
+          "label": "🩸 Terminar a caçada dele e ficar com a presa (+7 Atl • +1 Troféu)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 3
+          },
+          "cnMod": {
+            "trophies": 1,
+            "pressure": 14
+          },
+          "log": "Você rastreou a fera que o feriu e reivindicou o troféu."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_emboscada_noturna",
+      "category": "regional",
+      "title": "Olhos na Copa das Árvores",
+      "npcName": "Predador Silencioso",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "À noite, o som dos insetos cessa de repente. Dezenas de olhos amarelos brilham no alto das árvores cercando seu acampamento.",
+      "choices": [
+        {
+          "label": "🔥 Incendiar a clareira e contra-atacar no susto (+8 Atl • +1 Troféu • -6 Saúde)",
+          "effects": {
+            "atletismo": 8,
+            "saude": -6
+          },
+          "cnMod": {
+            "trophies": 1,
+            "pressure": 10
+          },
+          "log": "Você abateu o líder da emboscada antes que o resto fugisse."
+        },
+        {
+          "label": "🌑 Apagar a fogueira e deslizar pelo rio no escuro (+7 Exp • +4 Von • -16 Pressão)",
+          "effects": {
+            "experiencia": 7,
+            "vontade": 4
+          },
+          "cnMod": {
+            "pressure": -16
+          },
+          "log": "A correnteza levou seu cheiro embora e salvou sua noite."
+        }
+      ]
+    },
+    {
+      "id": "ev_cn_tributo_territorio",
+      "category": "regional",
+      "title": "Fronteira Sem Lei",
+      "npcName": "Expedição Rival",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "continente_negro",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Uma expedição mercenária tenta expulsar você de um veio rico de cristais brutos no Continente Negro.",
+      "choices": [
+        {
+          "label": "⚔️ Tomar o veio à força (+7 Atl • +32 Uni • +10 Pressão)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 32,
+            "saude": -5
+          },
+          "cnMod": {
+            "pressure": 10
+          },
+          "log": "Os mercenários recuaram deixando as picaretas e a carga para trás."
+        },
+        {
+          "label": "🤝 Propor divisão de risco contra as feras locais (+22 Uni • +6 Ami)",
+          "effects": {
+            "unidades": 22,
+            "amizade": 6
+          },
+          "cnMod": {
+            "pressure": -10
+          },
+          "log": "Trabalhando juntos, todos saíram vivos e com os bolsos cheios."
+        }
+      ]
+    }
+  ]
+}
