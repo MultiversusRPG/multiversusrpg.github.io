@@ -1,8 +1,8 @@
 {
   "meta": {
     "id": "quest_guerra_tres_racas_v1",
-    "name": "A Guerra das Três Raças — Mega Quest Teia (Ilha dos Magos × Eltoriel × Dragões)",
-    "version": "1.0.0",
+    "name": "A Guerra das Três Raças v1.1 — Consequências Reais, Itens com Passivas, Patonildo Original & Epílogo das 3 Joias",
+    "version": "1.1.0",
     "description": "Quest Teia de 5 Atos altamente ramificada que lê o desfecho da Ilha dos Magos, de Eltoriel, a regência (Lilly, Patonildo ou Aprendiz) e oferece Boss Fights 1v3 (3 Pokémon do Red ou 3 Dragões), Bosses Lendários (Red/Mewtwo e Patonildo) e 8 Epílogos Oficiais."
   },
   "encounters": {
@@ -268,6 +268,40 @@
           ]
         }
       ]
+    },
+    "boss_patonildo_original": {
+      "title": "ENCONTRO SECRETO • O PATONILDO ORIGINAL (COBRANÇA DE ROMA)",
+      "enemies": [
+        {
+          "name": "Patonildo Original (Nativo da Dimensão X • Mão de Sunna Plena)",
+          "icon": "👁️",
+          "hp": 920,
+          "pg": 148,
+          "def": 26,
+          "xp": 800,
+          "uni": 300,
+          "skills": [
+            {
+              "name": "Chuva Absoluta de Fogos-Fátuos Mentais",
+              "mult": 1.56,
+              "aoe": false,
+              "log": "O Patonildo Original rasga o espaço com centenas de fogos-fátuos que ignoram distância!"
+            },
+            {
+              "name": "Mão de Sunna: Decreto da Dimensão X",
+              "mult": 1.72,
+              "aoe": false,
+              "log": "A relíquia original de Sunna dobra as leis físicas ao redor de você!"
+            },
+            {
+              "name": "Eco do Reset Temporal",
+              "mult": 1.84,
+              "aoe": false,
+              "log": "O Arquimago Original distorce o próprio turno como se já tivesse visto todos os seus movimentos!"
+            }
+          ]
+        }
+      ]
     }
   },
   "endings": {
@@ -311,5 +345,325 @@
       "title": "O Quebra-Ciclo (A Traição Salvadora)",
       "epilogue": "No último segundo antes do extermínio, você virou a lâmina contra o próprio mestre e contra o ódio de gerações. Chamado de traidor por uns e salvador por outros, você quebrou o ciclo da Guerra das Três Raças com as próprias mãos."
     }
-  }
+  },
+  "rewardItems": {
+    "mao_sunna_fragmento": {
+      "id": "it_g3r_mao_sunna",
+      "name": "Mão de Sunna (Fragmento de Patonildo)",
+      "icon": "👑",
+      "rarity": "SS",
+      "universe": "Dimensão X • Guerra das 3 Raças",
+      "tags": [
+        "magica",
+        "nexus",
+        "seal"
+      ],
+      "pg": 14,
+      "hp": 30,
+      "nx": 25,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Fragmento selado da relíquia de Patonildo (+14 PG, +30 HP, +25 NX, +14% PG, -3 custo NX e -15% custo NX na Guerra).",
+      "rpDesc": "Relíquia entregue pela Torre após a supremacia da Ilha dos Magos — pulsa com autoridade antiga.",
+      "effectText": "Combate: +14% PG e -3 custo NX | Guerra: -15% custo de Energia Nexus.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "costFlatDelta": -3
+        },
+        "war": {
+          "nexusCostMult": 0.85
+        }
+      }
+    },
+    "amuleto_red": {
+      "id": "it_g3r_amuleto_red",
+      "name": "Amuleto Psíquico de Red",
+      "icon": "🟣",
+      "rarity": "SS",
+      "universe": "Eltoriel • Guerra das 3 Raças",
+      "tags": [
+        "nexus",
+        "barrier"
+      ],
+      "pg": 13,
+      "hp": 28,
+      "def": 5,
+      "effectId": "fx_iron_will",
+      "desc": "Selo psíquico forjado sob a aura de Mewtwo (+13 PG, +28 HP, +5 Def, +12% PG, +1▲ abaixo de 40% HP e +8% Info).",
+      "rpDesc": "Entregue por Red sobre as muralhas invictas de Gales após a queda da invasão.",
+      "effectText": "Combate: +12% PG e +1▲ automático abaixo de 40% HP | Guerra: +8% Info.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        },
+        "war": {
+          "infoGainBonus": 8
+        }
+      }
+    },
+    "selo_lilly": {
+      "id": "it_g3r_selo_lilly",
+      "name": "Selo da Aliança de Lilly",
+      "icon": "🕊️",
+      "rarity": "S",
+      "universe": "Ilha dos Magos • Guerra das 3 Raças",
+      "tags": [
+        "magica",
+        "barrier"
+      ],
+      "pg": 9,
+      "hp": 26,
+      "def": 5,
+      "desc": "Insígnia diplomática da Paz das Três Raças (+9 PG, +26 HP, +5 Def, -25% perda de Saúde, +15% foco Arc/Ami e +25% regen).",
+      "rpDesc": "Assinada conjuntamente por Lilly, Red e o Dragão Branco após o Tratado do Mar de Mana.",
+      "effectText": "Vida: -25% desgaste e +15% treino Arc/Ami | Guerra: +25% recuperação.",
+      "hooks": {
+        "life": {
+          "saudeProtect": 0.25,
+          "focusBonus": {
+            "arcanismo": 0.15,
+            "amizade": 0.15
+          }
+        },
+        "war": {
+          "regenMult": 1.25
+        }
+      }
+    },
+    "escama_dragao_branco": {
+      "id": "it_g3r_escama_dragao",
+      "name": "Escama do Dragão Branco",
+      "icon": "🐉",
+      "rarity": "SS",
+      "universe": "Dimensão X • Dragões Soberanos",
+      "tags": [
+        "fisica",
+        "beam",
+        "barrier"
+      ],
+      "pg": 12,
+      "hp": 36,
+      "def": 6,
+      "desc": "Escama pura concedida pelo Dragão Branco de Olhos Azuis (+12 PG, +36 HP, +6 Def, +10 Def fixa e +16% dano em feridos).",
+      "rpDesc": "Brilha com luz branca fria e resiste tanto a artilharia quanto a feitiços de alta escala.",
+      "effectText": "Combate: +10 Def fixa e +16% dano em alvos <35% HP | Vida: -20% perda de Saúde.",
+      "hooks": {
+        "combat": {
+          "defFlat": 10,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        },
+        "life": {
+          "saudeProtect": 0.2
+        }
+      }
+    },
+    "credencial_birmingham": {
+      "id": "it_g3r_credencial_coroa",
+      "name": "Credencial da Coroa de Birmingham",
+      "icon": "🎖️",
+      "rarity": "S",
+      "universe": "Inglaterra • Guerra das 3 Raças",
+      "tags": [
+        "cpjaur",
+        "stealth"
+      ],
+      "pg": 10,
+      "hp": 20,
+      "def": 4,
+      "desc": "Salvo-conduto de elite da Coroa Inglesa (+10 PG, +20 HP, +4 Def, +12 Uni/ciclo, +8% Info e -3 Exposição noturna).",
+      "rpDesc": "Contrato selado em ouro por Londres após a queda de Gales e do Mar de Mana.",
+      "effectText": "Vida: +12 Uni/ciclo | Guerra: +8% Info e -3 Exposição noturna.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 12
+        },
+        "war": {
+          "infoGainBonus": 8,
+          "nightExposureMod": -3
+        }
+      }
+    },
+    "manto_quebra_ciclo": {
+      "id": "it_g3r_manto_quebra_ciclo",
+      "name": "Manto do Quebra-Ciclo",
+      "icon": "🗡️",
+      "rarity": "SS",
+      "universe": "Dimensão X • Guerra das 3 Raças",
+      "tags": [
+        "shadow",
+        "blade",
+        "stealth"
+      ],
+      "pg": 13,
+      "hp": 26,
+      "def": 4,
+      "effectId": "fx_shadow_cloak",
+      "desc": "Manto rasgado na batalha contra seu próprio mestre (+13 PG, +26 HP, +4 Def, +11% PG, +10 NX ao defender e -4 Exposição).",
+      "rpDesc": "Carrega cinzas de fogos-fátuos mentais — símbolo de quem recusou obedecer a um destino escrito.",
+      "effectText": "Combate: +11% PG e +10 NX ao defender | Guerra: -4 Exposição noturna.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.11,
+          "nxOnDefend": 10
+        },
+        "war": {
+          "nightExposureMod": -4
+        }
+      }
+    },
+    "olho_torre_original": {
+      "id": "it_g3r_olho_torre_original",
+      "name": "Olho da Torre Original (Relíquia de Patonildo)",
+      "icon": "👁️",
+      "rarity": "MV",
+      "universe": "Dimensão X • Relíquia Secreta",
+      "tags": [
+        "magica",
+        "nexus",
+        "fenda",
+        "karsus"
+      ],
+      "pg": 24,
+      "hp": 55,
+      "def": 8,
+      "nx": 40,
+      "effectId": "fx_reality_fracture",
+      "desc": "Artefato mítico arrancado do Patonildo Original (+24 PG, +55 HP, +8 Def, +40 NX, +18% PG, -4 custo NX, +1▲ <45% HP e Teleporte Livre).",
+      "rpDesc": "Nascido da própria Dimensão X antes da guerra — permite enxergar fendas e dobrar o espaço no Lobby.",
+      "effectText": "Combate: +18% PG, -4 custo NX, +1▲ (<45% HP) | Guerra: -25% custo NX e Teleporte Livre.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.18,
+          "costFlatDelta": -4,
+          "onLowHp": {
+            "threshold": 0.45,
+            "arrow": 1
+          }
+        },
+        "war": {
+          "nexusCostMult": 0.75,
+          "freeTeleport": true
+        }
+      }
+    }
+  },
+  "endingRewardMap": {
+    "g3r_supremacia_patonildo": "mao_sunna_fragmento",
+    "g3r_herdeiro_arquimago": "mao_sunna_fragmento",
+    "g3r_bastiao_red_madara": "amuleto_red",
+    "g3r_paz_tres_racas": "selo_lilly",
+    "g3r_reforma_lilly_alianca": "selo_lilly",
+    "g3r_soberania_dragoes": "escama_dragao_branco",
+    "g3r_pacto_inglaterra": "credencial_birmingham",
+    "g3r_traicao_salvadora": "manto_quebra_ciclo"
+  },
+  "epilogueEvents": [
+    {
+      "id": "ep_g3r_roma_ecos",
+      "focus": "fenda",
+      "priority": 90,
+      "title": "Ecos da Guerra das Três Raças: O Patonildo de Roma",
+      "when": {
+        "hasFlags": [
+          "g3r_concluida"
+        ],
+        "jewelsMax": 2
+      },
+      "text": "Mesmo após o Lobby, as ondas da Guerra das Três Raças não cessaram. Relatórios vindos da Itália confirmam que o Arquimago visto no Mar de Mana jamais morreu — um Patonildo diferente circula pelas catacumbas de Roma, murmurando o seu nome enquanto observa o mapa da Dimensão X.",
+      "choices": [
+        {
+          "label": "🗺️ Partir para Roma investigar os rastros do Patonildo Original antes que ele aja",
+          "scoreDelta": {
+            "fenda": 3,
+            "legado": 2
+          },
+          "setFlags": [
+            "ep_g3r_cacada_roma"
+          ],
+          "log": "Você seguiu os rastros até Roma — o confronto definitivo contra o verdadeiro Patonildo ainda está por vir."
+        },
+        {
+          "label": "🏰 Consolidar as fronteiras conquistadas na Guerra das Três Raças e preparar aliados",
+          "scoreDelta": {
+            "ordem": 3,
+            "legado": 2
+          },
+          "setFlags": [
+            "ep_g3r_fortaleceu_fronteira"
+          ],
+          "log": "Você transformou o resultado da Guerra das Três Raças em um bastião duradouro na Dimensão X."
+        }
+      ]
+    },
+    {
+      "id": "ep_g3r_tres_joias_retorno",
+      "focus": "fenda",
+      "priority": 98,
+      "title": "💎 [3 Joias] Retorno à Guerra das Três Raças & O Destino de Patonildo",
+      "when": {
+        "hasFlags": [
+          "g3r_concluida"
+        ],
+        "jewelsMin": 3
+      },
+      "text": "Com 3 ou mais Joias Multiversais pulsando em suas mãos, o tecido da Dimensão X dobra-se ao seu comando. Você enxerga tanto o dia exato em que a Guerra das Três Raças foi selada quanto as catacumbas de Roma onde o Patonildo Original trama sua revanche. Nenhuma lei mortal impede você de voltar agora.",
+      "choices": [
+        {
+          "label": "⏳ [3 Joias] Retornar no tempo e Reescrever o Resultado Final da Guerra das Três Raças",
+          "scoreDelta": {
+            "fenda": 5,
+            "legado": 4
+          },
+          "setFlags": [
+            "ep_g3r_reescrita_3_joias"
+          ],
+          "specialEnding": {
+            "id": "g3r_ep_reescrita_3_joias",
+            "title": "Arquiteto das Três Raças (Reescrita das 3 Joias)",
+            "desc": "Usando o poder avassalador das 3 Joias, você voltou ao clímax sobre o Mar de Mana e reescreveu a história à força: impediu cada sacrifício desnecessário, silenciou a conspiração inglesa e impôs um novo desfecho definitivo para Humanos, Magos e Dragões."
+          },
+          "log": "A luz das 3 Joias rasgou o passado — você alterou pessoalmente o resultado final da Guerra das Três Raças!"
+        },
+        {
+          "label": "👁️ [3 Joias] Invadir Roma e Matar Definitivamente o Patonildo Original",
+          "scoreDelta": {
+            "fenda": 5,
+            "ordem": 4
+          },
+          "setFlags": [
+            "ep_g3r_matou_patonildo_roma"
+          ],
+          "specialEnding": {
+            "id": "g3r_ep_morte_patonildo_3_joias",
+            "title": "O Fim da Torre Original (3 Joias em Roma)",
+            "desc": "Com o poder das 3 Joias, você rasgou os véus temporais de Roma e encurralou o Patonildo Original antes que ele pudesse usar o Reset. Pela primeira vez na história da Dimensão X, o Arquimago imortal caiu em definitivo — sem projeções, sem retorno."
+          },
+          "log": "Sob o peso combinado das 3 Joias, você encerrou de vez a existência do Patonildo Original nas ruínas de Roma!"
+        },
+        {
+          "label": "👑 [3 Joias] Subjugar Eltoriel, a Ilha dos Magos e Roma sob seu próprio Trono",
+          "scoreDelta": {
+            "fenda": 4,
+            "ordem": 5
+          },
+          "setFlags": [
+            "ep_g3r_trono_3_joias"
+          ],
+          "specialEnding": {
+            "id": "g3r_ep_soberano_tres_racas_3_joias",
+            "title": "Soberano Absoluto das Três Raças",
+            "desc": "Nem Patonildo, nem Madara, nem a Coroa Inglesa puderam contestar quem empunhava 3 Joias Multiversais. Você unificou Eltoriel, a Ilha dos Magos e os Dragões sob um único império capaz de encarar até o Trono de Ouro."
+          },
+          "log": "O brilho das 3 Joias selou sua soberania absoluta sobre Humanos, Magos e Dragões!"
+        }
+      ]
+    }
+  ]
 }

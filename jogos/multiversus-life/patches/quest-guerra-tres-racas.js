@@ -4,20 +4,32 @@
   window.MVLife._QUEST_G3R_LOADED = true;
 
   let DATA = window.MVLife._QUEST_G3R_DATA || null;
+  let EPILOGUES_REGISTERED = false;
 
   const isEltRegion = (st) => String(st?.locationId || "").toLowerCase() === "eltoriel";
+  const HOSTILE_TO_PATO_ENDINGS = new Set([
+    "g3r_bastiao_red_madara",
+    "g3r_traicao_salvadora",
+    "g3r_reforma_lilly_alianca",
+    "g3r_pacto_inglaterra"
+  ]);
 
   function ensureG3rState(state) {
     if (!state) return null;
     state.g3rState = state.g3rState || {
       armed: false,
-      act: 0,           // 0 = não iniciou, 1..5 = em curso, 6 = concluída
+      act: 0,
       done: false,
-      route: null,      // "paz" | "guerra" | "inglaterra" | "dragoes" | "traicao"
+      route: null,
       peaceScore: 0,
       warScore: 0,
       endingId: null,
-      endingTitle: null
+      endingTitle: null,
+      aftermathTriggered: false,
+      romaTrailFound: false,
+      originalPatoTriggered: false,
+      originalPatoDefeated: false,
+      doneCycle: 0
     };
     return state.g3rState;
   }
@@ -32,8 +44,8 @@
         : "patonildo";
     const isApprentice = ruler === "patonildo_aprendiz" || Boolean(state?._flags?.im_aprendiz_patonildo);
     const isLilly = ruler === "lilly" || Boolean(state?._flags?.im_reforma_lilly_venceu);
-    const prevIlha = es.warOutcome || null;       // "paz" | "ilha_venceu" | "eltoriel_venceu"
-    const prevElt = es.siegeOutcome || null;      // "vitoria_total" | "dissuasao" | "recuo_perda"
+    const prevIlha = es.warOutcome || null;
+    const prevElt = es.siegeOutcome || null;
     const ori = String(state?.originId || "humano").toLowerCase();
     return { side, ruler, isApprentice, isLilly, prevIlha, prevElt, ori };
   }
@@ -57,38 +69,163 @@
     });
   }
 
+  function grantSpecialItem(state, itemKey) {
+    const raw = DATA?.rewardItems?.[itemKey];
+    if (!state || !raw) return null;
+    state.acquiredItems = state.acquiredItems || [];
+    if (state.acquiredItems.some((x) => x && x.id === raw.id)) return raw;
+    const item = JSON.parse(JSON.stringify(raw));
+    item.rpText = item.rpText || item.rpDesc || item.desc || "";
+    item.effectText = item.effectText || item.desc || "";
+    state.acquiredItems.push(item);
+
+    if (state.fighter) {
+      if (item.pg) state.fighter.pg = Number(state.fighter.pg || 55) + Number(item.pg);
+      if (item.hp) {
+        state.fighter.hpMax = Number(state.fighter.hpMax || 180) + Number(item.hp);
+        state.fighter.hp = Math.min(state.fighter.hpMax, Number(state.fighter.hp || 180) + Number(item.hp));
+      }
+      if (item.def) state.fighter.defense = Number(state.fighter.defense || 8) + Number(item.def);
+      if (item.nx) {
+        state.fighter.nexusMax = Number(state.fighter.nexusMax || 90) + Number(item.nx);
+        state.fighter.nexus = Math.min(state.fighter.nexusMax, Number(state.fighter.nexus || 90) + Number(item.nx));
+      }
+    }
+
+    state.chronicle = state.chronicle || [];
+    state.chronicle.unshift({
+      meta: `Ano ${state.cycle || 1}`,
+      text: `🎁 [Relíquia da Guerra] Recebeu ${item.icon} ${item.name} (${item.rarity}) — ${item.effectText}`,
+      chips: ["Guerra das 3 Raças", `Rank ${item.rarity}`]
+    });
+    return item;
+  }
+
   function registerOfficialEpilogues() {
     const Q = window.MVLife?.Quests;
-    if (!Q || !DATA?.endings) return;
-    if (Q.QUEST_EXTRA_EPILOGUES && typeof Q.QUEST_EXTRA_EPILOGUES === "object") {
+    if (Q && DATA?.endings && Q.QUEST_EXTRA_EPILOGUES && typeof Q.QUEST_EXTRA_EPILOGUES === "object") {
       Object.values(DATA.endings).forEach((e) => {
         Q.QUEST_EXTRA_EPILOGUES[e.id] = { title: `⚔️ Guerra das Três Raças — ${e.title}`, text: e.epilogue };
       });
     }
+    const EP = window.MVLife?.Epilogue;
+    if (!EPILOGUES_REGISTERED && EP && typeof EP.registerExternalEvents === "function" && Array.isArray(DATA?.epilogueEvents)) {
+      EPILOGUES_REGISTERED = true;
+      EP.registerExternalEvents(DATA.epilogueEvents);
+    }
   }
 
-  function buildMultiEnemyCombat(encKey, onWinMod = {}, winLog = "Vitória épica na Guerra das Três Raças!") {
+  function buildMultiEnemyCombat(encKey, onWinMod = {}, winLog = "Vitória épica na Guerra das Três Raças!", onLoseMod = null) {
     const enc = DATA?.encounters?.[encKey];
     if (!enc || !Array.isArray(enc.enemies) || !enc.enemies.length) return null;
     const first = enc.enemies[0];
     return {
       enemy: { ...first, name: enc.enemies.length > 1 ? enc.title : first.name },
       enemies: enc.enemies.map((e, i) => ({ uid: `g3r_en_${i + 1}`, ...e, hpMax: e.hp, alive: true })),
-      customTitle: `⚔️ GUERRA DAS TRÊS RAÇAS • ${enc.title}`,
+      customTitle: `⚔️ ${enc.title}`,
       onWin: {
         effects: { vontade: 8, experiencia: 8 },
         g3rMod: onWinMod,
         log: winLog
-      }
+      },
+      onLose: onLoseMod ? { g3rMod: onLoseMod } : undefined
     };
   }
 
-  // ==================== CONSTRUTOR DOS 5 ATOS ULTRA-RAMIFICADOS ====================
+  // ==================== EVENTO REATIVO PÓS-GUERRA (PATONILDO NÃO MORRE + RASTROS EM ROMA) ====================
+  function buildAftermathEvent(state) {
+    const g = ensureG3rState(state);
+    const hostile = HOSTILE_TO_PATO_ENDINGS.has(g.endingId);
+
+    if (hostile) {
+      return {
+        id: `g3r_aftermath_roma_${state.cycle || 21}`,
+        category: "consequence",
+        _isG3rAftermath: true,
+        npcName: "👁️ CONSEQUÊNCIA DA GUERRA • RASTROS EM ROMA",
+        renderedText: `A poeira da Guerra das Três Raças (${g.endingTitle}) mal assentou e um relatório cifrado chega às suas mãos: o Arquimago derrotado sobre o Mar de Mana não morreu — era apenas uma casca. Testemunhas avistaram um Patonildo diferente caminhando pelas ruínas de Roma, com a aura da Mão de Sunna intacta. Pior: segundo os informantes, ele sabe exatamente quem você é.`,
+        choices: [
+          {
+            label: "🕵️ Investigar os rastros de Roma e preparar contramedidas (Experiência e Vontade)",
+            effects: { experiencia: 7, vontade: 6 },
+            g3rMod: { aftermathDone: true, romaTrailFound: true, routeFlag: "g3r_patonildo_roma_rastro" },
+            log: "Você confirmou o impossível: o Patonildo Original está em Roma e já marcou seu nome."
+          },
+          {
+            label: "🔥 Enviar um aviso direto para Roma mostrando que você não teme revanche (Atletismo e Arcanismo)",
+            effects: { atletismo: 5, arcanismo: 5, vontade: 4 },
+            g3rMod: { aftermathDone: true, romaTrailFound: true, routeFlag: "g3r_provocou_patonildo_original" },
+            log: "Seu desafio cruzou o oceano até Roma — o ar ficou pesado antes mesmo da resposta chegar."
+          }
+        ]
+      };
+    }
+
+    return {
+      id: `g3r_aftermath_world_${state.cycle || 21}`,
+      category: "consequence",
+      _isG3rAftermath: true,
+      npcName: `🌍 CONSEQUÊNCIA DA GUERRA • ${g.endingTitle || "NOVO EQUILÍBRIO"}`,
+      renderedText: `O desfecho da Guerra das Três Raças (${g.endingTitle}) redesenhou o equilíbrio entre Eltoriel, a Ilha dos Magos e os Dragões. Emissários trazem tributos — e sussurram que, em Roma, o verdadeiro Patonildo acompanha cada passo seu antes do Lobby.`,
+      choices: [
+        {
+          label: "🏛️ Cobrar os dividendos políticos e recursos do seu legado (+45 Uni • +6 Ami)",
+          effects: { unidades: 45, amizade: 6 },
+          g3rMod: { aftermathDone: true, romaTrailFound: true, routeFlag: "g3r_patonildo_roma_rastro" },
+          log: "Seu nome agora pesa como potência continental antes mesmo do Lobby."
+        },
+        {
+          label: "🔮 Estudar os relatos sobre o Patonildo em Roma para não ser pego de surpresa (+6 Arc • +6 Exp)",
+          effects: { arcanismo: 6, experiencia: 6 },
+          g3rMod: { aftermathDone: true, romaTrailFound: true, routeFlag: "g3r_patonildo_roma_rastro" },
+          log: "Você anotou padrões arcanos que ninguém mais percebeu sobre o Arquimago de Roma."
+        }
+      ]
+    };
+  }
+
+  // ==================== EVENTO SECRETO: A COBRANÇA DO PATONILDO ORIGINAL ====================
+  function buildOriginalPatonildoEvent(state) {
+    return {
+      id: `g3r_secret_patonildo_original_${state.cycle || 22}`,
+      category: "consequence",
+      _isG3rSecretBoss: true,
+      npcName: "👁️ EVENTO SECRETO • A COBRANÇA DO PATONILDO ORIGINAL",
+      renderedText: "O céu congela por um segundo inteiro e todos os sons ao redor somem. Diante de você surge o Patonildo Original — vindo diretamente de Roma, com a Mão de Sunna pulsando em poder real e fogos-fátuos mentais orbitando seus ombros. \"Você realmente achou que uma casca sobre o Mar de Mana encerrava a minha história? Vim cobrar pessoalmente o que você tirou da minha Torre.\"",
+      choices: [
+        {
+          label: "⚔️ Encarar o Patonildo Original em combate (Confronto Secreto Extremo • Drop Relíquia MV)",
+          questCombat: buildMultiEnemyCombat(
+            "boss_patonildo_original",
+            {
+              originalPatoDefeated: true,
+              grantItemKey: "olho_torre_original",
+              pgBonus: 12,
+              hpBonus: 35,
+              routeFlag: "g3r_venceu_patonildo_original"
+            },
+            "🏆 FEITO IMPOSSÍVEL! Você derrotou o Patonildo Original e arrancou o Olho da Torre Original!",
+            {
+              routeFlag: "g3r_marcado_patonildo_original"
+            }
+          ),
+          log: "Você ergueu sua guarda contra a presença esmagadora do Patonildo Original!"
+        },
+        {
+          label: "🏃 Romper o selo espacial e recuar com vida (-18 Saúde • Fica marcado para Roma)",
+          effects: { saude: -18, experiencia: 8, vontade: 5 },
+          g3rMod: { routeFlag: "g3r_marcado_patonildo_original" },
+          log: "Você escapou por uma fração de segundo enquanto o Patonildo Original ria: 'Nos vemos depois do Lobby — se sobreviver até lá.'"
+        }
+      ]
+    };
+  }
+
+  // ==================== CONSTRUTOR DOS 5 ATOS ====================
   function buildActEvent(state, actNum) {
     const ctx = getContext(state);
     const g = ensureG3rState(state);
 
-    // ----- ATO 1/5: O RETORNO DOS DRAGÕES -----
     if (actNum === 1) {
       if (ctx.side === "ilha_dos_magos") {
         const prevNote = ctx.prevIlha === "paz"
@@ -101,7 +238,7 @@
           ? "A Diretora Lilly convoca uma sessão de emergência: emissários secretos da Inglaterra acabam de desembarcar oferecendo ouro e apoio naval para a Ilha dos Magos usar os Dragões e destruir Eltoriel. Lilly quer rasgar o contrato e buscar Red antes que uma nova Biblioteca de Sangue comece."
           : ctx.isApprentice
             ? "Patonildo gargalha na sacada da Torre enquanto o Dragão Branco pousa nos recifes. Um emissário inglês entrega o contrato de guerra contra Eltoriel — e Patonildo passa o comando da vanguarda diretamente para você, seu Único Aprendiz."
-            : "O Arquimago Patonildo recebe os Dragões como um comando divino para estabelecer supremacia. A Inglaterra oferece um contrato milionário para a Ilha esmagar Eltoriel de uma vez por todas.";
+            : "O Arquimago Patonildo recebe os Dragões como um comando para estabelecer supremacia. A Inglaterra oferece um contrato milionário para a Ilha esmagar Eltoriel de uma vez por todas.";
 
         const choices = [];
         if (ctx.isLilly) {
@@ -144,31 +281,9 @@
           choices
         };
       } else {
-        // LADO ELTORIEL
         const prevNote = ctx.prevElt === "recuo_perda"
           ? "Com Eltoriel ainda enfraquecida pelo cerco inglês, o pior pesadelo acaba de se concretizar."
           : "Mal a poeira do cerco de Gales baixou e os radares de Eltoriel entram em colapso total.";
-
-        const choices = [
-          {
-            label: "🛡️ Ficar ao lado de Red (Mewtwo) para defender os civis e testar se ainda há espaço para diálogo",
-            effects: { amizade: 6, vontade: 7 },
-            g3rMod: { nextAct: 2, route: "paz", peace: 25, routeFlag: "g3r_elt_lado_red" },
-            log: "Red manteve a barreira psíquica sobre a cidade enquanto tentava localizar os líderes dos Dragões."
-          },
-          {
-            label: "🔥 Seguir o plano de extermínio de Madara Uchiha Reencarnado e contra-atacar Patonildo",
-            effects: { atletismo: 8, vontade: 6 },
-            g3rMod: { nextAct: 2, route: "guerra", war: 30, routeFlag: "g3r_elt_lado_madara" },
-            log: "Madara sorriu diante da revoada de Dragões: 'Finalmente uma guerra digna.'"
-          },
-          {
-            label: "🕵️ Interceptar as transmissões entre Patonildo e a Inglaterra para quebrar a aliança deles",
-            effects: { experiencia: 8, unidades: 28 },
-            g3rMod: { nextAct: 2, route: "paz", peace: 20, routeFlag: "g3r_elt_quebrou_comunicacao" },
-            log: "Você descobriu que Birmingham está usando os Magos e os Dragões como bucha de canhão!"
-          }
-        ];
 
         return {
           id: "g3r_act1_eltoriel",
@@ -176,12 +291,30 @@
           _isG3r: true,
           npcName: "🐉 GUERRA DAS TRÊS RAÇAS (1/5) • A Invasão de Patonildo",
           renderedText: `${prevNote} O céu de Gales rasga em chamas azuis: o Arquimago Patonildo invade Eltoriel liderando uma revoada de Dragões Ancestrais sob contrato da Inglaterra! No alto da muralha, Red (Mewtwo) e seus 6 Pokémon preparam a defesa enquanto Madara Uchiha Reencarnado exige guerra total.`,
-          choices
+          choices: [
+            {
+              label: "🛡️ Ficar ao lado de Red (Mewtwo) para defender os civis e testar se ainda há espaço para diálogo",
+              effects: { amizade: 6, vontade: 7 },
+              g3rMod: { nextAct: 2, route: "paz", peace: 25, routeFlag: "g3r_elt_lado_red" },
+              log: "Red manteve a barreira psíquica sobre a cidade enquanto tentava localizar os líderes dos Dragões."
+            },
+            {
+              label: "🔥 Seguir o plano de extermínio de Madara Uchiha Reencarnado e contra-atacar Patonildo",
+              effects: { atletismo: 8, vontade: 6 },
+              g3rMod: { nextAct: 2, route: "guerra", war: 30, routeFlag: "g3r_elt_lado_madara" },
+              log: "Madara sorriu diante da revoada de Dragões: 'Finalmente uma guerra digna.'"
+            },
+            {
+              label: "🕵️ Interceptar as transmissões entre Patonildo e a Inglaterra para quebrar a aliança deles",
+              effects: { experiencia: 8, unidades: 28 },
+              g3rMod: { nextAct: 2, route: "paz", peace: 20, routeFlag: "g3r_elt_quebrou_comunicacao" },
+              log: "Você descobriu que Birmingham está usando os Magos e os Dragões como bucha de canhão!"
+            }
+          ]
         };
       }
     }
 
-    // ----- ATO 2/5: A ENCRUZILHADA DAS FACÇÕES -----
     if (actNum === 2) {
       const text = g.route === "paz"
         ? "Sua tentativa de conter o massacre chegou aos ouvidos de todas as facções. O Conselho dos Magos hesita, Red concorda em ouvir uma proposta sob vigilância de Mewtwo, mas agentes da Inglaterra e radicais de Madara e Patonildo tentam incendiar o cessar-fogo."
@@ -227,7 +360,6 @@
       };
     }
 
-    // ----- ATO 3/5: A BATALHA DA FRONTEIRA (BOSS FIGHT #1 — 1 VS 3!) -----
     if (actNum === 3) {
       if (g.route === "paz" || g.route === "traicao") {
         const highDip = g.peaceScore >= 45 || Number(state.stats?.amizade || 0) >= 50 || ctx.isLilly;
@@ -260,7 +392,6 @@
         };
       }
 
-      // Rota de Guerra: Ilha enfrenta 3 Pokémon do Red | Eltoriel enfrenta 3 Dragões Ancestrais
       if (ctx.side === "ilha_dos_magos") {
         const trioKey = (Number(state.cycle || 1) % 2 === 0) ? "red_trio_a" : "red_trio_b";
         const trioTitle = DATA?.encounters?.[trioKey]?.title || "3 Pokémon de Elite do Red";
@@ -316,7 +447,6 @@
       }
     }
 
-    // ----- ATO 4/5: O CLÍMAX DOS TITÃS (BOSS FIGHT #2 — RED/MEWTWO OU PATONILDO OU CÚPULA) -----
     if (actNum === 4) {
       const choices = [];
 
@@ -401,20 +531,22 @@
       };
     }
 
-    // ----- ATO 5/5: EPÍLOGO OFICIAL & VANTAGEM DO LOBBY -----
     if (actNum === 5) {
       const endObj = DATA?.endings?.[g.endingId] || DATA?.endings?.g3r_paz_tres_racas;
+      const itemKey = DATA?.endingRewardMap?.[endObj.id] || "selo_lilly";
+      const itemObj = DATA?.rewardItems?.[itemKey];
+      const itemNote = itemObj ? `\n\n🎁 [Recompensa Exclusiva] ${itemObj.icon} ${itemObj.name} (${itemObj.rarity}) — ${itemObj.effectText}` : "";
       return {
         id: "g3r_act5_epilogue",
         category: "arc",
         _isG3r: true,
         npcName: `🏆 EPÍLOGO OFICIAL • ${endObj.title}`,
-        renderedText: `${endObj.epilogue}\n\n✨ [Legado da Guerra das Três Raças] Como prometido no antigo livro de Dumbledore, encerrar a Guerra das Três Raças gravou sua marca na Dimensão X e concedeu uma Vantagem contra os Guardiões do Lobby!`,
+        renderedText: `${endObj.epilogue}${itemNote}\n\n✨ [Legado] Encerrar a Guerra das Três Raças gravou sua marca na Dimensão X e concedeu +1 Selo de Comando para o Lobby!`,
         choices: [
           {
-            label: `🏆 Consolidar Final Oficial: ${endObj.title} (+Vantagem no Lobby & Registro no Álbum)`,
+            label: `🏆 Consolidar Final Oficial: ${endObj.title} (Receber Relíquia com Passiva + Selo do Lobby)`,
             effects: { vontade: 8, experiencia: 8 },
-            g3rMod: { finishG3r: true, endingId: endObj.id, endingTitle: endObj.title },
+            g3rMod: { finishG3r: true, endingId: endObj.id, endingTitle: endObj.title, grantItemKey: itemKey },
             log: `Final Oficial da Guerra das Três Raças desbloqueado: ${endObj.title}!`
           }
         ]
@@ -432,7 +564,12 @@
     if (mod.war) g.warScore += Number(mod.war);
     if (mod.nextAct) g.act = Number(mod.nextAct);
     if (mod.endingId) g.endingId = mod.endingId;
+    if (mod.aftermathDone) g.aftermathTriggered = true;
+    if (mod.romaTrailFound) g.romaTrailFound = true;
+    if (mod.originalPatoDefeated) g.originalPatoDefeated = true;
     if (mod.routeFlag) applyFlags(state, [mod.routeFlag]);
+    if (mod.grantItemKey) grantSpecialItem(state, mod.grantItemKey);
+
     if (state.fighter) {
       if (mod.pgBonus) state.fighter.pg = Number(state.fighter.pg || 55) + Number(mod.pgBonus);
       if (mod.hpBonus) {
@@ -443,9 +580,9 @@
     if (mod.finishG3r) {
       g.done = true;
       g.act = 6;
+      g.doneCycle = Number(state.cycle || 20);
       g.endingTitle = mod.endingTitle || g.endingId;
       applyFlags(state, ["g3r_concluida", mod.endingId]);
-      // Registra no Álbum Oficial de Finais e concede vantagem de Lobby
       try {
         window.MVLife?.Quests?.unlockEnding?.(mod.endingId);
         state.quests = state.quests || { completed: [] };
@@ -462,15 +599,14 @@
       state.chronicle = state.chronicle || [];
       state.chronicle.unshift({
         meta: `Ano ${state.cycle || 1}`,
-        text: `🏆 [GUERRA DAS TRÊS RAÇAS CONCLUÍDA] Final Oficial: ${g.endingTitle} (+1 Selo de Comando para o Lobby)!`,
+        text: `🏆 [GUERRA DAS TRÊS RAÇAS CONCLUÍDA] Final Oficial: ${g.endingTitle} (+1 Selo de Comando)!`,
         chips: ["Guerra das 3 Raças", "Epílogo Oficial"]
       });
     }
   }
 
-  // ==================== WRAPPERS (PvE Multi-Inimigo + Gatilho Garantido) ====================
+  // ==================== WRAPPERS (PvE Multi-Inimigo + Gatilhos Pós-Guerra + Patonildo Original) ====================
   function installWrappers() {
-    // 1) Suporte nativo a questCombat.enemies (array de 2 ou 3 inimigos simultâneos no PvE!)
     const PvE = window.MVLife?.PvE;
     if (PvE && !PvE._g3rWrapped) {
       PvE._g3rWrapped = true;
@@ -490,42 +626,52 @@
               `⚔️ Batalha Lendária iniciada contra ${state.activePve.enemies.map((e) => e.name).join(" + ")}!`
             ];
           }
+          if (state?.activePve && questCombatCfg?.onLose) {
+            state.activePve._g3rOnLose = questCombatCfg.onLose;
+          }
           return res;
         };
       }
 
-      const handleWin = (state) => {
+      const handleOutcome = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.g3rMod && !cb._g3rOnWinApplied) {
+        if (!cb || !cb.finished) return;
+        if (cb.outcome === "victory" && cb.questOnWin?.g3rMod && !cb._g3rOnWinApplied) {
           cb._g3rOnWinApplied = true;
           applyG3rMod(state, cb.questOnWin.g3rMod);
+          try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
+        } else if (cb.outcome !== "victory" && cb._g3rOnLose?.g3rMod && !cb._g3rOnLoseApplied) {
+          cb._g3rOnLoseApplied = true;
+          applyG3rMod(state, cb._g3rOnLose.g3rMod);
+          // Jogador não morre no encontro secreto do Patonildo Original — sobrevive marcado
+          if (state.fighter && Number(state.fighter.hp) <= 0) state.fighter.hp = Math.max(15, Math.round((state.fighter.hpMax || 180) * 0.15));
+          if (state.stats && Number(state.stats.saude) <= 0) state.stats.saude = 20;
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
         }
       };
       if (typeof PvE.stepPveTurn === "function") {
         const orig = PvE.stepPveTurn;
-        PvE.stepPveTurn = function (state) { const r = orig.apply(this, arguments); handleWin(state); return r; };
+        PvE.stepPveTurn = function (state) { const r = orig.apply(this, arguments); handleOutcome(state); return r; };
       }
       if (typeof PvE.finishPveAndReturn === "function") {
         const orig = PvE.finishPveAndReturn;
-        PvE.finishPveAndReturn = function (state) { handleWin(state); return orig.apply(this, arguments); };
+        PvE.finishPveAndReturn = function (state) { handleOutcome(state); return orig.apply(this, arguments); };
       }
     }
 
-    // 2) Gatilho Garantido Pós-Quest da Ilha dos Magos ou Eltoriel
     const Run = window.MVLife?.Run;
     if (Run && !Run._g3rWrapped) {
       Run._g3rWrapped = true;
       if (typeof Run.stepCycle === "function") {
         const origStep = Run.stepCycle;
         Run.stepCycle = function (state) {
+          registerOfficialEpilogues();
           if (state && isEltRegion(state) && !state.pendingEvent && isContinentQuestFinished(state)) {
             const g = ensureG3rState(state);
+
+            // 1) Atos 1..5 da Guerra das Três Raças
             if (!g.done) {
-              if (!g.armed) {
-                g.armed = true;
-                g.act = 1;
-              }
+              if (!g.armed) { g.armed = true; g.act = 1; }
               if (g.act >= 1 && g.act <= 5) {
                 const ev = buildActEvent(state, g.act);
                 if (ev) {
@@ -533,6 +679,22 @@
                   if (typeof Run.saveRun === "function") Run.saveRun(state);
                   return state;
                 }
+              }
+            } else {
+              // 2) Pós-Guerra nos ciclos restantes: Consequência Reativa + Rastro de Roma
+              const cyc = Number(state.cycle || 20);
+              if (!g.aftermathTriggered && cyc >= Number(g.doneCycle || 0) + 1) {
+                g.aftermathTriggered = true;
+                state.pendingEvent = buildAftermathEvent(state);
+                if (typeof Run.saveRun === "function") Run.saveRun(state);
+                return state;
+              }
+              // 3) Evento Secreto: Cobrança do Patonildo Original (se rota hostil a Patonildo)
+              if (g.aftermathTriggered && g.romaTrailFound && !g.originalPatoTriggered && HOSTILE_TO_PATO_ENDINGS.has(g.endingId) && cyc >= Number(g.doneCycle || 0) + 2) {
+                g.originalPatoTriggered = true;
+                state.pendingEvent = buildOriginalPatonildoEvent(state);
+                if (typeof Run.saveRun === "function") Run.saveRun(state);
+                return state;
               }
             }
           }
@@ -568,7 +730,7 @@
     if (DATA) {
       applyData(DATA);
     } else if (typeof fetch === "function") {
-      fetch("./data/quest-guerra-tres-racas.json?v=3.9.0")
+      fetch("./data/quest-guerra-tres-racas.json?v=3.9.1")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) applyData(d); })
         .catch(() => {});
@@ -586,6 +748,9 @@
     applyData,
     getContext,
     buildActEvent,
+    buildAftermathEvent,
+    buildOriginalPatonildoEvent,
+    grantSpecialItem,
     applyG3rMod
   };
 })();

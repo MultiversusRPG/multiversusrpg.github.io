@@ -1,7 +1,17 @@
 {
-  "version": "v3.9.0 — Mega Quest: A Guerra das Três Raças",
+  "version": "v3.9.1 — Guerra das Três Raças (Consequências, Patonildo Original & 3 Joias)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.9.1",
+      "date": "18/12/2026",
+      "title": "Guerra das Três Raças v1.1 — Itens com Passivas Reais, Patonildo Original & Epílogo das 3 Joias",
+      "changes": [
+        "[Recompensas com Passivas Reais] 6 itens exclusivos de final + 1 Relíquia MV secreta (Mão de Sunna, Amuleto Psíquico de Red, Selo de Lilly, Escama do Dragão Branco, Credencial de Birmingham, Manto do Quebra-Ciclo e Olho da Torre Original), todos com hooks reais do SystemEffects em Vida, Guerra e Combate.",
+        "[Consequências Pós-Guerra & Patonildo Original] Patonildo não morre na Guerra — rotas hostis disparam rastros de um Patonildo diferente em Roma e o Encontro Secreto contra o Patonildo Original (920 HP / 148 PG / 26 Def).",
+        "[Epílogo Completo + Rota das 3 Joias] Capítulos jogáveis registrados no Epílogo oficial, com rota exclusiva para portadores de 3+ Joias retornarem para reescrever o desfecho da Guerra das Três Raças ou matar definitivamente o Patonildo Original em Roma."
+      ]
+    },
     {
       "id": "v3.9.0",
       "date": "18/12/2026",
