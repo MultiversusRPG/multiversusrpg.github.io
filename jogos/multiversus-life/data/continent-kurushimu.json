@@ -1,0 +1,714 @@
+{
+  "meta": {
+    "id": "continent_kurushimu_v1",
+    "continentId": "kurushimu",
+    "name": "Kurushimu — Sociedade Jujutsu, 5 Regiões & As 3 Calamidades",
+    "version": "1.0.0",
+    "description": "Modo de jogo Jujutsu: 5 regiões navegáveis (Haru, Natsu, Aki, Fuyu, Gensho), Grau de Feiticeiro, Política dos Clãs, Invocação de Shikigami, Shopping Jujutsu e 3 Boss Fights Lendárias (Arashi, Jogo e Dark Soul)."
+  },
+  "regions": {
+    "haru": {
+      "id": "haru",
+      "icon": "🌸",
+      "name": "Haru",
+      "subtitle": "Escolas Jujutsu",
+      "perk": "+3 Arcanismo e +8 PE em treinos"
+    },
+    "natsu": {
+      "id": "natsu",
+      "icon": "🛍️",
+      "name": "Natsu",
+      "subtitle": "Distrito & Shopping",
+      "perk": "+12 Uni em contratos e desconto no Shopping"
+    },
+    "aki": {
+      "id": "aki",
+      "icon": "🍁",
+      "name": "Aki",
+      "subtitle": "Território dos Clãs",
+      "perk": "+3 Amizade e +10 Influência dos Clãs"
+    },
+    "fuyu": {
+      "id": "fuyu",
+      "icon": "❄️",
+      "name": "Fuyu",
+      "subtitle": "Fronteira Gélida",
+      "perk": "+3 Atletismo e +10 PE em caçadas"
+    },
+    "gensho": {
+      "id": "gensho",
+      "icon": "🌑",
+      "name": "Gensho",
+      "subtitle": "Núcleo Amaldiçoado",
+      "perk": "+15 PE e +4 Exp (risco elevado de maldições)"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "⛩️",
+      "label": "Patrulha",
+      "short": "PE • Equilíbrio",
+      "desc": "Patrulha barreiras e véus na região atual de Kurushimu.",
+      "gain": "+Stats equilibrados • +10 Pontos de Exorcismo"
+    },
+    "treino_magico": {
+      "icon": "🔮",
+      "label": "Energia Amald.",
+      "short": "Arc • PE • Técnicas",
+      "desc": "Refina o fluxo de Energia Amaldiçoada e barreiras jujutsu.",
+      "gain": "+Arc extra (+Mago) • +12 PE"
+    },
+    "treino_fisico": {
+      "icon": "⚔️",
+      "label": "Exorcismo",
+      "short": "Atl • Caça • PE",
+      "desc": "Caça maldições de grau médio em combate corporal direto.",
+      "gain": "+Atl extra • +14 PE (+Fuyu)"
+    },
+    "experiencia": {
+      "icon": "👁️",
+      "label": "Ler Véus",
+      "short": "Exp • Rastro Boss",
+      "desc": "Investiga resíduos amaldiçoados e rastreia as 3 Calamidades.",
+      "gain": "+Exp extra • +10 PE • pistas de Boss"
+    },
+    "social": {
+      "icon": "🍁",
+      "label": "Política Clãs",
+      "short": "Ami • Influência",
+      "desc": "Negocia com os Grandes Clãs de Aki e o Alto Conselho Jujutsu.",
+      "gain": "+Ami • +12 Influência dos Clãs"
+    },
+    "trabalho": {
+      "icon": "💼",
+      "label": "Contrato Grau",
+      "short": "Uni (escala c/ Grau)",
+      "desc": "Cumpre contratos oficiais de exorcismo pagos conforme seu Grau.",
+      "gain": "+Uni escalando por Grau (+Natsu/+Humano)"
+    },
+    "procurar_mestre": {
+      "icon": "🥋",
+      "label": "Escola Jujutsu",
+      "short": "Skills & Técnicas",
+      "desc": "Busca mentores de Grau Especial e técnicas herdadas dos Clãs.",
+      "gain": "Busca de Mestre (pool completo) • +6 PE"
+    },
+    "procurar_itens": {
+      "icon": "🛍️",
+      "label": "Shopping",
+      "short": "Ferramentas & Itens",
+      "desc": "Explora o Distrito Natsu e depósitos dos Clãs atrás de relíquias.",
+      "gain": "Busca de Itens (pool completo) • +8 Uni"
+    },
+    "descansar": {
+      "icon": "♨️",
+      "label": "Termas Natsu",
+      "short": "+Saúde • Recupera",
+      "desc": "Descansa nas termas e cafés de Natsu para restaurar vigor e mente.",
+      "gain": "+10 Saúde extra • recupera energia"
+    }
+  },
+  "legendaryBosses": {
+    "arashi": {
+      "id": "arashi",
+      "name": "Arashi, a Maldição da Tempestade",
+      "icon": "⚡",
+      "region": "fuyu",
+      "minGrade": 3,
+      "hp": 250,
+      "pg": 68,
+      "def": 12,
+      "xp": 180,
+      "uni": 65,
+      "skills": [
+        {
+          "name": "Ciclone Amaldiçoado",
+          "mult": 1.38,
+          "aoe": false,
+          "log": "Arashi rasga o céu com relâmpagos negros!"
+        },
+        {
+          "name": "Descarga da Trovoada",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "O trovão de Arashi estremece toda a região!"
+        }
+      ],
+      "reward": {
+        "pg": 6,
+        "hp": 20,
+        "pe": 35,
+        "flag": "ku_boss_arashi",
+        "title": "Domador da Tempestade"
+      }
+    },
+    "jogo": {
+      "id": "jogo",
+      "name": "Jogo, a Maldição do Vulcão",
+      "icon": "🌋",
+      "region": "aki",
+      "minGrade": 2,
+      "hp": 330,
+      "pg": 82,
+      "def": 15,
+      "xp": 240,
+      "uni": 90,
+      "skills": [
+        {
+          "name": "Erupção de Cinzas",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "Jogo incendeia o terreno com lava amaldiçoada!"
+        },
+        {
+          "name": "Meteoro Máximo",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "Um meteoro flamejante desaba sobre o campo de batalha!"
+        }
+      ],
+      "reward": {
+        "pg": 8,
+        "hp": 28,
+        "pe": 45,
+        "flag": "ku_boss_jogo",
+        "title": "Sobrevivente da Cratera"
+      }
+    },
+    "dark_soul": {
+      "id": "dark_soul",
+      "name": "Dark Soul, a Sombra do Abismo (Boss Lendário)",
+      "icon": "☠️",
+      "region": "gensho",
+      "minGrade": 1,
+      "hp": 460,
+      "pg": 102,
+      "def": 18,
+      "xp": 380,
+      "uni": 140,
+      "skills": [
+        {
+          "name": "Corte do Vazio Profundo",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "Dark Soul apaga a luz ao redor e desfere um golpe abissal!"
+        },
+        {
+          "name": "Expansão: Eclipse Sem Fim",
+          "mult": 1.68,
+          "aoe": false,
+          "log": "A presença de Dark Soul esmaga o espaço — nível de Boss do Lobby!"
+        }
+      ],
+      "reward": {
+        "pg": 14,
+        "hp": 45,
+        "pe": 80,
+        "flag": "ku_boss_dark_soul",
+        "title": "Caçador da Dark Soul"
+      }
+    }
+  },
+  "continentQuest": {
+    "id": "q_cont_kurushimu",
+    "title": "O Selo das Três Calamidades",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_ku_s1",
+        "npcName": "⛩️ Quest de Kurushimu (1/3) • O Véu de Arashi",
+        "text": "Um véu negro desceu sobre a fronteira entre Haru e Fuyu. Relâmpagos cortam o céu sem nuvens — Arashi, a Maldição da Tempestade, despertou e dizimou uma equipe dos Grandes Clãs.",
+        "choices": [
+          {
+            "label": "⚡ Invadir o Véu e enfrentar Arashi em Combate Lendário (Boss PvE!)",
+            "kuBossFight": "arashi",
+            "kuMod": {
+              "nextStage": 2
+            },
+            "log": "Você rasgou o véu da tempestade para encarar Arashi de frente!"
+          },
+          {
+            "label": "👁️ Mapear o padrão dos raios e recuar com os sobreviventes (Experiência e Pontos de Exorcismo)",
+            "effects": {
+              "experiencia": 6,
+              "amizade": 4
+            },
+            "kuMod": {
+              "nextStage": 2,
+              "pe": 20,
+              "influence": 10,
+              "routeFlag": "ku_q_arashi_resgate"
+            },
+            "log": "Você salvou os feiticeiros feridos e registrou a assinatura de Arashi para o Conselho."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_ku_s2",
+        "npcName": "⛩️ Quest de Kurushimu (2/3) • Cinzas sobre Aki",
+        "text": "Os salões dos Clãs em Aki estão em pânico: Jogo, a Maldição do Vulcão, converteu um santuário antigo em caldeira viva e desafia os feiticeiros de Grau 1.",
+        "choices": [
+          {
+            "label": "🌋 Aceitar o desafio e enfrentar Jogo, a Maldição do Vulcão (Boss PvE!)",
+            "kuBossFight": "jogo",
+            "kuMod": {
+              "nextStage": 3
+            },
+            "log": "Você entrou na cratera em chamas diante do olhar incrédulo dos Clãs!"
+          },
+          {
+            "label": "🍁 Negociar apoio tático dos Clãs para selar a área (Influência e Recursos)",
+            "effects": {
+              "vontade": 6,
+              "unidades": 28
+            },
+            "kuMod": {
+              "nextStage": 3,
+              "pe": 22,
+              "influence": 15,
+              "routeFlag": "ku_q_jogo_selo"
+            },
+            "log": "Os Clãs financiaram barreiras de contenção e passaram a respeitar sua liderança."
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_ku_s3",
+        "npcName": "⛩️ Quest de Kurushimu (3/3) • A Caçada à Dark Soul",
+        "text": "No coração de Gensho, o ar congela e todas as maldições fogem. Diante do altar quebrado ergue-se Dark Soul — uma entidade de nível de Boss do Lobby vagando livremente por Kurushimu.",
+        "choices": [
+          {
+            "label": "☠️ Desafiar Dark Soul fora do Lobby (Boss Fight Lendária Extrema!)",
+            "kuBossFight": "dark_soul",
+            "kuMod": {
+              "finishQuest": true,
+              "endingFlag": "ku_end_cacador_dark_soul",
+              "endingLabel": "Caçador da Dark Soul",
+              "mood": "estavel"
+            },
+            "log": "Você ergueu sua energia ao máximo para enfrentar a própria Dark Soul!"
+          },
+          {
+            "label": "🌀 Ativar o Selo Proibido de Gensho para empurrar Dark Soul de volta ao Lobby (Arcanismo e Grau Especial)",
+            "effects": {
+              "arcanismo": 10,
+              "vontade": 8
+            },
+            "kuMod": {
+              "finishQuest": true,
+              "pe": 40,
+              "influence": 20,
+              "endingFlag": "ku_end_selador_gensho",
+              "endingLabel": "Guardião do Selo de Gensho",
+              "mood": "arcano"
+            },
+            "log": "O selo de Gensho brilhou por toda Kurushimu, contendo Dark Soul até o dia do Lobby."
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_ku_haru_escola",
+      "category": "regional",
+      "title": "🌸 [Haru] Exame Prático da Escola Jujutsu",
+      "npcName": "Instrutor de Haru",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Sob as cerejeiras de Haru, a Escola Jujutsu convida jovens promissores para uma demonstração de domínio de energia e Shikigamis.",
+      "choices": [
+        {
+          "label": "🔮 Demonstrar controle refinado de Energia Amaldiçoada",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 4
+          },
+          "kuMod": {
+            "pe": 18,
+            "influence": 8
+          },
+          "log": "Os instrutores de Haru aplaudiram sua técnica."
+        },
+        {
+          "label": "⚔️ Desafiar o melhor veterano da turma no pátio",
+          "effects": {
+            "atletismo": 7,
+            "experiencia": 4
+          },
+          "kuMod": {
+            "pe": 20
+          },
+          "log": "Seu combate virou assunto nos corredores da escola."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_haru_shikigami",
+      "category": "regional",
+      "title": "🌸 [Haru] Pergaminho de Talismãs Antigos",
+      "npcName": "Arquivista de Haru",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Na biblioteca de Haru, você encontra talismãs raros usados para vincular Shikigamis de combate.",
+      "choices": [
+        {
+          "label": "🐺 Estudar os selos de invocação",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 5
+          },
+          "kuMod": {
+            "pe": 22
+          },
+          "log": "Você absorveu segredos valiosos sobre invocação de Shikigamis."
+        },
+        {
+          "label": "💼 Entregar o pergaminho ao Conselho por recompensa",
+          "effects": {
+            "unidades": 28,
+            "amizade": 4
+          },
+          "kuMod": {
+            "influence": 12
+          },
+          "log": "O Conselho pagou bem pela discrição."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_natsu_shopping",
+      "category": "regional",
+      "title": "🛍️ [Natsu] Feira Noturna do Shopping Jujutsu",
+      "npcName": "Vendedor de Ferramentas",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No neon vibrante do Distrito Natsu, entre cafés e lojas lotadas, uma galeria secreta no subsolo do shopping vende amuletos e ferramentas amaldiçoadas.",
+      "choices": [
+        {
+          "label": "🛍️ Comprar suprimentos táticos e talismãs (Custa Unidades)",
+          "effects": {
+            "unidades": -18,
+            "vontade": 6,
+            "saude": 10
+          },
+          "kuMod": {
+            "pe": 16
+          },
+          "log": "O Shopping de Natsu entregou exatamente o que você precisava."
+        },
+        {
+          "label": "💼 Revender resíduos amaldiçoados para colecionadores",
+          "effects": {
+            "unidades": 34,
+            "experiencia": 4
+          },
+          "kuMod": {
+            "influence": 5
+          },
+          "log": "Você saiu do shopping com os bolsos cheios."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_natsu_cinema",
+      "category": "regional",
+      "title": "🛍️ [Natsu] Maldição no Shopping Lotado",
+      "npcName": "Civil em Pânico",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um véu súbito prende dezenas de pessoas na praça de alimentação de Natsu. Uma maldição nascida do medo urbano cresce entre as vitrines.",
+      "choices": [
+        {
+          "label": "⚔️ Exorcizar a maldição antes que o véu desabe",
+          "effects": {
+            "atletismo": 6,
+            "amizade": 5
+          },
+          "kuMod": {
+            "pe": 24,
+            "influence": 10
+          },
+          "log": "Os civis saíram ilesos e seu nome ganhou fama no Distrito Natsu."
+        },
+        {
+          "label": "🔮 Dissipar o véu discretamente sem chamar atenção da mídia",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 5
+          },
+          "kuMod": {
+            "pe": 18,
+            "influence": 12
+          },
+          "log": "O Alto Conselho elogiou sua limpeza cirúrgica."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_aki_conselho",
+      "category": "regional",
+      "title": "🍁 [Aki] Audiência dos Grandes Clãs",
+      "npcName": "Ancião do Clã",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Entre bordos vermelhos em Aki, os líderes dos Clãs tradicionais discutem quem merece financiamento e quem deve ser vigiado.",
+      "choices": [
+        {
+          "label": "🍁 Jogar o jogo político e firmar aliança com os Anciãos",
+          "effects": {
+            "amizade": 7,
+            "unidades": 24
+          },
+          "kuMod": {
+            "influence": 18
+          },
+          "log": "Os Clãs abriram cofres e contatos políticos para você."
+        },
+        {
+          "label": "🔥 Recusar submissão e afirmar independência como feiticeiro livre",
+          "effects": {
+            "vontade": 8,
+            "atletismo": 4
+          },
+          "kuMod": {
+            "influence": -10,
+            "pe": 20
+          },
+          "log": "Os anciãos fecharam a cara, mas os jovens feiticeiros passaram a respeitá-lo."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_aki_duelo",
+      "category": "regional",
+      "title": "🍁 [Aki] Duelo de Honra entre Herdeiros",
+      "npcName": "Herdeiro de Clã",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um herdeiro arrogante de Aki questiona seu Grau na frente de todo o pátio.",
+      "choices": [
+        {
+          "label": "⚔️ Aceitar o duelo formal e vencer na técnica",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 5
+          },
+          "kuMod": {
+            "pe": 20,
+            "influence": 12
+          },
+          "log": "Você venceu com elegância — até o clã dele reconheceu seu nível."
+        },
+        {
+          "label": "🤝 Desarmar a provocação com diplomacia afiada",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 6
+          },
+          "kuMod": {
+            "influence": 15
+          },
+          "log": "Você transformou um rival potencial em contato útil."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_fuyu_nevasca",
+      "category": "regional",
+      "title": "❄️ [Fuyu] Caçada sob a Nevasca",
+      "npcName": "Batedor de Fuyu",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nas montanhas geladas de Fuyu, maldições errantes se reúnem em cavernas térmicas durante a tempestade de neve.",
+      "choices": [
+        {
+          "label": "❄️ Limpar o ninho de maldições sob frio extremo",
+          "effects": {
+            "atletismo": 8,
+            "saude": -6
+          },
+          "kuMod": {
+            "pe": 28
+          },
+          "log": "O exorcismo em Fuyu rendeu muitos Pontos de Exorcismo."
+        },
+        {
+          "label": "🏕️ Montar barreira térmica e aguardar o amanhecer",
+          "effects": {
+            "arcanismo": 5,
+            "saude": 8
+          },
+          "kuMod": {
+            "pe": 12
+          },
+          "log": "Você economizou energia e estudou o terreno com calma."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_fuyu_eco_arashi",
+      "category": "regional",
+      "title": "❄️ [Fuyu] Relâmpagos Congelados",
+      "npcName": "Resíduo de Arashi",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Você encontra árvores partidas por raios negros — o rastro inconfundível de Arashi passando por Fuyu.",
+      "choices": [
+        {
+          "label": "⚡ Absorver parte da energia residual para fortalecer seu núcleo",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 5,
+            "saude": -5
+          },
+          "kuMod": {
+            "pe": 22
+          },
+          "log": "A energia da tempestade acelerou seu controle jujutsu."
+        },
+        {
+          "label": "👁️ Coletar amostras para mapear o ponto fraco de Arashi",
+          "effects": {
+            "experiencia": 8
+          },
+          "kuMod": {
+            "pe": 18,
+            "influence": 8
+          },
+          "log": "Você decifrou o ritmo de ataque da Maldição da Tempestade."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_gensho_abismo",
+      "category": "regional",
+      "title": "🌑 [Gensho] Fenda no Santuário Original",
+      "npcName": "Eco de Gensho",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Em Gensho, o ar é pesado como chumbo. Sussurros antigos ligados à Dark Soul ecoam entre toriis partidos.",
+      "choices": [
+        {
+          "label": "🌑 Meditar no epicentro da pressão amaldiçoada",
+          "effects": {
+            "vontade": 8,
+            "arcanismo": 6,
+            "saude": -8
+          },
+          "kuMod": {
+            "pe": 30
+          },
+          "log": "Sua mente resistiu ao peso de Gensho e saiu muito mais forte."
+        },
+        {
+          "label": "🧭 Recolher relíquias seladas nos toriis e recuar",
+          "effects": {
+            "experiencia": 6,
+            "unidades": 30
+          },
+          "kuMod": {
+            "pe": 16
+          },
+          "log": "Você garantiu recursos raros sem despertar o pior do santuário."
+        }
+      ]
+    },
+    {
+      "id": "ev_ku_gensho_pacto",
+      "category": "regional",
+      "title": "🌑 [Gensho] O Feiticeiro Renegado",
+      "npcName": "Ex-Membro dos Clãs",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "kurushimu",
+        "cycleMin": 13,
+        "cycleMax": 24
+      },
+      "text": "Um feiticeiro banido pelos Clãs de Aki oferece técnicas proibidas em troca de segredo sobre sua localização.",
+      "choices": [
+        {
+          "label": "🔮 Aceitar o treino proibido em segredo",
+          "effects": {
+            "arcanismo": 8,
+            "atletismo": 5
+          },
+          "kuMod": {
+            "pe": 24,
+            "influence": -8
+          },
+          "log": "Você dominou fundamentos que os Clãs tentaram enterrar."
+        },
+        {
+          "label": "🍁 Denunciar o paradeiro dele ao Conselho de Aki",
+          "effects": {
+            "unidades": 32,
+            "amizade": 5
+          },
+          "kuMod": {
+            "influence": 18
+          },
+          "log": "O Conselho recompensou sua lealdade com prestígio e Unidades."
+        }
+      ]
+    }
+  ]
+}

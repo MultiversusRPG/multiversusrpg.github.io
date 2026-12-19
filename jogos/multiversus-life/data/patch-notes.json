@@ -1,7 +1,17 @@
 {
-  "version": "v3.4.1 — Continente Negro Polish + Gacha & Pity de Arsenal",
+  "version": "v3.5.0 — Kurushimu (Expansão dos Continentes 2/8)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.5.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 2/8 — Kurushimu (Sociedade Jujutsu, 5 Regiões & 3 Bosses Lendários)",
+      "changes": [
+        "[continent-kurushimu.json / patches/continent-kurushimu.js] 5 regiões navegáveis na HUD (Haru, Natsu, Aki, Fuyu, Gensho), Grau de Feiticeiro (Grau 4 a Grau Especial), Pontos de Exorcismo e Política dos Clãs.",
+        "[Shikigami & Shopping Jujutsu] Invocação de Shikigami regional permanente (+PG/+Def/+HP) e Shopping do Distrito Natsu com Ferramentas Amaldiçoadas.",
+        "[3 Boss Fights Lendárias & Quest] Quest ramificada em 3 etapas (O Selo das Três Calamidades) + caçada direta contra Arashi (Tempestade), Jogo (Vulcão) e Dark Soul (nível Boss do Lobby enfrentável fora do Lobby) + 10 eventos regionais."
+      ]
+    },
     {
       "id": "v3.4.1",
       "date": "18/12/2026",
