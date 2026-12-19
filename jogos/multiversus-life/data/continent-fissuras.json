@@ -1,0 +1,904 @@
+{
+  "meta": {
+    "id": "continent_fissuras_v1",
+    "continentId": "fissuras",
+    "name": "As Fissuras — Motor da Fissura Principal (Estação 9 3/4, Orks & Cataclisma)",
+    "version": "1.0.0",
+    "description": "Motor de exploração dimensional da Fissura Principal com 4 zonas reais do mapa, Ressonância (0-100%), Cristais Nexus, Raids contra Bases Ork (3 Tiers), Portal do Cataclisma, Fenda Aleatória, 4 Relíquias com passivas reais e base pronta para a Mega Quest da Ascensão."
+  },
+  "zones": {
+    "new_tokyo": {
+      "id": "new_tokyo",
+      "icon": "🏙️",
+      "name": "New Tokyo",
+      "subtitle": "Estação 9 3/4 • Player's Town",
+      "perk": "+Uni comercial, estabilidade e portais p/ SD-1 e NE-1"
+    },
+    "vale_prata": {
+      "id": "vale_prata",
+      "icon": "🌲",
+      "name": "Vale de Prata",
+      "subtitle": "Vórtice • Monte Gélido • Aether",
+      "perk": "+Arcanismo, +Ressonância e locais mágicos"
+    },
+    "serra_granizo": {
+      "id": "serra_granizo",
+      "icon": "🌋",
+      "name": "Serra Granizo",
+      "subtitle": "Cabana dos Uruks • Vulcão Duplo",
+      "perk": "+Atl, +Cristais em Raids Ork (Warhammer)"
+    },
+    "cataclisma_sul": {
+      "id": "cataclisma_sul",
+      "icon": "🌀",
+      "name": "Cataclisma",
+      "subtitle": "Portal Vermelho • Torre Merlin",
+      "perk": "+Exp, anomalias high-level e Portal do Cataclisma"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🚉",
+      "label": "Estação 9 3/4",
+      "short": "Cristal • Equilíbrio",
+      "desc": "Circula pelos portais da Estação 9 3/4 equilibrando treino e comércio.",
+      "gain": "+Stats equilibrados • +10% Ressonância"
+    },
+    "treino_magico": {
+      "icon": "🌀",
+      "label": "Vórtice Mana",
+      "short": "++Arc • +Ressonância",
+      "desc": "Canaliza energia do Vórtice de Prata e da Torre de Merlin.",
+      "gain": "+Arc extra (+Mago/+Vale) • +16% Ressonância"
+    },
+    "treino_fisico": {
+      "icon": "🪓",
+      "label": "Caçar Orks",
+      "short": "++Atl • Sucata",
+      "desc": "Enfrenta patrulhas Ork na Serra do Granizo e treina na Arena dos Corpos.",
+      "gain": "+Atl extra (+Monstro/+Serra) • chance Cristal"
+    },
+    "experiencia": {
+      "icon": "🔭",
+      "label": "Sondar Fendas",
+      "short": "++Exp • Descoberta",
+      "desc": "Investiga anomalias no Cemitério Sem Rosto, Base Delta 100 e Portal da Roseira.",
+      "gain": "+Exp extra • +14% Ressonância • chance Cristal"
+    },
+    "social": {
+      "icon": "🤝",
+      "label": "Player's Town",
+      "short": "Ami • Transcritos",
+      "desc": "Constrói rede de contatos em Player's Town, New Tokyo e SD-1.",
+      "gain": "+Ami extra (+Divindade/+New Tokyo)"
+    },
+    "trabalho": {
+      "icon": "💎",
+      "label": "Minerar Nexus",
+      "short": "++Uni • Cristais",
+      "desc": "Extrai e negocia Cristais Nexus nas rotas de New Tokyo e Estação 9 3/4.",
+      "gain": "+Uni alta (+Humano/+New Tokyo) • +1 Cristal"
+    },
+    "procurar_mestre": {
+      "icon": "🧙",
+      "label": "Torre Merlin",
+      "short": "Skills & Técnicas",
+      "desc": "Busca mentores multiversais e ecos antigos na Fissura Principal.",
+      "gain": "Busca de Mestre (pool completo) • +8% Ressonância"
+    },
+    "procurar_itens": {
+      "icon": "🎒",
+      "label": "Mercazuúm",
+      "short": "Relíquias & Itens",
+      "desc": "Garimpa artefatos de outros universos em Mercazuúm e ruínas do Sul.",
+      "gain": "Busca de Itens (pool completo) • +10 Uni"
+    },
+    "descansar": {
+      "icon": "🏨",
+      "label": "Abrigo Tokyo",
+      "short": "+Saúde • -Ressonância",
+      "desc": "Recupera o vigor em New Tokyo e estabiliza a Ressonância dimensional.",
+      "gain": "+10 Saúde extra • -24% Ressonância"
+    }
+  },
+  "orkRaids": [
+    {
+      "tier": 1,
+      "id": "ork_boyz",
+      "name": "Bando de Boyz (Cabana dos Uruks)",
+      "icon": "🪓",
+      "hp": 205,
+      "pg": 60,
+      "def": 10,
+      "xp": 135,
+      "uni": 55,
+      "crystals": 1,
+      "skills": [
+        {
+          "name": "Investida WAAAGH! Bruta",
+          "mult": 1.35,
+          "aoe": false,
+          "log": "Os Orks avançam gritando com machados improvisados e sucata!"
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "id": "ork_nobz",
+      "name": "Fortaleza de Nobz Blindados (Serra do Granizo)",
+      "icon": "🔥",
+      "hp": 285,
+      "pg": 74,
+      "def": 14,
+      "xp": 195,
+      "uni": 85,
+      "crystals": 2,
+      "skills": [
+        {
+          "name": "Barragem de Dakka Pesada",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "Canhões de sucata Ork cospem fogo e estilhaços por toda a serra!"
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "id": "ork_warboss",
+      "name": "Warboss Grimfang (Chefe do WAAAGH! da Fissura)",
+      "icon": "💀",
+      "hp": 385,
+      "pg": 90,
+      "def": 17,
+      "xp": 300,
+      "uni": 135,
+      "crystals": 3,
+      "rewardItemKey": "machado_waaagh",
+      "skills": [
+        {
+          "name": "Garra Energética do Warboss",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "O Warboss esmaga o chão com uma garra mecânica colossal!"
+        },
+        {
+          "name": "Grito WAAAGH! Supremo",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "A fúria Ork distorce a própria energia da Serra do Granizo!"
+        }
+      ]
+    }
+  ],
+  "cataclysmBoss": {
+    "name": "Eco do Cataclisma (Guardião do Portal Vermelho)",
+    "icon": "🌀",
+    "hp": 430,
+    "pg": 98,
+    "def": 18,
+    "xp": 360,
+    "uni": 150,
+    "rewardItemKey": "estilhaco_cataclisma",
+    "skills": [
+      {
+        "name": "Ruptura da 1ª Era",
+        "mult": 1.52,
+        "aoe": false,
+        "log": "O Portal Vermelho vomita fragmentos da batalha original do Cataclisma!"
+      },
+      {
+        "name": "Colapso de Realidade",
+        "mult": 1.66,
+        "aoe": false,
+        "log": "A gravidade e o tempo dobram ao redor do Guardião do Cataclisma!"
+      }
+    ]
+  },
+  "rewardItems": {
+    "passe_estacao_934": {
+      "id": "it_fis_prisma_estacao",
+      "name": "Passe Dimensional da Estação 9 3/4",
+      "icon": "🚉",
+      "rarity": "S",
+      "universe": "Fissura Principal • Nexus",
+      "tags": [
+        "fenda",
+        "nexus"
+      ],
+      "pg": 10,
+      "hp": 24,
+      "def": 4,
+      "nx": 20,
+      "desc": "Credencial anômala da rede de portais (+10 PG, +24 HP, +4 Def, +20 NX, +10 Uni/ciclo, +6% Info e Teleporte Livre na Guerra).",
+      "rpDesc": "Permite cruzar áreas da Fissura e do Lobby como quem atravessa a plataforma de New Tokyo.",
+      "effectText": "Vida: +10 Uni/ciclo | Guerra: Teleporte Livre e +6% Info.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 10
+        },
+        "war": {
+          "freeTeleport": true,
+          "infoGainBonus": 6
+        }
+      }
+    },
+    "machado_waaagh": {
+      "id": "it_fis_machado_waaagh",
+      "name": "Cutelo WAAAGH! do Warboss",
+      "icon": "🪓",
+      "rarity": "SS",
+      "universe": "Fissura Principal • Orks",
+      "tags": [
+        "fisica",
+        "blade"
+      ],
+      "pg": 16,
+      "hp": 30,
+      "def": 4,
+      "effectId": "fx_siphon_blade",
+      "desc": "Lâmina brutal arrancada do Warboss da Serra do Granizo (+16 PG, +30 HP, +4 Def, +13% PG e +15% dano em alvos <35% HP).",
+      "rpDesc": "Parece sucata impossível, mas corta blindagem porque os Orks acreditavam que ela cortava.",
+      "effectText": "Combate: +13% PG e +15% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.13,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.15
+          }
+        }
+      }
+    },
+    "codice_merlin": {
+      "id": "it_fis_grimorio_merlin",
+      "name": "Códice da Torre de Merlin",
+      "icon": "📘",
+      "rarity": "SS",
+      "universe": "Fissura Principal • Magia Antiga",
+      "tags": [
+        "magica",
+        "nexus",
+        "seal"
+      ],
+      "pg": 12,
+      "hp": 26,
+      "nx": 30,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Tomo resgatado da Torre de Merlin (+12 PG, +26 HP, +30 NX, +11% PG, -3 custo NX e +18% treino de Arcanismo).",
+      "rpDesc": "Suas páginas reescrevem runas conforme a Ressonância da Fissura oscila.",
+      "effectText": "Combate: +11% PG e -3 custo NX | Vida: +18% treino de Arcanismo.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.11,
+          "costFlatDelta": -3
+        },
+        "life": {
+          "focusBonus": {
+            "arcanismo": 0.18
+          }
+        }
+      }
+    },
+    "estilhaco_cataclisma": {
+      "id": "it_fis_estilhaco_cataclisma",
+      "name": "Estilhaço do Portal do Cataclisma",
+      "icon": "🌀",
+      "rarity": "MV",
+      "universe": "Fissura Principal • 1ª Era",
+      "tags": [
+        "fenda",
+        "nexus",
+        "karsus"
+      ],
+      "pg": 20,
+      "hp": 45,
+      "def": 6,
+      "nx": 35,
+      "effectId": "fx_reality_fracture",
+      "desc": "Fragmento vivo colhido no Portal Vermelho (+20 PG, +45 HP, +6 Def, +35 NX, +16% PG, +1▲ <40% HP e -20% custo NX na Guerra).",
+      "rpDesc": "Carrega o eco quente da batalha original que fundou a Dimensão X.",
+      "effectText": "Combate: +16% PG e +1▲ abaixo de 40% HP | Guerra: -20% custo NX.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.16,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        },
+        "war": {
+          "nexusCostMult": 0.8
+        }
+      }
+    }
+  },
+  "explorationPool": [
+    {
+      "tier": "low",
+      "title": "📦 [Descoberta • Estação 9 3/4] Carga Perdida entre Universos",
+      "text": "Um vagão de carga cruza a Estação 9 3/4 sem maquinista, despejando caixas seladas de outro multiverso na plataforma.",
+      "choices": [
+        {
+          "label": "💎 Coletar Cristais Nexus intactos (+1 Cristal • +22 Uni)",
+          "effects": {
+            "unidades": 22,
+            "experiencia": 3
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 8
+          },
+          "log": "Você garantiu um Cristal Nexus antes da segurança de New Tokyo chegar."
+        },
+        {
+          "label": "🔍 Catalogar a origem dimensional da carga (+6 Exp • +4 Arc)",
+          "effects": {
+            "experiencia": 6,
+            "arcanismo": 4
+          },
+          "fisMod": {
+            "resDelta": 10
+          },
+          "log": "Os registros abriram novas coordenadas na Fissura."
+        }
+      ]
+    },
+    {
+      "tier": "low",
+      "title": "🍎 [Descoberta • Labirinto das Macieiras] Clareira de Mt. Holly",
+      "text": "Ao norte de New Tokyo, o Labirinto das Macieiras distorce distâncias, mas guarda frutos impregnados de energia calma.",
+      "choices": [
+        {
+          "label": "🍎 Colher os frutos e descansar sob as árvores (+14 Saúde • -15% Ressonância)",
+          "effects": {
+            "saude": 14,
+            "vontade": 4
+          },
+          "fisMod": {
+            "resDelta": -15
+          },
+          "log": "O labirinto acalmou seu corpo e sua assinatura dimensional."
+        },
+        {
+          "label": "🧭 Mapear o atalho até o Monte Gélido (+6 Exp • +1 Cristal)",
+          "effects": {
+            "experiencia": 6
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 8
+          },
+          "log": "Você achou uma passagem limpa evitando patrulhas."
+        }
+      ]
+    },
+    {
+      "tier": "mid",
+      "title": "📘 [Descoberta • Torre de Merlin] Círculo Rúnico Ativo",
+      "text": "No sul da Fissura Principal, a Torre de Merlin brilha com anéis arcanos suspensos no chão rachado.",
+      "choices": [
+        {
+          "label": "🔮 Estudar o círculo rúnico de alto nível (+8 Arc • +5 Exp • +1 Cristal)",
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 5
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 16
+          },
+          "log": "A magia antiga da Torre de Merlin elevou seu controle arcano!"
+        },
+        {
+          "label": "💎 Extrair o Códice selado da torre (-20 Uni em catalisadores → Relíquia Códice de Merlin!)",
+          "effects": {
+            "unidades": -20,
+            "vontade": 5
+          },
+          "fisMod": {
+            "grantItemKey": "codice_merlin",
+            "resDelta": 12
+          },
+          "log": "Você rompeu o selo e conquistou o Códice da Torre de Merlin!"
+        }
+      ]
+    },
+    {
+      "tier": "mid",
+      "title": "🐉 [Salto Rápido • Fissura SD-1] Fronteira da D.R.A.G.O.N. & Hades",
+      "text": "Um portal da Estação 9 3/4 abre uma janela temporária para SD-1, onde a clareira da Nova Central da D.R.A.G.O.N. encontra as estruturas azuladas do Reino de Hades.",
+      "choices": [
+        {
+          "label": "🐉 Aceitar um contrato relâmpago da D.R.A.G.O.N. (+38 Uni • +5 Ami)",
+          "effects": {
+            "unidades": 38,
+            "amizade": 5
+          },
+          "fisMod": {
+            "crystals": 1,
+            "routeFlag": "fis_contato_sd1_dragon"
+          },
+          "log": "Você concluiu um serviço rápido em SD-1 e ganhou respeito na Central."
+        },
+        {
+          "label": "🔥 Negociar suprimentos na cidade civilizada de Hades (+6 Von • +1 Cristal)",
+          "effects": {
+            "vontade": 6,
+            "experiencia": 5
+          },
+          "fisMod": {
+            "crystals": 1,
+            "routeFlag": "fis_contato_sd1_hades"
+          },
+          "log": "Sob a lei de Hades, até maldições respeitam contratos bem firmados."
+        }
+      ]
+    },
+    {
+      "tier": "mid",
+      "title": "⚔️ [Salto Rápido • Fissura NE-1] Ecos de Academia Wo & Raccoon City",
+      "text": "Você salta para NE-1 por algumas horas: ao longe ecoam os combates do Battle Royale, enquanto ruínas de Raccoon City cercam os portões da Academia Wo.",
+      "choices": [
+        {
+          "label": "⚔️ Entrar numa escaramuça de aquecimento do Battle Royale (+8 Atl • +30 Uni)",
+          "effects": {
+            "atletismo": 8,
+            "unidades": 30,
+            "saude": -6
+          },
+          "fisMod": {
+            "resDelta": 12,
+            "routeFlag": "fis_visitou_ne1"
+          },
+          "log": "Você derrubou dois competidores e saiu com o prêmio antes do círculo fechar."
+        },
+        {
+          "label": "🏫 Assistir a uma aula caótica na Academia Wo (+7 Arc • +5 Exp)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 5
+          },
+          "fisMod": {
+            "resDelta": 10,
+            "routeFlag": "fis_visitou_ne1"
+          },
+          "log": "Técnicas incomuns da NE-1 ampliaram seu repertório."
+        }
+      ]
+    },
+    {
+      "tier": "high",
+      "title": "🐻 [High-Level • Vórtice de Prata] Rastro do Urso Frenético",
+      "text": "A Ressonância alta rasgou o Vale de Prata: chamas douradas de loucura iluminam o Vórtice enquanto o lendário Urso Frenético ruge ao longe.",
+      "choices": [
+        {
+          "label": "🔥 Resistir à Chama Frenética e colher 2 Cristais Nexus puros (+8 Von • -10 Saúde • +2 Cristais)",
+          "effects": {
+            "vontade": 8,
+            "saude": -10
+          },
+          "fisMod": {
+            "crystals": 2,
+            "resDelta": 18
+          },
+          "log": "Sua mente segurou o impacto da Chama Frenética e você voltou com 2 Cristais puros!"
+        },
+        {
+          "label": "🌀 Canalizar a anomalia do Vórtice de Prata (+9 Arc • +6 Exp • +1 Cristal)",
+          "effects": {
+            "arcanismo": 9,
+            "experiencia": 6,
+            "saude": -6
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 14
+          },
+          "log": "O redemoinho prateado imprimiu um salto raro no seu núcleo."
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_fis_new_tokyo_arena",
+      "category": "regional",
+      "title": "🏙️ [New Tokyo] Noite na Arena Subterrânea",
+      "npcName": "Promotor de New Tokyo",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Sob os arranha-céus de New Tokyo, a lendária Arena Subterrânea (palco do Torneio de Baki) lota de apostadores, mercadores e turistas da Estação 9 3/4.",
+      "choices": [
+        {
+          "label": "🥊 Subir no octógono subterrâneo para uma luta de exibição (+7 Atl • +36 Uni)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 36,
+            "saude": -6
+          },
+          "fisMod": {
+            "resDelta": 6
+          },
+          "log": "A plateia de New Tokyo foi à loucura com sua vitória!"
+        },
+        {
+          "label": "💼 Ler as lutas e apostar alto nos favoritos (+44 Uni • +4 Exp)",
+          "effects": {
+            "unidades": 44,
+            "experiencia": 4
+          },
+          "fisMod": {
+            "crystals": 1
+          },
+          "log": "Leitura cirúrgica: você saiu da arena com lucro e um Cristal Nexus."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_estacao_934",
+      "category": "regional",
+      "title": "🚉 [Estação 9 3/4] Portal Instável na Plataforma",
+      "npcName": "Condutor da Estação",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Um portal da Estação 9 3/4 começa a puxar turistas e mercadorias em direção a uma fenda não mapeada.",
+      "choices": [
+        {
+          "label": "🌀 Estabilizar os trilhos dimensionais com sua energia (+6 Arc • +1 Cristal • +5 Ami)",
+          "effects": {
+            "arcanismo": 6,
+            "amizade": 5
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": -10
+          },
+          "log": "O condutor agradeceu entregando um Cristal Nexus de reserva."
+        },
+        {
+          "label": "🎒 Resgatar malas dimensionais antes do fechamento (+32 Uni • +5 Exp)",
+          "effects": {
+            "unidades": 32,
+            "experiencia": 5
+          },
+          "fisMod": {
+            "resDelta": 10
+          },
+          "log": "Você salvou carga valiosa de outros universos."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_vale_prata",
+      "category": "regional",
+      "title": "🌲 [Vale de Prata] As Casas Cúbicas & o Bastião",
+      "npcName": "Explorador do Vale",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No coração do Vale de Prata, entre o Bastião e estruturas perfeitamente cúbicas que parecem saídas de outro mundo, a névoa brilha com minério raro.",
+      "choices": [
+        {
+          "label": "💎 Minerar o veio prateado ao redor do Bastião (+28 Uni • +1 Cristal)",
+          "effects": {
+            "unidades": 28,
+            "atletismo": 4
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 12
+          },
+          "log": "O minério do Vale de Prata paga muito bem em New Tokyo."
+        },
+        {
+          "label": "🔭 Investigar a origem das construções cúbicas (+8 Exp • +4 Arc)",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 4
+          },
+          "fisMod": {
+            "resDelta": 14
+          },
+          "log": "Você encontrou pistas de antigos viajantes do multiverso."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_monte_gelido",
+      "category": "regional",
+      "title": "🏔️ [Monte Gélido] Sombra no Ninho do Dragão",
+      "npcName": "Vigias de Winterfell",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Acima de Winterfell, no pico do Monte Gélido, um dragão colossal circula o Ninho enquanto cristais congelam no ar.",
+      "choices": [
+        {
+          "label": "❄️ Escalar a encosta oculta e coletar Cristais Congelados (+2 Cristais • -7 Saúde)",
+          "effects": {
+            "atletismo": 5,
+            "saude": -7
+          },
+          "fisMod": {
+            "crystals": 2,
+            "resDelta": 14
+          },
+          "log": "Você desceu do Monte Gélido com 2 Cristais puros antes da nevasca."
+        },
+        {
+          "label": "🤝 Trocar informações na fortaleza gelada de Winterfell (+6 Ami • +6 Exp)",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 6
+          },
+          "fisMod": {
+            "resDelta": -6
+          },
+          "log": "Os vigias de Winterfell compartilharam rotas seguras do norte."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_aether_bosque",
+      "category": "regional",
+      "title": "✨ [Aether] Eco do Bosque Encantado",
+      "npcName": "Sentinela de Aether",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Sob as ilhas suspensas de Aether e o Bosque Encantado, a tensão com Player's Town é palpável — magia celeste ilumina as copas das árvores.",
+      "choices": [
+        {
+          "label": "✨ Meditar na luz do Bosque Encantado (+7 Arc • +5 Von)",
+          "effects": {
+            "arcanismo": 7,
+            "vontade": 5
+          },
+          "fisMod": {
+            "resDelta": 10,
+            "routeFlag": "fis_visitou_aether"
+          },
+          "log": "A luz de Aether purificou e ampliou seu fluxo energético."
+        },
+        {
+          "label": "🕵️ Observar as defesas de Aether para Player's Town (+7 Exp • +24 Uni)",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 24
+          },
+          "fisMod": {
+            "routeFlag": "fis_espionou_aether"
+          },
+          "log": "Essas informações valerão ouro quando o conflito com Player's Town explodir."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_cabana_uruks",
+      "category": "regional",
+      "title": "🪓 [Serra do Granizo] Acampamento dos Uruks",
+      "npcName": "Batedor Ork",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Na Serra do Granizo, perto do Vulcão Duplo, Orks de Warhammer empilham sucata e constroem torres de guerra barulhentas.",
+      "choices": [
+        {
+          "label": "💥 Sabotar o depósito de munição Ork e fugir com os Cristais (+6 Atl • +2 Cristais)",
+          "effects": {
+            "atletismo": 6,
+            "saude": -5
+          },
+          "fisMod": {
+            "crystals": 2,
+            "resDelta": 10
+          },
+          "log": "A explosão iluminou a Serra do Granizo enquanto você escapava com os Cristais!"
+        },
+        {
+          "label": "🧭 Mapear os pontos fracos da base para futuros Raids (+7 Exp • +26 Uni)",
+          "effects": {
+            "experiencia": 7,
+            "unidades": 26
+          },
+          "fisMod": {
+            "crystals": 1
+          },
+          "log": "Você vendeu o mapa dos Orks em New Tokyo e lucrou bem."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_base_delta100",
+      "category": "regional",
+      "title": "🟣 [Sul] Perímetro da Base Delta 100",
+      "npcName": "Sensor CPJAUR",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Próximo à Clareira das Águas Rasas, a Base Delta 100 mantém holofotes constantes vigiando a Nave da Absoluta e o Portal da Roseira.",
+      "choices": [
+        {
+          "label": "🕵️ Hackear um repetidor externo da Delta 100 (+8 Exp • +1 Cristal)",
+          "effects": {
+            "experiencia": 8
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 12
+          },
+          "log": "Os arquivos revelaram alertas críticos sobre a Ascensão na Fissura Principal."
+        },
+        {
+          "label": "💼 Negociar peças descartadas no mercado vizinho de Mercazuúm (+36 Uni)",
+          "effects": {
+            "unidades": 36,
+            "amizade": 4
+          },
+          "fisMod": {
+            "resDelta": -8
+          },
+          "log": "Em Mercazuúm, tudo tem comprador."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_cemiterio_sem_rosto",
+      "category": "regional",
+      "title": "🪦 [Cemitério Sem Rosto] Sussurros do Teatro da Mente",
+      "npcName": "Sombra Sem Rosto",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Entre o Teatro da Mente e o Cemitério Sem Rosto, figuras sem feições observam viajantes que carregam memórias fortes de outros mundos.",
+      "choices": [
+        {
+          "label": "🧠 Blindar sua mente e atravessar o Teatro (+8 Von • +5 Arc)",
+          "effects": {
+            "vontade": 8,
+            "arcanismo": 5
+          },
+          "fisMod": {
+            "resDelta": 15,
+            "routeFlag": "fis_resistiu_sem_rosto"
+          },
+          "log": "Sua mente saiu intacta — nem os Sem Rosto conseguiram dobrar sua vontade."
+        },
+        {
+          "label": "🏃 Desviar pela borda da Arena dos Corpos (+6 Exp • +1 Cristal)",
+          "effects": {
+            "experiencia": 6
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 6
+          },
+          "log": "Você evitou a armadilha mental e colheu um Cristal no caminho."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_portal_roseira",
+      "category": "regional",
+      "title": "🌹 [Oeste] O Portal da Roseira & Cabana do Pintor",
+      "npcName": "Eco da Roseira",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "No extremo sudoeste, pétalas rubras flutuam ao redor do Portal da Roseira, não muito longe da misteriosa Cabana do Pintor e da Marca da Guerra.",
+      "choices": [
+        {
+          "label": "🎨 Investigar os quadros inacabados na Cabana do Pintor (+7 Exp • +6 Arc)",
+          "effects": {
+            "experiencia": 7,
+            "arcanismo": 6
+          },
+          "fisMod": {
+            "resDelta": 14,
+            "routeFlag": "fis_achou_cabana_pintor"
+          },
+          "log": "Você descobriu que certos Canvas escondem refúgios seguros fora do radar!"
+        },
+        {
+          "label": "🌹 Absorver o calor anômalo do Portal da Roseira (+7 Von • +1 Cristal • -6 Saúde)",
+          "effects": {
+            "vontade": 7,
+            "saude": -6
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 18
+          },
+          "log": "A energia da Roseira despertou arrepios profundos no seu núcleo."
+        }
+      ]
+    },
+    {
+      "id": "ev_fis_shamium_passos",
+      "category": "regional",
+      "title": "🏯 [Oeste] Shamium Renascida & Passos do Gigante",
+      "npcName": "Guerreiro de Shamium",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "fissuras",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No alto dos Passos do Gigante, o pagode rubro de Shamium Renascida acolhe guerreiros que treinam sob a sombra do Tornado Estático.",
+      "choices": [
+        {
+          "label": "⚔️ Treinar disciplina marcial nos degraus de Shamium (+8 Atl • +4 Von)",
+          "effects": {
+            "atletismo": 8,
+            "vontade": 4
+          },
+          "fisMod": {
+            "resDelta": 6
+          },
+          "log": "O treino em Shamium Renascida endureceu sua postura."
+        },
+        {
+          "label": "🌀 Estudar o Tornado Estático com os sábios locais (+6 Arc • +1 Cristal)",
+          "effects": {
+            "arcanismo": 6,
+            "experiencia": 4
+          },
+          "fisMod": {
+            "crystals": 1,
+            "resDelta": 12
+          },
+          "log": "Você extraiu um Cristal energizado da borda do tornado congelado."
+        }
+      ]
+    }
+  ]
+}

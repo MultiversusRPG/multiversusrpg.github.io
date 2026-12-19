@@ -1,7 +1,17 @@
 {
-  "version": "v3.10.0 — Inglaterra (Expansão dos Continentes 5/8)",
+  "version": "v3.11.0 — As Fissuras (Motor da Fissura Principal • Parte 1)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.11.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 6/8 (Parte 1) — As Fissuras (Motor da Fissura Principal)",
+      "changes": [
+        "[continent-fissuras.json / patches/continent-fissuras.js] Motor completo da Fissura Principal com as 4 zonas reais do mapa (New Tokyo & Estação 9 3/4, Vale de Prata & Aether, Serra do Granizo & Orks, Cataclisma & Sul).",
+        "[Ressonância, Cristais Nexus & Ações] Medidor de Ressonância (0-100%), Forja Nexus (desbloqueia Passe Dimensional 9 3/4 com Teleporte Livre), Raids contra Bases Ork em 3 Tiers (até o Warboss WAAAGH!), Portal do Cataclisma (drop MV) e Exploração Aleatória (incluindo saltos rápidos para SD-1 e NE-1).",
+        "[Conteúdo] 9 focos reescritos (zero flicker), 4 Relíquias com passivas reais (hooks do SystemEffects) e 10 eventos autorais nos marcos do mapa, preparando a base para a Mega Quest da Grande Ascensão."
+      ]
+    },
     {
       "id": "v3.10.0",
       "date": "18/12/2026",
