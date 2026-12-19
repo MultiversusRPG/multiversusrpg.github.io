@@ -1,0 +1,822 @@
+{
+  "meta": {
+    "id": "continent_inglaterra_v1",
+    "continentId": "inglaterra",
+    "name": "Inglaterra — Nobreza, Indústria Secreta & Cerco a Eltoriel",
+    "version": "1.0.0",
+    "description": "Modo de jogo de Status e Nobreza: 3 regiões (Londres, York, Birmingham), carreira de Cavaleiro até Reivindicar a Coroa, Torneios de Cavalaria, Raids contra Eltoriel, Investigação do Auge Tecnológico Secreto de York e parceria fechada com a CPJAUR."
+  },
+  "regions": {
+    "londres": {
+      "id": "londres",
+      "icon": "🏛️",
+      "name": "Londres",
+      "subtitle": "Corte & CPJAUR",
+      "perk": "+Prestígio, +Uni comercial e -Exposição CPJAUR"
+    },
+    "york": {
+      "id": "york",
+      "icon": "🏭",
+      "name": "York",
+      "subtitle": "Forja Industrial",
+      "perk": "+Progresso do Segredo de York e +Exp técnica"
+    },
+    "birmingham": {
+      "id": "birmingham",
+      "icon": "🎖️",
+      "name": "Birmingham",
+      "subtitle": "Punho Militar",
+      "perk": "+Atl, bônus em Torneios e Raids contra Eltoriel"
+    }
+  },
+  "ranks": [
+    {
+      "level": 0,
+      "title": "Cidadão da Coroa",
+      "minPrestige": 0,
+      "dividend": 4
+    },
+    {
+      "level": 1,
+      "title": "Cavaleiro Real",
+      "minPrestige": 25,
+      "dividend": 8
+    },
+    {
+      "level": 2,
+      "title": "Vassalo de Casa",
+      "minPrestige": 55,
+      "dividend": 13
+    },
+    {
+      "level": 3,
+      "title": "Duque de Feudo",
+      "minPrestige": 90,
+      "dividend": 19
+    },
+    {
+      "level": 4,
+      "title": "Pretendente Real",
+      "minPrestige": 130,
+      "dividend": 26
+    }
+  ],
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "👑",
+      "label": "Vida na Corte",
+      "short": "Prestígio • Ordem",
+      "desc": "Equilibra etiqueta nobre, vigilância da CPJAUR e rotina na cidade atual.",
+      "gain": "+Stats equilibrados • +10 Prestígio • -Exposição"
+    },
+    "treino_magico": {
+      "icon": "⚙️",
+      "label": "Eng. Oculta",
+      "short": "Arc • Segredo York",
+      "desc": "Estuda os materiais raríssimos escondidos nas fundições industriais.",
+      "gain": "+Arc (+Mago) • +15% Segredo de York"
+    },
+    "treino_fisico": {
+      "icon": "⚔️",
+      "label": "Justa & Aço",
+      "short": "Atl • Torneio",
+      "desc": "Treina combate de armadura e tática militar nas arenas de Birmingham.",
+      "gain": "+Atl extra (+Monstro/+Birm) • +12 Prestígio"
+    },
+    "experiencia": {
+      "icon": "🔍",
+      "label": "Auditoria",
+      "short": "Exp • Segredo York",
+      "desc": "Investiga planilhas da Coroa e segredos tecnológicos de York.",
+      "gain": "+Exp extra • +18% Segredo de York"
+    },
+    "social": {
+      "icon": "🏛️",
+      "label": "Salão Nobre",
+      "short": "Ami • Casas Nobres",
+      "desc": "Articula apoio entre os Nobres Sem Coroa e oficiais da CPJAUR.",
+      "gain": "+Ami • +16 Prestígio (+Divindade/+Londres)"
+    },
+    "trabalho": {
+      "icon": "🏭",
+      "label": "Fábricas",
+      "short": "Uni (escala c/ Rank)",
+      "desc": "Opera contratos nas maiores fábricas do mundo e recebe dividendos de Status.",
+      "gain": "+Uni escalando por Rank (+Humano/+Londres)"
+    },
+    "procurar_mestre": {
+      "icon": "🎖️",
+      "label": "Academia Mil.",
+      "short": "Skills & Técnicas",
+      "desc": "Treina com generais de Birmingham e mestres cavaleiros veteranos.",
+      "gain": "Busca de Mestre (pool completo) • +8 Prestígio"
+    },
+    "procurar_itens": {
+      "icon": "🚂",
+      "label": "Estaleiros",
+      "short": "Protótipos & Itens",
+      "desc": "Garimpa veículos, blindagens e peças raras nos depósitos de York.",
+      "gain": "Busca de Itens (pool completo) • +10% Segredo"
+    },
+    "descansar": {
+      "icon": "☕",
+      "label": "Clube Real",
+      "short": "+Saúde • -Exposição",
+      "desc": "Descansa nos clubes fechados de Londres sob proteção da CPJAUR.",
+      "gain": "+10 Saúde extra • -8 Exposição"
+    }
+  },
+  "encounters": {
+    "torneio_cavaleiro": {
+      "name": "Sir Reginald, Campeão Blindado de Birmingham",
+      "icon": "⚔️",
+      "hp": 215,
+      "pg": 62,
+      "def": 14,
+      "xp": 145,
+      "uni": 55,
+      "skills": [
+        {
+          "name": "Investida de Lança a Vapor",
+          "mult": 1.36,
+          "aoe": false,
+          "log": "A armadura hidráulica de Sir Reginald avança em velocidade brutal!"
+        },
+        {
+          "name": "Escudo da Coroa",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "O Campeão de Birmingham bloqueia e contra-ataca com peso de aço!"
+        }
+      ]
+    },
+    "raid_eltoriel_t1": {
+      "name": "Batedores Cibernéticos de Eltoriel (Front Gales)",
+      "icon": "🛸",
+      "hp": 240,
+      "pg": 68,
+      "def": 12,
+      "xp": 165,
+      "uni": 75,
+      "skills": [
+        {
+          "name": "Rajada de Precisão Nexus",
+          "mult": 1.4,
+          "aoe": false,
+          "log": "A patrulha aérea de Eltoriel dispara de cima das nuvens!"
+        }
+      ]
+    },
+    "raid_eltoriel_boss": {
+      "name": "Guarda de Elite de Eltoriel (Posto Avançado Rio Wellow)",
+      "icon": "🤖",
+      "hp": 350,
+      "pg": 86,
+      "def": 16,
+      "xp": 270,
+      "uni": 125,
+      "skills": [
+        {
+          "name": "Interface Neural Coordenada",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "Os soldados cibernéticos de Eltoriel cercam o pelotão inglês!"
+        },
+        {
+          "name": "Sobrecarga do Reator Móvel",
+          "mult": 1.58,
+          "aoe": false,
+          "log": "Um disparo concentrado de energia Nexus rasga a blindagem britânica!"
+        }
+      ]
+    }
+  },
+  "rewardItems": {
+    "nucleo_liga_york": {
+      "id": "it_uk_nucleo_york",
+      "name": "Núcleo de Liga Proibida de York",
+      "icon": "⚙️",
+      "rarity": "SS",
+      "universe": "Inglaterra • Segredo de York",
+      "tags": [
+        "fisica",
+        "cpjaur",
+        "barrier"
+      ],
+      "pg": 13,
+      "hp": 30,
+      "def": 6,
+      "effectId": "fx_iron_will",
+      "desc": "Protótipo construído com os materiais raríssimos escondidos sob as fábricas baratas de York (+13 PG, +30 HP, +6 Def, +12% PG, +8 Def fixa e -3 custo NX).",
+      "rpDesc": "Por fora parece uma engrenagem de ferro comum; por dentro concentra o verdadeiro auge tecnológico secreto da Inglaterra.",
+      "effectText": "Combate: +12% PG, +8 Def fixa e -3 custo de NX.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12,
+          "defFlat": 8,
+          "costFlatDelta": -3
+        }
+      }
+    },
+    "coroa_ferro_vapor": {
+      "id": "it_uk_coroa_ferro",
+      "name": "Coroa de Ferro & Vapor",
+      "icon": "👑",
+      "rarity": "SS",
+      "universe": "Inglaterra • Realeza",
+      "tags": [
+        "cpjaur",
+        "seal"
+      ],
+      "pg": 12,
+      "hp": 28,
+      "def": 5,
+      "desc": "Insígnia soberana conquistada sobre os Nobres Sem Coroa (+12 PG, +28 HP, +5 Def, +18 Uni/ciclo, +15% treino Ami/Exp e +10% Info na Guerra).",
+      "rpDesc": "Quem ergue esta coroa dita o ritmo dos portos de Londres e das fundições de York.",
+      "effectText": "Vida: +18 Uni/ciclo e +15% treino Ami/Exp | Guerra: +10% Info.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 18,
+          "focusBonus": {
+            "amizade": 0.15,
+            "experiencia": 0.15
+          }
+        },
+        "war": {
+          "infoGainBonus": 10
+        }
+      }
+    },
+    "lanca_birmingham": {
+      "id": "it_uk_lanca_birmingham",
+      "name": "Lança Magnética de Birmingham",
+      "icon": "🎖️",
+      "rarity": "SS",
+      "universe": "Inglaterra • Punho Militar",
+      "tags": [
+        "fisica",
+        "blade",
+        "beam"
+      ],
+      "pg": 15,
+      "hp": 26,
+      "def": 4,
+      "effectId": "fx_siphon_blade",
+      "desc": "Arma de cerco forjada com sucata cibernética saqueada de Eltoriel (+15 PG, +26 HP, +4 Def, +13% PG e +16% dano contra alvos <35% HP).",
+      "rpDesc": "Combina aço industrial inglês com capacitores tomados nas muralhas de Gales.",
+      "effectText": "Combate: +13% PG e +16% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.13,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        }
+      }
+    },
+    "selo_real_cpjaur": {
+      "id": "it_uk_selo_cpjaur",
+      "name": "Selo Real da CPJAUR (Londres)",
+      "icon": "🛡️",
+      "rarity": "S",
+      "universe": "Inglaterra • CPJAUR",
+      "tags": [
+        "cpjaur",
+        "stealth"
+      ],
+      "pg": 10,
+      "hp": 24,
+      "def": 5,
+      "desc": "Credencial conjunta da Coroa Inglesa e da CPJAUR (+10 PG, +24 HP, +5 Def, +10 Uni/ciclo, -4 Exposição noturna e +8% Info).",
+      "rpDesc": "Abre portas oficiais em Londres e garante cobertura silenciosa antes do Lobby.",
+      "effectText": "Vida: +10 Uni/ciclo | Guerra: -4 Exposição noturna e +8% Info.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 10
+        },
+        "war": {
+          "nightExposureMod": -4,
+          "infoGainBonus": 8
+        }
+      }
+    }
+  },
+  "continentQuest": {
+    "id": "q_cont_inglaterra",
+    "title": "A Coroa de Ferro e o Segredo de York",
+    "stages": [
+      {
+        "stage": 1,
+        "id": "q_uk_s1",
+        "npcName": "👑 Quest da Inglaterra (1/3) • Os Nobres Sem Coroa",
+        "text": "Nos salões de Londres, os Nobres Sem Coroa disputam a reconstrução dos feudos perdidos no Reset enquanto oficiais da CPJAUR observam quem tem força para estabilizar o reino e conter Eltoriel em Gales.",
+        "choices": [
+          {
+            "label": "🏛️ Jurar serviço a uma Casa Nobre influente em Londres (Prestígio e Unidades)",
+            "effects": {
+              "amizade": 6,
+              "unidades": 30
+            },
+            "ukMod": {
+              "nextStage": 2,
+              "prestige": 28,
+              "housePledge": "Casa Lancaster-Vapor",
+              "routeFlag": "uk_q_serviu_casa"
+            },
+            "log": "Você ganhou brasão, patrocínio e entrada direta nos conselhos da Corte."
+          },
+          {
+            "label": "⚔️ Recusar padrinhos e entrar nos Torneios de Birmingham como Cavaleiro Livre (Atletismo e Prestígio)",
+            "effects": {
+              "atletismo": 7,
+              "vontade": 5
+            },
+            "ukMod": {
+              "nextStage": 2,
+              "prestige": 26,
+              "routeFlag": "uk_q_cavaleiro_livre"
+            },
+            "log": "Seu nome ganhou fama própria nas arquibancadas militares de Birmingham."
+          },
+          {
+            "label": "🛡️ Firmar credencial conjunta com a delegação da CPJAUR em Londres (Experiência e -Exposição)",
+            "effects": {
+              "experiencia": 7,
+              "unidades": 24
+            },
+            "ukMod": {
+              "nextStage": 2,
+              "prestige": 22,
+              "exposureDelta": -15,
+              "routeFlag": "uk_q_pacto_cpjaur"
+            },
+            "log": "A CPJAUR registrou seu perfil como ativo confiável da Coroa."
+          }
+        ]
+      },
+      {
+        "stage": 2,
+        "id": "q_uk_s2",
+        "npcName": "🏭 Quest da Inglaterra (2/3) • Sob a Fuligem de York",
+        "text": "Em York, você descobre o maior segredo industrial da Dimensão X: enquanto o mundo vê apenas máquinas baratas a vapor, galpões blindados no subsolo financiam protótipos caríssimos com ligas raras — capazes de rivalizar com Eltoriel sem depender de magia.",
+        "choices": [
+          {
+            "label": "🔍 Mergulhar na investigação dos galpões secretos de York (Segredo +40% e Experiência)",
+            "effects": {
+              "experiencia": 8,
+              "arcanismo": 4
+            },
+            "ukMod": {
+              "nextStage": 3,
+              "secretDelta": 40,
+              "prestige": 18,
+              "routeFlag": "uk_q_investigou_york"
+            },
+            "log": "Você decifrou os projetos do Auge Tecnológico Secreto escondidos sob o vapor."
+          },
+          {
+            "label": "🛸 Requisitar um pelotão em Birmingham para atacar um posto de Eltoriel em Gales (Combate PvE!)",
+            "ukRaidBoss": "raid_eltoriel_t1",
+            "ukMod": {
+              "nextStage": 3,
+              "prestige": 30,
+              "routeFlag": "uk_q_atacou_eltoriel"
+            },
+            "log": "Você liderou o aço inglês contra a vanguarda tecnológica de Eltoriel!"
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "q_uk_s3",
+        "npcName": "👑 Quest da Inglaterra (3/3) • O Trono de Ferro e Vapor",
+        "text": "O Parlamento dos Nobres Sem Coroa, os generais de Birmingham e os auditores da CPJAUR reúnem-se em Londres. Com o seu Status atual e o que descobriu em York, chegou a hora de selar o futuro da Inglaterra.",
+        "choices": [
+          {
+            "label": "👑 Reivindicar a Coroa da Inglaterra diante dos Nobres Sem Coroa (Recebe Coroa de Ferro & Vapor)",
+            "effects": {
+              "amizade": 10,
+              "vontade": 8,
+              "unidades": 60
+            },
+            "ukMod": {
+              "finishQuest": true,
+              "prestige": 50,
+              "grantItemKey": "coroa_ferro_vapor",
+              "endingFlag": "uk_end_coroa",
+              "endingLabel": "Soberano da Coroa de Ferro",
+              "mood": "estavel"
+            },
+            "log": "Os Nobres Sem Coroa ajoelharam diante do seu prestígio — um novo monarca ergueu-se em Londres!"
+          },
+          {
+            "label": "🎖️ Comandar a Ofensiva Suprema de Birmingham contra Eltoriel (Boss PvE • Lança Magnética)",
+            "ukRaidBoss": "raid_eltoriel_boss",
+            "ukMod": {
+              "finishQuest": true,
+              "prestige": 45,
+              "grantItemKey": "lanca_birmingham",
+              "endingFlag": "uk_end_conquista_gales",
+              "endingLabel": "Punho de Ferro de Birmingham",
+              "mood": "tenso"
+            },
+            "log": "Você marchou sob bandeiras britânicas para arrancar a tecnologia de Eltoriel à força!"
+          },
+          {
+            "label": "⚙️ Tomar o controle do Auge Tecnológico Secreto de York (Recebe Núcleo de Liga Proibida)",
+            "effects": {
+              "experiencia": 10,
+              "unidades": 50
+            },
+            "ukMod": {
+              "finishQuest": true,
+              "secretDelta": 50,
+              "grantItemKey": "nucleo_liga_york",
+              "endingFlag": "uk_end_segredo_york",
+              "endingLabel": "Arquiteto Secreto de York",
+              "mood": "vigilancia"
+            },
+            "log": "Você assumiu os cofres ocultos de York — o verdadeiro poder industrial da Inglaterra agora responde a você."
+          },
+          {
+            "label": "🛡️ Consolidar o Protetorado Inglaterra–CPJAUR (Recebe Selo Real da CPJAUR)",
+            "effects": {
+              "unidades": 55,
+              "experiencia": 8,
+              "amizade": 6
+            },
+            "ukMod": {
+              "finishQuest": true,
+              "exposureDelta": -25,
+              "grantItemKey": "selo_real_cpjaur",
+              "endingFlag": "uk_end_protetorado_cpjaur",
+              "endingLabel": "Comissário Real da CPJAUR",
+              "mood": "vigilancia"
+            },
+            "log": "Londres e a CPJAUR selaram um pacto inquebrável com você no centro da mesa."
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "ev_uk_londres_baile",
+      "category": "regional",
+      "title": "🏛️ [Londres] Baile dos Nobres Sem Coroa",
+      "npcName": "Lorde de Londres",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Num palacete reconstruído às margens do Tâmisa, aristocratas sem feudo negociam casamentos, fábricas e influência política com taças de champanhe.",
+      "choices": [
+        {
+          "label": "👑 Impressionar a Corte com etiqueta e ambição (Prestígio e Amizade)",
+          "effects": {
+            "amizade": 7,
+            "vontade": 4
+          },
+          "ukMod": {
+            "prestige": 22
+          },
+          "log": "Seu nome virou o assunto principal nos salões de Londres."
+        },
+        {
+          "label": "💼 Fechar contratos comerciais nos portos durante o baile (Unidades)",
+          "effects": {
+            "unidades": 36,
+            "experiencia": 4
+          },
+          "ukMod": {
+            "prestige": 12
+          },
+          "log": "Enquanto os nobres brindavam, você lucrou nos bastidores."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_londres_cpjaur",
+      "category": "regional",
+      "title": "🛡️ [Londres] Delegação Oficial da CPJAUR",
+      "npcName": "Inspetor da CPJAUR",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "A Inglaterra mantém laços estreitos com a CPJAUR: agentes de terno blindado auditam navios mercantes no porto de Londres.",
+      "choices": [
+        {
+          "label": "🛡️ Colaborar com a auditoria e ganhar salvo-conduto (-Exposição e Unidades)",
+          "effects": {
+            "unidades": 28,
+            "experiencia": 5
+          },
+          "ukMod": {
+            "prestige": 14,
+            "exposureDelta": -15
+          },
+          "log": "A CPJAUR limpou sua ficha local e pagou pelo apoio."
+        },
+        {
+          "label": "🕵️ Aproveitar a inspeção para copiar relatórios sobre Eltoriel",
+          "effects": {
+            "experiencia": 8
+          },
+          "ukMod": {
+            "secretDelta": 18
+          },
+          "log": "Os arquivos revelaram rotas de suprimento e segredos de fabricação."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_londres_leilao",
+      "category": "regional",
+      "title": "💎 [Londres] Leilão de Títulos & Feudos",
+      "npcName": "Leiloeiro Real",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Terras reconquistadas após o Reset vão a leilão oficial em Londres — quem tiver capital ou reputação sobe rápido na pirâmide nobre.",
+      "choices": [
+        {
+          "label": "💰 Comprar cartas de nobreza e expandir seu feudo (Custa Unidades → Alto Prestígio)",
+          "effects": {
+            "unidades": -22,
+            "amizade": 6
+          },
+          "ukMod": {
+            "prestige": 30
+          },
+          "log": "Seu brasão agora figura oficialmente no registro da Coroa!"
+        },
+        {
+          "label": "💼 Vender materiais industriais para os compradores rivais",
+          "effects": {
+            "unidades": 38,
+            "experiencia": 4
+          },
+          "ukMod": {
+            "prestige": 8
+          },
+          "log": "Você saiu do leilão com o cofre transbordando."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_york_fundicao",
+      "category": "regional",
+      "title": "🏭 [York] O Vapor que Esconde o Ouro",
+      "npcName": "Mestre de Fundição",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nas linhas de montagem baratas de York, você nota caixas lacradas com selo real sendo desviadas para elevadores subterrâneos.",
+      "choices": [
+        {
+          "label": "🔍 Seguir o carregamento e mapear o material raríssimo (Segredo de York +25%)",
+          "effects": {
+            "experiencia": 7,
+            "vontade": 4
+          },
+          "ukMod": {
+            "secretDelta": 25
+          },
+          "log": "Por trás do aço barato, York funde ligas que valem fortunas!"
+        },
+        {
+          "label": "🏭 Ajudar na produção de veículos blindados e receber pagamento dobrado",
+          "effects": {
+            "unidades": 34,
+            "atletismo": 4
+          },
+          "ukMod": {
+            "prestige": 12
+          },
+          "log": "As fábricas de York nunca param e pagam em dia."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_york_estaleiro",
+      "category": "regional",
+      "title": "🚂 [York] Teste de Blindado a Vapor",
+      "npcName": "Engenheiro-Chefe",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Os estaleiros de York testam um encouraçado terrestre sem magia — mas o núcleo interno exige calibração de alto risco.",
+      "choices": [
+        {
+          "label": "⚙️ Calibrar o núcleo experimental sob pressão (Atletismo, Arcanismo e Segredo)",
+          "effects": {
+            "atletismo": 5,
+            "arcanismo": 5,
+            "saude": -5
+          },
+          "ukMod": {
+            "secretDelta": 22,
+            "prestige": 16
+          },
+          "log": "O veículo rugiu intacto — os engenheiros de York ficaram impressionados."
+        },
+        {
+          "label": "💼 Negociar peças sobressalentes para seu próprio equipamento",
+          "effects": {
+            "unidades": 28,
+            "experiencia": 5
+          },
+          "ukMod": {
+            "secretDelta": 12
+          },
+          "log": "Você saiu com componentes de altíssima qualidade."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_york_mercado_ligas",
+      "category": "regional",
+      "title": "🧪 [York] Contrabando de Liga Bruta",
+      "npcName": "Operário Informante",
+      "weight": 14,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um operário de York oferece uma amostra da liga secreta usada pela Coroa para manter a tecnologia barata na superfície e letal no subsolo.",
+      "choices": [
+        {
+          "label": "🔍 Comprar a amostra e decifrar a fórmula (Custa Unidades → Segredo +30%)",
+          "effects": {
+            "unidades": -18,
+            "experiencia": 7
+          },
+          "ukMod": {
+            "secretDelta": 30
+          },
+          "log": "A composição explica como a Inglaterra segura Eltoriel sem depender de magia."
+        },
+        {
+          "label": "🛡️ Entregar o vazamento à segurança da fábrica em troca de prestígio",
+          "effects": {
+            "unidades": 26,
+            "amizade": 5
+          },
+          "ukMod": {
+            "prestige": 18
+          },
+          "log": "A diretoria industrial recomendou seu nome à Corte."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_birm_escaramuca",
+      "category": "regional",
+      "title": "🎖️ [Birmingham] Escaramuça contra Eltoriel",
+      "npcName": "Oficial de Birmingham",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "As sirenes de Birmingham disparam: mísseis táticos e batedores de Eltoriel testam os escudos magnéticos da metrópole militar.",
+      "choices": [
+        {
+          "label": "⚔️ Contra-atacar na linha de frente e capturar tecnologia inimiga (Atletismo e Unidades)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 32,
+            "saude": -6
+          },
+          "ukMod": {
+            "prestige": 22
+          },
+          "log": "Você derrubou batedores de Eltoriel e voltou com sucata valiosa do Nexus."
+        },
+        {
+          "label": "🛡️ Operar os escudos magnéticos de Birmingham com precisão (Experiência e Vontade)",
+          "effects": {
+            "experiencia": 6,
+            "vontade": 6
+          },
+          "ukMod": {
+            "prestige": 18,
+            "secretDelta": 12
+          },
+          "log": "Nenhum míssil atravessou o perímetro sob seu comando."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_birm_justa",
+      "category": "regional",
+      "title": "⚔️ [Birmingham] Justa dos Cavaleiros Antigos",
+      "npcName": "Arauto do Torneio",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No pátio fortificado de Birmingham, cavaleiros de armadura pesada disputam honra diante de nobres e oficiais — qualquer origem com coragem pode entrar na arena.",
+      "choices": [
+        {
+          "label": "⚔️ Entrar na justa e derrubar o favorito do público (Atletismo e Alto Prestígio)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 5
+          },
+          "ukMod": {
+            "prestige": 25,
+            "knighted": true
+          },
+          "log": "A multidão ergueu-se de pé — você conquistou o respeito da Ordem dos Cavaleiros!"
+        },
+        {
+          "label": "🤝 Atuar como estrategista de um cavaleiro jovem em troca de patrocínio",
+          "effects": {
+            "amizade": 6,
+            "unidades": 28
+          },
+          "ukMod": {
+            "prestige": 15
+          },
+          "log": "Seu pupilo venceu e dividiu o prêmio e os contatos nobres."
+        }
+      ]
+    },
+    {
+      "id": "ev_uk_birm_corte_merry",
+      "category": "regional",
+      "title": "👑 [Birmingham] Audiência na Corte Militar",
+      "npcName": "Emissário da Corte",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "inglaterra",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "A ala militar de Birmingham discute se deve pressionar a CPJAUR por mais armamento pesado contra Eltoriel ou reforçar a segurança interna contra espiões.",
+      "choices": [
+        {
+          "label": "🎖️ Defender uma ofensiva coordenada contra Gales (Prestígio Militar e Atletismo)",
+          "effects": {
+            "atletismo": 5,
+            "vontade": 6
+          },
+          "ukMod": {
+            "prestige": 20
+          },
+          "log": "Os generais de Birmingham adotaram seu plano de fronteira."
+        },
+        {
+          "label": "🕵️ Propor contrainteligência silenciosa em parceria com a CPJAUR",
+          "effects": {
+            "experiencia": 7,
+            "amizade": 5
+          },
+          "ukMod": {
+            "prestige": 16,
+            "exposureDelta": -12
+          },
+          "log": "A rede de inteligência inglesa passou a operar ao seu favor."
+        }
+      ]
+    }
+  ]
+}

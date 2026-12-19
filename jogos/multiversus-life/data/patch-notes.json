@@ -1,7 +1,17 @@
 {
-  "version": "v3.9.1 — Guerra das Três Raças (Consequências, Patonildo Original & 3 Joias)",
+  "version": "v3.10.0 — Inglaterra (Expansão dos Continentes 5/8)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.10.0",
+      "date": "18/12/2026",
+      "title": "Expansão dos Continentes 5/8 — Inglaterra (Nobreza, Segredo de York & Ataque a Eltoriel)",
+      "changes": [
+        "[continent-inglaterra.json / patches/continent-inglaterra.js] As Três Joias da Coroa navegáveis na HUD (Londres, York e Birmingham), carreira de Status de Nobreza (Cidadão → Cavaleiro → Vassalo → Duque → Pretendente Real) com dividendos anuais e parceria direta com a CPJAUR.",
+        "[Torneios, Segredo de York & Raid a Eltoriel] Justa de Cavalaria contra Sir Reginald, investigação do Auge Tecnológico Secreto escondido nas fábricas baratas de York (100% libera relíquia SS com passivas reais) e Raids ofensivos de Birmingham contra Eltoriel.",
+        "[Quest & Relíquias] Quest ramificada em 3 etapas (A Coroa de Ferro e o Segredo de York) com 4 desfechos (Reivindicar a Coroa, Ofensiva contra Gales, Segredo de York e Protetorado CPJAUR), 4 itens com hooks reais + 9 eventos regionais e 9 focos reescritos."
+      ]
+    },
     {
       "id": "v3.9.1",
       "date": "18/12/2026",
