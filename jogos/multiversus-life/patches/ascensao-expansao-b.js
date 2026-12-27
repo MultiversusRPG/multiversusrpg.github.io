@@ -564,6 +564,7 @@
   // ==================== 6) BARRA ADITIVA DENTRO DA HUD DA ASCENSÃO (SEM DUPLICAR A HUD!) ====================
   function injectExpBIntoAscHud(feedbackMsg = "") {
     return; // Integrado nas 3 abas de mv-asc-hud (v3.15.1)
+    return; // Integrado nas 3 abas de mv-asc-hud (v3.15.1)
     if (typeof document === "undefined") return;
     const ascHud = document.getElementById("mv-asc-hud");
     const run = getActiveRun();

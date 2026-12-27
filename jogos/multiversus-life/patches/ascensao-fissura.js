@@ -913,6 +913,8 @@
   // ==================== 7) TRAVA DO PLAY AUTOMÁTICO + HUD COM BOTÃO EXPLORAR ====================
   let ACTIVE_ASC_TAB = "main"; // "main" | "places" | "guide"
 
+  let ACTIVE_ASC_TAB = "main"; // "main" | "places" | "guide"
+
   function syncAutoTimeLock(run) {
     if (typeof document === "undefined") return;
     const locked = Boolean(run && isFIS(run) && run.phase === "cycles" && run.ascState?.active);
