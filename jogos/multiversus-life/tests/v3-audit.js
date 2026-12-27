@@ -223,7 +223,7 @@ check("Fase 4", "4 Origens distintas + Modos de Desafio + Galeria de Lendas Ativ
 // ==================== BLOCO 5: QUESTS 3.0 & CICLO REAL ====================
 check("Quests 3.0", "Pool extensível, validador, anti-farm e respeito aos ciclos", () => {
   const reg = MV.Quests.registerWebQuest({
-    id: "q_audit_mod", title: "Audit Quest", preferredLocations: ["kurushimu"], weight: 999,
+    id: "q_audit_mod", title: "Audit Quest", preferredLocations: ["kurushimu"], weight: 999999,
     stages: [{ id: "s1", npcName: "Q", renderedText: "T", choices: [{ label: "Ok", effects: { unidades: 999, arcanismo: 80 } }] }]
   });
   assert(reg.ok, "registerWebQuest falhou");

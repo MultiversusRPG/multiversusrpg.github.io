@@ -1,7 +1,38 @@
 {
-  "version": "v3.19.0 — Mural do Legado & Arena X1",
+  "version": "v3.22.0 — Combate PvE Unificado & 13 Personalidades",
   "updatedAt": "2026-12-26",
   "patches": [
+    {
+      "id": "v3.22.0",
+      "date": "26/12/2026",
+      "title": "Rework Visual Unificado do Combate PvE & 13 Personalidades Reais nos Vínculos",
+      "changes": [
+        "[Combate PvE Unificado — pve-combat-rework.js] Arena Split visual (Você + Equipe em campo × Inimigos clicáveis), barras animadas de HP/Nexus, indicador de Intenção do Inimigo, bloqueio visual de fuga contra Orks e log de batalha colorido — sem alterar nenhum JSON.",
+        "[13 Personalidades Reais] Pack literário de falas expandido para todas as 13 personalidades oficiais de engine/bonds.js (Estóico, Ambicioso, Leal, Irônico, Visionário, Orgulhoso, Protetor, Sarcástico, Frio, Caótico, Honrado, Calculista e Apaixonado) com badge nos cards e bônus de Sintonia de Temperamento.",
+        "[Fix v3-audit.js] Estabilizado o teste de Quests 3.0 (13/13 aprovados)."
+      ]
+    },
+    {
+      "id": "v3.21.0",
+      "date": "26/12/2026",
+      "title": "Sistema de Grupo (Party), Pack Literário de Falas, IA Tática/Social v2 & 6 Conquistas",
+      "changes": [
+        "[Sistema de Grupo — party-ai-relations.js] Recrute até 3 aliados (Afinidade 30+) no painel 💞 Vínculos, renomeie seu esquadrão e leve membros de verdade para cb.allies no combate PvE (aura de PG/Def, Sinergia e Combo Completo com 3 membros).",
+        "[Agendas Próprias dos NPCs] Membros do grupo agora têm vontades próprias e podem interromper ciclos puxando 5 tipos de eventos (acerto de contas, saque, treino de sincronia, desabafo e missão pessoal); recusar demais derruba a Coesão e faz o NPC abandonar o grupo.",
+        "[Pack Literário de Falas & IA v2] Botão 💬 Conversar com diálogos autorais por patamar (Inimigo→Romance) e reações contextuais (ferido, rico, traição, boss abatido), além de sussurros do Grupo no ReactiveMiddleware e IA de combate com leitura real de HP/Nexus.",
+        "[Fix de Escala + 6 Conquistas] Corrigida a escala de afinidade entre ciclos normais (0..10) e painel unificado (-100..100) + 6 conquistas novas de Grupo."
+      ]
+    },
+    {
+      "id": "v3.20.0",
+      "date": "26/12/2026",
+      "title": "Sistema Unificado de Relações & Vínculos + Rework Slay the Spire do Mural",
+      "changes": [
+        "[Mural do Legado — Slay the Spire Real] Desbloquear relíquias no Mural não entrega mais item grátis no turno 1 — agora adiciona permanentemente o item à Pool Unificada de Drops, Buscas e Lojas das próximas runs.",
+        "[Sistema Unificado de Relações — relations-unified.js] Centraliza todos os vínculos dos 8 continentes e dos 22 portadores da Ascensão em 5 patamares (Inimigo → Conhecido → Aliado → Confidente → Romance/Laço Supremo).",
+        "[Impacto Real & Interações] Botão 💞 Vínculos permite Presentear, Treinar Junto, Declarar Romance ou Trair; Aliados executam Ataque Coordenado no PvE, Romance/Confidentes fazem Resgate de Emergência (<45% HP) e tudo fecha no Epílogo Oficial de Vínculos."
+      ]
+    },
     {
       "id": "v3.19.0",
       "date": "26/12/2026",

@@ -1,0 +1,715 @@
+{
+  "meta": {
+    "id": "party_dialogues_v1",
+    "version": "1.0.0",
+    "name": "Pack Literário de Falas, Sistema de Grupo (Party), Agendas Próprias & Conquistas"
+  },
+  "defaultPartyNames": [
+    "Vanguarda do Nexus",
+    "Esquadrão Sem Bandeira",
+    "Guarda do Eclipse",
+    "Pacto da Fenda",
+    "Ordem dos Sobreviventes"
+  ],
+  "namedDialogues": {
+    "Elena": {
+      "archetype": "arcano",
+      "inimigo": [
+        "Você me entregou quando eu mais precisava... não chegue perto da minha estrela.",
+        "Eu achei que Mt. Holly era seguro. Eu estava errada sobre você."
+      ],
+      "conhecido": [
+        "Fale baixo. Se os caçadores nos ouvirem, não sobra nem poeira de nós.",
+        "Você também sente o peso dessas cartas vibrando no ar?"
+      ],
+      "aliado": [
+        "Quando você está por perto, o barulho da Ascensão parece ficar mais distante.",
+        "Se formos juntos, talvez eu não precise me esconder para sempre."
+      ],
+      "confidente": [
+        "Você arriscou tudo por mim em Mt. Holly. Onde você for, A Estrela ilumina a estrada.",
+        "Não importa quantos Resets venham — eu confio minhas costas a você."
+      ],
+      "romance": [
+        "Mesmo se o céu de Hellania desabar, eu escolho ficar do seu lado.",
+        "Você é a única pessoa nesta dimensão que nunca me olhou como um troféu."
+      ]
+    },
+    "Apolo": {
+      "archetype": "arcano",
+      "inimigo": [
+        "Cruzar o caminho do Sol foi o último erro inteligente que você podia cometer.",
+        "Aproveite a sombra enquanto ainda tem olhos para enxergá-la."
+      ],
+      "conhecido": [
+        "Interessante... você tem mais audácia do que a maioria dos mortais daqui.",
+        "Se quiser brilhar neste caos, fique perto de quem ainda tem fogo."
+      ],
+      "aliado": [
+        "Admito: lutar ao seu lado é bem mais divertido do que ouvir o Senado de Aether.",
+        "Mantenha esse ritmo e talvez eu deixe você ver o amanhecer de verdade."
+      ],
+      "confidente": [
+        "Poucos aguentam o calor de andar comigo sem derreter. Você surpreende.",
+        "Se o Olimpo tentar interferir no nosso caminho, resolvemos juntos."
+      ],
+      "romance": [
+        "O Sol pode até enfraquecer na Dimensão X, mas nunca quando você está por perto.",
+        "Você roubou a atenção de um deus no meio de uma guerra. Agora aguente as consequências."
+      ]
+    },
+    "Treze (Crow)": {
+      "archetype": "sombrio",
+      "inimigo": [
+        "O Corvo Preto quer arrancar sua garganta — e hoje eu não vou segurar ele.",
+        "Você é igualzinho aos deuses que tentaram me usar."
+      ],
+      "conhecido": [
+        "Esses dois nos meus braços não param de sussurrar... desculpa se eu parecer tenso.",
+        "Tenho 18 anos e já encarei uma Hydra. Nada mais me assusta."
+      ],
+      "aliado": [
+        "A Fênix Prateada fica calma quando você segura a linha de frente. Valeu por não me largar.",
+        "Em equipe, nem Aether nem a CPJAUR encostam na gente."
+      ],
+      "confidente": [
+        "Você me tratou como gente, não como peça de tabuleiro. Tô contigo até o fim.",
+        "O Corvo Preto e a Fênix finalmente concordaram em uma coisa: você é confiável."
+      ],
+      "romance": [
+        "Desde que saí da Realidade Verdadeira, você é a única coisa real que encontrei aqui.",
+        "Não preciso de trono nenhum no Olimpo se eu puder caminhar ao seu lado."
+      ]
+    },
+    "Imperador Kaiser (O Destino)": {
+      "archetype": "estrategista",
+      "inimigo": [
+        "Você desafiou os 100% de votos válidos de Roma. O veredito será escrito em aço.",
+        "O Destino nunca erra — e o seu fim já está marcado."
+      ],
+      "conhecido": [
+        "Força sem direção é desperdício. Mostre que você vale o meu tempo.",
+        "Em Roma, só sobrevive quem entende o peso da coroa."
+      ],
+      "aliado": [
+        "Sua ascensão estava dentro das minhas previsões. Excelente investimento.",
+        "Com você na vanguarda, até o Olimpo pensa duas vezes antes de testar Roma."
+      ],
+      "confidente": [
+        "Já vi dezenas de profecias ruírem, mas você insiste em dobrar o futuro na marra.",
+        "Fique ao meu lado e dividiremos o peso deste império."
+      ],
+      "romance": [
+        "O Destino raramente se surpreende... mas você virou minha única exceção.",
+        "Roma inteira se curva a mim — e eu só divido o trono com quem tem a sua força."
+      ]
+    },
+    "Robzuum": {
+      "archetype": "estrategista",
+      "inimigo": [
+        "Ninguém dá calote no senhor das frotas de Sparta e sai inteiro.",
+        "Seu preço na minha lista negra acabou de dobrar."
+      ],
+      "conhecido": [
+        "Negócios são negócios. Tem Unidades? Então temos conversa.",
+        "Eu já tentei vender até Fenrir — o que você tem que possa me impressionar?"
+      ],
+      "aliado": [
+        "Gosto de gente prática como você. Sempre sobra lucro quando trabalhamos juntos.",
+        "Precisa de rota limpa ou mercadoria rara? Só falar com o velho Robzuum."
+      ],
+      "confidente": [
+        "Já vi o Cataclisma e a Ascensão de camarote, e te digo: você vai longe.",
+        "Minhas frotas em Sparta têm ordem direta de cobrir sua retaguarda."
+      ],
+      "romance": [
+        "Olha só... eu, que sempre coloquei preço em tudo, achei algo que não vendo por nada.",
+        "Esquece o contrabando — meu maior tesouro hoje está andando do meu lado."
+      ]
+    },
+    "Comandante de Sparta": {
+      "archetype": "guerreiro",
+      "inimigo": [
+        "Sua desonra mancha o escudo de Sparta. Saia da minha frente.",
+        "Nossas lanças não perdoam traidores."
+      ],
+      "conhecido": [
+        "Postura firme. Em Sparta, palavras não seguram a fronteira.",
+        "Treine até o braço falhar — depois treine mais."
+      ],
+      "aliado": [
+        "Você segura a linha como um verdadeiro espartano. Honra lutar ao seu lado.",
+        "Enquanto nossos escudos estiverem juntos, nenhuma sombra passa."
+      ],
+      "confidente": [
+        "Poucos de fora ganharam o respeito total da falange. Você é um irmão de armas.",
+        "Se Roma marchar amanhã, quero você exatamente ao meu lado."
+      ],
+      "romance": [
+        "A disciplina de Sparta nunca me ensinou a baixar a guarda... até conhecer você.",
+        "Meu escudo protege a Grécia, mas meu coração já escolheu quem defender."
+      ]
+    }
+  },
+  "archetypeDialogues": {
+    "guerreiro": {
+      "inimigo": [
+        "Na próxima vez que a gente se cruzar, não vai ter trégua.",
+        "Você joga sujo. Vou resolver isso no aço."
+      ],
+      "conhecido": [
+        "Você parece aguentar pancada. Vamos ver quanto tempo dura aqui.",
+        "Se precisar de braço forte, sabe onde me achar."
+      ],
+      "aliado": [
+        "Boa luta lá atrás! Se montarmos grupo, ninguém segura nossa linha de frente.",
+        "Mantém a guarda alta — eu cubro o seu flanco."
+      ],
+      "confidente": [
+        "Já lutei com muita gente, mas nossa sincronia em combate é absurda.",
+        "Qualquer boss que aparecer, a gente derruba junto."
+      ],
+      "romance": [
+        "Nunca achei que ia baixar a guarda no meio dessa guerra, mas você mudou tudo.",
+        "Fica vivo(a), tá? Não vou perder você pra esse mundo maluco."
+      ]
+    },
+    "arcano": {
+      "inimigo": [
+        "Sua assinatura energética me dá nojo. Fique longe.",
+        "Vou desmanchar sua build peça por peça."
+      ],
+      "conhecido": [
+        "Fluxo interessante de Energia Nexus... você não é um iniciante comum.",
+        "Cuidado com as anomalias — nem toda magia devolve o que promete."
+      ],
+      "aliado": [
+        "Nossas técnicas se completam bem. Um grupo bem montado multiplica nosso poder.",
+        "Descobri uma brecha de Nexus que pode ajudar nós dois."
+      ],
+      "confidente": [
+        "Raro encontrar alguém que entende o peso real da Dimensão X sem enlouquecer.",
+        "Minha magia está sincronizada com a sua — pode contar comigo."
+      ],
+      "romance": [
+        "Entre tantos universos quebrados, cruzar com você foi a única convergência que valeu a pena.",
+        "Se a realidade desabar, eu reescrevo um canto só pra nós dois."
+      ]
+    },
+    "estrategista": {
+      "inimigo": [
+        "Você quebrou um acordo comigo. Péssimo erro de cálculo.",
+        "Já vendi suas coordenadas para quem paga melhor."
+      ],
+      "conhecido": [
+        "Cada movimento aqui custa caro. Qual é o seu plano pro Lobby?",
+        "Se tiver visão de longo prazo, podemos lucrar juntos."
+      ],
+      "aliado": [
+        "Parceria sólida. Com o grupo organizado, vamos dominar o ritmo dos ciclos.",
+        "Deixa a leitura de terreno comigo que a gente sai na frente."
+      ],
+      "confidente": [
+        "Você é a única pessoa nesse tabuleiro que eu não preciso vigiar pelas costas.",
+        "Com a sua força e o meu plano, o Lobby já está meio ganho."
+      ],
+      "romance": [
+        "Calculei mil cenários... e em todos os melhores você estava comigo.",
+        "Pela primeira vez na vida, eu não estou calculando lucro — só quero ficar perto de você."
+      ]
+    },
+    "sombrio": {
+      "inimigo": [
+        "Sombra nenhuma esquece uma facada nas costas.",
+        "Vou caçar você até no último dia do Lobby."
+      ],
+      "conhecido": [
+        "Fala rápido. Não gosto de ficar parado no mesmo lugar.",
+        "Se não atrapalhar o meu caminho, eu não atrapalho o seu."
+      ],
+      "aliado": [
+        "Você não faz drama e resolve o problema. Gosto disso.",
+        "Se me chamar pro grupo, eu aceito — mas não me pede pra pegar leve."
+      ],
+      "confidente": [
+        "Eu não confio em quase ninguém vivo. Você é a exceção.",
+        "Quando o bicho pegar, olha pro lado — eu vou estar lá."
+      ],
+      "romance": [
+        "Você tem um jeito irritante de me fazer me importar com alguém de novo.",
+        "Se alguém encostar um dedo em você, eu apago o nome dele do mapa."
+      ]
+    }
+  },
+  "contextualReactions": {
+    "lowHp": "Ei, você está sangrando feio! Para de bancar o invencível e descansa antes da próxima luta.",
+    "rich": "Essa bolsa cheia de Unidades está chamando atenção demais... divide uma rodada com o grupo!",
+    "betrayer": "Fiquei sabendo que você traiu um aliado há pouco tempo. Vou ficar de olho aberto com você.",
+    "bossSlayer": "Todo mundo nos becos está comentando sobre o monstro que você derrubou. Respeito total!"
+  },
+  "partyCombatBarks": [
+    "{NPC} cruza seu olhar no meio da fumaça: 'Deixa o flanco comigo — abre caminho!'",
+    "{NPC} segura o recuo do golpe ao seu lado: 'Ninguém derruba o nosso grupo hoje!'",
+    "{NPC} ri em meio às faíscas: 'Bela abertura! Vou finalizar esse ângulo!'",
+    "{NPC} ajusta a postura em sincronia perfeita com você: 'Agora! No três!'"
+  ],
+  "partyAgendas": [
+    {
+      "id": "ag_acerto_contas",
+      "title": "⚔️ [Agenda do Grupo] {NPC} Quer Acertar Contas",
+      "text": "{NPC} bloqueia sua saída logo cedo: 'Esquece o plano de hoje. Descobri onde está um rival que tentou me passar a perna — vem comigo resolver isso agora!'",
+      "acceptLabel": "🤝 Acompanhar {NPC} no acerto de contas (cede o tempo do ciclo)",
+      "acceptEffects": {
+        "unidades": 65,
+        "atletismo": 5,
+        "saude": -6
+      },
+      "acceptAff": 18,
+      "acceptCohesion": 14,
+      "acceptLog": "Vocês invadiram o esconderijo juntos! {NPC} saiu sorrindo e a confiança no grupo disparou!",
+      "refuseLabel": "⏱️ Recusar ('Agora não, tenho meus próprios objetivos')",
+      "refuseAff": -14,
+      "refuseCohesion": -15,
+      "refuseLog": "{NPC} bufou irritado(a) e foi resolver sozinho(a) — o clima no grupo esfriou."
+    },
+    {
+      "id": "ag_desvio_tesouro",
+      "title": "💎 [Agenda do Grupo] {NPC} Achou uma Pista de Saque",
+      "text": "{NPC} puxa você pelo braço mostrando um mapa rabiscado: 'Tem um depósito sem guarda a duas horas daqui! Se formos agora, limpamos tudo antes da patrulha chegar!'",
+      "acceptLabel": "💰 Desviar do seu plano e saquear o depósito com {NPC}",
+      "acceptEffects": {
+        "unidades": 85,
+        "experiencia": 5
+      },
+      "acceptAff": 15,
+      "acceptCohesion": 12,
+      "acceptLog": "O desvio valeu cada minuto! Vocês voltaram carregados de Unidades e rindo da sorte!",
+      "refuseLabel": "⏱️ Cortar o desvio e manter sua rotina pessoal",
+      "refuseAff": -12,
+      "refuseCohesion": -12,
+      "refuseLog": "{NPC} guardou o mapa de cara fechada: 'Você só pensa no próprio umbigo, né?'"
+    },
+    {
+      "id": "ag_treino_sincronia",
+      "title": "🔥 [Agenda do Grupo] {NPC} Exige Treino de Sincronia",
+      "text": "{NPC} joga uma arma de treino no seu peito: 'Se queremos sobreviver ao Lobby como esquadrão, para tudo o que tá fazendo e vamos sincronizar nossos golpes hoje!'",
+      "acceptLabel": "🔥 Dedicar o ciclo ao treino de formação com {NPC}",
+      "acceptEffects": {
+        "atletismo": 6,
+        "arcanismo": 5,
+        "saude": -5
+      },
+      "acceptAff": 16,
+      "acceptCohesion": 18,
+      "acceptLog": "Treino pesado de esquadrão! A sincronia de combate do grupo subiu de patamar!",
+      "refuseLabel": "⏱️ Pular o treino de grupo hoje",
+      "refuseAff": -10,
+      "refuseCohesion": -14,
+      "refuseLog": "{NPC} balançou a cabeça decepcionado(a) — a coordenação do grupo perdeu ritmo."
+    },
+    {
+      "id": "ag_taverna_desabafo",
+      "title": "🍻 [Agenda do Grupo] {NPC} Puxa Você Para um Momento de Paz",
+      "text": "{NPC} senta ao seu lado com duas bebidas: 'Chega de sangue por um dia. Vamos parar uma hora, conversar sobre de onde viemos e respirar antes que esse mundo engula a gente.'",
+      "acceptLabel": "🍻 Passar o ciclo conversando com {NPC}",
+      "acceptEffects": {
+        "saude": 14,
+        "vontade": 6,
+        "amizade": 5
+      },
+      "acceptAff": 20,
+      "acceptCohesion": 16,
+      "acceptLog": "O desabafo aproximou vocês como nunca — a moral inteira do grupo se renovou!",
+      "refuseLabel": "⏱️ Recusar ('Não temos tempo pra descansar agora')",
+      "refuseAff": -12,
+      "refuseCohesion": -10,
+      "refuseLog": "{NPC} ficou em silêncio olhando o copo: 'Entendi... é sempre trabalho.'"
+    },
+    {
+      "id": "ag_favor_perigoso",
+      "title": "🕵️ [Agenda do Grupo] {NPC} Pede Cobertura em Missão Pessoal",
+      "text": "{NPC} aparece encapuzado(a) à noite: 'Preciso recuperar uma relíquia pessoal antes que caia em mãos erradas. Se você vier comigo, perdemos a noite, mas fico em dívida eterna.'",
+      "acceptLabel": "🛡️ Cobrir a retaguarda de {NPC} na missão pessoal",
+      "acceptEffects": {
+        "experiencia": 7,
+        "vontade": 6,
+        "saude": -8
+      },
+      "acceptAff": 22,
+      "acceptCohesion": 18,
+      "acceptLog": "Missão cumprida sem deixar rastros! {NPC} jurou jamais abandonar o seu grupo!",
+      "refuseLabel": "⏱️ Recusar ('Isso é problema seu, não do grupo')",
+      "refuseAff": -18,
+      "refuseCohesion": -16,
+      "refuseLog": "{NPC} desapareceu na névoa — sua recusa deixou uma cicatriz na confiança do grupo."
+    }
+  ],
+  "partyAchievements": [
+    {
+      "id": "party_fundador",
+      "icon": "🛡️",
+      "title": "Líder de Esquadrão",
+      "desc": "Funde um Grupo e recrute seu primeiro aliado.",
+      "category": "relacoes",
+      "points": 15,
+      "check": {
+        "flagAny": [
+          "party_fundado"
+        ]
+      }
+    },
+    {
+      "id": "party_trio_cheio",
+      "icon": "⚔️",
+      "title": "Formação Completa",
+      "desc": "Reúna um Grupo completo com 3 aliados simultâneos.",
+      "category": "relacoes",
+      "points": 25,
+      "check": {
+        "flagAny": [
+          "party_completo_3"
+        ]
+      }
+    },
+    {
+      "id": "party_coesao_90",
+      "icon": "💛",
+      "title": "Laço Inquebrável",
+      "desc": "Alcance 90%+ de Coesão no seu Grupo.",
+      "category": "relacoes",
+      "points": 30,
+      "check": {
+        "flagAny": [
+          "party_coesao_max"
+        ]
+      }
+    },
+    {
+      "id": "party_agenda_3",
+      "icon": "🍻",
+      "title": "Tempo pelos Amigos",
+      "desc": "Aceite 3 eventos de Agenda Própria dos membros do seu Grupo.",
+      "category": "relacoes",
+      "points": 25,
+      "check": {
+        "flagAny": [
+          "party_agendas_3"
+        ]
+      }
+    },
+    {
+      "id": "party_conversa_5",
+      "icon": "💬",
+      "title": "Ouvinte da Dimensão X",
+      "desc": "Converse com seus vínculos 5 vezes ao longo da jornada.",
+      "category": "relacoes",
+      "points": 15,
+      "check": {
+        "flagAny": [
+          "party_conversas_5"
+        ]
+      }
+    },
+    {
+      "id": "party_abandono",
+      "icon": "💔",
+      "title": "Ruptura de Esquadrão",
+      "desc": "Recuse demais um membro até que ele abandone o Grupo.",
+      "category": "relacoes",
+      "points": 20,
+      "check": {
+        "flagAny": [
+          "party_membro_saiu"
+        ]
+      }
+    }
+  ],
+  "personalityDialogues": {
+    "estoico": {
+      "inimigo": [
+        "Não há raiva em minha lâmina. Apenas o peso inevitável do que você escolheu.",
+        "Sua falta de controle será a sua ruína."
+      ],
+      "conhecido": [
+        "O ruído do mundo passa; apenas a postura permanece.",
+        "Fale o necessário. O tempo aqui custa caro."
+      ],
+      "aliado": [
+        "Sua firmeza inspira respeito. Caminho ao seu lado sem hesitar.",
+        "Tempestades não derrubam quem mantém a base sólida."
+      ],
+      "confidente": [
+        "Poucos suportam o silêncio antes da batalha sem tremer. Você é um deles.",
+        "Minha palavra está cravada em pedra: você não cairá sozinho."
+      ],
+      "romance": [
+        "Em meio a tanto caos, sua presença é o único lugar onde minha mente descansa.",
+        "Não prometo palavras bonitas — prometo permanecer de pé por nós dois."
+      ]
+    },
+    "ambicioso": {
+      "inimigo": [
+        "Você tentou bloquear minha subida. Vai virar apenas mais um degrau.",
+        "O topo só tem espaço para quem não hesita."
+      ],
+      "conhecido": [
+        "Mostre-me ambição de verdade — gente conformada morre rápido por aqui.",
+        "Se mirar alto o suficiente, talvez possamos conversar."
+      ],
+      "aliado": [
+        "Nossa parceria rende poder real. Vamos deixar o resto do continente para trás.",
+        "Juntos, ninguém dita as regras sobre nós."
+      ],
+      "confidente": [
+        "Você tem a fome certa para conquistar o Lobby inteiro. Conte comigo.",
+        "Quando chegarmos ao topo, o mundo inteiro vai lembrar nossos nomes."
+      ],
+      "romance": [
+        "Eu sempre quis conquistar tudo... até perceber que dividir o trono com você vale muito mais.",
+        "Seja minha ambição favorita nesta dimensão."
+      ]
+    },
+    "leal": {
+      "inimigo": [
+        "Você quebrou a confiança de quem fechava com você. Não existe perdão para isso.",
+        "Traição não se apaga com desculpas."
+      ],
+      "conhecido": [
+        "Se andar reto comigo, terá alguém confiável na retaguarda.",
+        "Prefiro poucos amigos verdadeiros do que uma multidão falsa."
+      ],
+      "aliado": [
+        "Pode deixar suas costas descobertas — ninguém encosta em você enquanto eu estiver de pé.",
+        "Grupo unido não quebra nem no pior cerco."
+      ],
+      "confidente": [
+        "Você provou quem é nos momentos difíceis. Minha lealdade é sua até o fim.",
+        "Se o mundo inteiro virar contra você, ainda somos dois contra o mundo."
+      ],
+      "romance": [
+        "Meu juramento de lealdade virou algo muito maior quando percebi que era por você.",
+        "Onde você pisar, eu vou junto — sem olhar para trás."
+      ]
+    },
+    "ironico": {
+      "inimigo": [
+        "Nossa, que surpresa ver você fazendo besteira de novo.",
+        "Vai ser quase divertido desmontar esse seu plano brilhante."
+      ],
+      "conhecido": [
+        "Sobreviveu até agora? Olha, já está acima da média desse lugar.",
+        "Promete não morrer no próximo ciclo? Odeio perder contatos interessantes."
+      ],
+      "aliado": [
+        "Admito que nossa dupla tem funcionado bem melhor do que eu apostava.",
+        "Se a gente virar lenda, eu fico com a melhor frase do Epílogo."
+      ],
+      "confidente": [
+        "Tá bom, sem piada dessa vez: você é a melhor pessoa que encontrei nesse caos.",
+        "Se der tudo errado, pelo menos a gente cai dando um baita espetáculo."
+      ],
+      "romance": [
+        "Quem diria que eu ia me apaixonar no meio de um apocalipse multiversal? Que clichê ótimo.",
+        "Tenta não quebrar meu coração — já chega os monstros tentando quebrar meus ossos."
+      ]
+    },
+    "visionario": {
+      "inimigo": [
+        "Você enxerga apenas o próximo passo; por isso não viu minha resposta chegando.",
+        "Sua visão estreita condenou nossa trégua."
+      ],
+      "conhecido": [
+        "Cada ciclo aqui molda uma era inteira. O que você pretende deixar para trás?",
+        "Sinto que nossos caminhos ainda vão cruzar em algo muito maior."
+      ],
+      "aliado": [
+        "Nossa união altera o equilíbrio do tabuleiro. Excelente convergência.",
+        "Continue olhando além do óbvio — vamos reescrever este continente."
+      ],
+      "confidente": [
+        "Raro encontrar alguém capaz de compreender a escala real da Dimensão X.",
+        "Você não é apenas um sobrevivente; é o eixo da próxima era."
+      ],
+      "romance": [
+        "Em todas as linhas do futuro que imaginei, as melhores começam com você ao meu lado.",
+        "Vamos construir um amanhã que nem o Reset consiga apagar."
+      ]
+    },
+    "orgulhoso": {
+      "inimigo": [
+        "Você ousou me subestimar! Vou gravar minha vitória na sua memória.",
+        "Fique de pé para cair de novo diante da minha força."
+      ],
+      "conhecido": [
+        "Não ando com fracos. Mostre que merece dividir o mesmo chão que eu.",
+        "Se tiver coragem de me acompanhar, talvez eu reconheça seu nome."
+      ],
+      "aliado": [
+        "Você luta com brilho próprio! É uma honra dividir a linha de frente contigo.",
+        "Não fique para trás — vamos ver quem derruba mais inimigos hoje."
+      ],
+      "confidente": [
+        "Poucos vivos conquistaram meu respeito pleno. Você está no topo dessa lista.",
+        "Nossa força combinada não conhece igual neste continente."
+      ],
+      "romance": [
+        "Meu orgulho nunca se dobrou para ninguém... mas por você eu baixo a guarda sem pensar.",
+        "Só alguém do seu nível poderia caminhar ao meu lado."
+      ]
+    },
+    "protetor": {
+      "inimigo": [
+        "Você se tornou uma ameaça para quem eu jurei defender. Não vou recuar.",
+        "Passe por cima de mim se quiser ferir mais alguém."
+      ],
+      "conhecido": [
+        "Cuide dos seus ferimentos. Ninguém precisa cair à toa nesse lugar.",
+        "Se o cerco apertar, fique perto da minha linha."
+      ],
+      "aliado": [
+        "Enquanto meu escudo aguentar, nosso grupo sai inteiro de qualquer emboscada.",
+        "Não se arrisque sem aviso — eu entro na frente se precisar."
+      ],
+      "confidente": [
+        "Saber que você também protege quem importa me dá forças para continuar.",
+        "Vamos tirar todo mundo vivo dessa guerra."
+      ],
+      "romance": [
+        "Eu já protegia este lugar por dever... agora eu luto principalmente para ver você voltar salvo.",
+        "Fique perto de mim. Nada vai tocar em você."
+      ]
+    },
+    "sarcastico": {
+      "inimigo": [
+        "Parabéns, você conseguiu o troféu de pessoa mais irritante da Dimensão X.",
+        "Calma que já vou encerrar esse seu showzinho."
+      ],
+      "conhecido": [
+        "Ah, ótimo, mais um herói tentando não virar estatística.",
+        "Se tiver um plano que não envolva explodir nós dois, sou todo ouvidos."
+      ],
+      "aliado": [
+        "Olha só, até que a gente forma um time minimamente funcional.",
+        "Não acostuma, mas você mandou bem demais naquela última."
+      ],
+      "confidente": [
+        "Ok, vou admitir uma única vez: não teria chegado até aqui sem você.",
+        "Se alguém mexer com o nosso grupo, eu perco o bom humor de vez."
+      ],
+      "romance": [
+        "Parabéns, você conseguiu a proeza impossível de me fazer gostar de alguém de verdade.",
+        "Se você morrer antes de mim, eu vou te buscar em Hellania só pra brigar."
+      ]
+    },
+    "frio": {
+      "inimigo": [
+        "Você se tornou uma variável hostil. Procedendo à eliminação.",
+        "Emoção não altera o resultado: você vai perder."
+      ],
+      "conhecido": [
+        "Seja direto. Eficiência mantém pessoas vivas.",
+        "Seus números são promissores. Podemos cooperar."
+      ],
+      "aliado": [
+        "Nossa taxa de sobrevivência em conjunto justifica a aliança.",
+        "Mantenha a disciplina tática e venceremos sem baixas."
+      ],
+      "confidente": [
+        "Você é a única constante confiável nesta equação caótica.",
+        "Minha confiança não é gratuita — você a conquistou com resultados."
+      ],
+      "romance": [
+        "Não consigo explicar logicamente o que sinto por você... e pela primeira vez, não quero.",
+        "Entre todas as variáveis deste mundo, você é a única que eu me recuso a perder."
+      ]
+    },
+    "caotico": {
+      "inimigo": [
+        "HAHA! Adoro quando um aliado vira alvo — vai ser explosivo!",
+        "Prepara o escudo que eu vou quebrar tudo!"
+      ],
+      "conhecido": [
+        "Esse lugar tá parado demais! Bora arrumar um problema grande?",
+        "Você tem cara de quem sobrevive a uma boa explosão."
+      ],
+      "aliado": [
+        "ISSO SIM é um grupo de verdade! Vamos virar esse continente de cabeça para baixo!",
+        "Quando o caos começar, só acompanha o meu ritmo!"
+      ],
+      "confidente": [
+        "Ninguém consegue acompanhar minha loucura igual você! Dupla perfeita!",
+        "Qualquer boss que vier, a gente transforma em fogos de artifício!"
+      ],
+      "romance": [
+        "Meu coração bate mais rápido com você do que no meio de uma horda! Que perigo bom!",
+        "Bora incendiar esse mundo juntos e rir no final!"
+      ]
+    },
+    "honrado": {
+      "inimigo": [
+        "Você manchou sua própria honra. Nossa próxima troca será definitiva.",
+        "Resolva isso de frente, sem esconderijos."
+      ],
+      "conhecido": [
+        "Cumprimente com firmeza e lute limpo. Só isso já o destaca da maioria.",
+        "Uma palavra dada vale mais que mil Unidades."
+      ],
+      "aliado": [
+        "É um privilégio empunhar armas ao lado de alguém com sua retidão.",
+        "Honrarei nosso pacto até o último turno."
+      ],
+      "confidente": [
+        "Você é um verdadeiro irmão de armas. Minha lâmina responde ao seu chamado.",
+        "Mesmo na derrota, lutar ao seu lado é uma vitória moral."
+      ],
+      "romance": [
+        "Jurei minha lâmina à honra, mas meu coração escolheu pertencer a você.",
+        "Caminhemos juntos de cabeça erguida até o fim desta era."
+      ]
+    },
+    "calculista": {
+      "inimigo": [
+        "Você jogou sua melhor peça cedo demais. O xeque-mate já começou.",
+        "Cada passo seu foi previsto há três ciclos."
+      ],
+      "conhecido": [
+        "Informação vale mais que força bruta. O que você sabe sobre o Lobby?",
+        "Se nossos interesses convergirem, faremos ótimos negócios."
+      ],
+      "aliado": [
+        "Parceria altamente lucrativa. Juntos controlamos o ritmo do tabuleiro.",
+        "Deixe a leitura de risco comigo — foque em executar o golpe."
+      ],
+      "confidente": [
+        "Você é a única pessoa a quem revelo meu plano inteiro sem reservas.",
+        "Com sua execução e minha estratégia, o Lobby já está decidido."
+      ],
+      "romance": [
+        "Calculei mil cenários... e abri mão da vantagem em todos só para garantir você a salvo.",
+        "Você foi o único erro de cálculo que agradeço todos os dias por ter acontecido."
+      ]
+    },
+    "apaixonado": {
+      "inimigo": [
+        "Eu acreditei em você... e você jogou tudo fora!",
+        "A dor da sua traição vai queimar em cada golpe meu."
+      ],
+      "conhecido": [
+        "Seus olhos carregam uma história intensa. Quero saber onde ela vai dar.",
+        "Sinto que este encontro não foi por acaso."
+      ],
+      "aliado": [
+        "Lutar ao seu lado faz cada ciclo ganhar cor e sentido!",
+        "Com você no grupo, sinto que podemos superar qualquer tragédia."
+      ],
+      "confidente": [
+        "Você ilumina até os dias mais sombrios desta dimensão.",
+        "Guardo cada lembrança nossa como o maior tesouro desta run."
+      ],
+      "romance": [
+        "Meu coração escolheu você no primeiro olhar — e nada nesta dimensão vai mudar isso.",
+        "Fique comigo depois que toda essa guerra acabar."
+      ]
+    }
+  }
+}
