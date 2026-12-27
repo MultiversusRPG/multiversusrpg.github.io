@@ -35,7 +35,8 @@ window.MVLife.Run = (() => {
     const target = unit && unit !== "%" ? unit : context;
     const isGain = sign === "+";
     if (/HP|sa[uú]de|vida/i.test(target)) return isGain ? "recuperação física" : "risco físico";
-    if (/unidades?|\buni\b/i.test(target)) return isGain ? "recursos adicionais" : "custo em recursos";
+    if (/\bxp\b/i.test(target)) return isGain ? "experiência" : "desgaste";
+    if (/unidades?|\buni\b/i.test(target)) return isGain ? "recursos" : "custo em recursos";
     if (/nexus|\bnx\b|energia/i.test(target)) return isGain ? "recuperação de energia" : "gasto de energia";
     if (/info|dossi[eê]|pista/i.test(target)) return isGain ? "pistas adicionais" : "perda de informação";
     if (/afinidade|amizade|v[ií]nculo|\bami\b/i.test(target)) return isGain ? "aproximação" : "atrito";

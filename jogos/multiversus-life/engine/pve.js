@@ -167,7 +167,7 @@ window.MVLife.PvE = (() => {
         const lbl = window.MVLife?.WarV2?.getCompetitorLabel ? window.MVLife.WarV2.getCompetitorLabel(fighterHere) : fighterHere.name;
         state.chronicle = state.chronicle || [];
         state.chronicle.unshift({
-          meta: `Dia ${state.day || 1}`,
+          meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
           text: `💥 [Combate PvE na Arena] ${lbl} trocou golpes contra ${b.name} em ${b.zone} e recuou! O chefe ficou com ${hpPct}% HP (sem regeneração)!`,
           chips: [`${b.kind === "boss" ? "Boss" : "Mini-Boss"} ${hpPct}% HP`]
         });
@@ -188,7 +188,7 @@ window.MVLife.PvE = (() => {
       leveled = true;
       state.chronicle = state.chronicle || [];
       state.chronicle.unshift({
-        meta: `Dia ${state.day || 1}`,
+        meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
         text: `🌟 [LEVEL UP! Nível ${state.lobbyLevel}] ${reason ? reason + " — " : ""}Você atingiu o Nível ${state.lobbyLevel} no Lobby! Abra a tela de Level Up para treinar e evoluir 1 Skill!`,
         chips: [`Nível ${state.lobbyLevel}`, "Level Up Disponível!"]
       });
@@ -272,7 +272,7 @@ window.MVLife.PvE = (() => {
 
     state.chronicle = state.chronicle || [];
     state.chronicle.unshift({
-      meta: `Dia ${state.day || 1}`,
+      meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
       text: `⬆️ [Level Up Concluído • Nv.${state.lobbyLevel}] Treino (${attrLog}) + Melhoria (${skillLog})!`,
       chips: [`Nv.${state.lobbyLevel}`, skillLog]
     });
@@ -727,7 +727,7 @@ window.MVLife.PvE = (() => {
 
       grantXp(state, totalXp, `Vitória em ${cb.title}`);
       state.chronicle.unshift({
-        meta: `Dia ${state.day || 1}`,
+        meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
         text: `🏆 [Vitória PvE • ${cb.title}] Todos os alvos foram derrubados! Recompensas: ${rewards.join(" • ")}.`,
         chips: rewards
       });
@@ -791,7 +791,7 @@ window.MVLife.PvE = (() => {
       cb.finished = true;
       cb.outcome = "loss";
       state.chronicle.unshift({
-        meta: `Dia ${state.day || 1}`,
+        meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
         text: `💀 [Derrota em ${cb.title}] Você tombou diante das ameaças da arena...`,
         chips: ["Queda em Combate"]
       });

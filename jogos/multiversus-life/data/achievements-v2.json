@@ -1,0 +1,486 @@
+{
+  "meta": {
+    "id": "achievements_v2",
+    "version": "2.0.0",
+    "name": "Catálogo Completo de Conquistas & Pontos de Legado"
+  },
+  "achievements": [
+    {
+      "id": "ori_humano_sobrevivente",
+      "icon": "🧑",
+      "title": "Vontade Humana",
+      "desc": "Sobreviva até o Ciclo 15 jogando como Humano.",
+      "category": "origem",
+      "points": 15,
+      "check": {
+        "origin": "humano",
+        "cycleMin": 15
+      }
+    },
+    {
+      "id": "ori_mago_arcano",
+      "icon": "🔮",
+      "title": "Erudito da Dimensão X",
+      "desc": "Alcance 65+ de Arcanismo jogando como Mago.",
+      "category": "origem",
+      "points": 20,
+      "check": {
+        "origin": "mago",
+        "statMin": {
+          "arcanismo": 65
+        }
+      }
+    },
+    {
+      "id": "ori_monstro_apex",
+      "icon": "👹",
+      "title": "Predador Apex",
+      "desc": "Alcance 65+ de Atletismo jogando como Monstro.",
+      "category": "origem",
+      "points": 20,
+      "check": {
+        "origin": "monstro",
+        "statMin": {
+          "atletismo": 65
+        }
+      }
+    },
+    {
+      "id": "ori_divindade_culto",
+      "icon": "✨",
+      "title": "Centelha Divina",
+      "desc": "Alcance 60+ de Vontade jogando como Divindade.",
+      "category": "origem",
+      "points": 20,
+      "check": {
+        "origin": "divindade",
+        "statMin": {
+          "vontade": 60
+        }
+      }
+    },
+    {
+      "id": "ori_humano_magnata",
+      "icon": "💰",
+      "title": "Barão das Unidades",
+      "desc": "Acumule 350+ Unidades em uma run como Humano.",
+      "category": "origem",
+      "points": 25,
+      "check": {
+        "origin": "humano",
+        "statMin": {
+          "unidades": 350
+        }
+      }
+    },
+    {
+      "id": "ori_mago_stark",
+      "icon": "❄️",
+      "title": "Sangue da Casa Stark",
+      "desc": "Desperte ou honre o juramento da Casa Stark como Mago.",
+      "category": "origem",
+      "points": 25,
+      "check": {
+        "flagAny": [
+          "mag_casa_stark",
+          "asc_stark_salvou_rei_gelado"
+        ]
+      }
+    },
+    {
+      "id": "ori_monstro_hades",
+      "icon": "🔥",
+      "title": "Cidadão do Submundo",
+      "desc": "Conquiste o respeito de Hades em SD-1.",
+      "category": "origem",
+      "points": 25,
+      "check": {
+        "flagAny": [
+          "fis_sd1_hades_done"
+        ]
+      }
+    },
+    {
+      "id": "ori_divindade_olimpiana",
+      "icon": "⚡",
+      "title": "Assento entre Deuses",
+      "desc": "Alcance o clímax do Grande Olimpo.",
+      "category": "origem",
+      "points": 30,
+      "check": {
+        "flagAny": [
+          "gre_12_olimpiano",
+          "gre_derrotou_ares"
+        ]
+      }
+    },
+    {
+      "id": "cont_eltoriel_visit",
+      "icon": "⚙️",
+      "title": "Olhos de Eltoriel",
+      "desc": "Conclua o Prólogo e inicie sua jornada em Eltoriel.",
+      "category": "continente",
+      "points": 10,
+      "check": {
+        "location": "eltoriel",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_progresso_visit",
+      "icon": "🏙️",
+      "title": "Sombra das Backstreets",
+      "desc": "Sobreviva às ruas da Cidade do Progresso.",
+      "category": "continente",
+      "points": 10,
+      "check": {
+        "location": "cidade_progresso",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_negro_visit",
+      "icon": "🌴",
+      "title": "Sobrevivente do Continente Negro",
+      "desc": "Desbrave as selvas e maldições do Continente Negro.",
+      "category": "continente",
+      "points": 10,
+      "check": {
+        "location": "continente_negro",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_kurushimu_visit",
+      "icon": "⛩️",
+      "title": "Lâmina de Kurushimu",
+      "desc": "Inicie sua jornada nas Quatro Estações de Kurushimu.",
+      "category": "continente",
+      "points": 10,
+      "check": {
+        "location": "kurushimu",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_inglaterra_visit",
+      "icon": "👑",
+      "title": "Juramento da Távola",
+      "desc": "Sobreviva à guerra civil e magia da Inglaterra.",
+      "category": "continente",
+      "points": 10,
+      "check": {
+        "location": "inglaterra",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_fissuras_visit",
+      "icon": "🌀",
+      "title": "Viajante da Estação 9 3/4",
+      "desc": "Adentre a Fissura Principal e enfrente a Grande Ascensão.",
+      "category": "continente",
+      "points": 15,
+      "check": {
+        "location": "fissuras",
+        "cycleMin": 12
+      }
+    },
+    {
+      "id": "cont_italia_coliseu",
+      "icon": "🏛️",
+      "title": "Campeão do Coliseu de Roma",
+      "desc": "Vença a final do Coliseu contra o Sentinela Ômega.",
+      "category": "continente",
+      "points": 35,
+      "check": {
+        "flagAny": [
+          "ita_campeao_coliseu"
+        ]
+      }
+    },
+    {
+      "id": "cont_italia_olimpo",
+      "icon": "🦅",
+      "title": "Águia Sobre o Olimpo",
+      "desc": "Lidere a ofensiva de Roma contra o Grande Olimpo.",
+      "category": "continente",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "ita_atacou_olimpo"
+        ]
+      }
+    },
+    {
+      "id": "cont_grecia_12deus",
+      "icon": "⚡",
+      "title": "O 12º Deus do Olimpo",
+      "desc": "Descubra a verdade sobre Apolo/Ares e assuma o trono vago.",
+      "category": "continente",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "gre_12_olimpiano"
+        ]
+      }
+    },
+    {
+      "id": "cont_grecia_ares",
+      "icon": "🔥",
+      "title": "Quebrador da Força",
+      "desc": "Derrote Ares, o 1º Arcano Ascendido da Força, no Olimpo.",
+      "category": "continente",
+      "points": 45,
+      "check": {
+        "flagAny": [
+          "gre_derrotou_ares"
+        ]
+      }
+    },
+    {
+      "id": "cont_grecia_traicao",
+      "icon": "🗡️",
+      "title": "Quebrador dos Votos",
+      "desc": "Traia o Olimpo entregando suas defesas a Roma.",
+      "category": "continente",
+      "points": 30,
+      "check": {
+        "flagAny": [
+          "gre_traiu_olimpo"
+        ]
+      }
+    },
+    {
+      "id": "cont_atlantida_cronos",
+      "icon": "⏳",
+      "title": "Rachador do Caixão Preto",
+      "desc": "Quebre os 2.500 HP do Caixão de Cronos a 1 km de Atlântida.",
+      "category": "continente",
+      "points": 50,
+      "check": {
+        "flagAny": [
+          "atl_quebrou_caixao_cronos"
+        ]
+      }
+    },
+    {
+      "id": "cont_atlantida_jogo",
+      "icon": "🌋",
+      "title": "Sobrevivente do Caixão de Ferro",
+      "desc": "Atravesse o Túnel de Atlântida e derrote Jogo dentro do Domínio.",
+      "category": "continente",
+      "points": 45,
+      "check": {
+        "flagAny": [
+          "atl_venceu_jogo_tunel"
+        ]
+      }
+    },
+    {
+      "id": "asc_arcano_hellania",
+      "icon": "🃏",
+      "title": "Arcano da 3ª Era",
+      "desc": "Complete a Grande Ascensão segurando um Arcano e suba à Torre de Hellania.",
+      "category": "ascensao",
+      "points": 50,
+      "check": {
+        "flagAny": [
+          "asc_final_arcano"
+        ]
+      }
+    },
+    {
+      "id": "asc_elena_estrela",
+      "icon": "⭐",
+      "title": "Guardião de Mt. Holly",
+      "desc": "Reúna os 6 Canvas e guie Elena para ascender em segurança.",
+      "category": "ascensao",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "asc_elena_ascendeu"
+        ]
+      }
+    },
+    {
+      "id": "asc_roubou_estrela",
+      "icon": "🩸",
+      "title": "Usurpador d'A Estrela",
+      "desc": "Derrote Elena em Mt. Holly e tome o Arcano d'A Estrela à força.",
+      "category": "ascensao",
+      "points": 55,
+      "check": {
+        "flagAny": [
+          "asc_roubou_estrela"
+        ]
+      }
+    },
+    {
+      "id": "asc_simon_simoso",
+      "icon": "🌟",
+      "title": "Herdeiro da Simoso",
+      "desc": "Derrote Simon no Caminho de Estrelas.",
+      "category": "ascensao",
+      "points": 35,
+      "check": {
+        "flagAny": [
+          "asc_venceu_simon"
+        ]
+      }
+    },
+    {
+      "id": "asc_duelista_imaterial",
+      "icon": "👻",
+      "title": "Mestre Além do Véu",
+      "desc": "Vença O Duelista nos planos Material e Imaterial (Dualiso).",
+      "category": "ascensao",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "asc_duelista_imaterial"
+        ]
+      }
+    },
+    {
+      "id": "asc_filho_mae_amorfa",
+      "icon": "🌹",
+      "title": "O Filho da Roseira",
+      "desc": "Descubra o Final Secreto Ruim no cativeiro da Mãe Amorfa.",
+      "category": "ascensao",
+      "points": 25,
+      "check": {
+        "flagAny": [
+          "asc_final_secreto_filho_mae_amorfa"
+        ]
+      }
+    },
+    {
+      "id": "asc_treze_destino",
+      "icon": "🪶",
+      "title": "Escolta de Hellania",
+      "desc": "Conclua a jornada de Treze (Crow) na Ascensão.",
+      "category": "ascensao",
+      "points": 35,
+      "check": {
+        "flagAny": [
+          "asc_treze_olimpiano",
+          "asc_treze_dragon",
+          "asc_treze_roubou_666"
+        ]
+      }
+    },
+    {
+      "id": "asc_bastardos_queda",
+      "icon": "🎸",
+      "title": "Silêncio no Bastião",
+      "desc": "Aniquile Myamoto, Billy e Stone no esconderijo do Bastião.",
+      "category": "ascensao",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "asc_aniquilou_bastardos"
+        ]
+      }
+    },
+    {
+      "id": "asc_dragao_companheiro",
+      "icon": "🐉",
+      "title": "Domador do Monte Gélido",
+      "desc": "Roube o Ovo do Ninho do Dragão e desperte o Companheiro Dragão.",
+      "category": "ascensao",
+      "points": 35,
+      "check": {
+        "flagAny": [
+          "asc_roubou_ovo_dragao"
+        ]
+      }
+    },
+    {
+      "id": "fis_ne1_campeao",
+      "icon": "🏆",
+      "title": "Rei da Zona Segura (NE-1)",
+      "desc": "Vença as 3 rodadas do Battle Royale da Fissura NE-1.",
+      "category": "ascensao",
+      "points": 40,
+      "check": {
+        "flagAny": [
+          "fis_ne1_br_campeao"
+        ]
+      }
+    },
+    {
+      "id": "fis_sd1_dragon",
+      "icon": "🐉",
+      "title": "Agente da Nova Central",
+      "desc": "Conclua a operação da Divisão Devil em SD-1.",
+      "category": "ascensao",
+      "points": 35,
+      "check": {
+        "flagAny": [
+          "fis_sd1_dragon_done"
+        ]
+      }
+    },
+    {
+      "id": "pato_4_joias",
+      "icon": "👁️",
+      "title": "Imune ao Esquecimento",
+      "desc": "Force o Patonildo Original a fugir usando as 4 Joias.",
+      "category": "ascensao",
+      "points": 60,
+      "check": {
+        "flagAny": [
+          "ep_patonildo_4joias_fugiu"
+        ]
+      }
+    },
+    {
+      "id": "prog_level_5",
+      "icon": "⭐",
+      "title": "Despertar do Veterano",
+      "desc": "Alcance o Nível 5 em uma run.",
+      "category": "progresso",
+      "points": 15,
+      "check": {
+        "levelMin": 5
+      }
+    },
+    {
+      "id": "prog_reliquia_mv",
+      "icon": "💎",
+      "title": "Portador Multiversal",
+      "desc": "Conquiste ao menos uma Relíquia de raridade MV.",
+      "category": "progresso",
+      "points": 35,
+      "check": {
+        "itemRarity": "MV"
+      }
+    },
+    {
+      "id": "prog_romance_ativo",
+      "icon": "💞",
+      "title": "Laço Além da Guerra",
+      "desc": "Construa um romance real durante sua jornada.",
+      "category": "progresso",
+      "points": 20,
+      "check": {
+        "hasRomance": true
+      }
+    },
+    {
+      "id": "prog_primeiro_epilogo",
+      "icon": "🌅",
+      "title": "Crônica Eterna",
+      "desc": "Alcance o Epílogo Jogável ao final de uma jornada.",
+      "category": "progresso",
+      "points": 30,
+      "check": {
+        "phaseIn": [
+          "epilogue",
+          "epilogue_playable"
+        ]
+      }
+    }
+  ]
+}

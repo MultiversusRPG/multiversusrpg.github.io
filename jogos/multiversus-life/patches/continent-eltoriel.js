@@ -288,7 +288,7 @@
           const added = state.chronicle.length - prevLen;
           for (let i = added - 1; i >= 0; i--) {
             const it = state.chronicle[i];
-            if (it && Array.isArray(it.chips) && it.chips.includes("Mundo Vivo v3.0") && String(it.text || "").includes("[Eltoriel")) {
+            if (it && Array.isArray(it.chips) && ((it.chips.includes("Mundo Vivo v3.0") || it.chips.includes("Crônica do Mundo")) || it.chips.includes("Crônica do Mundo")) && String(it.text || "").includes("[Eltoriel")) {
               state.chronicle.splice(i, 1);
             }
           }

@@ -22,7 +22,7 @@ window.MVLife.LivingWorld = (() => {
 
   const FOCUS_NARRATIVES = {
     equilibrado: {
-      yearProse: "dividindo os meses entre treino constante, estudo e conversas com os moradores locais",
+      yearProse: "dividindo o tempo entre treino constante, estudo e conversas com os moradores locais",
       npcHint: "nota que você manteve a cabeça fria e o ritmo equilibrado durante todo o ano.",
       moodNudge: "estavel"
     },

@@ -1,0 +1,367 @@
+{
+  "meta": {
+    "id": "legacy_mural_v1",
+    "version": "1.0.0",
+    "name": "Mural do Legado, Crônicas da Mesa & Lendas da Arena X1"
+  },
+  "quickArchetypes": [
+    {
+      "id": "qa_sobrevivente",
+      "icon": "🗡️",
+      "name": "Sobrevivente das Ruas",
+      "tag": "Fácil • Equilibrado",
+      "originId": "humano",
+      "locationId": "cidade_progresso",
+      "classId": "estrategista",
+      "desc": "Começa na Cidade do Progresso com foco em recursos, contratos e sobrevivência tática."
+    },
+    {
+      "id": "qa_prodigio",
+      "icon": "🔮",
+      "name": "Prodígio Arcano",
+      "tag": "Médio • Magia Alta",
+      "originId": "mago",
+      "locationId": "grecia",
+      "classId": "arcano",
+      "desc": "Começa na Grécia clássica disputando o Grande Olimpo com alto poder mágico."
+    },
+    {
+      "id": "qa_fera",
+      "icon": "🐉",
+      "name": "Fera da Arena",
+      "tag": "Ação • Combate",
+      "originId": "monstro",
+      "locationId": "italia",
+      "classId": "combatente",
+      "desc": "Começa em Roma focado em força bruta, Dojo Ippo Boxing e lutas no Coliseu."
+    }
+  ],
+  "unlockables": [
+    {
+      "id": "leg_anel_viajante",
+      "cost": 25,
+      "icon": "💍",
+      "name": "Anel do Viajante da Estação",
+      "rarity": "A",
+      "desc": "Inicia toda nova run com +25 Unidades e +10 HP Máx.",
+      "item": {
+        "id": "it_leg_anel_viajante",
+        "name": "Anel do Viajante da Estação",
+        "icon": "💍",
+        "rarity": "A",
+        "universe": "Mural do Legado",
+        "pg": 4,
+        "hp": 14,
+        "def": 2,
+        "desc": "Herança de Legado (+4 PG, +14 HP, +2 Def, +8 Uni/ciclo).",
+        "effectText": "Vida: +8 Uni/ciclo.",
+        "hooks": {
+          "life": {
+            "cycleUnits": 8
+          }
+        }
+      }
+    },
+    {
+      "id": "leg_luvas_ippo",
+      "cost": 50,
+      "icon": "🥊",
+      "name": "Bandagens do Dojo Ippo",
+      "rarity": "S",
+      "desc": "Desbloqueia equipamento inicial de combate físico para futuras runs.",
+      "item": {
+        "id": "it_leg_bandagens_ippo",
+        "name": "Bandagens do Dojo Ippo",
+        "icon": "🥊",
+        "rarity": "S",
+        "universe": "Mural do Legado • Roma",
+        "pg": 10,
+        "hp": 22,
+        "def": 3,
+        "desc": "Herança do Dojo (+10 PG, +22 HP, +3 Def, +10% PG).",
+        "effectText": "Combate: +10% PG.",
+        "hooks": {
+          "combat": {
+            "pgPct": 0.1
+          }
+        }
+      }
+    },
+    {
+      "id": "leg_grimorio_athenas",
+      "cost": 75,
+      "icon": "📘",
+      "name": "Grimório dos Votos de Athenas",
+      "rarity": "S",
+      "desc": "Desbloqueia relíquia arcana permanente no Mural.",
+      "item": {
+        "id": "it_leg_grimorio_votos",
+        "name": "Grimório dos Votos de Athenas",
+        "icon": "📘",
+        "rarity": "S",
+        "universe": "Mural do Legado • Grécia",
+        "pg": 9,
+        "hp": 18,
+        "nx": 25,
+        "desc": "Herança de Athenas (+9 PG, +18 HP, +25 NX, -2 custo NX).",
+        "effectText": "Combate: -2 custo NX.",
+        "hooks": {
+          "combat": {
+            "costFlatDelta": -2
+          }
+        }
+      }
+    },
+    {
+      "id": "leg_capa_sombra_d",
+      "cost": 110,
+      "icon": "🧥",
+      "name": "Sobretudo de Fixer Grau 1",
+      "rarity": "SS",
+      "desc": "Herança lendária das Backstreets para builds de sobrevivência e furtividade.",
+      "item": {
+        "id": "it_leg_sobretudo_fixer",
+        "name": "Sobretudo de Fixer Grau 1",
+        "icon": "🧥",
+        "rarity": "SS",
+        "universe": "Mural do Legado • Progresso",
+        "pg": 12,
+        "hp": 28,
+        "def": 6,
+        "desc": "Herança das Backstreets (+12 PG, +28 HP, +6 Def, -20% perda de Saúde e -3 Exposição).",
+        "effectText": "Vida: -20% desgaste | Guerra: -3 Exposição.",
+        "hooks": {
+          "life": {
+            "saudeProtect": 0.2
+          },
+          "war": {
+            "nightExposureMod": -3
+          }
+        }
+      }
+    },
+    {
+      "id": "leg_selo_arcano_eco",
+      "cost": 160,
+      "icon": "🃏",
+      "name": "Fragmento do 23º Arcano",
+      "rarity": "SS",
+      "desc": "Relíquia secreta do Mural para quem dominou a Grande Ascensão.",
+      "item": {
+        "id": "it_leg_23_arcano",
+        "name": "Fragmento do 23º Arcano",
+        "icon": "🃏",
+        "rarity": "SS",
+        "universe": "Mural do Legado • Hellania",
+        "pg": 16,
+        "hp": 34,
+        "def": 5,
+        "nx": 25,
+        "desc": "Eco da Torre de Hellania (+16 PG, +34 HP, +5 Def, +25 NX, +13% PG e +1▲ <40% HP).",
+        "effectText": "Combate: +13% PG e +1▲ abaixo de 40% HP.",
+        "hooks": {
+          "combat": {
+            "pgPct": 0.13,
+            "onLowHp": {
+              "threshold": 0.4,
+              "arrow": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "leg_coroa_karsus_eco",
+      "cost": 240,
+      "icon": "👑",
+      "name": "Estilhaço da Coroa de Karsus",
+      "rarity": "MV",
+      "desc": "A relíquia suprema do Mural de Legado — prova de maestria total.",
+      "item": {
+        "id": "it_leg_eco_karsus",
+        "name": "Estilhaço da Coroa de Karsus",
+        "icon": "👑",
+        "rarity": "MV",
+        "universe": "Mural do Legado • 1ª Era",
+        "pg": 20,
+        "hp": 45,
+        "def": 7,
+        "nx": 35,
+        "desc": "Eco da 1ª Era (+20 PG, +45 HP, +7 Def, +35 NX, +16% PG e -3 custo NX).",
+        "effectText": "Combate: +16% PG e -3 custo NX.",
+        "hooks": {
+          "combat": {
+            "pgPct": 0.16,
+            "costFlatDelta": -3
+          }
+        }
+      }
+    }
+  ],
+  "loreChapters": [
+    {
+      "id": "lore_cataclisma",
+      "icon": "🌋",
+      "title": "I. O Cataclisma & A Coroa de Karsus",
+      "reqAch": null,
+      "text": "A Dimensão X não nasceu como um planeta comum: ela foi moldada a partir da batalha da 1ª Era contra o Diabo Original. Ali surgiram as quatro Joias Primordiais e o pacto que fundou a CPJAUR e o Lobby."
+    },
+    {
+      "id": "lore_sunna_olimpo",
+      "icon": "👑",
+      "title": "II. A Queda do Olimpo & Sunna",
+      "reqAch": "cont_grecia_12deus",
+      "text": "Nos estertores da 2ª Era, a Imperatriz Sunna marchou contra o Tridente ao lado de Rafael. Mesmo após seu desaparecimento no Reset, suas marcas moldaram as Terras das Sombras e o destino da Grécia."
+    },
+    {
+      "id": "lore_ascensao_tarot",
+      "icon": "🃏",
+      "title": "III. Os 22 Arcanos & A Grande Ascensão",
+      "reqAch": "asc_arcano_hellania",
+      "text": "Na Fissura Principal, 22 portadores disputaram os Arcanos Maiores durante 7 ciclos. Entre a guerra de Player's Town contra Aether e o segredo de Mt. Holly, apenas quem sobrevive alcança a Torre de Hellania."
+    },
+    {
+      "id": "lore_apolo_ares",
+      "icon": "☀️",
+      "title": "IV. O Sol Apagado & O 1º Arcano da Força",
+      "reqAch": "cont_grecia_ares",
+      "text": "O desaparecimento de Apolo na Ascensão fez o Sol artificial da Dimensão X perder sua energia infinita — enquanto Ares, o 1º Arcano da Força, ocultava o sequestro do jovem Realitas conhecido como Treze."
+    },
+    {
+      "id": "lore_roma_maquina",
+      "icon": "🤖",
+      "title": "V. O Império Amarelo & A Deusa Máquina",
+      "reqAch": "cont_italia_coliseu",
+      "text": "Sob os 100% de votos válidos do Imperador Kaiser e os Sentinelas de metal líquido da Deusa Máquina, Roma transformou a força em lei absoluta — rivalizando diretamente com Athenas e as Terras das Sombras."
+    },
+    {
+      "id": "lore_atlantida_abismo",
+      "icon": "⏳",
+      "title": "VI. Um Quilômetro Abaixo de Atlântida",
+      "reqAch": "cont_atlantida_cronos",
+      "text": "Sob o gelo recém-emerso de Atlântida, entre Leviatãs abissais e o túnel vulcânico de Jogo, repousa o Caixão Preto de Cronos — o último segredo guardado após o sumiço de Hades."
+    },
+    {
+      "id": "lore_patonildo_reset",
+      "icon": "👁️",
+      "title": "VII. Aquele que Ignora os Resets",
+      "reqAch": "pato_4_joias",
+      "text": "Nascido na própria Dimensão X, o Patonildo Original jamais perde a memória entre os Resets. Cada favor cobrado e cada derrota sob as 4 Joias apenas o prepara para o ato final."
+    }
+  ],
+  "presetLegends": [
+    {
+      "id": "preset_kaoru",
+      "name": "Kaoru Hanayama",
+      "title": "A Morte Branca (Grau 1)",
+      "originId": "humano",
+      "locationId": "cidade_progresso",
+      "level": 7,
+      "pg": 108,
+      "hpMax": 320,
+      "defense": 18,
+      "nexusMax": 100,
+      "items": [
+        {
+          "name": "Katana Negra da Death Hall",
+          "rarity": "SS",
+          "pg": 16
+        }
+      ],
+      "actives": [
+        {
+          "name": "Corte que Divide o Vento",
+          "rank": "SS",
+          "mult": 1.55,
+          "cost": 22
+        }
+      ],
+      "passives": [
+        {
+          "name": "Instinto de Fixer Cor",
+          "rank": "S",
+          "pgPct": 0.12
+        }
+      ],
+      "score": 1480,
+      "rank": "SS"
+    },
+    {
+      "id": "preset_gladiador",
+      "name": "Centurião Draconis",
+      "title": "Campeão do Coliseu",
+      "originId": "monstro",
+      "locationId": "italia",
+      "level": 6,
+      "pg": 98,
+      "hpMax": 350,
+      "defense": 20,
+      "nexusMax": 90,
+      "items": [
+        {
+          "name": "Louros do Coliseu",
+          "rarity": "SS",
+          "pg": 16
+        }
+      ],
+      "actives": [
+        {
+          "name": "Sopro da Legião Imperial",
+          "rank": "S",
+          "mult": 1.5,
+          "cost": 20
+        }
+      ],
+      "passives": [
+        {
+          "name": "Escamas Dracônicas",
+          "rank": "S",
+          "defFlat": 6
+        }
+      ],
+      "score": 1360,
+      "rank": "S+"
+    },
+    {
+      "id": "preset_arcano",
+      "name": "Vespera Noir",
+      "title": "Arcano da Lua (Hellania)",
+      "originId": "mago",
+      "locationId": "fissuras",
+      "level": 8,
+      "pg": 124,
+      "hpMax": 340,
+      "defense": 17,
+      "nexusMax": 140,
+      "items": [
+        {
+          "name": "Dualiso",
+          "rarity": "SS",
+          "pg": 18
+        },
+        {
+          "name": "Simoso",
+          "rarity": "SS",
+          "pg": 16
+        }
+      ],
+      "actives": [
+        {
+          "name": "Ruptura Lunar do Tarô",
+          "rank": "SS",
+          "mult": 1.62,
+          "cost": 24
+        }
+      ],
+      "passives": [
+        {
+          "name": "Eco da Torre de Hellania",
+          "rank": "SS",
+          "pgPct": 0.14
+        }
+      ],
+      "score": 1820,
+      "rank": "MV"
+    }
+  ]
+}

@@ -487,7 +487,7 @@ window.MVLife.WorldPulse = (() => {
 
     if (logs.length) {
       state.chronicle = state.chronicle || [];
-      logs.forEach((txt) => state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: txt, chips: ["Mundo Vivo v3.0"] }));
+      logs.forEach((txt) => state.chronicle.unshift({ meta: `Ano ${state.cycle || 1}`, text: txt, chips: ["Crônica do Mundo"] }));
     }
     return logs;
   }

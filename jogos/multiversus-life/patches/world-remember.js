@@ -561,7 +561,7 @@
             const addedCount = state.chronicle.length - prevLen;
             for (let i = 0; i < addedCount; i++) {
               const entry = state.chronicle[i];
-              if (entry && Array.isArray(entry.chips) && entry.chips.includes("Mundo Vivo v3.0")) {
+              if (entry && Array.isArray(entry.chips) && ((entry.chips.includes("Mundo Vivo v3.0") || entry.chips.includes("Crônica do Mundo")) || entry.chips.includes("Crônica do Mundo"))) {
                 if (typeof entry.text === "string" && entry.text.includes("[")) {
                   entry.text = varied;
                   break;
@@ -645,7 +645,7 @@
           .join(" ");
         const card = `
           <div class="mv-wr-diary-card" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,rgba(30,27,75,0.65),rgba(15,23,42,0.85));border:1px solid rgba(168,85,247,0.4);">
-            <div style="font-size:12px;font-weight:700;color:#d8b4fe;margin-bottom:4px;">🌍 Memória do Mundo (World Remember)</div>
+            <div style="font-size:12px;font-weight:700;color:#d8b4fe;margin-bottom:4px;">🌍 Reputação Global</div>
             <div style="font-size:12px;color:#f1f5f9;margin-bottom:6px;">${p.reputationLine}</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">${tagPills || '<span style="font-size:11px;color:#94a3b8;">Sua lenda ainda está se formando nos ciclos.</span>'}</div>
           </div>`;

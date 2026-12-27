@@ -1,7 +1,37 @@
 {
-  "version": "v3.16.0 — Itália & Grécia (8/8 Continentes Completos)",
+  "version": "v3.19.0 — Mural do Legado & Arena X1",
   "updatedAt": "2026-12-26",
   "patches": [
+    {
+      "id": "v3.19.0",
+      "date": "26/12/2026",
+      "title": "Mural do Legado (Slay the Spire), História da Mesa, Power Score, Ranking Supabase & Arena X1",
+      "changes": [
+        "[Mural do Legado] Pontos de Legado das conquistas agora desbloqueiam 6 relíquias permanentes equipáveis para novas runs e 7 capítulos oficiais do Mural da História da Mesa.",
+        "[Arena X1 Offline & Código Discord] Power Score oficial (Ranks C até MV+), Hall das Lendas, exportação/importação de build via código MVX1:... para Discord e combate 1v1 real (manual ou simulado, sem fuga e sem conversa).",
+        "[Ponte Supabase] Sincronização pronta para tabela mvlife_legends no Supabase mantendo 100% de funcionamento offline."
+      ]
+    },
+    {
+      "id": "v3.18.0",
+      "date": "26/12/2026",
+      "title": "Conquistas v2 (37 Conquistas + Pontos de Legado), Faxina Profissional de UI/Diário & Master Fuzzer",
+      "changes": [
+        "[Conquistas v2] Catálogo expandido com 37 conquistas cobrindo as 4 Raças/Origens, todos os 8 Continentes, A Grande Ascensão, Atlântida e Patonildo Original, com avaliação automática em tempo real, toast elegante e Pontos de Legado.",
+        "[Tags Limpas nas Escolhas] Números crus entre parênteses (+39 Arc, +65 Uni, etc.) substituídos por chips visuais com ícones de atributo/recompensa para manter a imersão.",
+        "[Faxina de Texto & Diário] Removidos rótulos técnicos (Mundo Vivo v3.0, World Remember), corrigido 'passei os meses dividindo os meses', conjugação de 1ª pessoa no Diário, bug 'recursos adicionaisXP' e rótulo 'Dia 1' vazando na fase de ciclos."
+      ]
+    },
+    {
+      "id": "v3.17.0",
+      "date": "26/12/2026",
+      "title": "Itália & Grécia Expansão — O Destino (Profecia Fixada), Ataque/Traição ao Olimpo, Sparta/Robzuum & Atlântida (Cronos + Túnel de Jogo)",
+      "changes": [
+        "[Itália — O Destino & Olimpo] Encontro com o Imperador Kaiser (100% dos votos válidos) com mecânica de Profecia fixada no Ciclo X antes do Lobby, lutas livres no Coliseu e opção de Atacar o Grande Olimpo sendo de Roma.",
+        "[Grécia — Sparta, Robzuum & Traição] Alistamento oficial em Sparta, Mercado Negro de Robzuum (com rumor do sumiço de Hades atribuído a Viego) e opção de Trair o Olimpo vendendo defesas a Roma.",
+        "[Atlântida — 1 KM até Cronos & Túnel de Jogo] Fenda de 1 km com Caixão Preto de Cronos (2.500 HP), citações de Diabretes de Hades, combates contra Reaper Leviathan e Ghost Leviathan → Ampulheta Partida de Cronos (MV); Túnel Infinito de 3 etapas sem gastar ciclo drenando HP/Nexus até a Boss Fight contra Jogo com Expansão de Domínio (Montanha do Caixão de Ferro) → Núcleo Vulcânico (SS)."
+      ]
+    },
     {
       "id": "v3.16.0",
       "date": "26/12/2026",
