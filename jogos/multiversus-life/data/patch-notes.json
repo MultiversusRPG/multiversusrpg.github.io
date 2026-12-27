@@ -1,7 +1,17 @@
 {
-  "version": "v3.15.2 — Ascensão v2.2 (Carta Rara, Epílogo Real & Fichas dos 22 Portadores)",
-  "updatedAt": "2026-12-18",
+  "version": "v3.16.0 — Itália & Grécia (8/8 Continentes Completos)",
+  "updatedAt": "2026-12-26",
   "patches": [
+    {
+      "id": "v3.16.0",
+      "date": "26/12/2026",
+      "title": "Expansão Final dos Continentes (7/8 & 8/8) — Itália (Roma) & Grécia (Grande Olimpo)",
+      "changes": [
+        "[Itália — continent-italia.json/.js] Roma, Milão/Veneza e Reggio Calabria (Fuyenses), Dojo Ippo Boxing no treino físico, Julgamento por Combate (com indicação de campeão e local obrigatório do desafiado), Questline do Coliseu de Roma (Gladiador → Guerreiro Dragão → Sentinela de Nanorrobôs Líquidos da Deusa Máquina) e Guerra nas Terras das Sombras.",
+        "[Grécia — continent-grecia.json/.js] Athenas (Votos & Greconianos), Sparta, Delfos e Tebas (Frota Voadora), Torneio do Grande Olimpo com a Revelação Canônica (morte/desaparecimento de Apolo na Ascensão, Sol perdendo energia infinita e Treze sequestrado por Ares — 1º Arcano da Força), Boss Fight contra Ares ou ascensão como 12º Deus do Olimpo e Guerra nas Terras das Sombras.",
+        "[8/8 Continentes Completos] Todos os 8 continentes da Dimensão X possuem modo de jogo próprio, relíquias com passivas reais (hooks), eventos regionais e Epílogos Oficiais."
+      ]
+    },
     {
       "id": "v3.15.2",
       "date": "18/12/2026",

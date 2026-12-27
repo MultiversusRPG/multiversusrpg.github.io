@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "id": "continent_italia_v1",
+    "continentId": "italia",
+    "name": "Itália — Império Romano (Coliseu, Julgamento por Combate, Deusa Máquina & Terras das Sombras)",
+    "version": "1.0.0",
+    "description": "Cultura Romano-Noxiana baseada em Força: Coliseu de Roma, Julgamento por Combate com escolha de Campeão e Local obrigatório, Dojo Ippo Boxing, Guerreiros Dragões, Sentinelas da Deusa Máquina e Guerra Territorial nas Terras das Sombras."
+  },
+  "regions": {
+    "roma": {
+      "id": "roma",
+      "icon": "🏛️",
+      "name": "Roma",
+      "subtitle": "Coliseu • Kaiser • Máquina",
+      "perk": "+Fama no Coliseu, Julgamento por Combate e Ippo Boxing"
+    },
+    "norte": {
+      "id": "norte",
+      "icon": "⚓",
+      "name": "Milão & Veneza",
+      "subtitle": "Porto • Grande Muralha",
+      "perk": "+Uni comercial e bônus nas expedições às Terras das Sombras"
+    },
+    "reggio": {
+      "id": "reggio",
+      "icon": "🏰",
+      "name": "Reggio Calabria",
+      "subtitle": "Forte Sul • Fuyenses",
+      "perk": "+Atl/+Von militar e aliança com os Filhos do Inverno"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🦅",
+      "label": "Legião Roma",
+      "short": "Fama • Ordem",
+      "desc": "Equilibra doutrina legionária, política da corte de Kaiser e vigilância.",
+      "gain": "+Stats equilibrados • +10 Fama Romana"
+    },
+    "treino_magico": {
+      "icon": "🤖",
+      "label": "Deusa Máquina",
+      "short": "Arc • Tecnomagia",
+      "desc": "Treina a fusão romana de feitiçaria e tecnologia nos laboratórios da Máquina.",
+      "gain": "+Arc extra (+Mago) • +8 Fama"
+    },
+    "treino_fisico": {
+      "icon": "🥊",
+      "label": "Ippo Boxing",
+      "short": "++Atl • ++Von",
+      "desc": "Treinamento físico pesado no lendário Dojo Ippo Boxing de Roma.",
+      "gain": "++Atletismo (+6) • +Vontade • condicionamento de ringue"
+    },
+    "experiencia": {
+      "icon": "📜",
+      "label": "Doutrina Nox",
+      "short": "Exp • Tática",
+      "desc": "Estuda táticas de improvisação legionária e leis do Julgamento por Combate.",
+      "gain": "+Exp extra • +10 Fama"
+    },
+    "social": {
+      "icon": "👑",
+      "label": "Corte Kaiser",
+      "short": "Ami • Fuyenses",
+      "desc": "Articula apoio com o Imperador Amarelo Kaiser, Fuyenses e senadores.",
+      "gain": "+Ami • +14 Fama Romana"
+    },
+    "trabalho": {
+      "icon": "⚓",
+      "label": "Porto Veneza",
+      "short": "++Uni • Frota",
+      "desc": "Opera contratos mercantis no colossal porto de Veneza e estradas romanas.",
+      "gain": "+Uni alta (+Humano/+Norte)"
+    },
+    "procurar_mestre": {
+      "icon": "🐉",
+      "label": "Mestres Drag.",
+      "short": "Skills & Técnicas",
+      "desc": "Treina com Guerreiros Dragões e veteranos do Coliseu de Roma.",
+      "gain": "Busca de Mestre (pool completo) • +8 Fama"
+    },
+    "procurar_itens": {
+      "icon": "⚙️",
+      "label": "Arsenal Sent.",
+      "short": "Protótipos & Itens",
+      "desc": "Garimpa módulos de Sentinelas e armamentos imperiais romanos.",
+      "gain": "Busca de Itens (pool completo) • +10 Uni"
+    },
+    "descansar": {
+      "icon": "♨️",
+      "label": "Termas Roma",
+      "short": "+Saúde • Recupera",
+      "desc": "Recupera o corpo nas termas imperiais longe da arena e da muralha.",
+      "gain": "+12 Saúde extra • limpa desgaste"
+    }
+  },
+  "rewardItems": {
+    "coroa_coliseu_roma": {
+      "id": "it_ita_coroa_coliseu",
+      "name": "Louros do Campeão do Coliseu",
+      "icon": "🏛️",
+      "rarity": "SS",
+      "universe": "Itália • Coliseu de Roma",
+      "tags": [
+        "fisica",
+        "blade",
+        "barrier"
+      ],
+      "pg": 16,
+      "hp": 34,
+      "def": 6,
+      "effectId": "fx_iron_will",
+      "desc": "Insígnia suprema da arena romana (+16 PG, +34 HP, +6 Def, +14% PG, +1▲ abaixo de 40% HP e +12 Uni/ciclo).",
+      "rpDesc": "Conquistada sob o rugido de Roma — prova viva da lei noxiana de que a força dita a justiça.",
+      "effectText": "Combate: +14% PG e +1▲ abaixo de 40% HP | Vida: +12 Uni/ciclo.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        },
+        "life": {
+          "cycleUnits": 12
+        }
+      }
+    },
+    "nucleo_sentinela_liquido": {
+      "id": "it_ita_sentinela_nano",
+      "name": "Núcleo Sentinela de Nanorrobôs Líquidos",
+      "icon": "🤖",
+      "rarity": "SS",
+      "universe": "Itália • Deusa Máquina",
+      "tags": [
+        "cpjaur",
+        "barrier",
+        "nexus"
+      ],
+      "pg": 14,
+      "hp": 32,
+      "def": 8,
+      "nx": 25,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Protótipo sigiloso da Deusa Máquina (+14 PG, +32 HP, +8 Def, +25 NX, +10 Def fixa, -3 custo NX e +8% Info na Guerra).",
+      "rpDesc": "Roma vende Sentinelas comuns à CPJAUR, mas guarda os de metal líquido apenas para sua elite.",
+      "effectText": "Combate: +10 Def fixa e -3 custo NX | Guerra: +8% Info.",
+      "hooks": {
+        "combat": {
+          "defFlat": 10,
+          "costFlatDelta": -3
+        },
+        "war": {
+          "infoGainBonus": 8
+        }
+      }
+    },
+    "sangue_guerreiro_dragao": {
+      "id": "it_ita_escamas_dragao_roma",
+      "name": "Brasão dos Guerreiros Dragões de Roma",
+      "icon": "🐉",
+      "rarity": "S",
+      "universe": "Itália • Legião Dracônica",
+      "tags": [
+        "fisica",
+        "beam"
+      ],
+      "pg": 13,
+      "hp": 28,
+      "def": 4,
+      "effectId": "fx_siphon_blade",
+      "desc": "Marca dos legionários capazes de assumir forma dracônica (+13 PG, +28 HP, +4 Def, +12% PG e +15% dano contra feridos).",
+      "rpDesc": "Em Roma, transformar-se em dragão no campo de batalha é sinal de disciplina imperial.",
+      "effectText": "Combate: +12% PG e +15% dano contra alvos <35% HP.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.12,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.15
+          }
+        }
+      }
+    }
+  },
+  "enemies": {
+    "coliseu_gladiador": {
+      "name": "Marcus, o Gladiador Fuyense (Coliseu 1/3)",
+      "icon": "⚔️",
+      "hp": 225,
+      "pg": 64,
+      "def": 12,
+      "xp": 160,
+      "uni": 65,
+      "skills": [
+        {
+          "name": "Lança do Inverno de Reggio",
+          "mult": 1.38,
+          "aoe": false,
+          "log": "O gladiador avança sob o rugido da arquibancada de Roma!"
+        }
+      ]
+    },
+    "coliseu_guerreiro_dragao": {
+      "name": "Centurião Draconis (Forma Dragão • Coliseu 2/3)",
+      "icon": "🐉",
+      "hp": 315,
+      "pg": 82,
+      "def": 15,
+      "xp": 245,
+      "uni": 105,
+      "skills": [
+        {
+          "name": "Transformação Dracônica Romana",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "O legionário expande asas e escamas rubras no centro da arena!"
+        },
+        {
+          "name": "Sopro da Legião Imperial",
+          "mult": 1.56,
+          "aoe": false,
+          "log": "Chamas imperiais varrem a areia do Coliseu!"
+        }
+      ]
+    },
+    "coliseu_sentinela_alfa": {
+      "name": "Sentinela Ômega (Nanorrobôs Líquidos da Deusa Máquina • Final)",
+      "icon": "🤖",
+      "hp": 410,
+      "pg": 96,
+      "def": 18,
+      "xp": 350,
+      "uni": 160,
+      "skills": [
+        {
+          "name": "Adaptação de Metal Líquido",
+          "mult": 1.5,
+          "aoe": false,
+          "log": "O Sentinela molda lâminas fluidas copiando o seu padrão de luta!"
+        },
+        {
+          "name": "Protocolo Vice-Presidencial",
+          "mult": 1.64,
+          "aoe": false,
+          "log": "A IA da Deusa Máquina concentra poder máximo na arena do Coliseu!"
+        }
+      ]
+    },
+    "julgamento_rival": {
+      "name": "Campeão Intimado (Julgamento por Combate)",
+      "icon": "⚖️",
+      "hp": 255,
+      "pg": 72,
+      "def": 13,
+      "xp": 185,
+      "uni": 90,
+      "skills": [
+        {
+          "name": "Veredito do Aço",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "O oponente aceita os termos e luta no terreno escolhido pelo desafiado!"
+        }
+      ]
+    },
+    "sombras_besta_sunna": {
+      "name": "Dragão Corrompido das Terras das Sombras",
+      "icon": "🌑",
+      "hp": 330,
+      "pg": 84,
+      "def": 15,
+      "xp": 265,
+      "uni": 115,
+      "skills": [
+        {
+          "name": "Névoa das Terras Negras",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "As abominações remanescentes da guerra de Sunna avançam sobre a fronteira!"
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "ev_ita_ippo_boxing",
+      "category": "regional",
+      "title": "🥊 [Roma] Sessão Pesada no Dojo Ippo Boxing",
+      "npcName": "Treinador do Ippo Boxing",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Num ginásio barulhento nos arredores do Coliseu, o Dojo Ippo Boxing molda lutadores de pura resistência física — sem truques, só guarda fechada, jogo de pernas e socos capazes de derrubar gigantes.",
+      "choices": [
+        {
+          "label": "🥊 Encarar 10 rounds de sparring sem recuar (+9 Atl • +6 Von • -6 Saúde)",
+          "effects": {
+            "atletismo": 9,
+            "vontade": 6,
+            "saude": -6
+          },
+          "itaMod": {
+            "fame": 16
+          },
+          "log": "Seu Dempsey Roll improvisado levantou aplausos no Dojo Ippo Boxing!"
+        },
+        {
+          "label": "🛡️ Focar em defesa e leitura de distância (+6 Atl • +6 Exp • +24 Uni em apostas)",
+          "effects": {
+            "atletismo": 6,
+            "experiencia": 6,
+            "unidades": 24
+          },
+          "itaMod": {
+            "fame": 10
+          },
+          "log": "Você aprimorou os reflexos e saiu respeitado no ginásio."
+        }
+      ]
+    },
+    {
+      "id": "ev_ita_deusa_maquina",
+      "category": "regional",
+      "title": "🤖 [Roma] Audiência com a Deusa Máquina",
+      "npcName": "Deusa Máquina (Vice-Presidente)",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Na torre metálica de Roma, a vice-presidente Deusa Máquina coordena milhares de Sentinelas espalhados pelo mundo enquanto testa em segredo um novo modelo de nanorrobôs líquidos.",
+      "choices": [
+        {
+          "label": "⚙️ Participar do teste de campo do Sentinela sigiloso (+7 Arc • +7 Exp • +38 Uni)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 7,
+            "unidades": 38,
+            "saude": -5
+          },
+          "itaMod": {
+            "fame": 18,
+            "routeFlag": "ita_aliado_maquina"
+          },
+          "log": "A Deusa Máquina registrou seus dados táticos com nota máxima."
+        },
+        {
+          "label": "💼 Negociar peças de manutenção para o mercado de Veneza (+48 Uni)",
+          "effects": {
+            "unidades": 48,
+            "experiencia": 4
+          },
+          "itaMod": {
+            "fame": 8
+          },
+          "log": "A parceria tecnológica de Roma rende fortunas."
+        }
+      ]
+    },
+    {
+      "id": "ev_ita_guerreiros_dragoes",
+      "category": "regional",
+      "title": "🐉 [Roma] Desfile dos Guerreiros Dragões",
+      "npcName": "Comandante Dracônico",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Pelas estradas perfeitas de Roma, legionários ativam a transformação parcial em dragões durante um exercício de prontidão contra a fronteira grega.",
+      "choices": [
+        {
+          "label": "🐉 Treinar resistência térmica ao lado dos Guerreiros Dragões (+8 Atl • +5 Von)",
+          "effects": {
+            "atletismo": 8,
+            "vontade": 5
+          },
+          "itaMod": {
+            "fame": 16,
+            "grantItemKey": "sangue_guerreiro_dragao"
+          },
+          "log": "Você aguentou o fogo do treino e ganhou o Brasão dos Guerreiros Dragões!"
+        },
+        {
+          "label": "🏛️ Debater doutrina imperial contra a Grécia no Senado (+6 Ami • +6 Exp)",
+          "effects": {
+            "amizade": 6,
+            "experiencia": 6
+          },
+          "itaMod": {
+            "fame": 14,
+            "greeceTension": 15
+          },
+          "log": "Sua visão estratégica agradou a ala expansionista de Kaiser."
+        }
+      ]
+    },
+    {
+      "id": "ev_ita_kaiser_fuyenses",
+      "category": "regional",
+      "title": "👑 [Reggio Calabria] Conselho de Kaiser & os Fuyenses",
+      "npcName": "Imperador Amarelo Kaiser",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "No Grande Forte de Reggio Calabria, o Imperador Amarelo Kaiser inspeciona a defesa ao lado dos Fuyenses (Filhos do Inverno), cuja filosofia é clara: só a força absoluta garante a ordem.",
+      "choices": [
+        {
+          "label": "🔥 Provar seu valor diante dos Fuyenses no pátio do forte (+7 Atl • +7 Von)",
+          "effects": {
+            "atletismo": 7,
+            "vontade": 7
+          },
+          "itaMod": {
+            "fame": 22
+          },
+          "log": "Kaiser assentiu em silêncio — os Fuyenses agora reconhecem sua força."
+        },
+        {
+          "label": "💰 Financiar suprimentos de Veneza para o Forte Sul (-18 Uni → +8 Ami • +24 Fama)",
+          "effects": {
+            "unidades": -18,
+            "amizade": 8
+          },
+          "itaMod": {
+            "fame": 24
+          },
+          "log": "Seu nome subiu rapidamente nos círculos da corte imperial."
+        }
+      ]
+    },
+    {
+      "id": "ev_ita_fronteira_grecia",
+      "category": "regional",
+      "title": "⚔️ [Fronteira] Atrito Direto com Patrulha Grega",
+      "npcName": "Batedor de Athenas",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Na fronteira tensa entre Roma e a Grécia, navios voadores de Tebas sobrevoam uma coluna romana exigindo recuo sob a Lei dos Votos.",
+      "choices": [
+        {
+          "label": "🦅 Responder com a lei romana da força e intimidar a patrulha (+7 Von • +35 Uni • +Tensão Grécia)",
+          "effects": {
+            "vontade": 7,
+            "unidades": 35
+          },
+          "itaMod": {
+            "fame": 18,
+            "greeceTension": 20,
+            "shadowControl": 10
+          },
+          "log": "Os gregos recuaram sob o rugido dos Sentinelas romanos!"
+        },
+        {
+          "label": "⚖️ Propor um Julgamento por Combate formal na linha de fronteira (+7 Exp • +6 Ami)",
+          "effects": {
+            "experiencia": 7,
+            "amizade": 6
+          },
+          "itaMod": {
+            "fame": 16,
+            "greeceTension": -10
+          },
+          "log": "Mesmo rivais, os oficiais gregos respeitaram a honra do duelo."
+        }
+      ]
+    },
+    {
+      "id": "ev_ita_veneza_muralha",
+      "category": "regional",
+      "title": "⚓ [Milão & Veneza] A Grande Muralha do Norte",
+      "npcName": "Engenheiro Imperial",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "italia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "No norte da Itália, engenheiros erguem a Grande Muralha para conter as bestas das Terras das Sombras enquanto navios mercantes de Veneza financiam a obra.",
+      "choices": [
+        {
+          "label": "🌑 Ajudar a repelir uma investida na Muralha (+12% Domínio Sombras • +32 Uni)",
+          "effects": {
+            "atletismo": 6,
+            "unidades": 32,
+            "saude": -5
+          },
+          "itaMod": {
+            "shadowControl": 12,
+            "fame": 14
+          },
+          "log": "A Grande Muralha resistiu e Roma avançou um posto nas Terras das Sombras."
+        },
+        {
+          "label": "⚓ Fechar contratos de frete no Porto de Veneza (+46 Uni • +4 Exp)",
+          "effects": {
+            "unidades": 46,
+            "experiencia": 4
+          },
+          "itaMod": {
+            "fame": 8
+          },
+          "log": "O pulmão comercial da Itália encheu seus bolsos."
+        }
+      ]
+    }
+  ],
+  "epilogueEvents": [
+    {
+      "id": "ep_ita_campeao_coliseu",
+      "focus": "ordem",
+      "priority": 95,
+      "title": "🏛️ Glória de Roma: O Campeão do Coliseu & A Deusa Máquina",
+      "when": {
+        "hasAnyFlag": [
+          "ita_campeao_coliseu",
+          "ita_dominou_sombras"
+        ]
+      },
+      "text": "Mesmo após o Lobby, seu nome permanece gravado em mármore no Coliseu de Roma. O Imperador Kaiser e a Deusa Máquina oferecem um assento permanente no comando das legiões e dos Sentinelas.",
+      "choices": [
+        {
+          "label": "🏛️ Assumir o posto supremo de Campeão de Roma ao lado de Kaiser e da Máquina",
+          "scoreDelta": {
+            "ordem": 4,
+            "legado": 4
+          },
+          "specialEnding": {
+            "id": "ep_roma_campeao_eterno",
+            "title": "Campeão Eterno do Coliseu de Roma",
+            "desc": "Pela lei da força que rege Roma, ninguém ousou contestar seu título. Sob seu comando, Guerreiros Dragões e Sentinelas de metal líquido consolidaram o domínio romano sobre as Terras das Sombras."
+          },
+          "log": "Roma saudou seu Campeão Eterno — força, aço e justiça gravados na história!"
+        }
+      ]
+    }
+  ]
+}

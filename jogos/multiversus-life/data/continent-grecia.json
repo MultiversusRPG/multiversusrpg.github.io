@@ -1,0 +1,542 @@
+{
+  "meta": {
+    "id": "continent_grecia_v1",
+    "continentId": "grecia",
+    "name": "Grécia — Grande Olimpo, Lei dos Votos, Revelação de Apolo/Ares & Terras das Sombras",
+    "version": "1.0.0",
+    "description": "Berço clássico da magia e futuro lar originário de Kurushimu: Athenas, Sparta, Delfos, Tebas (Frota Voadora) e o Torneio do Grande Olimpo com a revelação da morte de Apolo, o sequestro de Treze por Ares (1º Arcano da Força) e Guerra nas Terras das Sombras."
+  },
+  "regions": {
+    "athenas": {
+      "id": "athenas",
+      "icon": "🏛️",
+      "name": "Athenas",
+      "subtitle": "Votos • Greconianos",
+      "perk": "+Arcanismo, +Votos no Conselho e magia urbana"
+    },
+    "sparta": {
+      "id": "sparta",
+      "icon": "🛡️",
+      "name": "Sparta",
+      "subtitle": "Escudo do Sul",
+      "perk": "+Atletismo e resistência contra maldições"
+    },
+    "delfos": {
+      "id": "delfos",
+      "icon": "🐺",
+      "name": "Delfos",
+      "subtitle": "Fronteira das Sombras",
+      "perk": "+Domínio nas Terras das Sombras e +Exp"
+    },
+    "tebas": {
+      "id": "tebas",
+      "icon": "⛵",
+      "name": "Tebas",
+      "subtitle": "Frota Voadora",
+      "perk": "+Uni aérea e vantagem contra patrulhas de Roma"
+    }
+  },
+  "focusOverrides": {
+    "equilibrado": {
+      "icon": "🏛️",
+      "label": "Lei dos Votos",
+      "short": "Votos • Equilíbrio",
+      "desc": "Cumpre promessas sob a democracia estrita dos Votos na cidade atual.",
+      "gain": "+Stats equilibrados • +12 Votos do Conselho"
+    },
+    "treino_magico": {
+      "icon": "✨",
+      "label": "Magia Antiga",
+      "short": "++Arc • Raiz Kur.",
+      "desc": "Treina a magia nativa clássica da Grécia (berço místico de Kurushimu).",
+      "gain": "++Arcanismo (+Mago/+Athenas) • +10 Votos"
+    },
+    "treino_fisico": {
+      "icon": "🛡️",
+      "label": "Falange Sparta",
+      "short": "++Atl • Escudo",
+      "desc": "Treina na disciplina implacável das lanças e feitiços de Sparta.",
+      "gain": "++Atletismo (+Sparta/+Monstro) • +8 Votos"
+    },
+    "experiencia": {
+      "icon": "👁️",
+      "label": "Oráculo Delfos",
+      "short": "++Exp • Segredos",
+      "desc": "Investiga o enfraquecimento do Sol de Apolo e os segredos do Olimpo.",
+      "gain": "++Experiência • +10 Votos • pistas de Ares"
+    },
+    "social": {
+      "icon": "⚖️",
+      "label": "Conselho Grego",
+      "short": "++Ami • Votos",
+      "desc": "Articula votos em assembleia com os representantes das Cidades-Estado.",
+      "gain": "+Ami (+Divindade) • +16 Votos do Conselho"
+    },
+    "trabalho": {
+      "icon": "⛵",
+      "label": "Frota Tebas",
+      "short": "++Uni • Céus",
+      "desc": "Opera rotas comerciais nos navios voadores dos Primevenses em Tebas.",
+      "gain": "+Uni alta (+Humano/+Tebas)"
+    },
+    "procurar_mestre": {
+      "icon": "🧙",
+      "label": "Sábios Argos",
+      "short": "Skills & Técnicas",
+      "desc": "Busca os Arkires no deserto de Argos e mestres da magia olímpica.",
+      "gain": "Busca de Mestre (pool completo) • +8 Votos"
+    },
+    "procurar_itens": {
+      "icon": "🏺",
+      "label": "Relíquias Olim.",
+      "short": "Artefatos & Itens",
+      "desc": "Garimpa itens mágicos e construtos greconianos nos mercados de Athenas.",
+      "gain": "Busca de Itens (pool completo) • +10 Uni"
+    },
+    "descansar": {
+      "icon": "🌿",
+      "label": "Jardins Athenas",
+      "short": "+Saúde • Bênção",
+      "desc": "Descansa sob a arquitetura clássica e o brilho decrescente do Sol.",
+      "gain": "+12 Saúde extra • renova energia"
+    }
+  },
+  "rewardItems": {
+    "manto_12_olimpiano": {
+      "id": "it_gre_manto_12_olimpiano",
+      "name": "Manto do 12º Deus do Olimpo",
+      "icon": "⚡",
+      "rarity": "MV",
+      "universe": "Grécia • Grande Olimpo",
+      "tags": [
+        "magica",
+        "nexus",
+        "barrier",
+        "seal"
+      ],
+      "pg": 20,
+      "hp": 46,
+      "def": 7,
+      "nx": 35,
+      "effectId": "fx_reality_fracture",
+      "desc": "Insígnia divina do assento vago pela morte de Apolo (+20 PG, +46 HP, +7 Def, +35 NX, +16% PG, -3 custo NX e +25% regen na Guerra).",
+      "rpDesc": "Enquanto o Sol artificial de Apolo perde a energia infinita, um novo Olimpiano ergue-se sobre Athenas.",
+      "effectText": "Combate: +16% PG e -3 custo NX | Guerra: +25% recuperação.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.16,
+          "costFlatDelta": -3
+        },
+        "war": {
+          "regenMult": 1.25
+        }
+      }
+    },
+    "lanca_ares_forca": {
+      "id": "it_gre_lanca_ares",
+      "name": "Lança de Ares (Eco do 1º Arcano da Força)",
+      "icon": "🔥",
+      "rarity": "SS",
+      "universe": "Grécia • Olimpo / Ares",
+      "tags": [
+        "fisica",
+        "blade",
+        "beam"
+      ],
+      "pg": 18,
+      "hp": 34,
+      "def": 5,
+      "effectId": "fx_siphon_blade",
+      "desc": "Troféu arrancado após encarar Ares sobre o sequestro do Realitas Treze (+18 PG, +34 HP, +5 Def, +15% PG e +16% dano em feridos).",
+      "rpDesc": "Carrega a brutalidade primordial do Primeiro Arcano Ascendido da Força.",
+      "effectText": "Combate: +15% PG e +16% dano contra alvos feridos (<35% HP).",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.15,
+          "dmgVsLowHp": {
+            "threshold": 0.35,
+            "pgPct": 0.16
+          }
+        }
+      }
+    },
+    "estandarte_votos_athenas": {
+      "id": "it_gre_estandarte_votos",
+      "name": "Estandarte da Lei dos Votos (Athenas)",
+      "icon": "⚖️",
+      "rarity": "S",
+      "universe": "Grécia • Conselho de Athenas",
+      "tags": [
+        "magica",
+        "barrier"
+      ],
+      "pg": 11,
+      "hp": 28,
+      "def": 6,
+      "desc": "Selo do Conselho Grego (+11 PG, +28 HP, +6 Def, +15% treino Arc/Ami, +10 Uni/ciclo e +8% Info na Guerra).",
+      "rpDesc": "Na Grécia, uma promessa vale mais que ouro — e este estandarte impõe respeito até a Roma.",
+      "effectText": "Vida: +10 Uni/ciclo e +15% treino Arc/Ami | Guerra: +8% Info.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 10,
+          "focusBonus": {
+            "arcanismo": 0.15,
+            "amizade": 0.15
+          }
+        },
+        "war": {
+          "infoGainBonus": 8
+        }
+      }
+    }
+  },
+  "enemies": {
+    "olimpo_campeao_sparta": {
+      "name": "Leônidas Arcano, Campeão de Sparta (Torneio 1/3)",
+      "icon": "🛡️",
+      "hp": 245,
+      "pg": 68,
+      "def": 14,
+      "xp": 175,
+      "uni": 75,
+      "skills": [
+        {
+          "name": "Falange de Lanças Rúnicas",
+          "mult": 1.4,
+          "aoe": false,
+          "log": "O campeão espartano ergue escudo e magia sob aplausos do Grande Olimpo!"
+        }
+      ]
+    },
+    "olimpo_almirante_tebas": {
+      "name": "Almirante Primevense da Frota de Tebas (Torneio 2/3)",
+      "icon": "⛵",
+      "hp": 325,
+      "pg": 84,
+      "def": 15,
+      "xp": 260,
+      "uni": 110,
+      "skills": [
+        {
+          "name": "Chuva da Frota Celeste",
+          "mult": 1.46,
+          "aoe": false,
+          "log": "Feitiços de levitação e rajadas aéreas de Tebas cruzam a arena olímpica!"
+        }
+      ]
+    },
+    "olimpo_ares_forca": {
+      "name": "Ares, o 1º Arcano Ascendido da Força (Clímax do Olimpo)",
+      "icon": "🔥",
+      "hp": 470,
+      "pg": 108,
+      "def": 19,
+      "xp": 450,
+      "uni": 190,
+      "skills": [
+        {
+          "name": "Impacto do 1º Arcano da Força",
+          "mult": 1.54,
+          "aoe": false,
+          "log": "Ares golpeia com a pressão avassaladora de um Arcano Ascendido da Força!"
+        },
+        {
+          "name": "Fúria do Sequestrador de Realitas",
+          "mult": 1.66,
+          "aoe": false,
+          "log": "O Deus da Guerra tenta silenciar quem descobriu a verdade sobre Apolo e Treze!"
+        }
+      ]
+    },
+    "sombras_horda_grecia": {
+      "name": "Legião Romana & Abominação das Terras das Sombras",
+      "icon": "🌑",
+      "hp": 315,
+      "pg": 82,
+      "def": 15,
+      "xp": 255,
+      "uni": 115,
+      "skills": [
+        {
+          "name": "Choque de Fronteira Sombria",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "Entre maldições de Sunna e batedores romanos, a fronteira de Delfos pega fogo!"
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "ev_gre_sol_enfraquecendo",
+      "category": "regional",
+      "title": "☀️ [Athenas] O Sol de Apolo Está Oscilando",
+      "npcName": "Sacerdote de Athenas",
+      "weight": 17,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Os astrônomos de Athenas sussurram em pânico: o sol artificial criado por Apolo para iluminar a Dimensão X parou de gerar energia infinita desde a Grande Ascensão — e o Olimpo tenta abafar o sumiço do deus.",
+      "choices": [
+        {
+          "label": "👁️ Investigar os registros ocultos dos Mensageiros sobre Apolo (+8 Exp • +5 Arc • +15 Votos)",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 5
+          },
+          "greMod": {
+            "votes": 15,
+            "routeFlag": "gre_pista_morte_apolo"
+          },
+          "log": "Você encontrou provas de que Apolo nunca voltou da Ascensão!"
+        },
+        {
+          "label": "⚖️ Exigir transparência no Conselho Grego sob a Lei dos Votos (+7 Ami • +20 Votos)",
+          "effects": {
+            "amizade": 7,
+            "vontade": 5
+          },
+          "greMod": {
+            "votes": 20
+          },
+          "log": "Os representantes das Cidades-Estado começaram a apoiar sua voz no Conselho."
+        }
+      ]
+    },
+    {
+      "id": "ev_gre_greconianos_athenas",
+      "category": "regional",
+      "title": "🏛️ [Athenas] O Cotidiano dos Greconianos & Raízes de Kurushimu",
+      "npcName": "Mestre Arcano de Athenas",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Entre templos de mármore branco e shoppings movidos inteiramente a magia, servos Greconianos reconstroem uma praça em segundos enquanto sábios estudam a linhagem mística que um dia originaria Kurushimu.",
+      "choices": [
+        {
+          "label": "✨ Absorver fundamentos da magia clássica grega (+8 Arc • +5 Exp)",
+          "effects": {
+            "arcanismo": 8,
+            "experiencia": 5
+          },
+          "greMod": {
+            "votes": 12
+          },
+          "log": "A pureza arcana de Athenas elevou seu controle mágico."
+        },
+        {
+          "label": "💼 Negociar construtos Greconianos com mercadores (+42 Uni)",
+          "effects": {
+            "unidades": 42,
+            "amizade": 4
+          },
+          "greMod": {
+            "votes": 8
+          },
+          "log": "A economia mágica de Athenas paga muito bem."
+        }
+      ]
+    },
+    {
+      "id": "ev_gre_tebas_frota",
+      "category": "regional",
+      "title": "⛵ [Tebas] Patrulha Aérea contra Roma",
+      "npcName": "Capitão Primevense",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 11,
+        "cycleMax": 24
+      },
+      "text": "Nos estaleiros celestes de Tebas, os Primevenses levantam navios voadores mágicos para interceptar comboios imperiais de Roma perto da fronteira.",
+      "choices": [
+        {
+          "label": "⛵ Embarcar na frota voadora e repelir os Sentinelas romanos (+7 Atl • +36 Uni • +15 Votos)",
+          "effects": {
+            "atletismo": 7,
+            "unidades": 36
+          },
+          "greMod": {
+            "votes": 15,
+            "shadowControl": 12
+          },
+          "log": "Os navios voadores de Tebas dominaram os céus sobre a fronteira!"
+        },
+        {
+          "label": "🔮 Estudar o feitiço de levitação dos Primevenses (+7 Arc • +6 Exp)",
+          "effects": {
+            "arcanismo": 7,
+            "experiencia": 6
+          },
+          "greMod": {
+            "votes": 12
+          },
+          "log": "Você dominou princípios de magia aérea raros na Dimensão X."
+        }
+      ]
+    },
+    {
+      "id": "ev_gre_delfos_sombras",
+      "category": "regional",
+      "title": "🐺 [Delfos] Fronteira das Terras Primordiais",
+      "npcName": "Comandante de Delfos",
+      "weight": 16,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Ao norte de Delfos, o uivo da Tribo Fenrir e o bater de asas do Dragão Verdadeiro ecoam na borda das Terras das Sombras enquanto patrulhas romanas tentam avançar.",
+      "choices": [
+        {
+          "label": "🌑 Liderar incursão para expandir o controle grego nas Terras das Sombras (+15% Domínio • +6 Atl)",
+          "effects": {
+            "atletismo": 6,
+            "vontade": 6,
+            "saude": -6
+          },
+          "greMod": {
+            "shadowControl": 15,
+            "votes": 16
+          },
+          "log": "Delfos firmou um novo bastião avançado na fronteira sombria!"
+        },
+        {
+          "label": "🤝 Negociar passagem limpa com os caçadores de Delfos (+34 Uni • +6 Exp)",
+          "effects": {
+            "unidades": 34,
+            "experiencia": 6
+          },
+          "greMod": {
+            "votes": 10
+          },
+          "log": "As guildas de Delfos abriram rotas seguras para você."
+        }
+      ]
+    },
+    {
+      "id": "ev_gre_argos_maldicoes",
+      "category": "regional",
+      "title": "🏜️ [Argos] Peregrinação no Deserto das Maldições",
+      "npcName": "Ancião Arkire",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "No deserto de Argos, maldições invisíveis julgam quem tem magia suficiente para caminhar sob o olhar do Olimpo.",
+      "choices": [
+        {
+          "label": "✨ Enfrentar a provação das dunas e despertar seu fluxo interior (+9 Arc • +6 Von • -7 Saúde)",
+          "effects": {
+            "arcanismo": 9,
+            "vontade": 6,
+            "saude": -7
+          },
+          "greMod": {
+            "votes": 18
+          },
+          "log": "Os Arkires saudaram sua resistência nas areias sagradas de Argos!"
+        },
+        {
+          "label": "🛡️ Escoltar peregrinos sob a disciplina de Sparta (+6 Atl • +7 Ami)",
+          "effects": {
+            "atletismo": 6,
+            "amizade": 7
+          },
+          "greMod": {
+            "votes": 14
+          },
+          "log": "Sua escolta salvou dezenas de jovens feiticeiros."
+        }
+      ]
+    },
+    {
+      "id": "ev_gre_mensageiros_mandamento",
+      "category": "regional",
+      "title": "📜 [Athenas] O Mandamento dos Mensageiros",
+      "npcName": "Mensageiro do Olimpo",
+      "weight": 15,
+      "oncePerRun": true,
+      "when": {
+        "phase": "life",
+        "locationId": "grecia",
+        "cycleMin": 12,
+        "cycleMax": 24
+      },
+      "text": "Um Mensageiro encapuzado desce do Olimpo entregando um Mandamento selado por Ares — na Grécia, questionar um Mandamento divino é crime capital.",
+      "choices": [
+        {
+          "label": "🔥 Cumprir o Mandamento sem hesitar (+42 Uni • +18 Votos • ganha atenção do Olimpo)",
+          "effects": {
+            "unidades": 42,
+            "vontade": 5
+          },
+          "greMod": {
+            "votes": 18
+          },
+          "log": "O Mensageiro anotou sua obediência para o Torneio do Olimpo."
+        },
+        {
+          "label": "🕵️ Copiar o selo de Ares antes de entregar (+8 Exp • pista sobre o sequestro do Realitas!)",
+          "effects": {
+            "experiencia": 8,
+            "arcanismo": 4
+          },
+          "greMod": {
+            "votes": 10,
+            "routeFlag": "gre_pista_ares_treze"
+          },
+          "log": "A assinatura oculta no Mandamento menciona um Realitas jovem sequestrado por Ares!"
+        }
+      ]
+    }
+  ],
+  "epilogueEvents": [
+    {
+      "id": "ep_gre_12_olimpiano_revelacao",
+      "focus": "fenda",
+      "priority": 97,
+      "title": "⚡ Trono do Grande Olimpo: O Sol Apagado & O 12º Deus",
+      "when": {
+        "hasAnyFlag": [
+          "gre_12_olimpiano",
+          "gre_derrotou_ares",
+          "gre_revelou_conselho"
+        ]
+      },
+      "text": "Após o Lobby, a verdade revelada no Grande Olimpo ecoa por toda a Dimensão X: Apolo caiu na Ascensão, seu Sol perdeu a energia infinita e Ares foi exposto pelo sequestro do Realitas Treze. O destino da Grécia — e da semente mágica de Kurushimu — repousa em suas mãos.",
+      "choices": [
+        {
+          "label": "⚡ Consolidar a Nova Era do Olimpo como o 12º Deus (ou Libertador dos Votos)",
+          "scoreDelta": {
+            "fenda": 4,
+            "legado": 5
+          },
+          "specialEnding": {
+            "id": "ep_grecia_novo_olimpo",
+            "title": "O 12º Deus do Grande Olimpo",
+            "desc": "Diante do enfraquecimento do Sol de Apolo e das intrigas de Ares, você redefiniu o Panteão Olímpico, estabilizou a magia de Athenas e manteve a Grécia livre do avanço imperial de Roma."
+          },
+          "log": "O Grande Olimpo dobrou-se diante da nova era que você inaugurou!"
+        }
+      ]
+    }
+  ]
+}
