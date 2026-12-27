@@ -122,6 +122,104 @@
     });
   }
 
+
+  const RARITY_BY_RANK = {
+    C:  ["C", "B"],
+    B:  ["B", "A", "C"],
+    A:  ["A", "S", "B"],
+    S:  ["S", "SS", "A"],
+    SS: ["SS", "S", "MV", "A"]
+  };
+
+  function pickByRank(pool, rank, count, usedIds) {
+    if (!Array.isArray(pool) || !pool.length || count <= 0) return [];
+    const prefs = RARITY_BY_RANK[String(rank || "B").toUpperCase()] || ["B", "A"];
+    const preferred = pool.filter((x) => x && !usedIds.has(x.id) && prefs.includes(String(x.rarity || x.rank || "B").toUpperCase()));
+    const fallback = pool.filter((x) => x && !usedIds.has(x.id));
+    const src = preferred.length >= count ? preferred : fallback;
+    const out = [];
+    for (let i = 0; i < count && src.length; i++) {
+      const pick = src[Math.floor(Math.random() * src.length)];
+      if (pick && !usedIds.has(pick.id)) {
+        usedIds.add(pick.id);
+        out.push(JSON.parse(JSON.stringify(pick)));
+      }
+    }
+    return out;
+  }
+
+  function buildHolderSheet(holder, state) {
+    const pools = window.MVLife?.ArsenalGachaPity?.getUnifiedPools?.() || { items: [], actives: [], passives: [] };
+    const itemCount = Math.max(1, Math.min(6, (state?.acquiredItems || []).length || 1));
+    const actCount  = Math.max(1, Math.min(4, (state?.acquiredActives || []).length || 1));
+    const pasCount  = Math.max(1, Math.min(4, (state?.acquiredPassives || []).length || 1));
+
+    const used = new Set();
+    const items = pickByRank(pools.items, holder.rank, itemCount, used);
+    const actives = pickByRank(pools.actives, holder.rank, actCount, used);
+    const passives = pickByRank(pools.passives, holder.rank, pasCount, used);
+
+    let bonusPg = 0, bonusHp = 0, bonusDef = 0;
+    items.forEach((it) => { bonusPg += Number(it.pg || 3); bonusHp += Number(it.hp || 8); bonusDef += Number(it.def || 1); });
+    passives.forEach((p) => { bonusPg += Number(p.pg || 4); bonusHp += Number(p.hp || 10); });
+
+    const skills = actives.slice(0, 2).map((a) => ({
+      name: a.name || "Técnica do Portador",
+      mult: 1.32 + (String(a.rank || a.rarity) === "SS" ? 0.2 : String(a.rank || a.rarity) === "S" ? 0.14 : 0.08),
+      aoe: false,
+      log: `${holder.holderName} ativa ${a.name} (${a.rank || a.rarity || holder.rank})!`
+    }));
+    skills.push({
+      name: `Arcano: ${holder.arcName}`,
+      mult: holder.rank === "SS" ? 1.54 : holder.rank === "S" ? 1.46 : 1.4,
+      aoe: false,
+      log: `${holder.holderName} canaliza o poder de ${holder.arcIcon} ${holder.arcName}!`
+    });
+
+    const sheet = {
+      potential: holder.rank,
+      items,
+      actives,
+      passives,
+      pg: Math.round(Number(holder.pg || 60) + bonusPg * 0.45),
+      hp: Math.round(Number(holder.hp || 190) + bonusHp * 0.6),
+      def: Math.round((holder.rank === "SS" ? 17 : holder.rank === "S" ? 14 : holder.rank === "A" ? 12 : 9) + bonusDef * 0.4),
+      skills
+    };
+    holder.sheet = sheet;
+    return sheet;
+  }
+
+  function syncHolderWorldBond(state, holder, mode = "amigo") {
+    if (!state || !holder) return;
+    state.worldBonds = Array.isArray(state.worldBonds) ? state.worldBonds : [];
+    let bond = state.worldBonds.find((b) => b && b.name === holder.holderName);
+    if (!bond) {
+      bond = {
+        id: `bond_asc_${holder.arcId}`,
+        name: holder.holderName,
+        icon: holder.holderIcon || holder.arcIcon || "🃏",
+        role: `Portador de ${holder.arcName} (Ascensão)`,
+        affinity: 20,
+        relation: "amigo",
+        origin: "ascensao"
+      };
+      state.worldBonds.push(bond);
+    }
+    if (mode === "romance") {
+      bond.affinity = Math.min(100, Math.max(72, Number(bond.affinity || 0) + 30));
+      bond.relation = "romance";
+      bond.isRomance = true;
+      holder.relation = Math.min(100, Number(holder.relation || 0) + 35);
+      applyFlags(state, [`asc_romance_${holder.arcId}`, "asc_tem_romance"]);
+    } else {
+      bond.affinity = Math.min(100, Number(bond.affinity || 0) + 22);
+      if (bond.relation !== "romance") bond.relation = "amigo";
+      holder.relation = Math.min(100, Number(holder.relation || 0) + 25);
+      applyFlags(state, ["asc_tem_aliado"]);
+    }
+  }
+
   function ensureAscState(state) {
     if (!state) return null;
     if (!state.ascState) {
@@ -159,6 +257,7 @@
     }
     if (!state.ascState.holders.length || (DATA?.arcanaDefs?.length === 22 && state.ascState.holders.length < 22)) {
       state.ascState.holders = draft22Holders(state);
+      state.ascState.holders.forEach((h) => buildHolderSheet(h, state));
     }
     return state.ascState;
   }
@@ -199,24 +298,37 @@
     };
   }
 
-  function buildHolderCombat(holder, stealCard) {
+  function buildHolderCombat(holder, stealCard, state = null) {
+    const sh = buildHolderSheet(holder, state || getActiveRun());
+    const lootItem = sh.items?.[0] || null;
+    const gearSummary = `${sh.items.length} item(ns), ${sh.actives.length} ativa(s), ${sh.passives.length} passiva(s)`;
     return {
       enemy: {
-        name: `${holder.holderName} (${holder.arcName} • Rank ${holder.rank})`,
+        name: `${holder.holderName} (${holder.arcName} • Pot. ${holder.rank})`,
         icon: holder.holderIcon || "🃏",
-        hp: holder.hp,
-        pg: holder.pg,
-        def: holder.rank === "SS" ? 17 : holder.rank === "S" ? 14 : holder.rank === "A" ? 12 : 9,
-        xp: holder.rank === "SS" ? 300 : holder.rank === "S" ? 220 : 160,
-        uni: holder.rank === "SS" ? 120 : 75,
-        skills: [{ name: `Poder do Arcano: ${holder.arcName}`, mult: 1.42, aoe: false, log: `${holder.holderName} invoca o peso de ${holder.arcName}!` }]
+        hp: sh.hp,
+        pg: sh.pg,
+        def: sh.def,
+        xp: holder.rank === "SS" ? 320 : holder.rank === "S" ? 235 : 170,
+        uni: holder.rank === "SS" ? 125 : 80,
+        skills: sh.skills
       },
+      customTitle: `🃏 DUELO DE ARCANO • ${holder.holderName} (${gearSummary})`,
       onWin: {
         effects: { vontade: 6, experiencia: 6 },
-        ascMod: { rep: 18, xpBonus: 120, uniBonus: 55, defeatedHolderId: holder.arcId, grantCardId: stealCard ? holder.arcId : null, relTarget: holder.holderName, relDelta: -25 },
+        ascMod: {
+          rep: 20,
+          xpBonus: 130,
+          uniBonus: 60,
+          defeatedHolderId: holder.arcId,
+          grantCardId: stealCard ? holder.arcId : null,
+          lootRawItem: lootItem,
+          relTarget: holder.holderName,
+          relDelta: -25
+        },
         log: stealCard
-          ? `🏆 Você derrotou ${holder.holderName} e tomou ${holder.arcIcon} ${holder.arcName} para si!`
-          : `🏆 Você derrotou ${holder.holderName} e protegeu seu Arcano!`
+          ? `🏆 Você derrotou ${holder.holderName} (${gearSummary}) e tomou ${holder.arcIcon} ${holder.arcName}${lootItem ? " + " + lootItem.name : ""}!`
+          : `🏆 Você derrotou ${holder.holderName} (${gearSummary}) e protegeu seu Arcano!`
       }
     };
   }
@@ -226,27 +338,35 @@
     const asc = ensureAscState(state);
     const freePool = asc.holders.filter((h) => !h.fixed && h.arcId !== "arc_louco");
     const starter = freePool[Math.floor(Math.random() * freePool.length)] || asc.holders[0] || { arcId: "arc_sacerdotisa", arcName: "A Sacerdotisa", arcIcon: "🌙" };
+    // RARO: apenas 14% de chance de surgir uma carta solta no início!
+    const luckyStartCard = Math.random() < 0.14;
+    asc.luckyStartRolled = luckyStartCard;
+
+    const choices = [];
+    if (luckyStartCard) {
+      choices.push({
+        label: `✨ [RARO!] Segurar ${starter.arcIcon} ${starter.arcName} agora (Começa COM CARTA — Poder alto, mas será caçado!)`,
+        effects: { vontade: 6, arcanismo: 5 },
+        ascMod: { startActive: true, grantCardId: starter.arcId, rep: 14, xpBonus: 90 },
+        log: `✨ SORTE RARA! Você agarrou ${starter.arcIcon} ${starter.arcName} na abertura da Ascensão!`
+      });
+    }
+    choices.push({
+      label: luckyStartCard
+        ? "🕶️ Deixar a carta escapar e começar SEM CARTA (Fora do radar — caça e escolhe seu alvo)"
+        : "🕶️ Iniciar A Grande Ascensão SEM CARTA (Caçar portadores, fazer alianças/romances e buscar um Arcano)",
+      effects: { experiencia: 6, vontade: 4 },
+      ascMod: { startActive: true, rep: 6, xpBonus: 80 },
+      log: "Você iniciou a Grande Ascensão sem carta — os 22 portadores já circulam pela Fissura Principal com suas fichas completas!"
+    });
 
     return {
       id: "ev_asc_inicio_7ciclos",
       category: "arc",
       _isAscStart: true,
       npcName: "🃏 A GRANDE ASCENSÃO • 22 ARCANOS (7 CICLOS)",
-      renderedText: `O tempo na Fissura Principal congela sob 22 colunas de luz! A D.R.A.G.O.N. ainda não existe nesta era e a CPJAUR não emite cartazes — apenas Base Delta 100, Esquadrão D4 e MidNight operam na região. Patonildo Original porta O Mago na Torre de Merlin, Elena esconde A Estrela em Mt. Holly e Apolo brilha como O Sol.\n\nO tempo automático foi pausado: use o botão 🧭 Explorar ou as expedições da HUD para viver os 7 ciclos! Uma carta solta (${starter.arcIcon} ${starter.arcName}) flutua diante de você:`,
-      choices: [
-        {
-          label: `🃏 Segurar ${starter.arcIcon} ${starter.arcName} (Começa COM CARTA — Poder alto, mas será caçado!)`,
-          effects: { vontade: 6, arcanismo: 5 },
-          ascMod: { startActive: true, grantCardId: starter.arcId, rep: 12, xpBonus: 80 },
-          log: `Você agarrou ${starter.arcIcon} ${starter.arcName}! A Ascensão começou!`
-        },
-        {
-          label: "🕶️ Começar SEM CARTA (Fora do radar — caça, investiga os 6 Canvas e escolhe seu lado na guerra)",
-          effects: { experiencia: 6, vontade: 4 },
-          ascMod: { startActive: true, rep: 6, xpBonus: 80 },
-          log: "Você começou a Ascensão sem carta — livre para investigar e farmar poder."
-        }
-      ]
+      renderedText: `O tempo na Fissura Principal distorce sob 22 colunas de luz! A D.R.A.G.O.N. ainda não existe nesta era e a CPJAUR não emite cartazes. Patonildo Original porta O Mago na Torre de Merlin, Elena esconde A Estrela em Mt. Holly e Apolo brilha como O Sol; os outros 19 portadores foram sorteados com fichas completas.\n\nDurante 7 ciclos você viverá cada ciclo normal (ganhando buffs e eventos) + 1 turno especial da Ascensão.${luckyStartCard ? `\n\n✨ RARIDADE: Uma carta solta (${starter.arcIcon} ${starter.arcName}) caiu diante de você!` : "\n\nNenhuma carta caiu perto de você — será preciso investigar, formar laços ou duelar contra um dos 22 portadores para conquistar seu Arcano!"}`,
+      choices
     };
   }
 
@@ -285,7 +405,7 @@
         npcName: `⚠️ ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • CAÇADO POR ${target.holderName.toUpperCase()}`,
         renderedText: `Portar ${asc.playerArcana.arcIcon} ${asc.playerArcana.arcName} atraiu um caçador! ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) cercou você exigindo sua carta.`,
         choices: [
-          { label: `⚔️ Defender sua carta contra ${target.holderName} (PvE • +XP e +Uni!)`, questCombat: buildHolderCombat(target, false), log: `Duelo iniciado contra ${target.holderName}!` },
+          { label: `⚔️ Defender sua carta contra ${target.holderName} (PvE • +XP e +Uni!)`, questCombat: buildHolderCombat(target, false, state), log: `Duelo iniciado contra ${target.holderName}!` },
           { label: `🤝 Propor pacto de não-agressão (+Vínculo • +Amizade • +70 XP)`, effects: { amizade: 6, experiencia: 4 }, ascMod: { rep: 10, xpBonus: 70, relTarget: target.holderName, relDelta: 20 }, log: `${target.holderName} aceitou trégua.` },
           { label: "🏃 Escapar pelas fendas de New Tokyo (-8 Saúde • mantém carta)", effects: { saude: -8, experiencia: 4 }, ascMod: { xpBonus: 50 }, log: "Você escapou mantendo seu Arcano." }
         ]
@@ -297,10 +417,11 @@
       category: "arc",
       _isAscReactive: true,
       npcName: `🔍 ASCENSÃO (${asc.cycleCount}/${asc.maxCycles}) • PISTA DE ARCANO`,
-      renderedText: `Você rastreou ${target.holderName} (${target.arcIcon} ${target.arcName} • Rank ${target.rank}) em ${target.loc}.`,
+      renderedText: `Você encontrou ${target.holderName} (${target.arcIcon} ${target.arcName} • Potencial ${target.rank} • Ficha: ${(target.sheet?.items?.length || 1)} item(ns), ${(target.sheet?.actives?.length || 1)} ativa(s), ${(target.sheet?.passives?.length || 1)} passiva(s)) em ${target.loc}. Você pode desafiar pela carta ou construir vínculo real para levar após a Ascensão!`,
       choices: [
-        { label: `⚔️ Desafiar ${target.holderName} para tomar ${target.arcIcon} ${target.arcName} (PvE!)`, questCombat: buildHolderCombat(target, true), log: `Você desafiou ${target.holderName}!` },
-        { label: `🤝 Firmar aliança e trocar informações (+Vínculo • +55 Uni • +90 XP)`, effects: { amizade: 5, unidades: 55 }, ascMod: { rep: 12, xpBonus: 90, relTarget: target.holderName, relDelta: 22 }, log: `Você consolidou aliança com ${target.holderName}.` }
+        { label: `⚔️ Desafiar ${target.holderName} para tomar ${target.arcIcon} ${target.arcName} (PvE!)`, questCombat: buildHolderCombat(target, true, state), log: `Você desafiou ${target.holderName}!` },
+        { label: `🤝 Fazer Amizade com ${target.holderName} (+Vínculo permanente p/ Lobby • +55 Uni • +90 XP)`, effects: { amizade: 6, unidades: 55 }, ascMod: { rep: 12, xpBonus: 90, bondHolderId: target.arcId, bondMode: "amigo" }, log: `🤝 Você e ${target.holderName} tornaram-se aliados reais na Fissura Principal!` },
+        { label: `💞 Aproximação Romântica com ${target.holderName} (Vínculo de Romance p/ Lobby & Epílogo • +80 XP)`, effects: { amizade: 8, vontade: 4 }, ascMod: { rep: 14, xpBonus: 80, bondHolderId: target.arcId, bondMode: "romance" }, log: `💞 Em meio ao caos da Ascensão, nasceu um romance real entre você e ${target.holderName}!` }
       ]
     };
   }
@@ -732,6 +853,16 @@
     if (typeof mod.inSafeCanvas === "boolean") asc.inSafeCanvas = mod.inSafeCanvas;
     if (mod.routeFlag) applyFlags(state, [mod.routeFlag]);
     if (mod.grantItemKey) grantAscItem(state, mod.grantItemKey);
+    if (mod.lootRawItem) {
+      state.acquiredItems = state.acquiredItems || [];
+      if (!state.acquiredItems.some((x) => x && x.id === mod.lootRawItem.id)) {
+        state.acquiredItems.push(JSON.parse(JSON.stringify(mod.lootRawItem)));
+      }
+    }
+    if (mod.bondHolderId) {
+      const h = asc.holders.find((x) => x.arcId === mod.bondHolderId);
+      if (h) syncHolderWorldBond(state, h, mod.bondMode || "amigo");
+    }
 
     if (state.fighter) {
       if (mod.pgBonus) state.fighter.pg = Number(state.fighter.pg || 55) + Number(mod.pgBonus);
@@ -774,6 +905,20 @@
         text: `🏆 [FINAL DE ARCANO • HELLANIA] ${asc.ascendedEnding}! O Louco levou sua última mensagem.`,
         chips: ["Grande Ascensão", "Final de Arcano"]
       });
+      // Abre o Epílogo Oficial (engine/epilogue.js exige day>=1 + phase="epilogue")
+      registerEpilogues();
+      state.day = Math.max(1, Number(state.day || 0));
+      state.warOutcome = "ascended_arcana";
+      state.endingType = "ascended_arcana";
+      state.phase = "epilogue";
+      state.pendingEvent = null;
+      try { window.MVLife?.UI?.stopTimeline?.(); } catch (_) {}
+      try {
+        if (typeof window.MVLife?.Epilogue?.startEpilogue === "function") {
+          window.MVLife.Epilogue.startEpilogue(state);
+        }
+      } catch (_) {}
+      try { window.MVLife?.UI?.renderRunStage?.(); } catch (_) {}
     }
 
     if (mod.continueToLobby) {
@@ -828,13 +973,31 @@
                 return state;
               }
 
-              // Avança o ciclo usando a POOL EXCLUSIVA DA ASCENSÃO (nunca puxa D.R.A.G.O.N.!)
+              // 1) Roda o ciclo NORMAL primeiro para aplicar TODOS os buffs de foco, passivas, WorldPulse e evento normal!
+              const prevCycle = Number(state.cycle || 11);
+              const normalRes = origStep.apply(this, arguments);
+              const target = (normalRes && typeof normalRes === "object") ? normalRes : state;
+              if (target.endgame) target.endgame.bounty = asc.savedBounty || 0;
               asc.cycleCount += 1;
-              state.cycle = Number(state.cycle || 11) + 1;
-              awardAscXp(state, 45, "Ciclo da Ascensão");
-              state.pendingEvent = buildExploreAscensionEvent(state);
-              if (typeof Run.saveRun === "function") Run.saveRun(state);
-              return state;
+              target.cycle = Math.min(18, Math.max(prevCycle + 1, 11 + asc.cycleCount));
+              awardAscXp(target, 45, "Ciclo da Ascensão");
+
+              // Bloqueia vazamento de evento D.R.A.G.O.N. durante a Ascensão
+              if (target.pendingEvent) {
+                const txt = String(target.pendingEvent.title || "") + " " + String(target.pendingEvent.renderedText || "");
+                if (/D\.R\.A\.G\.O\.N\.|\bdragon\b/i.test(txt)) {
+                  target.pendingEvent = null;
+                }
+              }
+
+              // 2) Se veio um evento normal de ciclo, deixa o jogador resolver e encadeia o turno da Ascensão logo depois!
+              if (target.pendingEvent) {
+                asc.pendingReactiveAfterNormal = true;
+              } else {
+                target.pendingEvent = buildExploreAscensionEvent(target);
+              }
+              if (typeof Run.saveRun === "function") Run.saveRun(target);
+              return target;
             }
           }
 
@@ -858,6 +1021,12 @@
           const picked = state?.pendingEvent?.choices?.[choiceIdx];
           const res = origResolve.apply(this, arguments);
           const target = (res && typeof res === "object") ? res : state;
+          // Se acabou de resolver o evento normal de ciclo e tem turno da Ascensão na fila, abre imediatamente (sem gastar ciclo)!
+          if (target && target.ascState?.active && target.ascState.pendingReactiveAfterNormal && !target.pendingEvent && !target.dead) {
+            target.ascState.pendingReactiveAfterNormal = false;
+            target.pendingEvent = buildExploreAscensionEvent(target);
+            if (typeof Run.saveRun === "function") Run.saveRun(target);
+          }
           if (target && picked?.ascMod) {
             applyAscMod(target, picked.ascMod);
             // Ao iniciar a Ascensão, pausa o timeline imediatamente
@@ -913,7 +1082,6 @@
   // ==================== 7) TRAVA DO PLAY AUTOMÁTICO + HUD COM BOTÃO EXPLORAR ====================
   let ACTIVE_ASC_TAB = "main"; // "main" | "places" | "guide"
 
-  let ACTIVE_ASC_TAB = "main"; // "main" | "places" | "guide"
 
   function syncAutoTimeLock(run) {
     if (typeof document === "undefined") return;

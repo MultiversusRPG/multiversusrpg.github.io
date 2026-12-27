@@ -1,7 +1,18 @@
 {
-  "version": "v3.15.1 — UX & Pausa Real da Grande Ascensão",
+  "version": "v3.15.2 — Ascensão v2.2 (Carta Rara, Epílogo Real & Fichas dos 22 Portadores)",
   "updatedAt": "2026-12-18",
   "patches": [
+    {
+      "id": "v3.15.2",
+      "date": "18/12/2026",
+      "title": "Ascensão v2.2 — Carta Inicial Rara, Epílogo Oficial de Arcano, 7+7 Eventos com Buffs & Fichas dos 22 Portadores",
+      "changes": [
+        "[Carta Inicial Rara] Reduzida a aparição de carta solta no Ciclo 11 para 14% de chance (nos outros 86%, o jogador começa Sem Carta e precisa caçar/negociar).",
+        "[Epílogo Oficial de Arcano] Zerar os 7 ciclos escolhendo ascender com O Louco agora aciona Epilogue.startEpilogue(state) corretamente e abre o capítulo oficial da Torre de Hellania.",
+        "[7 Ciclos Normais + 7 Turnos da Ascensão] Explorar agora executa o ciclo normal (aplicando todos os buffs de foco e disparando evento normal) e encadeia o turno da Ascensão logo em seguida.",
+        "[Fichas Estilo Lobby & Vínculos] Todos os 22 portadores nascem com ficha completa (itens, ativas e passivas pareados em quantidade com o jogador e qualidade pelo potencial) + opções de Amizade e Romance gravadas em worldBonds."
+      ]
+    },
     {
       "id": "v3.15.1",
       "date": "18/12/2026",

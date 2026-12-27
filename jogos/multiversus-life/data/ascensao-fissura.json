@@ -778,6 +778,52 @@
   ],
   "epilogueEvents": [
     {
+      "id": "ep_asc_hellania_torre",
+      "focus": "fenda",
+      "priority": 102,
+      "title": "🃏 Torre de Hellania: O Despertar de um Novo Arcano",
+      "when": {
+        "hasFlags": [
+          "asc_final_arcano"
+        ]
+      },
+      "text": "As nuvens da Dimensão X ficam muito abaixo dos seus pés. Dentro da Torre de Hellania, O Louco confirma que sua última mensagem foi entregue a quem ficou para trás — agora, como um verdadeiro Arcano da 3ª Era, você escolhe como sua existência vai ecoar além do Véu.",
+      "choices": [
+        {
+          "label": "🃏 Assumir seu assento entre os Arcanos de Hellania e vigiar a Dimensão X do alto",
+          "scoreDelta": {
+            "fenda": 5,
+            "legado": 4
+          },
+          "setFlags": [
+            "ep_arcano_trono_hellania"
+          ],
+          "specialEnding": {
+            "id": "asc_ep_arcano_hellania_oficial",
+            "title": "Arcano da 3ª Era (Torre de Hellania)",
+            "desc": "Você sobreviveu aos 7 ciclos da Grande Ascensão segurando sua carta do Tarô, deixou sua última mensagem com O Louco e ascendeu à Torre de Hellania — tornando-se uma presença eterna acima do Lobby e das guerras mortais."
+          },
+          "log": "Sua carta brilhou no topo da Torre de Hellania — um novo Arcano entrou para a história!"
+        },
+        {
+          "label": "🌌 Retornar como lenda silenciosa para cumprir a promessa feita na última mensagem",
+          "scoreDelta": {
+            "legado": 5,
+            "fenda": 3
+          },
+          "setFlags": [
+            "ep_arcano_retorno_promessa"
+          ],
+          "specialEnding": {
+            "id": "asc_ep_arcano_promessa",
+            "title": "O Arcano que Voltou pela Promessa",
+            "desc": "Mesmo alcançando o topo de Hellania, você não abandonou os laços forjados durante os 7 ciclos na Fissura Principal — retornando sob forma de lenda para proteger quem ficou."
+          },
+          "log": "O Louco sorriu ao vê-lo cruzar a porta de volta para cumprir sua promessa."
+        }
+      ]
+    },
+    {
       "id": "ep_asc_legado_estrela",
       "focus": "fenda",
       "priority": 96,
