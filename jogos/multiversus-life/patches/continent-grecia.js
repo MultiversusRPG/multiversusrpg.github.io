@@ -310,7 +310,7 @@
       PvE._greWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.greMod && !cb._greWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.greMod && !cb._greWinApplied) {
           cb._greWinApplied = true;
           applyGreMod(state, cb.questOnWin.greMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

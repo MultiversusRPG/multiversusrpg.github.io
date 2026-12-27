@@ -495,7 +495,7 @@
       PvE._imWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.imMod && !cb._imOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.imMod && !cb._imOnWinApplied) {
           cb._imOnWinApplied = true;
           applyImMod(state, cb.questOnWin.imMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

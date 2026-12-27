@@ -579,7 +579,7 @@ window.MVLife.PvE = (() => {
         });
         if (act.nxRefund) f.nexus = Math.min(f.nexusMax, f.nexus + act.nxRefund);
         const avgDmg = Math.round(totalDealt / Math.max(1, targets.length));
-        logs.push(`⚡ ${act.name} ${targets.length > 1 ? `(ATAQUE EM ÁREA em ${targets.length} alvos!)` : `em ${chosenTarget.name}`} causou ~${avgDmg} de dano/alvo (Total: ${totalDealt})!`);
+        logs.push(`⚡ ${act.name} ${targets.length > 1 ? `(ATAQUE EM ÁREA em ${targets.length} alvos!)` : `em ${(chosenTarget?.name || targets[0]?.name || "alvo")}`} causou ~${avgDmg} de dano/alvo (Total: ${totalDealt})!`);
       }
     }
 
@@ -587,13 +587,13 @@ window.MVLife.PvE = (() => {
       const CC = window.MVLife?.CombatCore;
       if (CC?.resolveUnifiedStrike) {
         const strike = CC.resolveUnifiedStrike({ attacker: f, defender: chosenTarget, action: "ataque", attackMode: "fisico", scenario: state.currentZone || "aberto", logs });
-        logs.push(`⚔️ Ataque unificado em ${chosenTarget.name} causou ${strike.dmgReal} de dano (PG ${strike.pg})${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
+        logs.push(`⚔️ Ataque unificado em ${(chosenTarget?.name || targets[0]?.name || "alvo")} causou ${strike.dmgReal} de dano (PG ${strike.pg})${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
       } else {
         f.nexus = Math.max(0, (f.nexus || 0) - 3);
         const dmg = Math.max(8, Math.round((f.pg || 45) * 0.52 + rnd(2, 10)) - (chosenTarget.def || 0));
         chosenTarget.hp = Math.max(0, chosenTarget.hp - dmg);
         if (chosenTarget.hp <= 0) chosenTarget.alive = false;
-        logs.push(`⚔️ Ataque em ${chosenTarget.name} causou ${dmg} de dano${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
+        logs.push(`⚔️ Ataque em ${(chosenTarget?.name || targets[0]?.name || "alvo")} causou ${dmg} de dano${chosenTarget.hp <= 0 ? " (ABATIDO!)" : ""}!`);
       }
     }
 
@@ -790,6 +790,14 @@ window.MVLife.PvE = (() => {
     if (f.hp <= 0) {
       cb.finished = true;
       cb.outcome = "loss";
+      if (!cb._lossLearningXp) {
+        cb._lossLearningXp = true;
+        const baseXp = (cb.enemies || []).reduce((acc, e) => acc + Number(e?.xp || 60), 0);
+        const learnXp = Math.max(20, Math.round(baseXp * 0.25));
+        grantXp(state, learnXp, "Lição de Combate");
+        cb.logs = cb.logs || [];
+        cb.logs.unshift(`📘 [Lição da Derrota] Apesar da queda, a experiência em batalha rendeu +${learnXp} XP!`);
+      }
       state.chronicle.unshift({
         meta: state.phase === "cycles" ? `Ano ${state.cycle || 1}` : `Dia ${state.day || 1}`,
         text: `💀 [Derrota em ${cb.title}] Você tombou diante das ameaças da arena...`,

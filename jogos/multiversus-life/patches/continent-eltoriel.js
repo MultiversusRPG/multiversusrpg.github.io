@@ -436,7 +436,7 @@
       PvE._eltFortWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.eltMod && !cb._eltOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.eltMod && !cb._eltOnWinApplied) {
           cb._eltOnWinApplied = true;
           applyEltMod(state, cb.questOnWin.eltMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

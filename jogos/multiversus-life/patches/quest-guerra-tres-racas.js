@@ -636,7 +636,7 @@
       const handleOutcome = (state) => {
         const cb = state?.activePve;
         if (!cb || !cb.finished) return;
-        if (cb.outcome === "victory" && cb.questOnWin?.g3rMod && !cb._g3rOnWinApplied) {
+        if ((cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.g3rMod && !cb._g3rOnWinApplied) {
           cb._g3rOnWinApplied = true;
           applyG3rMod(state, cb.questOnWin.g3rMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

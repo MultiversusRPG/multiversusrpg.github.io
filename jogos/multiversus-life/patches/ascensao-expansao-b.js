@@ -531,7 +531,7 @@
             }
           }
 
-          if (cb.finished && cb.outcome === "victory" && cb.questOnWin?.extBMod && !cb._extBApplied) {
+          if (cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.extBMod && !cb._extBApplied) {
             cb._extBApplied = true;
             applyExtBMod(state, cb.questOnWin.extBMod);
             try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

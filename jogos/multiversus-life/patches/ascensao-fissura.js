@@ -1056,7 +1056,7 @@
       PvE._ascWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.ascMod && !cb._ascOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.ascMod && !cb._ascOnWinApplied) {
           cb._ascOnWinApplied = true;
           applyAscMod(state, cb.questOnWin.ascMod);
           if (state.ascState?.active) {

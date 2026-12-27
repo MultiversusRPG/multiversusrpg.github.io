@@ -365,7 +365,7 @@
       PvE._fisWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.fisMod && !cb._fisOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.fisMod && !cb._fisOnWinApplied) {
           cb._fisOnWinApplied = true;
           applyFisMod(state, cb.questOnWin.fisMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

@@ -493,7 +493,7 @@
         PvE.stepPveTurn = function (state) {
           const res = origStep.apply(this, arguments);
           const cb = state?.activePve;
-          if (cb && cb.finished && cb.outcome === "victory") {
+          if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory")) {
             if (cb.questOnWin?.patoMod && !cb._patoWinApplied) {
               cb._patoWinApplied = true;
               applyPatoMod(state, cb.questOnWin.patoMod);

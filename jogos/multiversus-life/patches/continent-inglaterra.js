@@ -454,7 +454,7 @@
       PvE._ukWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.ukMod && !cb._ukOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.ukMod && !cb._ukOnWinApplied) {
           cb._ukOnWinApplied = true;
           applyUkMod(state, cb.questOnWin.ukMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

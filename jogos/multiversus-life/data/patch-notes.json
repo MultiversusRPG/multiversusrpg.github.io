@@ -1,7 +1,18 @@
 {
-  "version": "v3.22.0 — Combate PvE Unificado & 13 Personalidades",
+  "version": "v3.23.0 — Balanceamento Cirúrgico, 13 Personalidades × 8 Estilos de Vida & Fuzzer Definitivo",
   "updatedAt": "2026-12-26",
   "patches": [
+    {
+      "id": "v3.23.0",
+      "date": "26/12/2026",
+      "title": "Balanceamento Cirúrgico (Grupo vs Bosses, XP de Derrota), Fix Global de Vitória PvE & Fuzzer Definitivo",
+      "changes": [
+        "[Fix Global PvE] Corrigida verificação de vitória em combate PvE (outcome === 'win') em 16 patches, garantindo que recompensas, itens e progressão de chefes disparem em 100% das vitórias.",
+        "[Balanceamento de Grupo] Ajustada a escala dos aliados em cb.allies (30–55% do jogador) e adicionada Fúria de Cerco (+25% HP nos inimigos por aliado) para manter tensão tática sem trivializar chefes.",
+        "[XP de Aprendizado] Derrotas em combate PvE agora concedem 25% do XP base (mín. 20 XP) como lição de batalha.",
+        "[Estilos de Vida & Anti-Repetição] Adicionados 8 Estilos de Vida e sabor por continente integrados às 13 Personalidades oficiais com memória anti-repetição de diálogos."
+      ]
+    },
     {
       "id": "v3.22.0",
       "date": "26/12/2026",

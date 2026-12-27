@@ -337,7 +337,7 @@
       PvE._itaWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.itaMod && !cb._itaWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.itaMod && !cb._itaWinApplied) {
           cb._itaWinApplied = true;
           applyItaMod(state, cb.questOnWin.itaMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

@@ -420,7 +420,7 @@
       PvE._cpWrapped = true;
       const handleWin = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.cpMod && !cb._cpOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.cpMod && !cb._cpOnWinApplied) {
           cb._cpOnWinApplied = true;
           applyCpMod(state, cb.questOnWin.cpMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

@@ -499,7 +499,7 @@
       PvE._cnWrapped = true;
       const handleVictoryMod = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.cnMod && !cb._cnOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.cnMod && !cb._cnOnWinApplied) {
           cb._cnOnWinApplied = true;
           applyCnMod(state, cb.questOnWin.cnMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

@@ -466,7 +466,7 @@
           }
           const res = origStep.apply(this, arguments);
           const cb = state?.activePve;
-          if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.postMod && !cb._postAscApplied) {
+          if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.postMod && !cb._postAscApplied) {
             cb._postAscApplied = true;
             applyPostMod(state, cb.questOnWin.postMod);
             try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}

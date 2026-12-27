@@ -208,41 +208,34 @@
     return Math.max(0, earned - spent);
   }
 
+  function getUnlockedPoolItems() {
+    const ms = loadMuralState();
+    const ids = Array.isArray(ms.unlockedIds) ? ms.unlockedIds : [];
+    return (DATA?.unlockables || [])
+      .filter((u) => ids.includes(u.id) && u.item)
+      .map((u) => JSON.parse(JSON.stringify(u.item)));
+  }
+
   function unlockMuralItem(unlockId) {
     const def = (DATA?.unlockables || []).find((u) => u.id === unlockId);
     if (!def) return { ok: false, msg: "Desbloqueio não encontrado." };
     const ms = loadMuralState();
+    ms.unlockedIds = Array.isArray(ms.unlockedIds) ? ms.unlockedIds : [];
     if (ms.unlockedIds.includes(unlockId)) {
-      ms.equippedId = unlockId;
-      saveMuralState(ms);
-      return { ok: true, msg: `${def.icon} ${def.name} equipada como Herança da próxima run!` };
+      return { ok: true, msg: `✔ ${def.icon} ${def.name} já está ativa na Pool de Drops das suas runs!` };
     }
     const avail = getAvailableLegacyPoints();
     if (avail < def.cost) return { ok: false, msg: `Precisa de ${def.cost} Pontos de Legado (você tem ${avail}).` };
     ms.unlockedIds.push(unlockId);
-    ms.equippedId = unlockId;
     saveMuralState(ms);
-    return { ok: true, msg: `🏆 Desbloqueou e equipou ${def.icon} ${def.name} no Mural do Legado!` };
+    window.MVLife._MURAL_POOL_ITEMS = getUnlockedPoolItems();
+    return { ok: true, msg: `🔓 ${def.icon} ${def.name} liberada na Pool de Drops, Buscas e Lojas das próximas runs!` };
   }
 
   function applyEquippedLegacyToNewRun(state) {
-    if (!state || state._legacyHeirloomApplied) return;
-    const ms = loadMuralState();
-    if (!ms.equippedId) return;
-    const def = (DATA?.unlockables || []).find((u) => u.id === ms.equippedId);
-    if (!def?.item) return;
-    state._legacyHeirloomApplied = true;
-    state.acquiredItems = state.acquiredItems || [];
-    if (!state.acquiredItems.some((x) => x.id === def.item.id)) {
-      const it = JSON.parse(JSON.stringify(def.item));
-      state.acquiredItems.push(it);
-      if (state.fighter) {
-        if (it.pg) state.fighter.pg = Number(state.fighter.pg || 55) + Number(it.pg);
-        if (it.hp) { state.fighter.hpMax = Number(state.fighter.hpMax || 180) + Number(it.hp); state.fighter.hp = state.fighter.hpMax; }
-        if (it.def) state.fighter.defense = Number(state.fighter.defense || 8) + Number(it.def);
-        if (it.nx) { state.fighter.nexusMax = Number(state.fighter.nexusMax || 90) + Number(it.nx); state.fighter.nexus = state.fighter.nexusMax; }
-      }
-    }
+    // Estilo Slay the Spire: NÃO entrega item grátis no turno 1 — apenas sincroniza a Pool de Drops desbloqueada!
+    window.MVLife._MURAL_POOL_ITEMS = getUnlockedPoolItems();
+    if (state) state._muralPoolUnlockedCount = window.MVLife._MURAL_POOL_ITEMS.length;
   }
 
   // ==================== 4) ARENA X1 OFFLINE (1v1 REAL • SEM FUGA E SEM CONVERSA • MANUAL OU AUTO) ====================
@@ -383,10 +376,10 @@
         const eq = ms.equippedId === u.id;
         return `<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid ${eq ? "#fbbf24" : owned ? "rgba(56,189,248,0.5)" : "rgba(148,163,184,0.22)"};display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div><div style="font-weight:700;color:#f8fafc;">${u.icon} ${u.name} <span style="font-size:10px;color:#fbbf24;">[${u.rarity}]</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${u.desc}</div></div>
-          <button type="button" data-mural-buy="${u.id}" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #fbbf24;background:${eq ? "#065f46" : owned ? "#0c4a6e" : "#78350f"};color:#fef3c7;cursor:pointer;white-space:nowrap;">${eq ? "✔ Equipada" : owned ? "Equipar" : `🔓 ${u.cost} pts`}</button>
+          <button type="button" data-mural-buy="${u.id}" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #fbbf24;background:${eq ? "#065f46" : owned ? "#0c4a6e" : "#78350f"};color:#fef3c7;cursor:pointer;white-space:nowrap;">${owned ? "✔ Na Pool" : `🔓 ${u.cost} pts`}</button>
         </div>`;
       }).join("");
-      content = `<div style="margin-bottom:8px;font-size:12px;color:#fde68a;">Pontos de Legado disponíveis: <b>${availPts}</b> (ganhos desbloqueando conquistas). Equipe 1 relíquia de herança para iniciar sua próxima run!</div><div style="display:grid;gap:8px;">${cards}</div>`;
+      content = `<div style="margin-bottom:8px;font-size:12px;color:#fde68a;">Pontos de Legado disponíveis: <b>${availPts}</b> (ganhos desbloqueando conquistas). Estilo Slay the Spire: desbloqueie relíquias exclusivas para liberá-las na Pool de Drops, Buscas e Lojas das próximas runs!</div><div style="display:grid;gap:8px;">${cards}</div>`;
     } else if (ACTIVE_TAB === "lore") {
       const chaps = (DATA?.loreChapters || []).map((c) => {
         const open = !c.reqAch || unlockedAch.has(c.reqAch);
@@ -472,6 +465,21 @@
         };
       }
     }
+    const Gacha = window.MVLife?.ArsenalGachaPity;
+    if (Gacha && !Gacha._muralPoolWrapped && typeof Gacha.getUnifiedPools === "function") {
+      Gacha._muralPoolWrapped = true;
+      const origPools = Gacha.getUnifiedPools;
+      Gacha.getUnifiedPools = function () {
+        const res = origPools.apply(this, arguments) || { items: [], actives: [], passives: [] };
+        const extra = getUnlockedPoolItems();
+        if (extra.length) {
+          const existing = new Set((res.items || []).map((x) => x && x.id));
+          extra.forEach((it) => { if (!existing.has(it.id)) res.items.push(it); });
+        }
+        return res;
+      };
+    }
+
     const EP = window.MVLife?.Epilogue;
     if (EP && !EP._legacyArenaWrapped && typeof EP.startEpilogue === "function") {
       EP._legacyArenaWrapped = true;
@@ -555,7 +563,7 @@
   window.MVLife.LegacyArenaX1 = {
     init, applyData, computePowerScore, exportLegendSnapshot,
     encodeLegendCode, decodeLegendCode, loadHall, saveToHall,
-    loadMuralState, getAvailableLegacyPoints, unlockMuralItem, applyEquippedLegacyToNewRun,
+    loadMuralState, getAvailableLegacyPoints, getUnlockedPoolItems, unlockMuralItem, applyEquippedLegacyToNewRun,
     createArenaMatch, stepArenaTurn, simulateArenaAuto,
     syncLegendToSupabase, fetchOnlineLeaderboard, openHubModal
   };

@@ -432,19 +432,27 @@
       ],
       "conhecido": [
         "O ruído do mundo passa; apenas a postura permanece.",
-        "Fale o necessário. O tempo aqui custa caro."
+        "Fale o necessário. O tempo aqui custa caro.",
+        "Observe antes de agir. A pressa já matou metade dos novatos deste ano.",
+        "Se sua palavra tiver peso, teremos um bom começo."
       ],
       "aliado": [
         "Sua firmeza inspira respeito. Caminho ao seu lado sem hesitar.",
-        "Tempestades não derrubam quem mantém a base sólida."
+        "Tempestades não derrubam quem mantém a base sólida.",
+        "Lutar ao seu lado economiza fôlego e palavras.",
+        "Mantenha esse ritmo; o mundo testa quem aguenta até o fim."
       ],
       "confidente": [
         "Poucos suportam o silêncio antes da batalha sem tremer. Você é um deles.",
-        "Minha palavra está cravada em pedra: você não cairá sozinho."
+        "Minha palavra está cravada em pedra: você não cairá sozinho.",
+        "Não digo isso a muitos: sua constância me lembra por que continuo lutando.",
+        "Qualquer tempestade que vier no Lobby, enfrentaremos sem recuar um passo."
       ],
       "romance": [
         "Em meio a tanto caos, sua presença é o único lugar onde minha mente descansa.",
-        "Não prometo palavras bonitas — prometo permanecer de pé por nós dois."
+        "Não prometo palavras bonitas — prometo permanecer de pé por nós dois.",
+        "Você trouxe silêncio e paz a uma mente que só conhecia guerra.",
+        "Se o mundo desabar amanhã, estarei segurando sua mão até o último segundo."
       ]
     },
     "ambicioso": {
@@ -454,19 +462,27 @@
       ],
       "conhecido": [
         "Mostre-me ambição de verdade — gente conformada morre rápido por aqui.",
-        "Se mirar alto o suficiente, talvez possamos conversar."
+        "Se mirar alto o suficiente, talvez possamos conversar.",
+        "Se você não quer o topo, pelo menos não fique no meio do meu caminho.",
+        "Dá pra ver nos seus olhos que você não se contenta com migalhas."
       ],
       "aliado": [
         "Nossa parceria rende poder real. Vamos deixar o resto do continente para trás.",
-        "Juntos, ninguém dita as regras sobre nós."
+        "Juntos, ninguém dita as regras sobre nós.",
+        "Nosso nome já começa a circular entre os mais fortes da região.",
+        "Continue crescendo nesse ritmo e vamos ditar as regras do Lobby."
       ],
       "confidente": [
         "Você tem a fome certa para conquistar o Lobby inteiro. Conte comigo.",
-        "Quando chegarmos ao topo, o mundo inteiro vai lembrar nossos nomes."
+        "Quando chegarmos ao topo, o mundo inteiro vai lembrar nossos nomes.",
+        "Juntos somos perigosos demais pra qualquer facção ignorar.",
+        "Confio em você pra dividir o peso — e os lucros — da vitória."
       ],
       "romance": [
         "Eu sempre quis conquistar tudo... até perceber que dividir o trono com você vale muito mais.",
-        "Seja minha ambição favorita nesta dimensão."
+        "Seja minha ambição favorita nesta dimensão.",
+        "Conquistar a Dimensão X perdeu metade da graça quando percebi que meu verdadeiro prêmio era você.",
+        "Vamos tomar o mundo inteiro e assinar nossos dois nomes no topo."
       ]
     },
     "leal": {
@@ -476,19 +492,27 @@
       ],
       "conhecido": [
         "Se andar reto comigo, terá alguém confiável na retaguarda.",
-        "Prefiro poucos amigos verdadeiros do que uma multidão falsa."
+        "Prefiro poucos amigos verdadeiros do que uma multidão falsa.",
+        "Trate bem quem anda com você e nunca vai precisar dormir de olho aberto.",
+        "Estou observando suas escolhas — até agora, você tem meu respeito."
       ],
       "aliado": [
         "Pode deixar suas costas descobertas — ninguém encosta em você enquanto eu estiver de pé.",
-        "Grupo unido não quebra nem no pior cerco."
+        "Grupo unido não quebra nem no pior cerco.",
+        "Se o cerco fechar, grita meu nome que eu entro na linha de frente.",
+        "Nosso grupo funciona porque ninguém tenta passar a perna no outro."
       ],
       "confidente": [
         "Você provou quem é nos momentos difíceis. Minha lealdade é sua até o fim.",
-        "Se o mundo inteiro virar contra você, ainda somos dois contra o mundo."
+        "Se o mundo inteiro virar contra você, ainda somos dois contra o mundo.",
+        "Você já provou mil vezes que vale cada gota de suor que derramamos juntos.",
+        "Mesmo se todos os continentes se voltarem contra você, eu fico."
       ],
       "romance": [
         "Meu juramento de lealdade virou algo muito maior quando percebi que era por você.",
-        "Onde você pisar, eu vou junto — sem olhar para trás."
+        "Onde você pisar, eu vou junto — sem olhar para trás.",
+        "Eu jurei proteger suas costas, mas acabei entregando meu coração junto.",
+        "Não existe Reset capaz de me fazer esquecer o que construímos."
       ]
     },
     "ironico": {
@@ -498,19 +522,27 @@
       ],
       "conhecido": [
         "Sobreviveu até agora? Olha, já está acima da média desse lugar.",
-        "Promete não morrer no próximo ciclo? Odeio perder contatos interessantes."
+        "Promete não morrer no próximo ciclo? Odeio perder contatos interessantes.",
+        "Olha só, alguém com mais de dois neurônios funcionando nessa dimensão.",
+        "Promete me avisar antes de fazer alguma loucura heroica?"
       ],
       "aliado": [
         "Admito que nossa dupla tem funcionado bem melhor do que eu apostava.",
-        "Se a gente virar lenda, eu fico com a melhor frase do Epílogo."
+        "Se a gente virar lenda, eu fico com a melhor frase do Epílogo.",
+        "A gente sobreviveu a tanta coisa absurda que já devia cobrar ingresso.",
+        "Seu estilo é caótico, mas confesso que dá resultado."
       ],
       "confidente": [
         "Tá bom, sem piada dessa vez: você é a melhor pessoa que encontrei nesse caos.",
-        "Se der tudo errado, pelo menos a gente cai dando um baita espetáculo."
+        "Se der tudo errado, pelo menos a gente cai dando um baita espetáculo.",
+        "Brincadeiras à parte... você salvou minha pele mais vezes do que eu gosto de admitir.",
+        "Se eu tiver que encarar o fim do mundo, que seja trocando piada ruim com você."
       ],
       "romance": [
         "Quem diria que eu ia me apaixonar no meio de um apocalipse multiversal? Que clichê ótimo.",
-        "Tenta não quebrar meu coração — já chega os monstros tentando quebrar meus ossos."
+        "Tenta não quebrar meu coração — já chega os monstros tentando quebrar meus ossos.",
+        "Parabéns, você quebrou meu sarcasmo — agora eu realmente me importo se você se machuca.",
+        "Fica vivo(a), porque ninguém mais entende minhas piadas nessa dimensão."
       ]
     },
     "visionario": {
@@ -520,19 +552,27 @@
       ],
       "conhecido": [
         "Cada ciclo aqui molda uma era inteira. O que você pretende deixar para trás?",
-        "Sinto que nossos caminhos ainda vão cruzar em algo muito maior."
+        "Sinto que nossos caminhos ainda vão cruzar em algo muito maior.",
+        "O tabuleiro está mudando rápido demais para quem só olha para os próprios pés.",
+        "Sinto uma convergência rara ao seu redor."
       ],
       "aliado": [
         "Nossa união altera o equilíbrio do tabuleiro. Excelente convergência.",
-        "Continue olhando além do óbvio — vamos reescrever este continente."
+        "Continue olhando além do óbvio — vamos reescrever este continente.",
+        "Cada vitória nossa cria ondas que chegam até o Conselho e a CPJAUR.",
+        "Você enxerga possibilidades onde os outros só veem muros."
       ],
       "confidente": [
         "Raro encontrar alguém capaz de compreender a escala real da Dimensão X.",
-        "Você não é apenas um sobrevivente; é o eixo da próxima era."
+        "Você não é apenas um sobrevivente; é o eixo da próxima era.",
+        "Estamos moldando algo que vai ecoar muito além do Lobby.",
+        "Com a sua determinação, até o impossível vira plano executável."
       ],
       "romance": [
         "Em todas as linhas do futuro que imaginei, as melhores começam com você ao meu lado.",
-        "Vamos construir um amanhã que nem o Reset consiga apagar."
+        "Vamos construir um amanhã que nem o Reset consiga apagar.",
+        "Previ mil futuros, mas nenhum deles me preparou para o quanto você mudaria o meu.",
+        "Você é o horizonte que eu sempre procurei."
       ]
     },
     "orgulhoso": {
@@ -542,19 +582,27 @@
       ],
       "conhecido": [
         "Não ando com fracos. Mostre que merece dividir o mesmo chão que eu.",
-        "Se tiver coragem de me acompanhar, talvez eu reconheça seu nome."
+        "Se tiver coragem de me acompanhar, talvez eu reconheça seu nome.",
+        "Mostre força primeiro; conversas longas são para quem já provou seu valor.",
+        "Hmm... você carrega uma presença que não dá pra ignorar."
       ],
       "aliado": [
         "Você luta com brilho próprio! É uma honra dividir a linha de frente contigo.",
-        "Não fique para trás — vamos ver quem derruba mais inimigos hoje."
+        "Não fique para trás — vamos ver quem derruba mais inimigos hoje.",
+        "Gosto de lutar ao lado de alguém que não me obriga a carregar o peso sozinho.",
+        "Excelente forma! Vamos mostrar a eles o que é poder de verdade."
       ],
       "confidente": [
         "Poucos vivos conquistaram meu respeito pleno. Você está no topo dessa lista.",
-        "Nossa força combinada não conhece igual neste continente."
+        "Nossa força combinada não conhece igual neste continente.",
+        "Considero você meu igual — e eu jamais digo isso da boca pra fora.",
+        "Quando entramos juntos na arena, o resultado já está escrito."
       ],
       "romance": [
         "Meu orgulho nunca se dobrou para ninguém... mas por você eu baixo a guarda sem pensar.",
-        "Só alguém do seu nível poderia caminhar ao meu lado."
+        "Só alguém do seu nível poderia caminhar ao meu lado.",
+        "Nunca me curvei a reis ou deuses, mas diante de você meu orgulho vira admiração pura.",
+        "Não aceito ninguém menos extraordinário que você ao meu lado."
       ]
     },
     "protetor": {
@@ -564,19 +612,27 @@
       ],
       "conhecido": [
         "Cuide dos seus ferimentos. Ninguém precisa cair à toa nesse lugar.",
-        "Se o cerco apertar, fique perto da minha linha."
+        "Se o cerco apertar, fique perto da minha linha.",
+        "Verifique seus curativos antes de sair. Orgulho não fecha ferimento.",
+        "Se vir civis ou aliados em apuros, sabe que pode me chamar."
       ],
       "aliado": [
         "Enquanto meu escudo aguentar, nosso grupo sai inteiro de qualquer emboscada.",
-        "Não se arrisque sem aviso — eu entro na frente se precisar."
+        "Não se arrisque sem aviso — eu entro na frente se precisar.",
+        "Fica tranquilo(a), eu seguro a linha enquanto você prepara o golpe decisivo.",
+        "Saímos todos vivos — essa é a única condição que eu exijo."
       ],
       "confidente": [
         "Saber que você também protege quem importa me dá forças para continuar.",
-        "Vamos tirar todo mundo vivo dessa guerra."
+        "Vamos tirar todo mundo vivo dessa guerra.",
+        "Saber que você também olha por quem fica atrás me dá esperança nesse lugar.",
+        "Prometo que ninguém toca no nosso grupo enquanto eu respirar."
       ],
       "romance": [
         "Eu já protegia este lugar por dever... agora eu luto principalmente para ver você voltar salvo.",
-        "Fique perto de mim. Nada vai tocar em você."
+        "Fique perto de mim. Nada vai tocar em você.",
+        "Meu maior medo não é morrer em combate — é não chegar a tempo de proteger você.",
+        "Deixa eu cuidar de você hoje, só por uma noite."
       ]
     },
     "sarcastico": {
@@ -586,19 +642,27 @@
       ],
       "conhecido": [
         "Ah, ótimo, mais um herói tentando não virar estatística.",
-        "Se tiver um plano que não envolva explodir nós dois, sou todo ouvidos."
+        "Se tiver um plano que não envolva explodir nós dois, sou todo ouvidos.",
+        "Maravilha, mais um dia normal tentando não virar almoço de anomalia.",
+        "Se você tiver um plano decente, já está na frente de 90% da população."
       ],
       "aliado": [
         "Olha só, até que a gente forma um time minimamente funcional.",
-        "Não acostuma, mas você mandou bem demais naquela última."
+        "Não acostuma, mas você mandou bem demais naquela última.",
+        "Até que a gente forma uma dupla assustadoramente eficiente.",
+        "Adoro quando nossos inimigos acham que têm vantagem até você aparecer."
       ],
       "confidente": [
         "Ok, vou admitir uma única vez: não teria chegado até aqui sem você.",
-        "Se alguém mexer com o nosso grupo, eu perco o bom humor de vez."
+        "Se alguém mexer com o nosso grupo, eu perco o bom humor de vez.",
+        "Se contar pra alguém que eu disse isso eu nego: você é a melhor pessoa daqui.",
+        "Ninguém mexe com o nosso esquadrão e sai inteiro."
       ],
       "romance": [
         "Parabéns, você conseguiu a proeza impossível de me fazer gostar de alguém de verdade.",
-        "Se você morrer antes de mim, eu vou te buscar em Hellania só pra brigar."
+        "Se você morrer antes de mim, eu vou te buscar em Hellania só pra brigar.",
+        "Olha no que você me meteu: agora eu fico preocupado(a) quando você demora pra voltar.",
+        "Se eu tiver que atravessar o inferno por você, pelo menos leva um café."
       ]
     },
     "frio": {
@@ -608,19 +672,27 @@
       ],
       "conhecido": [
         "Seja direto. Eficiência mantém pessoas vivas.",
-        "Seus números são promissores. Podemos cooperar."
+        "Seus números são promissores. Podemos cooperar.",
+        "Emoção nubla o julgamento. Mantenha os números a seu favor.",
+        "Sua taxa de sobrevivência está acima da média. Interessante."
       ],
       "aliado": [
         "Nossa taxa de sobrevivência em conjunto justifica a aliança.",
-        "Mantenha a disciplina tática e venceremos sem baixas."
+        "Mantenha a disciplina tática e venceremos sem baixas.",
+        "Nossa sinergia reduz o risco de baixas em mais de 40%.",
+        "Execução limpa. Continue seguindo o plano."
       ],
       "confidente": [
         "Você é a única constante confiável nesta equação caótica.",
-        "Minha confiança não é gratuita — você a conquistou com resultados."
+        "Minha confiança não é gratuita — você a conquistou com resultados.",
+        "Confiança é um risco estatístico que decidi assumir exclusivamente com você.",
+        "Você superou todas as minhas projeções."
       ],
       "romance": [
         "Não consigo explicar logicamente o que sinto por você... e pela primeira vez, não quero.",
-        "Entre todas as variáveis deste mundo, você é a única que eu me recuso a perder."
+        "Entre todas as variáveis deste mundo, você é a única que eu me recuso a perder.",
+        "Você é a única anomalia que não quero corrigir na minha vida.",
+        "A lógica diz para manter distância; eu escolho ficar exatamente onde você está."
       ]
     },
     "caotico": {
@@ -630,19 +702,27 @@
       ],
       "conhecido": [
         "Esse lugar tá parado demais! Bora arrumar um problema grande?",
-        "Você tem cara de quem sobrevive a uma boa explosão."
+        "Você tem cara de quem sobrevive a uma boa explosão.",
+        "Tédio mata mais rápido que veneno! O que vamos explodir hoje?",
+        "Você tem cara de quem topa uma ideia péssima que funciona no final!"
       ],
       "aliado": [
         "ISSO SIM é um grupo de verdade! Vamos virar esse continente de cabeça para baixo!",
-        "Quando o caos começar, só acompanha o meu ritmo!"
+        "Quando o caos começar, só acompanha o meu ritmo!",
+        "HAHA! Viu a cara deles quando a gente chegou junto?! Quero replay!",
+        "Com você no grupo, até emboscada vira festa!"
       ],
       "confidente": [
         "Ninguém consegue acompanhar minha loucura igual você! Dupla perfeita!",
-        "Qualquer boss que vier, a gente transforma em fogos de artifício!"
+        "Qualquer boss que vier, a gente transforma em fogos de artifício!",
+        "Ninguém nesse multiverso acompanha o meu caos igual você!",
+        "Se o plano der errado, melhor ainda — improviso é nossa especialidade!"
       ],
       "romance": [
         "Meu coração bate mais rápido com você do que no meio de uma horda! Que perigo bom!",
-        "Bora incendiar esse mundo juntos e rir no final!"
+        "Bora incendiar esse mundo juntos e rir no final!",
+        "Você faz meu coração disparar mais que pular numa fenda sem paraquedas!",
+        "Bora causar o maior estrago romântico que essa dimensão já viu!"
       ]
     },
     "honrado": {
@@ -652,19 +732,27 @@
       ],
       "conhecido": [
         "Cumprimente com firmeza e lute limpo. Só isso já o destaca da maioria.",
-        "Uma palavra dada vale mais que mil Unidades."
+        "Uma palavra dada vale mais que mil Unidades.",
+        "A forma como você trata os derrotados diz tudo sobre o seu caráter.",
+        "Mantenha sua palavra limpa e sempre terá minha mão estendida."
       ],
       "aliado": [
         "É um privilégio empunhar armas ao lado de alguém com sua retidão.",
-        "Honrarei nosso pacto até o último turno."
+        "Honrarei nosso pacto até o último turno.",
+        "Lutar de frente ao seu lado é uma das maiores honras desta jornada.",
+        "Que nossos nomes sejam lembrados pela coragem, não por truques sujos."
       ],
       "confidente": [
         "Você é um verdadeiro irmão de armas. Minha lâmina responde ao seu chamado.",
-        "Mesmo na derrota, lutar ao seu lado é uma vitória moral."
+        "Mesmo na derrota, lutar ao seu lado é uma vitória moral.",
+        "Se eu cair em batalha, confio minha história e meu legado a você.",
+        "Nossa irmandade vale mais do que qualquer prêmio do Lobby."
       ],
       "romance": [
         "Jurei minha lâmina à honra, mas meu coração escolheu pertencer a você.",
-        "Caminhemos juntos de cabeça erguida até o fim desta era."
+        "Caminhemos juntos de cabeça erguida até o fim desta era.",
+        "Meu coração bate por você com a mesma firmeza com que empunho minha arma.",
+        "Quero construir uma vida de paz e honra ao seu lado quando a guerra cessar."
       ]
     },
     "calculista": {
@@ -674,19 +762,27 @@
       ],
       "conhecido": [
         "Informação vale mais que força bruta. O que você sabe sobre o Lobby?",
-        "Se nossos interesses convergirem, faremos ótimos negócios."
+        "Se nossos interesses convergirem, faremos ótimos negócios.",
+        "Cada escolha deixa rastros. Estou curioso para ver onde as suas levam.",
+        "Se jogarmos juntos, multiplicamos nossa margem de lucro e poder."
       ],
       "aliado": [
         "Parceria altamente lucrativa. Juntos controlamos o ritmo do tabuleiro.",
-        "Deixe a leitura de risco comigo — foque em executar o golpe."
+        "Deixe a leitura de risco comigo — foque em executar o golpe.",
+        "Excelente movimento. Você está aprendendo a ler o tabuleiro como um mestre.",
+        "Deixe a preparação comigo e execute o golpe na janela certa."
       ],
       "confidente": [
         "Você é a única pessoa a quem revelo meu plano inteiro sem reservas.",
-        "Com sua execução e minha estratégia, o Lobby já está decidido."
+        "Com sua execução e minha estratégia, o Lobby já está decidido.",
+        "Você é a única pessoa com quem compartilho meus planos sem cláusula de saída.",
+        "Com nossa coordenação, o desfecho do Lobby já pende para nós."
       ],
       "romance": [
         "Calculei mil cenários... e abri mão da vantagem em todos só para garantir você a salvo.",
-        "Você foi o único erro de cálculo que agradeço todos os dias por ter acontecido."
+        "Você foi o único erro de cálculo que agradeço todos os dias por ter acontecido.",
+        "Pela primeira vez, tomei uma decisão sem calcular o retorno — e foi escolher você.",
+        "Você desarmou todas as minhas defesas sem disparar um único golpe."
       ]
     },
     "apaixonado": {
@@ -696,20 +792,184 @@
       ],
       "conhecido": [
         "Seus olhos carregam uma história intensa. Quero saber onde ela vai dar.",
-        "Sinto que este encontro não foi por acaso."
+        "Sinto que este encontro não foi por acaso.",
+        "Você carrega uma chama rara nos olhos — dá vontade de ouvir sua história inteira.",
+        "Cada encontro nessa dimensão parece um capítulo de livro."
       ],
       "aliado": [
         "Lutar ao seu lado faz cada ciclo ganhar cor e sentido!",
-        "Com você no grupo, sinto que podemos superar qualquer tragédia."
+        "Com você no grupo, sinto que podemos superar qualquer tragédia.",
+        "Lutar com você faz até os dias mais sombrios parecerem épicos!",
+        "Sinto que fomos feitos para cruzar o mesmo caminho."
       ],
       "confidente": [
         "Você ilumina até os dias mais sombrios desta dimensão.",
-        "Guardo cada lembrança nossa como o maior tesouro desta run."
+        "Guardo cada lembrança nossa como o maior tesouro desta run.",
+        "Você é a razão pela qual ainda acredito que vale a pena lutar por um amanhã.",
+        "Cada vitória nossa fica gravada na minha alma."
       ],
       "romance": [
         "Meu coração escolheu você no primeiro olhar — e nada nesta dimensão vai mudar isso.",
-        "Fique comigo depois que toda essa guerra acabar."
+        "Fique comigo depois que toda essa guerra acabar.",
+        "Se eu pudesse escolher qualquer universo para viver, escolheria qualquer um onde você exista.",
+        "Meu coração já é seu — hoje, no Lobby e depois do Epílogo."
       ]
     }
+  },
+  "lifestyles": {
+    "sobrevivente": {
+      "id": "sobrevivente",
+      "icon": "🩹",
+      "name": "Sobrevivente de Guerra",
+      "openers": [
+        "Já enterrei gente demais desde o último Reset pra perder tempo com conversa fiada.",
+        "Sempre confiro duas saídas antes de sentar em qualquer sala.",
+        "Aprende uma coisa: comida quente e um aliado acordado no turno da noite valem mais que ouro.",
+        "Minhas cicatrizes contam a história desse continente melhor que qualquer livro da CPJAUR."
+      ],
+      "campLines": [
+        "Enquanto a fogueira estala, {NPC} afia a lâmina em silêncio e divide metade da ração com você.",
+        "{NPC} vigia o horizonte com olheiras fundas: 'Dorme primeiro. Se algo se mexer na neblina, eu acordo você.'"
+      ]
+    },
+    "nomade": {
+      "id": "nomade",
+      "icon": "🧭",
+      "name": "Nômade das Fissuras",
+      "openers": [
+        "Já cruzei três continentes a pé — e em todos eles o céu parece estar um pouco mais baixo.",
+        "Não me apego a cidades; quando as muralhas caem, quem sabe andar leve sobrevive.",
+        "Ouvi boatos estranhos na estrada sobre anomalias que nem os magos conseguem mapear.",
+        "Cada fronteira aqui tem um cheiro diferente: ferro em Roma, ozônio nas Fissuras, maresia em Athenas."
+      ],
+      "campLines": [
+        "{NPC} abre um mapa rasgado cheio de anotações a carvão: 'Achei um atalho que evita metade das patrulhas.'",
+        "{NPC} conta histórias de viajantes que atravessaram a Estação 9 3/4 e voltaram falando outro idioma."
+      ]
+    },
+    "aristocrata": {
+      "id": "aristocrata",
+      "icon": "🍷",
+      "name": "Político / Aristocrata",
+      "openers": [
+        "As guerras são vencidas em jantares fechados três ciclos antes da primeira espada ser sacada.",
+        "Gosto de observar quem tem poder de verdade — e quem só faz barulho para esconder medo.",
+        "Em qualquer continente, a moeda mais cara não é a Unidade: é saber quem deve favor a quem.",
+        "Mantenha a postura. A forma como você entra numa sala decide metade das negociações."
+      ],
+      "campLines": [
+        "{NPC} analisa as cartas de influência da região: 'Dois contatos nossos estão prestes a subir de cargo.'",
+        "{NPC} serve chá mesmo no meio de uma ruína: 'Civilidade é o que nos separa das feras lá fora.'"
+      ]
+    },
+    "mercenario": {
+      "id": "mercenario",
+      "icon": "🪙",
+      "name": "Mercenário Pragmático",
+      "openers": [
+        "Não pergunto quem está certo — pergunto quem paga em dia e não me deixa cercado.",
+        "Contrato limpo, golpe rápido e bolso cheio. O resto é poesia pra quem tem tempo sobrando.",
+        "Já trabalhei pra gente da D.R.A.G.O.N. e pra informantes da CPJAUR; os dois sangram igual.",
+        "Se o risco dobrou, o preço triplica. Regra número um da sobrevivência."
+      ],
+      "campLines": [
+        "{NPC} conta moedas na palma da mão e joga uma pra cima: 'Se sobrevivermos ao Lobby, a gente abre nossa própria guilda.'",
+        "{NPC} revisa as travas do equipamento com precisão cirúrgica: 'Arma travada mata mais que inimigo forte.'"
+      ]
+    },
+    "estudioso": {
+      "id": "estudioso",
+      "icon": "📜",
+      "name": "Estudioso Arcano",
+      "openers": [
+        "A Energia Nexus não reage igual em todos os continentes — há algo antigo pulsando sob o solo.",
+        "Anotar padrões de combate me salvou mais vezes do que qualquer escudo.",
+        "Você já parou pra pensar por que o Lobby recria memórias de universos que nem existem mais?",
+        "Cada relíquia que encontramos carrega resíduo de uma era que o Reset tentou apagar."
+      ],
+      "campLines": [
+        "{NPC} rabisca runas no chão com um graveto explicando uma falha na defesa dos inimigos da região.",
+        "{NPC} passa a noite comparando anotações sobre as Joias da Coroa de Karsus e o fluxo da Dimensão X."
+      ]
+    },
+    "cacador": {
+      "id": "cacador",
+      "icon": "🏹",
+      "name": "Caçador de Monstros",
+      "openers": [
+        "Fera grande não assusta — o perigo real é a criatura que aprende o seu padrão no meio da luta.",
+        "O cheiro de sangue seco e ozônio entrega quando um predador apex passou por perto.",
+        "Nunca dê as costas pra um monstro ferido; é aí que ele usa tudo o que guardou.",
+        "Já rastreei aberrações das Terras das Sombras e abissais de Atlântida. Todas têm um ponto cego."
+      ],
+      "campLines": [
+        "{NPC} examina pegadas próximas ao acampamento e sorri de canto: 'Nada que a gente não consiga abater antes do amanhecer.'",
+        "{NPC} ensina você a ler o deslocamento de ombro de monstros gigantes antes do golpe pesado."
+      ]
+    },
+    "sonhador": {
+      "id": "sonhador",
+      "icon": "🎭",
+      "name": "Artista / Sonhador",
+      "openers": [
+        "Se a gente sobreviver só pra continuar fugindo, qual é a graça? Quero uma história digna de ser cantada!",
+        "Mesmo num mundo quebrado, ainda existe beleza em ver alguém recusar se ajoelhar.",
+        "Quando tudo isso acabar, vou escrever a crônica completa do nosso grupo — sem cortar os desastres.",
+        "Às vezes um sorriso no momento errado desarma um rival melhor que uma lâmina."
+      ],
+      "campLines": [
+        "{NPC} improvisa uma melodia baixa que alivia a tensão do grupo inteiro após um dia pesado.",
+        "{NPC} olha para o céu artificial da Dimensão X: 'Será que o sol de verdade lá fora era tão bonito quanto falam?'"
+      ]
+    },
+    "devoto": {
+      "id": "devoto",
+      "icon": "🕯️",
+      "name": "Devoto / Místico",
+      "openers": [
+        "Os deuses podem sangrar e cair, mas os juramentos que fazemos ainda ecoam na alma.",
+        "Há sinais em cada encontro — nada na Dimensão X acontece por puro acaso.",
+        "Quando o mundo perde o chão, quem carrega um propósito firme não desmorona.",
+        "Rezo não por paz fácil, mas por força para suportar o que vem depois da próxima porta."
+      ],
+      "campLines": [
+        "{NPC} acende uma vela pequena antes de dormir, murmurando uma bênção silenciosa sobre o esquadrão.",
+        "{NPC} fala sobre a diferença entre adorar o poder e realmente merecê-lo."
+      ]
+    }
+  },
+  "continentFlavor": {
+    "italia": [
+      "Em Roma, se você vacilar meio segundo, alguém te intima pro Coliseu.",
+      "Esses Sentinelas da Deusa Máquina dão arrepio — parecem estar sempre escutando."
+    ],
+    "grecia": [
+      "Athenas brilha demais, mas o Sol de Apolo está claramente mais frio este ano.",
+      "Cuidado com o que promete na Grécia; a Lei dos Votos não perdoa deslizes."
+    ],
+    "fissuras": [
+      "A Estação 9 3/4 nunca dorme — e a pressão dos Arcanos aqui deixa o ar elétrico.",
+      "Na Fissura Principal, metade das pessoas quer sua ajuda e a outra metade quer sua carta."
+    ],
+    "cidade_progresso": [
+      "Nas Backstreets, quem anda sozinho depois do toque dos Sweepers não amanhece.",
+      "Lá em cima no Ninho eles fingem que o subsolo não existe."
+    ],
+    "continente_negro": [
+      "Aqui até as árvores parecem esperar você baixar a guarda.",
+      "O olho no horizonte nunca pisca — melhor mantermos o passo firme."
+    ],
+    "kurushimu": [
+      "As quatro estações de Kurushimu mudam mais rápido que o humor de um rival.",
+      "O ar aqui carrega uma magia antiga que faz os pelos do braço arrepiarem."
+    ],
+    "inglaterra": [
+      "Entre nobres, távolas e ruínas, cada aliança na Inglaterra tem letras miúdas.",
+      "A neblina daqui esconde tanta intriga quanto monstros."
+    ],
+    "eltoriel": [
+      "Tecnologia de ponta nas alturas e segredos enterrados no subsolo — clássico de Eltoriel.",
+      "Cuidado com as câmeras e drones; Eltoriel registra até quem respira alto."
+    ]
   }
 }

@@ -443,7 +443,7 @@
       PvE._kuWrapped = true;
       const handleVictory = (state) => {
         const cb = state?.activePve;
-        if (cb && cb.finished && cb.outcome === "victory" && cb.questOnWin?.kuMod && !cb._kuOnWinApplied) {
+        if (cb && cb.finished && (cb.outcome === "win" || cb.outcome === "victory") && cb.questOnWin?.kuMod && !cb._kuOnWinApplied) {
           cb._kuOnWinApplied = true;
           applyKuMod(state, cb.questOnWin.kuMod);
           try { window.MVLife?.Run?.saveRun?.(state); } catch (_) {}
