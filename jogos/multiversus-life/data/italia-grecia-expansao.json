@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "id": "italia_grecia_expansao_v1",
+    "name": "Itália & Grécia — Expansão Aditiva (O Destino, Ataque/Traição ao Olimpo, Sparta/Robzuum, Atlântida/Cronos & Túnel de Jogo)",
+    "version": "1.0.0"
+  },
+  "destinyProphecies": [
+    {
+      "id": "prof_ouro_veneza",
+      "spoiler": "Um carregamento de ouro imperial sem dono cruzará seu caminho em Veneza.",
+      "title": "⏳ [Profecia do Destino] O Carregamento de Veneza",
+      "text": "Exatamente como O Destino (Kaiser) previu no Senado, uma barcaça imperial desgovernada encosta diante de você carregada de Unidades e selos de prata!",
+      "effects": {
+        "unidades": 95,
+        "experiencia": 6
+      },
+      "log": "A profecia d'O Destino cumpriu-se ao pé da letra (+95 Uni • +6 Exp)!"
+    },
+    {
+      "id": "prof_emboscada_sentinela",
+      "spoiler": "Um Sentinela descalibrado testará se você merece sobreviver até o Lobby.",
+      "title": "⏳ [Profecia do Destino] Teste do Sentinela Descalibrado",
+      "text": "Como O Destino havia avisado, um Sentinela de elite bloqueia a avenida romana com sensores em vermelho — mas você já esperava por isso!",
+      "effects": {
+        "atletismo": 8,
+        "vontade": 6,
+        "unidades": 45
+      },
+      "log": "Avisado pelo próprio Destino, você desmontou a armadilha (+8 Atl • +6 Von • +45 Uni)!"
+    },
+    {
+      "id": "prof_visao_olimpo",
+      "spoiler": "Um segredo sobre o Sol moribundo do Olimpo cairá diretamente nas suas mãos.",
+      "title": "⏳ [Profecia do Destino] Dossiê do Sol Apagado",
+      "text": "Um mensageiro ferido tropeça exatamente no ponto indicado por Kaiser, derrubando cartas seladas sobre a fraqueza da Grécia e o desaparecimento de Apolo.",
+      "effects": {
+        "arcanismo": 8,
+        "experiencia": 8
+      },
+      "log": "Você antecipou o golpe e absorveu inteligência rara (+8 Arc • +8 Exp)!"
+    },
+    {
+      "id": "prof_bencao_arena",
+      "spoiler": "O sangue no Coliseu despertará uma força adormecida no seu corpo.",
+      "title": "⏳ [Profecia do Destino] Despertar da Arena",
+      "text": "No ciclo exato previsto pelo Imperador Kaiser, um pico de adrenalina e fama toma conta de você — seu corpo responde além do limite normal!",
+      "effects": {
+        "atletismo": 7,
+        "arcanismo": 5,
+        "saude": 15
+      },
+      "pgBonus": 6,
+      "log": "A profecia do Destino elevou seu poder físico permanentemente (+6 PG • +15 Saúde)!"
+    }
+  ],
+  "diabreteQuotes": [
+    "😈 Um Diabrete de Hades surge entre os escombros rindo e joga areia de almas no seu visor antes de sumir na escuridão!",
+    "😈 Dois Diabretes de Hades batem panelas espectrais perto da fenda — o eco atrai sombras das profundezas!",
+    "😈 Um Diabrete de Hades sussurra: 'Ei, o chefe sumiu por causa do Viego, mas ainda não deixamos ninguém mexer nesse caixão!'",
+    "😈 Um Diabrete de Hades tenta desamarrar sua bota enquanto você golpeia o Caixão Preto, quebrando seu ritmo!"
+  ],
+  "rewardItems": {
+    "ampulheta_cronos": {
+      "id": "it_atl_ampulheta_cronos",
+      "name": "Ampulheta Partida de Cronos (Caixão de Atlântida)",
+      "icon": "⏳",
+      "rarity": "MV",
+      "universe": "Grécia • Atlântida (1 KM)",
+      "tags": [
+        "fenda",
+        "nexus",
+        "magica",
+        "karsus"
+      ],
+      "pg": 22,
+      "hp": 50,
+      "def": 8,
+      "nx": 40,
+      "effectId": "fx_reality_fracture",
+      "desc": "Relíquia arrancada ao quebrar o Caixão Preto de Cronos (+22 PG, +50 HP, +8 Def, +40 NX, +18% PG, -4 custo NX e +30% regen na Guerra).",
+      "rpDesc": "Areia negra cai para cima dentro do vidro — um eco do Titã do Tempo sob o gelo de Atlântida.",
+      "effectText": "Combate: +18% PG e -4 custo NX | Guerra: +30% recuperação e -20% custo NX.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.18,
+          "costFlatDelta": -4
+        },
+        "war": {
+          "regenMult": 1.3,
+          "nexusCostMult": 0.8
+        }
+      }
+    },
+    "nucleo_vulcanico_jogo": {
+      "id": "it_atl_nucleo_jogo",
+      "name": "Núcleo Vulcânico de Jogo (Caixão de Ferro)",
+      "icon": "🌋",
+      "rarity": "SS",
+      "universe": "Atlântida • Túnel Profundo",
+      "tags": [
+        "magica",
+        "beam",
+        "fenda"
+      ],
+      "pg": 18,
+      "hp": 36,
+      "def": 5,
+      "nx": 30,
+      "effectId": "fx_nexus_overclock",
+      "desc": "Resíduo da Expansão de Domínio de Jogo no fim do túnel de Atlântida (+18 PG, +36 HP, +5 Def, +30 NX, +15% PG e +16% dano contra alvos feridos).",
+      "rpDesc": "Pulsa com o calor insuportável da Montanha do Caixão de Ferro.",
+      "effectText": "Combate: +15% PG e +16% dano contra alvos <40% HP.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.15,
+          "dmgVsLowHp": {
+            "threshold": 0.4,
+            "pgPct": 0.16
+          }
+        }
+      }
+    },
+    "selo_contrabando_robzuum": {
+      "id": "it_gre_selo_robzuum",
+      "name": "Carta de Corso de Robzuum (Sparta)",
+      "icon": "🏴‍☠️",
+      "rarity": "S",
+      "universe": "Grécia • Mercado Negro de Sparta",
+      "tags": [
+        "stealth",
+        "fisica"
+      ],
+      "pg": 11,
+      "hp": 24,
+      "def": 4,
+      "desc": "Passe do mercado negro e das frotas piratas de Robzuum (+11 PG, +24 HP, +4 Def, +16 Uni/ciclo, +8% Info e -3 Exposição noturna).",
+      "rpDesc": "Quem negocia com o homem que quase vendeu Fenrir nunca fica sem suprimentos.",
+      "effectText": "Vida: +16 Uni/ciclo | Guerra: +8% Info e -3 Exposição noturna.",
+      "hooks": {
+        "life": {
+          "cycleUnits": 16
+        },
+        "war": {
+          "infoGainBonus": 8,
+          "nightExposureMod": -3
+        }
+      }
+    },
+    "estandarte_queda_olimpo": {
+      "id": "it_ita_trofeu_olimpo",
+      "name": "Estandarte da Queda do Olimpo (Roma)",
+      "icon": "🦅",
+      "rarity": "SS",
+      "universe": "Itália • Invasão ao Olimpo",
+      "tags": [
+        "fisica",
+        "blade",
+        "cpjaur"
+      ],
+      "pg": 17,
+      "hp": 34,
+      "def": 6,
+      "effectId": "fx_iron_will",
+      "desc": "Troféu da marcha romana sobre as escadarias do Olimpo (+17 PG, +34 HP, +6 Def, +14% PG e +1▲ abaixo de 40% HP).",
+      "rpDesc": "Manchado de relâmpagos gregos e óleo de Sentinela — símbolo do triunfo da força romana.",
+      "effectText": "Combate: +14% PG e +1▲ abaixo de 40% HP.",
+      "hooks": {
+        "combat": {
+          "pgPct": 0.14,
+          "onLowHp": {
+            "threshold": 0.4,
+            "arrow": 1
+          }
+        }
+      }
+    }
+  },
+  "enemies": {
+    "coliseu_livre": [
+      {
+        "name": "Brutus, o Carniceiro Noxiano (Coliseu)",
+        "icon": "🪓",
+        "hp": 245,
+        "pg": 70,
+        "def": 13,
+        "xp": 170,
+        "uni": 85,
+        "skills": [
+          {
+            "name": "Guilhotina da Arena",
+            "mult": 1.42,
+            "aoe": false,
+            "log": "Brutus gira o machado pesado arrancando urros da plateia de Roma!"
+          }
+        ]
+      },
+      {
+        "name": "Legionario Ignis (Forma Dragão • Coliseu)",
+        "icon": "🐉",
+        "hp": 295,
+        "pg": 78,
+        "def": 15,
+        "xp": 210,
+        "uni": 105,
+        "skills": [
+          {
+            "name": "Sopro Carmesim",
+            "mult": 1.46,
+            "aoe": false,
+            "log": "O Guerreiro Dragão cobre a areia do Coliseu em fogo!"
+          }
+        ]
+      },
+      {
+        "name": "Sentinela MK-IV de Treino (Coliseu)",
+        "icon": "🤖",
+        "hp": 325,
+        "pg": 84,
+        "def": 16,
+        "xp": 240,
+        "uni": 120,
+        "skills": [
+          {
+            "name": "Varredura Adaptativa",
+            "mult": 1.48,
+            "aoe": false,
+            "log": "O Sentinela ajusta a blindagem em tempo real!"
+          }
+        ]
+      }
+    ],
+    "guarda_olimpo_invasao": {
+      "title": "GUARDA DO GRANDE OLIMPO & FROTA DE TEBAS",
+      "enemies": [
+        {
+          "name": "Campeão Dourado do Olimpo",
+          "icon": "⚡",
+          "hp": 265,
+          "pg": 82,
+          "def": 16,
+          "xp": 220,
+          "uni": 110,
+          "skills": [
+            {
+              "name": "Relâmpago das Escadarias",
+              "mult": 1.48,
+              "aoe": false,
+              "log": "Raios descem sobre as legiões romanas na entrada do Olimpo!"
+            }
+          ]
+        },
+        {
+          "name": "Cruzador Celeste de Tebas",
+          "icon": "⛵",
+          "hp": 235,
+          "pg": 76,
+          "def": 14,
+          "xp": 195,
+          "uni": 95,
+          "skills": [
+            {
+              "name": "Descarga Primevense",
+              "mult": 1.42,
+              "aoe": false,
+              "log": "A frota voadora bombardeia a formação de Roma!"
+            }
+          ]
+        }
+      ]
+    },
+    "reaper_leviathan": {
+      "name": "Reaper Leviathan (O Terror das Profundezas • 1 KM)",
+      "icon": "🦈",
+      "hp": 315,
+      "pg": 84,
+      "def": 14,
+      "xp": 245,
+      "uni": 95,
+      "skills": [
+        {
+          "name": "Rugido de Ecolocalização",
+          "mult": 1.42,
+          "aoe": false,
+          "log": "O rugido abissal do Reaper Leviathan estremece a água — se você ouviu, ele já sabe onde você está!"
+        },
+        {
+          "name": "Pinças de Quatro Mandíbulas",
+          "mult": 1.54,
+          "aoe": false,
+          "log": "As quatro mandíbulas carmesins fecham-se tentando esmagar sua guarda!"
+        }
+      ]
+    },
+    "ghost_leviathan": {
+      "name": "Ghost Leviathan (O Espectro Abissal • Zona Morta)",
+      "icon": "👻",
+      "hp": 365,
+      "pg": 92,
+      "def": 16,
+      "xp": 300,
+      "uni": 120,
+      "skills": [
+        {
+          "name": "Investida Translúcida",
+          "mult": 1.48,
+          "aoe": false,
+          "log": "A serpente bioluminescente azul-ciano avança em silêncio absoluto!"
+        },
+        {
+          "name": "Cabeçada da Zona Morta",
+          "mult": 1.6,
+          "aoe": false,
+          "log": "O crânio em martelo do Ghost Leviathan explode em luz espiritual!"
+        }
+      ]
+    },
+    "jogo_atlantida": {
+      "name": "Jogo, a Maldição do Vulcão (Fim do Túnel de Atlântida)",
+      "icon": "🌋",
+      "hp": 440,
+      "pg": 100,
+      "def": 17,
+      "xp": 420,
+      "uni": 185,
+      "skills": [
+        {
+          "name": "Insetos de Brasa",
+          "mult": 1.44,
+          "aoe": false,
+          "log": "Jogo lança insetos vulcânicos que explodem em ondas sonoras e fogo!"
+        },
+        {
+          "name": "Meteoro Máximo",
+          "mult": 1.62,
+          "aoe": false,
+          "log": "O teto do túnel derrete sob o calor de um meteoro incandescente!"
+        }
+      ]
+    }
+  },
+  "epilogueEvents": [
+    {
+      "id": "ep_roma_ataque_olimpo",
+      "focus": "ordem",
+      "priority": 96,
+      "title": "🦅 Ecos de Roma: O Dia em que as Legiões Subiram o Olimpo",
+      "when": {
+        "hasFlags": [
+          "ita_atacou_olimpo"
+        ]
+      },
+      "text": "Sob os 100% de votos válidos do Imperador Kaiser e os Sentinelas da Deusa Máquina, sua marcha sobre o Olimpo abalou a Grécia inteira. No pós-Lobby, Roma e Athenas disputam o novo equilíbrio do mundo.",
+      "choices": [
+        {
+          "label": "🦅 Consolidar a Hegemonia Imperial de Roma sobre o Mediterrâneo",
+          "scoreDelta": {
+            "ordem": 5,
+            "legado": 3
+          },
+          "specialEnding": {
+            "id": "ep_roma_hegemonia_olimpo",
+            "title": "Conquistador das Escadarias do Olimpo",
+            "desc": "Você provou na prática a lei de Roma: diante das legiões, dos Guerreiros Dragões e da Deusa Máquina, até o Olimpo precisou negociar sob os termos do Imperador Kaiser."
+          },
+          "log": "O estandarte romano tremulou diante das nuvens do Olimpo!"
+        }
+      ]
+    },
+    {
+      "id": "ep_grecia_traicao_olimpo",
+      "focus": "ordem",
+      "priority": 96,
+      "title": "🗡️ O Traidor dos Votos: O Pacto com Roma",
+      "when": {
+        "hasFlags": [
+          "gre_traiu_olimpo"
+        ]
+      },
+      "text": "Na Grécia, quebrar a Lei dos Votos é imperdoável — mas sua traição ao entregar as brechas do Olimpo a Roma garantiu um assento de honra na corte de Kaiser.",
+      "choices": [
+        {
+          "label": "🗡️ Assumir o posto de Governador Imperial sobre a Grécia ocupada",
+          "scoreDelta": {
+            "ordem": 4,
+            "fenda": 3
+          },
+          "specialEnding": {
+            "id": "ep_grecia_traidor_votos",
+            "title": "O Quebrador da Lei dos Votos",
+            "desc": "Amaldiçoado pelos templos de Athenas e celebrado nas arenas de Roma, você trocou os deuses moribundos do Olimpo pela força implacável do Império de Kaiser."
+          },
+          "log": "Você rasgou a Lei dos Votos e reescreveu a fronteira entre Grécia e Roma."
+        }
+      ]
+    },
+    {
+      "id": "ep_atlantida_cronos_cofre",
+      "focus": "fenda",
+      "priority": 98,
+      "title": "⏳ Profundezas de Atlântida: O Caixão Preto de Cronos",
+      "when": {
+        "hasAnyFlag": [
+          "atl_quebrou_caixao_cronos",
+          "atl_venceu_jogo_tunel"
+        ]
+      },
+      "text": "Um quilômetro abaixo do gelo de Atlântida, entre Reaper Leviathans, Ghost Leviathans e o calor residual da Expansão de Domínio de Jogo, o eco do Caixão Preto de Cronos ainda ressoa com sua energia.",
+      "choices": [
+        {
+          "label": "⏳ Empunhar o Legado Abissal de Atlântida (Cronos & Domínio de Jogo)",
+          "scoreDelta": {
+            "fenda": 5,
+            "legado": 4
+          },
+          "specialEnding": {
+            "id": "ep_senhor_abismo_atlantida",
+            "title": "Desbravador do Abismo de Atlântida",
+            "desc": "Você sobreviveu aos Leviatãs das profundezas, rachou o Caixão Preto de Cronos e atravessou o túnel de Atlântida até vencer a Expansão de Domínio de Jogo — conquistando um poder que nem os deuses ousavam tocar."
+          },
+          "log": "As profundezas de Atlântida curvaram-se ao seu nome!"
+        }
+      ]
+    }
+  ]
+}

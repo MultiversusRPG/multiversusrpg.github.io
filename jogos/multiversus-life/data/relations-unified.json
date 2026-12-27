@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "id": "relations_unified_v1",
+    "version": "1.0.0",
+    "name": "Sistema Unificado de Relações, Vínculos, Romances & Assistência em Combate"
+  },
+  "tiers": [
+    {
+      "id": "inimigo",
+      "min": -100,
+      "max": -1,
+      "label": "Rival / Inimigo",
+      "icon": "💢",
+      "color": "#f87171",
+      "assistChance": 0
+    },
+    {
+      "id": "conhecido",
+      "min": 0,
+      "max": 29,
+      "label": "Conhecido",
+      "icon": "👋",
+      "color": "#94a3b8",
+      "assistChance": 0
+    },
+    {
+      "id": "aliado",
+      "min": 30,
+      "max": 59,
+      "label": "Aliado",
+      "icon": "🤝",
+      "color": "#38bdf8",
+      "assistChance": 0.22
+    },
+    {
+      "id": "confidente",
+      "min": 60,
+      "max": 84,
+      "label": "Confidente",
+      "icon": "⭐",
+      "color": "#a855f7",
+      "assistChance": 0.34
+    },
+    {
+      "id": "supremo",
+      "min": 85,
+      "max": 100,
+      "label": "Laço Supremo",
+      "icon": "💛",
+      "color": "#fbbf24",
+      "assistChance": 0.45
+    }
+  ],
+  "trainStatByRole": [
+    {
+      "rx": {},
+      "stat": "arcanismo",
+      "label": "Arcanismo"
+    },
+    {
+      "rx": {},
+      "stat": "atletismo",
+      "label": "Atletismo"
+    },
+    {
+      "rx": {},
+      "stat": "experiencia",
+      "label": "Experiência"
+    },
+    {
+      "rx": {},
+      "stat": "vontade",
+      "label": "Vontade"
+    }
+  ],
+  "epilogueEvents": [
+    {
+      "id": "ep_relacoes_unificadas",
+      "focus": "legado",
+      "priority": 99,
+      "title": "💞 Laços da Dimensão X: Quem Ficou ao Seu Lado",
+      "when": {
+        "hasAnyFlag": [
+          "rel_tem_aliado_forte",
+          "rel_tem_romance",
+          "rel_tem_rival",
+          "asc_tem_romance"
+        ]
+      },
+      "text": "Guerras acabam, impérios caem e até os Resets tentam apagar pegadas — mas os vínculos verdadeiros que você construiu ao longo dos continentes e da Ascensão definiram quem você realmente se tornou.",
+      "choices": [
+        {
+          "label": "💞 Honrar os laços construídos e selar seu destino junto aos seus aliados",
+          "scoreDelta": {
+            "legado": 5,
+            "ordem": 2
+          },
+          "specialEnding": {
+            "id": "ep_coracao_dimensao_x",
+            "title": "Lenda dos Laços Inquebráveis",
+            "desc": "Mesmo diante do Lobby, dos Arcanos e das guerras entre facções, você não caminhou sozinho — seus aliados e seu romance permaneceram gravados na memória viva da Dimensão X."
+          },
+          "log": "Os vínculos forjados durante sua jornada eternizaram seu nome na Dimensão X!"
+        }
+      ]
+    }
+  ]
+}
